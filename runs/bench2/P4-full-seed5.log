@@ -157,3 +157,14 @@
 [00:38:28] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 1: best score 44.48 -> 57.31, 8/48 evaluations (45 s)
 [00:39:10] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 2: best score 57.31 -> 57.31, 16/48 evaluations (42 s)
 [00:39:55] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 3: best score 57.31 -> 57.31, 24/48 evaluations (45 s)
+[00:40:38] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 4: best score 57.31 -> 57.31, 32/48 evaluations (43 s)
+[00:41:17] [eval   ] new best c0282 (sync_bridge_LC_clamp_bleed): score 77.58, 5/6 conditions pass
+[00:41:17] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 5: best score 57.31 -> 77.58, 40/48 evaluations (40 s)
+[00:42:06] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 6: best score 77.58 -> 77.58, 48/48 evaluations (48 s); budget
+[00:42:06] [done   ] search stopped: stagnation; selected c0282 (sync_bridge_LC_clamp_bleed)
+[00:42:06] [heldout] checking c0282 and the reference on 4 held-out conditions
+[00:42:18] [heldout] c0282: 2/4 held-out conditions pass; reference: 1/4
+[00:42:18] [robust ] Monte Carlo: 16 samples of c0282 on all 10 conditions
+[00:44:33] [robust ] 0 % of samples meet the spec on every condition; weakest: S3
+[00:44:33] [done   ] spec met on search conditions: False; on all conditions: False
+[00:44:33] [done   ] report: runs/bench2/P4/full/seed5/report.md

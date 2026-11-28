@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_LC_clamp_bleed",
+ "rationale": "The 'sync_bridge_LC' design was nearly successful, failing only on S3 settled and ripple. The 'sync_bridge_LC_bleeder' and 'sync_bridge_LC_multi_zener' designs showed that a bleeder resistor and multiple Zener diodes can effectively fix the S3 settled issue by providing a harder clamp and a more consistent load current. By combining the synchronous bridge with an LC filter, three parallel Zener diodes for a sharper voltage clamp, and a bleeder resistor to ensure stability under light loads (S3), we expect to satisfy all conditions, including the strict ripple and settlement requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.466386635194089e-05,
+   "phase": 0.018077180830583076,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.048958745243893e-05,
+   "phase": -0.0980472109378125,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0009768982307793732
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.489885903956315e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R_bleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6803645.128989246
+  }
+ ]
+}

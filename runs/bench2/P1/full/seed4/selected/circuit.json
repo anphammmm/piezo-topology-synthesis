@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Corrected_Bridge",
+ "rationale": "The previous SSHI attempt failed because the diode bridge was improperly oriented. I am implementing a standard Full-Bridge Rectifier (FBR) with correct diode polarities: two diodes directing current to 'out' and two diodes returning current from ground. This, combined with the SSHI flipping circuit (S1, L1) and a Zener clamp (DZ1) to prevent overvoltage on S3, should maximize energy extraction while staying within voltage limits. Node names have been corrected to be lowercase.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  }
+ ]
+}

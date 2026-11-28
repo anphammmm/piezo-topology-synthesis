@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "Symmetric_SSHI_Biased",
+ "rationale": "The Parallel_SSHI was very efficient but lacked voltage regulation, leading to overvoltage on S3/S6 and slight undervoltage on S4. I am proposing a standard Symmetric SSHI topology where the piezo is biased to center its oscillations around Vout/2. This is often more efficient than the bridge-rectifier-based SSHI and can provide a better voltage boost for weak excitations (S4). I include a larger Cout in the initial value to mitigate the vmax overshoot on S3 and S6, while allowing the evolution strategy to optimize ton for the best balance between startup time and ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "sw"
+   ],
+   "value": 0.004597912141551887
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "sw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.0646374216779653e-05,
+   "phase": -0.022806227959866227,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.369537856441486e-07
+  },
+  {
+   "id": "Cbias",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 2.780871593618889e-07
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Shunt_Filter_Harvester",
+ "rationale": "The SSHI_Bridge_Harvester (c0022) was very close but faced a trade-off: increasing Cout to reduce ripple on S3 slowed down startup on S2, S4, and S5. A Pi filter (c0075) was tried but severely restricted power delivery. I am now proposing a resonant shunt filter (L2-C2 in parallel with the load). This filter is designed to target the 200 Hz ripple current without blocking the DC path, allowing for a smaller Cout to meet startup requirements while effectively absorbing the charge pulses to reduce vpp.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00040926004102905157
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0579987456739496e-05,
+   "phase": 0.057205356641630845,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.183889853089899e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "out",
+    "n_filt"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_filt",
+    "0"
+   ],
+   "value": 1.614086755461258e-05
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

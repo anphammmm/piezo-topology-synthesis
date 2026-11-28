@@ -1,0 +1,182 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0020",
+  "selected_name": "Bridge-Boost-Converter",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": 17.4631118774,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -2.1751112504363634,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.785762786865,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -14.715255737299998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "settled",
+      "measured": 0.793809078999999,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -38.69045394999995,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": 3.54479872093,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.21226695090444447,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "vout_max",
+      "measured": 5.76555776596,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.048283230174545395,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": 4.48497853589,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.0033381031355555913,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "startup",
+      "measured": 0.606571145535,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.5164278638375,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": 3.98373005164,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.11472665519111115,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "vout_max",
+      "measured": 5.94097471237,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.08017722043090911,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 21.5625896454,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -2.9204708446181815,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 1.11840438843,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -21.368087768599995,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "settled",
+      "measured": 1.1433449845000005,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -56.16724922500003,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 3.90609060636,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.13197986525333338,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.0610411167145,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.22082233428999995,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "Parallel_SSHI_Clamped",
+ "rationale": "The Parallel_SSHI topology is highly efficient but overshoots the 5.5V limit and exhibits high ripple and drift. To fix this, I am adding a Zener clamp using two DZ33 diodes in series to limit the maximum voltage to approximately 6.6V, preventing extreme peaks and allowing the tuner to find a stable equilibrium. I will also rely on the tuner to increase Cout to eliminate ripple (the previous 1uF was too small for the heavy loads), while balancing it to ensure the system settles within the 0.8s window.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "sw"
+   ],
+   "value": 0.0037198945625740664
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "sw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0001580548914626533,
+   "phase": 0.16095407208310036,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.119680074693063e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "n_clamp",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_clamp"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

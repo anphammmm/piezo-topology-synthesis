@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge",
+ "rationale": "The open-circuit voltage of the piezo (3.8V) is below the required output (4.5-5.5V). A Synchronous Switch Harvesting on Inductor (SSHI) topology is used to boost the voltage across the piezoelectric capacitance by flipping its polarity at the extrema. The boosted voltage is then rectified using a full-bridge rectifier to charge the output capacitor. This approach is highly efficient for piezo energy harvesting and should allow the output to reach 4.5V even under weak excitation.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.157195431831287e-05,
+   "phase": 0.05100509354167171,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "value": 0.008641489884916446
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.194540228236271e-07
+  }
+ ]
+}

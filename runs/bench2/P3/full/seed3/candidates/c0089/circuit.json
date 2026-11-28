@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge",
+ "rationale": "The open-circuit voltage (Voc) of the piezo is very low (~0.76 V), which is barely above the diode drops of a rectifier and far below the 1.8 V target. Standard boost converters struggled to reach the target voltage within the startup time. I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit. SSHI uses a resonant LC flip at the voltage peaks to invert the charge on the piezo's internal capacitance (Cp), effectively increasing the peak voltage that the subsequent rectifier sees. This allows the output to reach 1.8 V and beyond even with very low excitation. I use a full-bridge rectifier (4x DSCH) to capture energy from both half-cycles and a synchronous switch with an inductor to perform the voltage flip at the extrema.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 6.980021561086505e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.7272871286302788e-06,
+   "phase": -0.1726817917912435,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.4091197070113756e-07
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

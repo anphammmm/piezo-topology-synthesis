@@ -1,14 +1,14 @@
 {
-  "phase": "model",
-  "stop_reason": null,
-  "elapsed_s": 1215.6,
-  "iteration": 5,
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3811.5,
+  "iteration": 9,
   "max_rounds": 12,
   "best_id": "c0022",
   "best_name": "SSHI_Bridge_Harvester",
   "best_scalar": 45.177,
   "best_cond_pass": 2,
-  "n_candidates": 50,
-  "n_sims": 387,
-  "model_wait_s": 85
+  "n_candidates": 173,
+  "n_sims": 1161,
+  "model_wait_s": 0
 }

@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "Parallel_SSHI",
+ "rationale": "The previous Boost_Rectifier failed to reach the target voltage and had high ripple. I am implementing a Parallel-SSHI (Synchronous Switch Harvesting on Inductor) topology. In this circuit, a full-bridge rectifier charges the storage capacitor, while a switch and inductor in parallel with the piezo flip the voltage across the piezo capacitance at its extrema. This voltage flipping effectively increases the voltage available to the rectifier, allowing the output to reach the 4.5-5.5V range even though the open-circuit voltage of the piezo is only ~3.8V. I've chosen a 1uF storage capacitor to balance startup time and ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "sw"
+   ],
+   "value": 0.0033536942096616487
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "sw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.289227272817731e-05,
+   "phase": 0.018266671222344717,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2713995727657932e-07
+  }
+ ]
+}

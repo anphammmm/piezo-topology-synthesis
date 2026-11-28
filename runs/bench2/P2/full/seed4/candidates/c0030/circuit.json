@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_boost",
+ "rationale": "The piezo's open-circuit voltage (~3.8V) is below the required output range (4.5V-5.5V). A simple rectifier is insufficient. I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) topology combined with a Full-Bridge Rectifier (FBR). SSHI uses an inductor and switches to flip the voltage across the piezo capacitance at its extrema, effectively boosting the peak voltage seen by the rectifier. The FBR then converts this boosted AC voltage to a DC voltage at the 'out' node, which is stored in C1. This combination is a proven method for increasing energy extraction and output voltage in piezoelectric harvesters.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 0.007963274233036081
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00010636120518904179,
+   "phase": -0.12111134446131995,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 4.846604415701203e-05,
+   "phase": 0.18456629567673122,
+   "edges": "neg"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.727678271848134e-07
+  }
+ ]
+}

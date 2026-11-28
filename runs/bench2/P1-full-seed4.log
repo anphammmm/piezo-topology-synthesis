@@ -55,3 +55,6 @@
 [00:08:25] [heldout] checking c0001 and the reference on 4 held-out conditions
 [00:08:38] [heldout] c0001: 3/4 held-out conditions pass; reference: 1/4
 [00:08:38] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:11:11] [robust ] 38 % of samples meet the spec on every condition; weakest: H4
+[00:11:11] [done   ] spec met on search conditions: True; on all conditions: False
+[00:11:11] [done   ] report: runs/bench2/P1/full/seed4/report.md

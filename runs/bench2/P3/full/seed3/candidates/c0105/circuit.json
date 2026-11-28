@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "filter_sshi_bridge",
+ "rationale": "The previous SSHI full-bridge design showed promise in reaching the target voltage (2.01V on S1) but suffered from extreme ripple and slow startup. This suggests that the storage capacitor was either too small (high ripple) or too large (slow startup). To decouple the ripple from the startup time, I am introducing an L-C filter at the output. An inductor L2 between the rectifier and the output capacitor Cout will smooth the charge pulses, allowing for a smaller Cout that can charge quickly while maintaining low ripple. This structure retains the SSHI flipping mechanism to maximize energy extraction from the low-voltage piezo source.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.00011524670282466448
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.198829085697169e-06,
+   "phase": -0.04962021463222638,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.00026038911322539404
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2630870878442433e-06
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

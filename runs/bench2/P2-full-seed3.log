@@ -1,0 +1,138 @@
+[00:00:00] [setup  ] output in runs/bench2/P2/full/seed3; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.9 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (6.5 s)
+[00:00:07] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 1.4 s)
+[00:00:07] [model  ] round 1: asking the model (thinking on)
+[00:00:22] [model  ] waiting 15 s (round 1)
+[00:00:37] [model  ] waiting 30 s (round 1)
+[00:00:52] [model  ] waiting 45 s (round 1)
+[00:01:07] [model  ] waiting 60 s (round 1)
+[00:01:22] [model  ] waiting 75 s (round 1)
+[00:01:37] [model  ] waiting 90 s (round 1)
+[00:01:52] [model  ] waiting 105 s (round 1)
+[00:02:07] [model  ] waiting 120 s (round 1)
+[00:02:22] [model  ] waiting 135 s (round 1)
+[00:02:37] [model  ] reply after 149 s (2414 in / 6218 out)
+[00:02:37] [eval   ] round 1 design 1: new_topology 'SSHI_FullBridge' (8 parts)
+[00:02:47] [screen ] r01d1: fail, worst -98 % of the power needed (4 presets, 9.8 s)
+[00:02:47] [model  ] round 2: asking the model (thinking on)
+[00:03:02] [model  ] waiting 15 s (round 2)
+[00:03:17] [model  ] waiting 30 s (round 2)
+[00:03:32] [model  ] waiting 45 s (round 2)
+[00:03:47] [model  ] waiting 60 s (round 2)
+[00:04:02] [model  ] waiting 75 s (round 2)
+[00:04:17] [model  ] waiting 90 s (round 2)
+[00:04:32] [model  ] waiting 105 s (round 2)
+[00:04:47] [model  ] waiting 120 s (round 2)
+[00:05:02] [model  ] waiting 135 s (round 2)
+[00:05:17] [model  ] waiting 150 s (round 2)
+[00:05:32] [model  ] waiting 165 s (round 2)
+[00:05:42] [model  ] reply after 176 s (2739 in / 7081 out)
+[00:05:42] [eval   ] round 2 design 1 'SSHI_Corrected' repeats structure SSHI_FullBridge; not simulated
+[00:05:42] [model  ] round 3: asking the model (thinking on)
+[00:05:57] [model  ] waiting 15 s (round 3)
+[00:06:12] [model  ] waiting 30 s (round 3)
+[00:06:27] [model  ] waiting 45 s (round 3)
+[00:06:42] [model  ] waiting 60 s (round 3)
+[00:06:57] [model  ] waiting 75 s (round 3)
+[00:07:12] [model  ] waiting 90 s (round 3)
+[00:07:27] [model  ] waiting 105 s (round 3)
+[00:07:42] [model  ] waiting 120 s (round 3)
+[00:07:57] [model  ] waiting 135 s (round 3)
+[00:08:01] [model  ] reply after 138 s (2481 in / 5245 out)
+[00:08:01] [eval   ] round 3 design 1 'SSHI_Standard' repeats structure SSHI_FullBridge; not simulated
+[00:08:01] [model  ] round 4: asking the model (thinking on)
+[00:08:16] [model  ] waiting 15 s (round 4)
+[00:08:31] [model  ] waiting 30 s (round 4)
+[00:08:46] [model  ] waiting 45 s (round 4)
+[00:09:01] [model  ] waiting 60 s (round 4)
+[00:09:16] [model  ] waiting 75 s (round 4)
+[00:09:31] [model  ] waiting 90 s (round 4)
+[00:09:46] [model  ] waiting 105 s (round 4)
+[00:10:01] [model  ] waiting 120 s (round 4)
+[00:10:16] [model  ] waiting 135 s (round 4)
+[00:10:31] [model  ] waiting 150 s (round 4)
+[00:10:46] [model  ] waiting 165 s (round 4)
+[00:11:01] [model  ] waiting 180 s (round 4)
+[00:11:16] [model  ] waiting 195 s (round 4)
+[00:11:31] [model  ] waiting 210 s (round 4)
+[00:11:45] [model  ] reply after 224 s (2480 in / 8629 out)
+[00:11:45] [eval   ] round 4 design 1: new_topology 'Boost_Rectifier' (10 parts)
+[00:12:15] [screen ] r04d1: PASS, worst 76 % of the power needed (4 presets, 30.3 s)
+[00:12:15] [sim    ] r04d1: simulating 6 conditions
+[00:13:54] [eval   ] r04d1: score -13.36, 0/6 conditions, 6/30 checks pass (98.7 s)
+[00:13:54] [model  ] round 5: asking the model (thinking on)
+[00:22:28] [size   ] c0001 (Boost_Rectifier) generation 1: best score -13.36 -> -7.52, 8/48 evaluations (514 s)
+[00:22:28] [model  ] reply after 211 s (4474 in / 8297 out)
+[00:22:28] [eval   ] round 5 design 1: new_topology 'Parallel_SSHI' (8 parts)
+[00:22:32] [screen ] r05d1: PASS, worst 764 % of the power needed (4 presets, 4.2 s)
+[00:22:32] [sim    ] r05d1: simulating 6 conditions
+[00:22:38] [eval   ] r05d1: score -1.65, 0/6 conditions, 14/30 checks pass (5.8 s)
+[00:22:38] [eval   ] new best c0010 (Parallel_SSHI): score -1.65, 0/6 conditions pass
+[00:22:38] [model  ] round 6: asking the model (thinking on)
+[00:23:24] [eval   ] new best c0011 (Parallel_SSHI): score -1.65, 0/6 conditions pass
+[00:23:24] [eval   ] new best c0013 (Parallel_SSHI): score 26.75, 1/6 conditions pass
+[00:23:24] [size   ] c0010 (Parallel_SSHI) generation 1: best score -1.65 -> 26.75, 8/48 evaluations (46 s)
+[00:24:20] [eval   ] new best c0023 (Parallel_SSHI): score 32.15, 1/6 conditions pass
+[00:24:20] [eval   ] new best c0024 (Parallel_SSHI): score 43.04, 2/6 conditions pass
+[00:24:21] [size   ] c0010 (Parallel_SSHI) generation 2: best score 26.75 -> 43.04, 16/48 evaluations (57 s)
+[00:25:03] [size   ] c0010 (Parallel_SSHI) generation 3: best score 43.04 -> 43.04, 24/48 evaluations (43 s)
+[00:25:53] [size   ] c0010 (Parallel_SSHI) generation 4: best score 43.04 -> 43.04, 32/48 evaluations (50 s)
+[00:26:42] [eval   ] new best c0049 (Parallel_SSHI): score 54.18, 3/6 conditions pass
+[00:26:42] [size   ] c0010 (Parallel_SSHI) generation 5: best score 43.04 -> 54.18, 40/48 evaluations (49 s)
+[00:26:42] [model  ] reply after 216 s (5335 in / 8619 out)
+[00:26:42] [eval   ] round 6 design 1: modify_topology 'Parallel_SSHI_Clamped' (10 parts)
+[00:26:46] [screen ] r06d1: PASS, worst 764 % of the power needed (4 presets, 4.3 s)
+[00:26:46] [sim    ] r06d1: simulating 6 conditions
+[00:26:53] [eval   ] r06d1: score -13.91, 0/6 conditions, 6/30 checks pass (7.4 s)
+[00:26:53] [model  ] round 7: asking the model (thinking on)
+[00:27:41] [size   ] c0010 (Parallel_SSHI) generation 6: best score 54.18 -> 54.18, 48/48 evaluations (47 s); budget
+[00:33:19] [size   ] c0001 (Boost_Rectifier) generation 2: best score -7.52 -> 6.82, 16/48 evaluations (338 s)
+[00:33:19] [model  ] reply after 166 s (6215 in / 6483 out)
+[00:33:19] [eval   ] round 7 design 1: new_topology 'Parallel_SSHI_Bleeder' (9 parts)
+[00:33:23] [screen ] r07d1: PASS, worst 695 % of the power needed (4 presets, 3.9 s)
+[00:33:23] [sim    ] r07d1: simulating 6 conditions
+[00:33:30] [eval   ] r07d1: score -1.67, 0/6 conditions, 14/30 checks pass (7.6 s)
+[00:33:30] [model  ] round 8: asking the model (thinking on)
+[00:38:42] [size   ] c0001 (Boost_Rectifier) generation 3: best score 6.82 -> 6.87, 24/48 evaluations (312 s)
+[00:38:42] [model  ] reply after 161 s (7200 in / 6300 out)
+[00:38:42] [eval   ] round 8 design 1: new_topology 'Single_Inductor_SECE' (7 parts)
+[00:38:49] [screen ] r08d1: fail, worst -106 % of the power needed (4 presets, 6.8 s)
+[00:38:49] [model  ] round 9: asking the model (thinking on)
+[00:43:31] [size   ] c0001 (Boost_Rectifier) generation 4: best score 6.87 -> 8.60, 32/48 evaluations (282 s)
+[00:43:31] [model  ] reply after 206 s (6477 in / 7952 out)
+[00:43:31] [eval   ] round 9 design 1: new_topology 'Symmetric_SSHI_Biased' (7 parts)
+[00:43:41] [screen ] r09d1: PASS, worst 263 % of the power needed (4 presets, 9.7 s)
+[00:43:41] [sim    ] r09d1: simulating 6 conditions
+[00:43:47] [eval   ] r09d1: score -15.98, 0/6 conditions, 6/30 checks pass (6.0 s)
+[00:43:47] [size   ] not sizing c0085 (Symmetric_SSHI_Biased): output never reaches 2.25 V
+[00:43:47] [model  ] round 10: asking the model (thinking on)
+[00:48:33] [size   ] c0001 (Boost_Rectifier) generation 5: best score 8.60 -> 8.60, 40/48 evaluations (286 s)
+[00:48:33] [model  ] reply after 155 s (6988 in / 6074 out)
+[00:48:33] [eval   ] round 10 design 1: modify_topology 'Parallel_SSHI_FineClamp' (12 parts)
+[00:48:38] [screen ] r10d1: fail, worst -784 % of the power needed (4 presets, 5.2 s)
+[00:48:38] [model  ] round 11: asking the model (thinking on)
+[00:54:09] [size   ] c0001 (Boost_Rectifier) generation 6: best score 8.60 -> 8.60, 48/48 evaluations (331 s); budget
+[00:54:09] [model  ] reply after 261 s (6510 in / 10449 out)
+[00:54:09] [eval   ] round 11 design 1 'Parallel_SSHI_Bleeder_Tuned' repeats structure c0068; not simulated
+[00:54:09] [eval   ] round 11 design 2: new_topology 'Parallel_SSHI_ZClamp' (10 parts)
+[00:54:14] [screen ] r11d2: fail, worst -2511358 % of the power needed (4 presets, 5.1 s)
+[00:54:14] [size   ] finishing the sizing of c0068 (Parallel_SSHI_Bleeder)
+[00:55:00] [size   ] c0068 (Parallel_SSHI_Bleeder) generation 1: best score -1.67 -> 10.92, 8/48 evaluations (46 s)
+[00:55:52] [size   ] c0068 (Parallel_SSHI_Bleeder) generation 2: best score 10.92 -> 39.80, 16/48 evaluations (52 s)
+[00:56:38] [size   ] c0068 (Parallel_SSHI_Bleeder) generation 3: best score 39.80 -> 39.80, 24/48 evaluations (46 s)
+[00:57:27] [size   ] c0068 (Parallel_SSHI_Bleeder) generation 4: best score 39.80 -> 39.80, 32/48 evaluations (49 s)
+[00:58:23] [size   ] c0068 (Parallel_SSHI_Bleeder) generation 5: best score 39.80 -> 39.80, 40/48 evaluations (56 s)
+[00:59:09] [size   ] c0068 (Parallel_SSHI_Bleeder) generation 6: best score 39.80 -> 39.80, 48/48 evaluations (46 s); budget
+[00:59:09] [size   ] finishing the sizing of c0051 (Parallel_SSHI_Clamped)
+[00:59:59] [size   ] c0051 (Parallel_SSHI_Clamped) generation 1: best score -13.91 -> -12.13, 8/48 evaluations (50 s)
+[01:00:52] [size   ] c0051 (Parallel_SSHI_Clamped) generation 2: best score -12.13 -> -10.04, 16/48 evaluations (54 s)
+[01:00:52] [done   ] search stopped: stagnation; selected c0049 (Parallel_SSHI)
+[01:00:52] [heldout] checking c0049 and the reference on 4 held-out conditions
+[01:01:01] [heldout] c0049: 1/4 held-out conditions pass; reference: 0/4
+[01:01:01] [robust ] Monte Carlo: 16 samples of c0049 on all 10 conditions
+[01:03:35] [robust ] 0 % of samples meet the spec on every condition; weakest: S3
+[01:03:35] [done   ] spec met on search conditions: False; on all conditions: False
+[01:03:35] [done   ] report: runs/bench2/P2/full/seed3/report.md

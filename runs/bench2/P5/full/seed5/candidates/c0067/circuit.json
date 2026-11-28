@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Filtered_Bridge",
+ "rationale": "The previous best design (SSHI_Bridge_Harvester) was very close to meeting all conditions but failed on a fundamental trade-off between the storage capacitor size: a larger C_out is needed to reduce ripple in S3, but a smaller C_out is needed to meet the startup time requirements in S2, S4, and S5. To break this trade-off, I am introducing a second-stage LC filter. The bridge now charges a larger buffer capacitor (C1) at node 'n_rect', and a small output capacitor (C2) at node 'out' is fed through an inductor (L2). This allows C2 to reach 1.8V very quickly for fast startup, while the L2-C2 combination provides the necessary low-pass filtering to keep the ripple below 20mV even with a small output capacitance.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0010415785723134636
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.92320580595003e-05,
+   "phase": -0.16536858068798949,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 6.006297522043261e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.00899397737751066
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.2752727833529455e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

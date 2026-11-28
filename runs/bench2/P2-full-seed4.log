@@ -1,0 +1,100 @@
+[00:00:00] [setup  ] output in runs/bench2/P2/full/seed4; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.9 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (6.5 s)
+[00:00:07] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 1.3 s)
+[00:00:07] [model  ] round 1: asking the model (thinking on)
+[00:00:22] [model  ] waiting 15 s (round 1)
+[00:00:37] [model  ] waiting 30 s (round 1)
+[00:00:52] [model  ] waiting 45 s (round 1)
+[00:01:07] [model  ] waiting 60 s (round 1)
+[00:01:22] [model  ] waiting 75 s (round 1)
+[00:01:37] [model  ] waiting 90 s (round 1)
+[00:01:52] [model  ] waiting 105 s (round 1)
+[00:02:07] [model  ] waiting 120 s (round 1)
+[00:02:22] [model  ] waiting 135 s (round 1)
+[00:02:37] [model  ] waiting 150 s (round 1)
+[00:02:52] [model  ] waiting 165 s (round 1)
+[00:03:07] [model  ] waiting 180 s (round 1)
+[00:03:22] [model  ] waiting 195 s (round 1)
+[00:03:24] [model  ] reply after 196 s (2414 in / 8199 out)
+[00:03:24] [eval   ] round 1 design 1: new_topology 'dual_peak_inductive_boost' (7 parts)
+[00:03:29] [screen ] r01d1: fail, worst -110 % of the power needed (4 presets, 5.3 s)
+[00:03:29] [model  ] round 2: asking the model (thinking on)
+[00:03:44] [model  ] waiting 15 s (round 2)
+[00:03:59] [model  ] waiting 30 s (round 2)
+[00:04:14] [model  ] waiting 45 s (round 2)
+[00:04:29] [model  ] waiting 60 s (round 2)
+[00:04:44] [model  ] waiting 75 s (round 2)
+[00:04:59] [model  ] waiting 90 s (round 2)
+[00:05:14] [model  ] waiting 105 s (round 2)
+[00:05:29] [model  ] waiting 120 s (round 2)
+[00:05:44] [model  ] waiting 135 s (round 2)
+[00:05:59] [model  ] waiting 150 s (round 2)
+[00:06:14] [model  ] waiting 165 s (round 2)
+[00:06:29] [model  ] waiting 180 s (round 2)
+[00:06:44] [model  ] waiting 195 s (round 2)
+[00:06:59] [model  ] waiting 210 s (round 2)
+[00:07:02] [model  ] reply after 213 s (2742 in / 8798 out)
+[00:07:02] [eval   ] round 2 design 1: new_topology 'sshi_fbr_boost' (10 parts)
+[00:07:07] [screen ] r02d1: PASS, worst 151 % of the power needed (4 presets, 5.1 s)
+[00:07:07] [sim    ] r02d1: simulating 6 conditions
+[00:07:15] [eval   ] r02d1: score -6.30, 0/6 conditions, 9/30 checks pass (7.9 s)
+[00:07:15] [model  ] round 3: asking the model (thinking on)
+[00:08:14] [eval   ] new best c0008 (sshi_fbr_boost): score 16.89, 0/6 conditions pass
+[00:08:14] [size   ] c0001 (sshi_fbr_boost) generation 1: best score -6.30 -> 16.89, 8/48 evaluations (59 s)
+[00:09:22] [eval   ] new best c0012 (sshi_fbr_boost): score 20.25, 1/6 conditions pass
+[00:09:22] [size   ] c0001 (sshi_fbr_boost) generation 2: best score 16.89 -> 20.25, 16/48 evaluations (68 s)
+[00:10:09] [size   ] c0001 (sshi_fbr_boost) generation 3: best score 20.25 -> 20.25, 24/48 evaluations (47 s)
+[00:11:09] [eval   ] new best c0028 (sshi_fbr_boost): score 25.05, 1/6 conditions pass
+[00:11:09] [eval   ] new best c0031 (sshi_fbr_boost): score 27.01, 1/6 conditions pass
+[00:11:09] [size   ] c0001 (sshi_fbr_boost) generation 4: best score 20.25 -> 27.01, 32/48 evaluations (60 s)
+[00:12:06] [eval   ] new best c0037 (sshi_fbr_boost): score 30.75, 1/6 conditions pass
+[00:12:06] [size   ] c0001 (sshi_fbr_boost) generation 5: best score 27.01 -> 30.75, 40/48 evaluations (57 s)
+[00:12:06] [model  ] reply after 235 s (4643 in / 9285 out)
+[00:12:06] [eval   ] round 3 design 1: new_topology 'sshi_fbr_lc_filter' (9 parts)
+[00:12:20] [screen ] r03d1: PASS, worst 794 % of the power needed (4 presets, 13.9 s)
+[00:12:20] [sim    ] r03d1: simulating 6 conditions
+[00:12:30] [eval   ] r03d1: score -8.71, 0/6 conditions, 8/30 checks pass (10.4 s)
+[00:12:30] [model  ] round 4: asking the model (thinking on)
+[00:13:34] [size   ] c0001 (sshi_fbr_boost) generation 6: best score 30.75 -> 30.75, 48/48 evaluations (64 s); budget
+[00:16:12] [size   ] c0042 (sshi_fbr_lc_filter) generation 1: best score -8.71 -> -7.22, 8/48 evaluations (158 s)
+[00:16:12] [model  ] reply after 183 s (5644 in / 7421 out)
+[00:16:12] [eval   ] round 4 design 1: modify_topology 'sshi_fbr_boost_clamped' (15 parts)
+[00:16:17] [screen ] r04d1: fail, worst -207 % of the power needed (4 presets, 5.3 s)
+[00:16:17] [model  ] round 5: asking the model (thinking on)
+[00:18:48] [size   ] c0042 (sshi_fbr_lc_filter) generation 2: best score -7.22 -> -2.77, 16/48 evaluations (151 s)
+[00:22:50] [size   ] c0042 (sshi_fbr_lc_filter) generation 3: best score -2.77 -> 17.05, 24/48 evaluations (242 s)
+[00:22:50] [model  ] reply after 187 s (4912 in / 7616 out)
+[00:22:50] [eval   ] round 5 design 1: modify_topology 'sshi_fbr_boost_clamped_dsi' (15 parts)
+[00:22:56] [screen ] r05d1: fail, worst -130 % of the power needed (4 presets, 5.5 s)
+[00:22:56] [model  ] round 6: asking the model (thinking on)
+[00:27:37] [size   ] c0042 (sshi_fbr_lc_filter) generation 4: best score 17.05 -> 17.05, 32/48 evaluations (281 s)
+[00:27:37] [model  ] reply after 211 s (4898 in / 8574 out)
+[00:27:37] [eval   ] round 6 design 1: new_topology 'sshi_fbr_boost_clamped' (16 parts)
+[00:27:42] [screen ] r06d1: fail, worst -22860 % of the power needed (4 presets, 5.3 s)
+[00:27:42] [model  ] round 7: asking the model (thinking on)
+[00:32:34] [size   ] c0042 (sshi_fbr_lc_filter) generation 5: best score 17.05 -> 17.05, 40/48 evaluations (292 s)
+[00:32:34] [model  ] reply after 254 s (4971 in / 10281 out)
+[00:32:34] [eval   ] round 7 design 1: new_topology 'rectifier_boost_converter' (9 parts)
+[00:32:51] [screen ] r07d1: PASS, worst 453 % of the power needed (4 presets, 16.9 s)
+[00:32:51] [sim    ] r07d1: simulating 6 conditions
+[00:34:51] [eval   ] r07d1: score -7.65, 0/6 conditions, 10/30 checks pass (120.0 s)
+[00:34:51] [model  ] round 8: asking the model (thinking on)
+[00:40:44] [size   ] c0042 (sshi_fbr_lc_filter) generation 6: best score 17.05 -> 25.20, 48/48 evaluations (353 s); budget
+[00:40:44] [model  ] reply after 178 s (6529 in / 7182 out)
+[00:40:44] [eval   ] round 8 design 1: modify_topology 'sshi_fbr_boost_zener_clamp' (12 parts)
+[00:40:49] [screen ] r08d1: fail, worst -323 % of the power needed (4 presets, 4.5 s)
+[00:40:49] [size   ] finishing the sizing of c0091 (rectifier_boost_converter)
+[00:48:49] [size   ] c0091 (rectifier_boost_converter) generation 1: best score -7.65 -> -1.91, 8/48 evaluations (480 s)
+[00:55:03] [size   ] c0091 (rectifier_boost_converter) generation 2: best score -1.91 -> 10.91, 16/48 evaluations (374 s)
+[00:58:02] [size   ] c0091 (rectifier_boost_converter) generation 3: best score 10.91 -> 12.37, 24/48 evaluations (178 s)
+[01:02:18] [size   ] c0091 (rectifier_boost_converter) generation 4: best score 12.37 -> 12.37, 32/48 evaluations (256 s)
+[01:02:18] [done   ] search stopped: stagnation; selected c0037 (sshi_fbr_boost)
+[01:02:18] [heldout] checking c0037 and the reference on 4 held-out conditions
+[01:02:32] [heldout] c0037: 1/4 held-out conditions pass; reference: 0/4
+[01:02:32] [robust ] Monte Carlo: 16 samples of c0037 on all 10 conditions
+[01:05:30] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[01:05:30] [done   ] spec met on search conditions: False; on all conditions: False
+[01:05:30] [done   ] report: runs/bench2/P2/full/seed4/report.md

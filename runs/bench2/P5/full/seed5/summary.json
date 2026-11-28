@@ -1,0 +1,109 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0022",
+  "selected_topology": {
+    "name": "SSHI_Bridge_Harvester",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": "0.158962123188",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.05974748791999995,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": "0.0288517475128",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -0.44258737564,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": "0.23202833116",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.5468555410666667,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": "0.173860786175",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.15907190783333341,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": "0.20409970088",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.36066467253333345,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "0.0296380519867",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -0.48190259933500007,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": "0.21759328864",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.4506219242666667,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.018295545309999994",
+      "op": "<=",
+      "limit": 0.01,
+      "margin": -0.8295545309999994,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 3811.5,
+    "model_s": 1952.2,
+    "model_calls": 12,
+    "model_errors": 0,
+    "prompt_tokens": 57653,
+    "completion_tokens": 72063,
+    "reasoning_tokens": 0,
+    "sim_seconds": 20571.9,
+    "sim_wall_s": 2868.3,
+    "n_sims": 1329,
+    "cache_hits": 0,
+    "sim_failures": 32,
+    "size_s": 2593.6,
+    "screen_s": 70.8,
+    "n_screen_sims": 123,
+    "n_proposals": 12,
+    "n_invalid": 0,
+    "n_duplicate": 2,
+    "n_topologies": 10,
+    "n_screen_pass": 4,
+    "rounds": 9,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

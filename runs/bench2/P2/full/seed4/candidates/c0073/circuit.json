@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_lc_filter",
+ "rationale": "The previous design 'sshi_fbr_boost' provided sufficient power but suffered from excessive voltage overshoot (up to 12V), high ripple, and poor settling. I am proposing a Parallel-SSHI (P-SSHI) flipping topology to efficiently boost the piezo voltage, followed by a Full-Bridge Rectifier (FBR) and an LC low-pass filter. The P-SSHI uses a single switch and inductor to flip the voltage across the piezo capacitance at each peak, increasing the energy delivered per cycle. The LC filter (L2, C1) is critical to reducing the peak-to-peak ripple and smoothing the output voltage to meet the 50mV limit. I've reduced the storage capacitor to 4.7uF to ensure the cold-start time (tup) remains under 0.4s while still providing enough bulk capacitance to stabilize the output.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.104445397333205e-05,
+   "phase": 0.09243254656449706,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0006010363221367873
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "out_raw",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.975925767384884e-06
+  }
+ ]
+}

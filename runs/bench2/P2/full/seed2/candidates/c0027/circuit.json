@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "Clamped-Bridge-Boost",
+ "rationale": "The previous Bridge-Boost-Converter showed promising power delivery (meeting vout_min) but suffered from overvoltage (vmax > 5.5V) and instability (S3 simulation failure). By adding a Zener diode (DZ33) at the input of the boost stage (node vpos), we limit the energy available for each boost pulse, preventing the output from exceeding 5.5V and stabilizing the simulation. I have also increased the output capacitance to reduce voltage ripple and improve the settling time, as the previous design was too volatile.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "vpos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "vpos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "vpos"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "vpos",
+    "n1"
+   ],
+   "value": 0.003208751825137612
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.186977027593688e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0689729476790136e-05,
+   "phase": 0.04800278437003827,
+   "edges": "both"
+  }
+ ]
+}

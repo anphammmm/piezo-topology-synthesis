@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Bridge-Boost-Converter",
+ "rationale": "The open-circuit voltage of the piezo is around 3.8V, while the required output is 4.5V-5.5V. A simple rectifier is insufficient. This design uses a full-bridge rectifier to create a positive DC rail (vpos), followed by an inductive boost stage. The SYNC controller is used as the boost switch driver, firing at the peaks of the piezo voltage (which correspond to the peaks of the rectified rail) to charge the inductor and pump energy into the storage capacitor 'out'.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "vpos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "vpos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "vpos",
+    "n1"
+   ],
+   "value": 0.004533401588342415
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.3698182425816795e-07
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.498817349864467e-06,
+   "phase": 0.12654028825767094,
+   "edges": "both"
+  }
+ ]
+}

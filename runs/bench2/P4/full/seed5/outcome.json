@@ -1,0 +1,62 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0282",
+  "selected_name": "sync_bridge_LC_clamp_bleed",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": 3.69126367569,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.02535102102500001,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.196887254715,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -2.9377450942999994,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.0761954784393,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.5239095687859998,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 3.72083306313,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.03356473975833336,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.307563066483,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -5.1512613296600005,
+      "passed": false
+    }
+  ]
+}

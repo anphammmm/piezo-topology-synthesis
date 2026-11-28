@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Parallel_SSHI_Bleeder",
+ "rationale": "The Parallel_SSHI topology demonstrated high power availability (screening results) but suffered from overvoltage on S3 and S6 (light load/strong excitation) and insufficient voltage on S4 (weak excitation). Adding a bleeder resistor in parallel with the load provides a mechanism to cap the output voltage when the load is light (S3, S6), while the tuner can optimize the SSHI parameters (L, ton, phase) to ensure sufficient boost and startup for S4. This approach is more flexible than Zener clamping given the available 3.3V Zener model.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "sw"
+   ],
+   "value": 0.002638704869830983
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "sw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.0116918014629048e-05,
+   "phase": -0.04751644546501249,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5414690846079346e-07
+  },
+  {
+   "id": "Rbleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3591861.0608274075
+  }
+ ]
+}

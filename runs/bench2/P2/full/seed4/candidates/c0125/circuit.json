@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "rectifier_boost_converter",
+ "rationale": "The previous SSHI designs were very close but struggled with Vmax on light loads (S3) and Vmin on weak excitation (S4). A standard boost converter following a full-bridge rectifier is a more robust way to step up the piezo's low open-circuit voltage to the required 4.5-5.5V range. By separating the rectification and the boosting stages, the boost ratio can be more effectively tuned via the SYNC controller's duty cycle (ton). This topology is expected to provide higher power delivery for S4 while allowing the optimizer to find a stable operating point that doesn't overshoot Vmax on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_boost"
+   ],
+   "value": 0.0008328550152008892
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_boost",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_boost",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0045229781654482e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.052256558586593e-05,
+   "phase": -0.25,
+   "edges": "both"
+  }
+ ]
+}

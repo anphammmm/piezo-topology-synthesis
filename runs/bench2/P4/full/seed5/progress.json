@@ -1,14 +1,14 @@
 {
-  "phase": "size",
-  "stop_reason": null,
-  "elapsed_s": 2395.4,
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2673.7,
   "iteration": 11,
   "max_rounds": 12,
-  "best_id": "c0062",
-  "best_name": "sync_bridge_LC",
-  "best_scalar": 77.405,
+  "best_id": "c0282",
+  "best_name": "sync_bridge_LC_clamp_bleed",
+  "best_scalar": 77.575,
   "best_cond_pass": 5,
-  "n_candidates": 271,
-  "n_sims": 1737,
+  "n_candidates": 295,
+  "n_sims": 1881,
   "model_wait_s": 0
 }

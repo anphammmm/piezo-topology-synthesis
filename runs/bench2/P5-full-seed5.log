@@ -96,3 +96,59 @@
 [00:19:45] [size   ] c0001 (SSHI_Bridge_Harvester) generation 6: best score 45.18 -> 45.18, 48/48 evaluations (55 s); budget
 [00:20:00] [model  ] waiting 70 s (round 5)
 [00:20:15] [model  ] waiting 85 s (round 5)
+[00:20:30] [model  ] waiting 100 s (round 5)
+[00:20:45] [model  ] waiting 115 s (round 5)
+[00:21:00] [model  ] waiting 130 s (round 5)
+[00:21:15] [model  ] waiting 145 s (round 5)
+[00:21:30] [model  ] waiting 160 s (round 5)
+[00:21:39] [model  ] reply after 168 s (3658 in / 6468 out)
+[00:21:39] [eval   ] round 5 design 1: new_topology 'SSHI_Filtered_Bridge' (11 parts)
+[00:21:44] [screen ] r05d1: PASS, worst 253 % of the power needed (4 presets, 5.6 s)
+[00:21:44] [sim    ] r05d1: simulating 6 conditions
+[00:21:52] [eval   ] r05d1: score -0.93, 0/6 conditions, 14/30 checks pass (7.4 s)
+[00:21:52] [model  ] round 6: asking the model (thinking on)
+[00:22:40] [size   ] c0050 (SSHI_Filtered_Bridge) generation 1: best score -0.93 -> 12.24, 8/48 evaluations (49 s)
+[00:23:28] [size   ] c0050 (SSHI_Filtered_Bridge) generation 2: best score 12.24 -> 21.80, 16/48 evaluations (48 s)
+[00:24:19] [size   ] c0050 (SSHI_Filtered_Bridge) generation 3: best score 21.80 -> 21.80, 24/48 evaluations (51 s)
+[00:25:06] [size   ] c0050 (SSHI_Filtered_Bridge) generation 4: best score 21.80 -> 23.21, 32/48 evaluations (47 s)
+[00:25:06] [model  ] reply after 170 s (5383 in / 6316 out)
+[00:25:06] [eval   ] round 6 design 1: new_topology 'SSHI_Filtered_Bridge_Optimized' (10 parts)
+[00:25:14] [screen ] r06d1: PASS, worst 252 % of the power needed (4 presets, 8.7 s)
+[00:25:14] [sim    ] r06d1: simulating 6 conditions
+[00:25:25] [eval   ] r06d1: score 20.36, 0/6 conditions, 24/30 checks pass (10.1 s)
+[00:25:25] [model  ] round 7: asking the model (thinking on)
+[00:26:12] [size   ] c0050 (SSHI_Filtered_Bridge) generation 5: best score 23.21 -> 23.21, 40/48 evaluations (48 s)
+[00:26:59] [size   ] c0050 (SSHI_Filtered_Bridge) generation 6: best score 23.21 -> 23.37, 48/48 evaluations (47 s); budget
+[00:31:37] [size   ] c0083 (SSHI_Filtered_Bridge_Optimized) generation 1: best score 20.36 -> 20.36, 8/48 evaluations (278 s)
+[00:31:37] [model  ] reply after 269 s (5886 in / 9893 out)
+[00:31:37] [eval   ] round 7 design 1: new_topology 'SSHI_Shunt_Filter_Harvester' (11 parts)
+[00:31:42] [screen ] r07d1: PASS, worst 253 % of the power needed (4 presets, 4.8 s)
+[00:31:42] [sim    ] r07d1: simulating 6 conditions
+[00:31:50] [eval   ] r07d1: score -13.56, 0/6 conditions, 7/30 checks pass (8.6 s)
+[00:31:50] [model  ] round 8: asking the model (thinking on)
+[00:37:58] [size   ] c0083 (SSHI_Filtered_Bridge_Optimized) generation 2: best score 20.36 -> 20.36, 16/48 evaluations (368 s)
+[00:37:58] [model  ] reply after 147 s (7113 in / 5581 out)
+[00:37:58] [eval   ] round 8: no usable design (1 problems); asking for a correction
+[00:37:58] [model  ] round 8: asking the model (thinking off)
+[00:38:13] [model  ] waiting 15 s (round 8)
+[00:38:23] [model  ] reply after 25 s (8046 in / 866 out)
+[00:38:23] [eval   ] round 8 design 1 'SSHI_PiFilter_Bridge' repeats structure c0050; not simulated
+[00:38:23] [model  ] round 9: asking the model (thinking on)
+[00:44:28] [size   ] c0083 (SSHI_Filtered_Bridge_Optimized) generation 3: best score 20.36 -> 20.36, 24/48 evaluations (365 s)
+[00:44:28] [model  ] reply after 155 s (6138 in / 5685 out)
+[00:44:28] [eval   ] round 9 design 1 'SSHI_PiFilter_Bridge' repeats structure c0050; not simulated
+[00:44:28] [size   ] finishing the sizing of c0083 (SSHI_Filtered_Bridge_Optimized)
+[00:48:17] [size   ] c0083 (SSHI_Filtered_Bridge_Optimized) generation 4: best score 20.36 -> 22.73, 32/48 evaluations (229 s)
+[00:52:32] [size   ] c0083 (SSHI_Filtered_Bridge_Optimized) generation 5: best score 22.73 -> 44.07, 40/48 evaluations (255 s)
+[00:58:09] [size   ] c0083 (SSHI_Filtered_Bridge_Optimized) generation 6: best score 44.07 -> 44.07, 48/48 evaluations (337 s); budget
+[00:58:09] [size   ] finishing the sizing of c0108 (SSHI_Shunt_Filter_Harvester)
+[00:59:02] [size   ] c0108 (SSHI_Shunt_Filter_Harvester) generation 1: best score -13.56 -> -9.79, 8/48 evaluations (54 s)
+[00:59:54] [size   ] c0108 (SSHI_Shunt_Filter_Harvester) generation 2: best score -9.79 -> -0.87, 16/48 evaluations (52 s)
+[01:00:46] [size   ] c0108 (SSHI_Shunt_Filter_Harvester) generation 3: best score -0.87 -> 12.82, 24/48 evaluations (52 s)
+[01:00:46] [done   ] search stopped: stagnation; selected c0022 (SSHI_Bridge_Harvester)
+[01:00:46] [heldout] checking c0022 and the reference on 4 held-out conditions
+[01:01:00] [heldout] c0022: 1/4 held-out conditions pass; reference: 0/4
+[01:01:00] [robust ] Monte Carlo: 16 samples of c0022 on all 10 conditions
+[01:03:31] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[01:03:31] [done   ] spec met on search conditions: False; on all conditions: False
+[01:03:31] [done   ] report: runs/bench2/P5/full/seed5/report.md

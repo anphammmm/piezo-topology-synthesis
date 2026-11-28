@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Filtered_Bridge_Optimized",
+ "rationale": "The best design (SSHI_Bridge_Harvester) was very close, but faced a trade-off between startup time (tup) and ripple (vpp). Specifically, S4 had a slow startup (too much capacitance C1) and S3 had slightly too much ripple (too little C1). To break this trade-off, I am introducing a small filter inductor (L2) between the bridge rectifier and the storage capacitor. This L2 will smooth the current spikes, reducing ripple. This reduction allows us to decrease the value of C1, which in turn reduces the energy required to reach the 1.8V threshold, significantly improving the startup time (tup) for weak excitations like S4, while the L2 maintains the ripple within the 20mV limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0005614418123975108
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.952348856879885e-05,
+   "phase": 0.004158962659506972,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0015252849315792601
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 7.049005053645194e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

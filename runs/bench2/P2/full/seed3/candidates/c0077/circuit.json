@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "Boost_Rectifier",
+ "rationale": "The piezo's open-circuit voltage (approx 3.8V in S1) is lower than the required minimum output voltage (4.5V). A standard rectifier cannot reach this target. I am proposing a DC-DC boost converter following a full-bridge rectifier. The rectifier converts the piezo's AC signal into a DC voltage at node 'mid'. A boost stage consisting of an inductor (L1), a synchronous switch (S1) to ground, and a diode (D5) steps up this voltage to the 'out' node. The SYNC controller G1 drives the boost switch at twice the excitation frequency (edges: both) to maintain a steady output. This topology should allow the output to reach and maintain 4.5-5.5V even when the source voltage is low.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "mid",
+    "0"
+   ],
+   "value": 8.39126407659417e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "sw"
+   ],
+   "value": 0.004295483108802417
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "sw",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "sw",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.898904831829423e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00014644219960604458,
+   "phase": 0.07147363426486449,
+   "edges": "both"
+  }
+ ]
+}

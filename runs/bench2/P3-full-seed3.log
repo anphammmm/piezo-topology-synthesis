@@ -1,0 +1,107 @@
+[00:00:00] [setup  ] output in runs/bench2/P3/full/seed3; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.9 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (6.8 s)
+[00:00:08] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 2.0 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] waiting 165 s (round 1)
+[00:03:08] [model  ] waiting 180 s (round 1)
+[00:03:23] [model  ] waiting 195 s (round 1)
+[00:03:38] [model  ] waiting 210 s (round 1)
+[00:03:51] [model  ] reply after 222 s (2444 in / 8280 out)
+[00:03:51] [eval   ] round 1: no usable design (1 problems); asking for a correction
+[00:03:51] [model  ] round 1: asking the model (thinking off)
+[00:04:06] [model  ] waiting 15 s (round 1)
+[00:04:10] [model  ] reply after 19 s (3291 in / 686 out)
+[00:04:10] [eval   ] round 1 design 1: new_topology 'synchronous_boost_corrected' (10 parts)
+[00:04:36] [screen ] r01d1: PASS, worst 1816 % of the power needed (4 presets, 26.4 s)
+[00:04:36] [sim    ] r01d1: simulating 6 conditions
+[00:06:36] [eval   ] r01d1: score -15.24, 0/6 conditions, 6/30 checks pass (120.0 s)
+[00:06:36] [model  ] round 2: asking the model (thinking on)
+[00:14:36] [size   ] c0001 (synchronous_boost_corrected) generation 1: best score -15.24 -> 1.08, 8/48 evaluations (480 s)
+[00:14:36] [model  ] reply after 279 s (4327 in / 10633 out)
+[00:14:36] [eval   ] round 2: no usable design (1 problems); asking for a correction
+[00:14:36] [model  ] round 2: asking the model (thinking off)
+[00:14:51] [model  ] waiting 15 s (round 2)
+[00:14:53] [model  ] reply after 17 s (5097 in / 626 out)
+[00:14:53] [eval   ] round 2 design 1: new_topology 'simple_sync_boost_with_return_cap_fixed' (9 parts)
+[00:15:09] [screen ] r02d1: fail, worst -1282 % of the power needed (4 presets, 16.1 s)
+[00:15:09] [model  ] round 3: asking the model (thinking on)
+[00:21:09] [size   ] c0001 (synchronous_boost_corrected) generation 2: best score 1.08 -> 9.30, 16/48 evaluations (360 s)
+[00:21:09] [model  ] reply after 224 s (3753 in / 8841 out)
+[00:21:09] [eval   ] round 3 design 1: new_topology 'sshi_full_bridge' (9 parts)
+[00:21:14] [screen ] r03d1: PASS, worst 2195 % of the power needed (4 presets, 5.5 s)
+[00:21:14] [sim    ] r03d1: simulating 6 conditions
+[00:21:21] [eval   ] r03d1: score 7.37, 1/6 conditions, 12/30 checks pass (7.0 s)
+[00:21:21] [model  ] round 4: asking the model (thinking on)
+[00:25:29] [eval   ] new best c0022 (synchronous_boost_corrected): score 20.77, 1/6 conditions pass
+[00:25:29] [eval   ] new best c0023 (synchronous_boost_corrected): score 21.60, 1/6 conditions pass
+[00:25:29] [size   ] c0001 (synchronous_boost_corrected) generation 3: best score 9.30 -> 21.60, 24/48 evaluations (248 s)
+[00:25:29] [model  ] reply after 144 s (5508 in / 5651 out)
+[00:25:29] [eval   ] round 4 design 1: new_topology 'dual_inductive_boost' (9 parts)
+[00:25:51] [screen ] r04d1: fail, worst -618 % of the power needed (4 presets, 21.6 s)
+[00:25:51] [model  ] round 5: asking the model (thinking on)
+[00:31:00] [size   ] c0001 (synchronous_boost_corrected) generation 4: best score 21.60 -> 21.60, 32/48 evaluations (309 s)
+[00:31:00] [model  ] reply after 281 s (4805 in / 11136 out)
+[00:31:00] [eval   ] round 5 design 1: new_topology 'bridge_boost' (10 parts)
+[00:31:32] [screen ] r05d1: fail, worst -681 % of the power needed (4 presets, 32.0 s)
+[00:31:32] [model  ] round 6: asking the model (thinking on)
+[00:36:10] [size   ] c0001 (synchronous_boost_corrected) generation 5: best score 21.60 -> 21.60, 40/48 evaluations (278 s)
+[00:36:10] [model  ] reply after 266 s (4831 in / 10587 out)
+[00:36:10] [eval   ] round 6 design 1: new_topology 'diff_boost_simple' (8 parts)
+[00:36:15] [screen ] r06d1: fail, worst -1282 % of the power needed (4 presets, 4.7 s)
+[00:36:15] [model  ] round 7: asking the model (thinking on)
+[00:41:04] [size   ] c0001 (synchronous_boost_corrected) generation 6: best score 21.60 -> 21.60, 48/48 evaluations (289 s); budget
+[00:41:04] [model  ] reply after 243 s (4843 in / 9720 out)
+[00:41:04] [eval   ] round 7 design 1 'enhanced_sshi_boost' repeats structure c0018; not simulated
+[00:41:04] [model  ] round 8: asking the model (thinking on)
+[00:41:57] [size   ] c0018 (sshi_full_bridge) generation 1: best score 7.37 -> 16.12, 8/48 evaluations (53 s)
+[00:42:47] [eval   ] new best c0059 (sshi_full_bridge): score 47.74, 3/6 conditions pass
+[00:42:47] [size   ] c0018 (sshi_full_bridge) generation 2: best score 16.12 -> 47.74, 16/48 evaluations (50 s)
+[00:43:36] [size   ] c0018 (sshi_full_bridge) generation 3: best score 47.74 -> 47.74, 24/48 evaluations (49 s)
+[00:44:29] [size   ] c0018 (sshi_full_bridge) generation 4: best score 47.74 -> 47.74, 32/48 evaluations (53 s)
+[00:45:13] [eval   ] new best c0085 (sshi_full_bridge): score 49.36, 3/6 conditions pass
+[00:45:13] [size   ] c0018 (sshi_full_bridge) generation 5: best score 47.74 -> 49.36, 40/48 evaluations (45 s)
+[00:45:13] [model  ] reply after 240 s (4563 in / 9026 out)
+[00:45:13] [eval   ] round 8 design 1: new_topology 'filter_sshi_bridge' (10 parts)
+[00:45:23] [screen ] r08d1: PASS, worst 2210 % of the power needed (4 presets, 9.1 s)
+[00:45:23] [sim    ] r08d1: simulating 6 conditions
+[00:45:34] [eval   ] r08d1: score 7.36, 1/6 conditions, 12/30 checks pass (11.8 s)
+[00:45:34] [model  ] round 9: asking the model (thinking on)
+[00:46:19] [size   ] c0018 (sshi_full_bridge) generation 6: best score 49.36 -> 49.36, 48/48 evaluations (45 s); budget
+[00:49:27] [size   ] c0091 (filter_sshi_bridge) generation 1: best score 7.36 -> 17.47, 8/48 evaluations (188 s)
+[00:52:31] [size   ] c0091 (filter_sshi_bridge) generation 2: best score 17.47 -> 47.33, 16/48 evaluations (184 s)
+[00:52:31] [model  ] reply after 235 s (6441 in / 9062 out)
+[00:52:31] [eval   ] round 9 design 1: new_topology 'dual_sshi_bridge' (12 parts)
+[00:52:36] [screen ] r09d1: PASS, worst 1352 % of the power needed (4 presets, 5.1 s)
+[00:52:36] [sim    ] r09d1: simulating 6 conditions
+[00:52:48] [eval   ] r09d1: score 4.09, 1/6 conditions, 10/30 checks pass (11.9 s)
+[00:52:48] [model  ] round 10: asking the model (thinking on)
+[00:57:38] [size   ] c0091 (filter_sshi_bridge) generation 3: best score 47.33 -> 49.27, 24/48 evaluations (290 s)
+[00:57:38] [model  ] reply after 257 s (7262 in / 9836 out)
+[00:57:38] [eval   ] round 10 design 1: new_topology 'dual_sece_transfer' (10 parts)
+[00:57:43] [screen ] r10d1: fail, worst -1233 % of the power needed (4 presets, 4.1 s)
+[00:57:43] [model  ] round 11: asking the model (thinking on)
+[01:01:23] [size   ] c0091 (filter_sshi_bridge) generation 4: best score 49.27 -> 49.27, 32/48 evaluations (220 s)
+[01:01:38] [model  ] waiting 235 s (round 11)
+[01:01:53] [model  ] waiting 250 s (round 11)
+[01:02:08] [model  ] waiting 265 s (round 11)
+[01:02:08] [model  ] reply after 266 s (6645 in / 9676 out)
+[01:02:08] [done   ] search stopped: time_budget; selected c0085 (sshi_full_bridge)
+[01:02:08] [heldout] checking c0085 and the reference on 4 held-out conditions
+[01:02:20] [heldout] c0085: 2/4 held-out conditions pass; reference: 0/4
+[01:02:20] [robust ] Monte Carlo: 16 samples of c0085 on all 10 conditions
+[01:04:49] [robust ] 0 % of samples meet the spec on every condition; weakest: S4
+[01:04:49] [done   ] spec met on search conditions: False; on all conditions: False
+[01:04:49] [done   ] report: runs/bench2/P3/full/seed3/report.md

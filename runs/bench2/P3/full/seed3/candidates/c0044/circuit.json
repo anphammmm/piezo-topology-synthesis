@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "synchronous_boost_corrected",
+ "rationale": "Correcting the Zener diode orientation. The Zener (DZ33) must have its cathode at 'out' and anode at '0' to clamp the output voltage at 3.3V without draining the capacitor during normal operation. The rest of the synchronous boost topology remains: using two SYNC controllers to harvest energy from both positive and negative piezo peaks into an inductor, then pumping it to the output capacitor via a Schottky diode.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.375636355503752e-05,
+   "phase": 0.24656505411199933,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 5.940426982682661e-07,
+   "phase": 0.059549459413754176,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 2.7407431213116935e-05
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4993878851656568e-06
+  }
+ ]
+}

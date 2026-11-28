@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "Dual-Inductive-Boost-Corrected",
+ "rationale": "Previous boost attempts failed likely due to incorrect switching order or connectivity. This design implements two separate boost paths (one for each piezo polarity). For the positive half-cycle, S1 closes at the peak of V(pzp), charging L1 to ground. When S1 opens, the energy in L1 is kicked through D1 to the storage capacitor 'out'. The same process happens for the negative half-cycle via S2, L2, and D2. This topology acts as an active boost converter, capable of raising the piezo's 3.8V open-circuit voltage to the required 4.5V-5.5V range. The inductor energy (E = 0.5*L*I^2) is significantly higher than the load requirement, ensuring the 'underpower' issue is resolved.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  }
+ ]
+}

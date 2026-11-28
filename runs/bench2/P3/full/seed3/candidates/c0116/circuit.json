@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "dual_sshi_bridge",
+ "rationale": "The previous sshi_full_bridge used a single inductor with 'edges: both', which means it was charging the inductor with opposite polarities in each half-cycle, likely causing interference or inefficiency. This new topology uses two separate SSHI paths (one for the positive half-cycle and one for the negative half-cycle), each with its own inductor and switch. This should significantly increase the total energy harvested and provide more consistent charge pulses, allowing for a larger storage capacitor to reduce ripple and improve settling time without compromising startup.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 2e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.221441469079183e-06,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "value": 2e-05
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.221441469079183e-06,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

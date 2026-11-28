@@ -1,0 +1,92 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0022",
+  "selected_name": "SSHI_Bridge_Harvester",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": 0.158962123188,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.05974748791999995,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0288517475128,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.44258737564,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.23202833116,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.5468555410666667,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": 0.173860786175,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.15907190783333341,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.20409970088,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.36066467253333345,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0296380519867,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.48190259933500007,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": 0.21759328864,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.4506219242666667,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.018295545309999994,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -0.8295545309999994,
+      "passed": false
+    }
+  ]
+}
