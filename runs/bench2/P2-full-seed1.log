@@ -31,3 +31,7 @@
 [00:05:25] [eval   ] new best c0013 (SSHI_Bridge): score 12.54, 0/6 conditions pass
 [00:05:25] [eval   ] new best c0014 (SSHI_Bridge): score 12.60, 0/6 conditions pass
 [00:05:25] [size   ] c0001 (SSHI_Bridge) generation 2: best score 8.50 -> 12.60, 16/48 evaluations (45 s)
+[00:06:18] [eval   ] new best c0020 (SSHI_Bridge): score 18.97, 0/6 conditions pass
+[00:06:18] [size   ] c0001 (SSHI_Bridge) generation 3: best score 12.60 -> 18.97, 24/48 evaluations (53 s)
+[00:07:10] [eval   ] new best c0027 (SSHI_Bridge): score 43.44, 2/6 conditions pass
+[00:07:10] [size   ] c0001 (SSHI_Bridge) generation 4: best score 18.97 -> 43.44, 32/48 evaluations (52 s)

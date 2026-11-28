@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge",
+ "rationale": "The open-circuit voltage of the piezo is ~3.8V, which is below the required 4.5V-5.5V range. A standard full-bridge rectifier (FBR) cannot reach this target. I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit. By switching an inductor L in parallel with the piezo capacitance Cp at the voltage extrema, we can invert the voltage on Cp, effectively increasing the peak voltage before rectification. This boost allows the output to reach the 4.5V-5.5V window. A full-bridge rectifier then converts this boosted AC voltage to DC, and a storage capacitor Cout stabilizes it for the load RL.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 0.00011887556684066368
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.84697913881047e-07,
+   "phase": 0.049829740397070756,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.20113196764776e-07
+  }
+ ]
+}

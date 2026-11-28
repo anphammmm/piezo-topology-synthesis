@@ -1,7 +1,7 @@
 {
   "phase": "model",
   "stop_reason": null,
-  "elapsed_s": 1270.2,
+  "elapsed_s": 1390.2,
   "iteration": 5,
   "max_rounds": 12,
   "best_id": "c0039",
@@ -10,5 +10,5 @@
   "best_cond_pass": 1,
   "n_candidates": 50,
   "n_sims": 351,
-  "model_wait_s": 171
+  "model_wait_s": 291
 }

@@ -31,3 +31,5 @@
 [00:04:10] [size   ] c0001 (sync_bridge_clamp_fixed) generation 1: best score 21.15 -> 49.31, 8/48 evaluations (44 s)
 [00:04:51] [eval   ] new best c0010 (sync_bridge_clamp_fixed): score 55.08, 3/6 conditions pass
 [00:04:51] [size   ] c0001 (sync_bridge_clamp_fixed) generation 2: best score 49.31 -> 55.08, 16/48 evaluations (40 s)
+[00:05:35] [size   ] c0001 (sync_bridge_clamp_fixed) generation 3: best score 55.08 -> 55.08, 24/48 evaluations (44 s)
+[00:06:25] [size   ] c0001 (sync_bridge_clamp_fixed) generation 4: best score 55.08 -> 55.08, 32/48 evaluations (50 s)
