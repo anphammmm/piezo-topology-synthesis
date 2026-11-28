@@ -1,14 +1,14 @@
 {
-  "phase": "done",
-  "stop_reason": "stagnation",
-  "elapsed_s": 1568.2,
-  "iteration": 5,
+  "phase": "size",
+  "stop_reason": null,
+  "elapsed_s": 915.6,
+  "iteration": 4,
   "max_rounds": 12,
-  "best_id": "c0000",
-  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
-  "best_scalar": 0.109,
-  "best_cond_pass": 0,
-  "n_candidates": 1,
-  "n_sims": 9,
-  "model_wait_s": 15
+  "best_id": "c0001",
+  "best_name": "SSHI_Bridge_Harvester",
+  "best_scalar": 34.074,
+  "best_cond_pass": 1,
+  "n_candidates": 10,
+  "n_sims": 135,
+  "model_wait_s": 0
 }

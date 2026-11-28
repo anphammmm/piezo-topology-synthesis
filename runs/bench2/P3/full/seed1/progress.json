@@ -1,14 +1,14 @@
 {
-  "phase": "model",
-  "stop_reason": null,
-  "elapsed_s": 1390.2,
-  "iteration": 5,
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2786.2,
+  "iteration": 10,
   "max_rounds": 12,
   "best_id": "c0039",
   "best_name": "SSHI-Flip-Bridge-Corrected",
   "best_scalar": 21.946,
   "best_cond_pass": 1,
   "n_candidates": 50,
-  "n_sims": 351,
-  "model_wait_s": 291
+  "n_sims": 399,
+  "model_wait_s": 15
 }

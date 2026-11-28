@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_pi_filter",
+ "rationale": "The previous best design (sync_bridge_LC) failed on S3 due to slow settling (large time constant RL*Cout on light load) and slightly excessive ripple. I am implementing a pi-filter (C_filt -> L1 -> C_out) instead of a simple LC filter. This structure decouples the piezo's charging pulses from the output load. This allows C_out to be smaller, reducing the settling time constant for light loads (fixing 'settled' and 'startup'), while the combined action of C_filt and L1 maintains low ripple. I have corrected the Zener diode orientation to be in reverse-bias (cathode at 'out', anode at '0') to properly clamp the voltage without draining the storage.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.721928950971631e-05,
+   "phase": -0.038344120135307774,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 7.331137589082631e-05,
+   "phase": 0.04429262957619595,
+   "edges": "neg"
+  },
+  {
+   "id": "C_filt",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 9.273096032927313e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.00041776435742467573
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.461402754448175e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

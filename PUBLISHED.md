@@ -1,5 +1,5 @@
 # Results published from Panda
 
-Last publish: 2026-11-28 18:58:25, code at commit dc37f03d.
+Last publish: 2026-11-28 19:26:52, code at commit 56970b0a.
 
 bench2 rerun test

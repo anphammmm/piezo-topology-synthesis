@@ -1,14 +1,14 @@
 {
   "phase": "size",
   "stop_reason": null,
-  "elapsed_s": 385.2,
-  "iteration": 2,
+  "elapsed_s": 2106.1,
+  "iteration": 11,
   "max_rounds": 12,
-  "best_id": "c0010",
-  "best_name": "sync_bridge_clamp_fixed",
-  "best_scalar": 55.077,
-  "best_cond_pass": 3,
-  "n_candidates": 34,
-  "n_sims": 219,
+  "best_id": "c0062",
+  "best_name": "sync_bridge_LC",
+  "best_scalar": 77.405,
+  "best_cond_pass": 5,
+  "n_candidates": 222,
+  "n_sims": 1431,
   "model_wait_s": 0
 }

@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge_SwitchedShunt",
+ "rationale": "The SSHI_Bridge topology [c0027] is highly efficient and almost meets all requirements, but it suffers from overvoltage (vmax > 5.5V) in strong excitation or light load conditions (S1, S2, S3, S5). To regulate the output voltage without using a low-voltage Zener clamp, I am adding a switched-shunt regulator. A second SYNC controller (G2) operates a switch (S2) that periodically connects the output node to ground through a limiting resistor (R_shunt). This allows the tuner to precisely bleed excess energy from the storage capacitor, balancing the output voltage across all operating conditions while maintaining the high efficiency and fast startup of the SSHI bridge. The limiting resistor reduces the magnitude of the voltage dips during shunting to keep the ripple within the 50mV limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 0.00022310647411850023
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.305979689237847e-06,
+   "phase": 0.07841152718455408,
+   "edges": "both"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "out",
+    "n_s"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "n_s",
+    "0"
+   ],
+   "value": 11466.1548953188
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.1351976055265843e-06,
+   "phase": -0.029342947214719868,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8271301420294066e-06
+  }
+ ]
+}

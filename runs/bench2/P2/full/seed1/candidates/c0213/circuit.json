@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge_SwitchedZenerShunt",
+ "rationale": "Previous designs failed due to overvoltage (S1, S3, S5) or insufficient power in weak excitation (S4). A static Zener shunt (SSHI_Bridge_ZenerShunt) either didn't clamp enough (large Rshunt) or stole too much power (small Rshunt). By using a SYNC switch to pulse the Zener shunt, we can significantly reduce the average power loss (helping S4) while still providing a mechanism to sink excess energy during strong excitations (helping S3). The R_shunt prevents excessive current spikes during the short switching interval, and the DZ33 provides a voltage threshold to avoid shunting during cold start or low-voltage conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 5.359599393108428e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.486802380255826e-07,
+   "phase": 0.0521684246550491,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4177139642660495e-06
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "out",
+    "n_s"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "n_s",
+    "n_z"
+   ],
+   "value": 122560.3722881509
+  },
+  {
+   "id": "DZ_shunt",
+   "type": "D",
+   "nodes": [
+    "n_z",
+    "0"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 4.912536602490922e-06,
+   "phase": 0.04160109760632254,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,3 +1,11 @@
 id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
 c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,0.1093,0,12,False
-c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,-0.3988,0,7,False
+c0001,3,llm,,new_topology,SSHI_Bridge_Harvester,40eae91a637a,a3ea61e3e3da,9,search,34.0743,1,25,False
+c0002,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,e572e4b78a38,9,search,12.5204,0,20,False
+c0003,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,56395b481a83,9,search,4.6321,0,14,False
+c0004,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,0c229bc8c34a,9,search,9.9538,0,19,False
+c0005,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,627dfc415786,9,search,-2.2637,0,13,False
+c0006,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,57ec4a39c895,9,search,-0.0975,0,14,False
+c0007,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,98dcfc1308f7,9,search,14.7712,0,21,False
+c0008,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,6b2233f8f0ad,9,search,15.6553,0,20,False
+c0009,4,size,c0001,size,SSHI_Bridge_Harvester,40eae91a637a,19cddd719ef5,9,search,17.1555,1,18,False

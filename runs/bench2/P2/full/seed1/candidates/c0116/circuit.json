@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge_DoubleZener",
+ "rationale": "The SSHI_Bridge topology [c0027] was highly efficient and stable but suffered from excessive output voltage (Vmax) on strong excitation or light load conditions (S1, S2, S3, S5). To limit this, I am adding a Zener clamp. Since only the DZ33 (3.3V) is available, I will place two DZ33 diodes in series from the output node to ground. This creates a clamp at approximately 6.6V. While this is slightly above the 5.5V limit, it significantly reduces the 15.5V peaks seen in S3 and brings the other conditions (S1, S2, S5) much closer to the target. The optimizer can then further tune the storage capacitor and the synchronous switching parameters to lower the steady-state voltage into the 4.5-5.5V range.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 6.3e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.94266748936754e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "n_z",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_z"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

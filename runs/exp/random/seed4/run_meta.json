@@ -1,8 +1,0 @@
-{
-  "label": "random",
-  "baseline": "random",
-  "fake": false,
-  "smoke": false,
-  "seed": 4,
-  "argv": null
-}

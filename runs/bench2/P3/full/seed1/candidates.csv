@@ -49,3 +49,5 @@ c0046,5,size,c0001,size,SSHI-Flip-Bridge-Corrected,40eae91a637a,0c289a898869,9,s
 c0047,5,size,c0001,size,SSHI-Flip-Bridge-Corrected,40eae91a637a,31541fa96764,9,search,21.7693,1,20,False
 c0048,5,size,c0001,size,SSHI-Flip-Bridge-Corrected,40eae91a637a,6857b812bca3,9,search,6.4066,0,17,False
 c0049,5,size,c0001,size,SSHI-Flip-Bridge-Corrected,40eae91a637a,07c244758dce,9,search,21.7267,1,20,False
+c0039,5,size,c0001,size,SSHI-Flip-Bridge-Corrected,40eae91a637a,c6fa056ff2e6,9,heldout,19.2775,1,14,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,7.1612,0,13,False

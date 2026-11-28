@@ -3,3 +3,5 @@ round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ra
 1,2,sshi_fbr,new_topology,fb1820b9f608,screen_failed,,,-0.368587894444,-0.049963225832250005,-0.3330926254944444,-0.368587894444,-0.04260533243615391,-0.1183497279318136,-0.17144037999744796,4,underpower,
 1,3,fbr_zener_opt,,,invalid,,,,,,,,,,,,"DZ1: nodes [""out"", ""0""] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"
 2,1,fw_doubler_zener,new_topology,d171b36f0fd9,screen_failed,,,-0.0027855345268116664,0.00019400224447333335,0.0004492471853911111,-0.0027855345268116664,0.0001654322750676194,0.00015962011193207222,-0.0012956288173624725,4,underpower,
+3,1,hw_doubler_zener,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+3,2,sshi_fbr_zener,new_topology,40eae91a637a,evaluated,c0001,,2.48583422495,2.48583422495,9.505723711388889,5.089131595148333,2.1197549151600543,3.377438372788677,2.3670952510400642,4,,

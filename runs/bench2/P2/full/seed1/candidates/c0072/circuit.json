@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge_ZenerShunt",
+ "rationale": "The SSHI_Bridge design is highly efficient but produces excessive output voltage under strong excitation or light load (S3, S1, S5). A simple resistor shunt would likely cause underpowering on weak excitation (S4). By using a Zener-based shunt (a DZ33 in series with a resistor), we create a voltage-dependent load that only activates when Vout exceeds 3.3V. Because the Zener's conduction current increases sharply with voltage, this shunt will be much more aggressive in clamping S3 (15.5V) than in affecting S4 (4.8V). This should allow the evolution strategy to find a resistor value that satisfies both vout_max and vout_min.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.505386013796593e-06,
+   "phase": 0.11303105266761153,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.7317411179104919e-06
+  },
+  {
+   "id": "Rshunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_s"
+   ],
+   "value": 1989104.1918431595
+  },
+  {
+   "id": "DZshunt",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_s"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

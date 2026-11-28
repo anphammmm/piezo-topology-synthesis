@@ -1,5 +1,0 @@
-round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
-1,1,SSHI_with_Zener_Clamp_Fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | D3: value='DSCH' is not a number | D4: value='DSCH' is not a number | DZ1: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | D3: diode model must be one of DSCH, DSI, DZ33 | D4: diode model must be one of DSCH, DSI, DZ33 | DZ1: diode model must be one of DSCH, DSI, DZ33"
-2,1,Sync_Rectifier_Zener_Clamp_Fixed,,,invalid,,,,,,,,,,,,"DZ1: value='DZ33' is not a number | DZ1: diode model must be one of DSCH, DSI, DZ33"
-3,1,Sync_Bridge_Zener_Fixed,,,invalid,,,,,,,,,,,,"DZ1: value='DZ33' is not a number | DZ1: diode model must be one of DSCH, DSI, DZ33"
-4,1,SSHI_FBR_Zener_Corrected,new_topology,40eae91a637a,evaluated,c0001,,2.48583422495,2.48583422495,9.505723711388889,5.089131595148333,2.1197549151600543,3.377438372788677,2.3670952510400642,4,,

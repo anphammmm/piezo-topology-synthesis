@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_clamp_fixed",
+ "rationale": "Correcting the Zener diode orientation from the previous attempt. The Zener diode (DZ33) must be placed with the cathode at 'out' and anode at '0' so that it only conducts in reverse breakdown when V(out) exceeds ~3.3V, thereby clamping the output voltage to prevent it from exceeding 3.6V (vmax). The synchronous bridge (S1-S4) eliminates the diode drops that caused the Reference FBR to fail on heavy loads (S4-S6), ensuring vavg >= 1.8V.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0002862198079578928,
+   "phase": -0.08364118182406328,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.0007005401662873717,
+   "phase": -0.1654295803619242,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.1946113115843368e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

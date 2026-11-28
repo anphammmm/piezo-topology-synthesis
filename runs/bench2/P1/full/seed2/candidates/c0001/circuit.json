@@ -1,25 +1,9 @@
 {
  "move": "new_topology",
- "name": "ssh_full_bridge_zener",
- "rationale": "Using Synchronous Switch Harvesting (SSH) to improve energy extraction efficiency, which should fix the low output voltage on S2 and S4. A full-bridge rectifier (D1-D4) converts the flipped piezo AC to DC. A zener diode (Z1) clamps the output to 3.3V to prevent exceeding the 3.6V maximum on S3. The capacitor C1 is sized to balance the ripple requirements (S2) and startup time (S4).",
+ "name": "sshi_fbr_zener",
+ "rationale": "This design combines a Full Bridge Rectifier (FBR) for efficient energy capture with a Zener clamp for voltage regulation (S3). To boost the harvested energy and increase vavg for S2 and S4, an SSHI (Synchronized Switch Harvesting on Inductor) circuit is added. The inductor and switch, controlled by a SYNC block at the piezo voltage extrema, flip the voltage across the piezo capacitor, effectively increasing the energy extracted per cycle.",
  "done": false,
  "components": [
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 0.0001,
-   "phase": 0.0,
-   "edges": "both"
-  },
-  {
-   "id": "S1",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "pzn"
-   ],
-   "ctrl": "SYNC1"
-  },
   {
    "id": "D1",
    "type": "D",
@@ -43,7 +27,7 @@
    "type": "D",
    "nodes": [
     "0",
-    "pzn"
+    "pzp"
    ],
    "model": "DSCH"
   },
@@ -52,27 +36,52 @@
    "type": "D",
    "nodes": [
     "0",
-    "pzp"
+    "pzn"
    ],
    "model": "DSCH"
   },
   {
-   "id": "C1",
+   "id": "Cout",
    "type": "C",
    "nodes": [
     "out",
     "0"
    ],
-   "value": 3.3e-06
+   "value": 2.2e-06
   },
   {
-   "id": "Z1",
+   "id": "DZ1",
    "type": "D",
    "nodes": [
     "0",
     "out"
    ],
    "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
   }
  ]
 }

@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_LC_multi_zener",
+ "rationale": "The best previous design (sync_bridge_LC) failed on S3 primarily due to a high settling drift (dv = 0.1134 V), caused by the extremely light load (RL = 4.7 MOhm) and the slow clamping behavior of a single DZ33 Zener. By placing multiple DZ33 Zeners in parallel, we reduce the equivalent dynamic resistance of the clamp, forcing the output to settle more quickly at the Zener breakdown voltage. Since the Zeners only conduct above 3.3 V, this modification will not affect the lower-voltage operating conditions (S1, S2, S4, S5, S6), while specifically addressing the 'settled' and potentially the 'ripple' failures on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.2908563569197e-06,
+   "phase": -0.031211129810542033,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.7413668462605392e-05,
+   "phase": -0.04071540611391097,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0020355862640022136
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.023065280216843e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

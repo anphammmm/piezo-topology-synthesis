@@ -1,14 +1,14 @@
 {
-  "phase": "done",
-  "stop_reason": "search_spec_met",
-  "elapsed_s": 1093.8,
-  "iteration": 4,
+  "phase": "model",
+  "stop_reason": null,
+  "elapsed_s": 245.7,
+  "iteration": 1,
   "max_rounds": 12,
-  "best_id": "c0001",
-  "best_name": "SSHI_FBR_Zener_Corrected",
-  "best_scalar": 90.609,
-  "best_cond_pass": 6,
-  "n_candidates": 2,
-  "n_sims": 27,
-  "model_wait_s": 15
+  "best_id": "c0000",
+  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
+  "best_scalar": 24.608,
+  "best_cond_pass": 1,
+  "n_candidates": 1,
+  "n_sims": 21,
+  "model_wait_s": 0
 }

@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_LC",
+ "rationale": "The previous best design 'sync_bridge_clamp_fixed' suffered from excessive ripple and slow settling time on conditions S2 and S6. This is a classic sign that the output capacitor C is unable to buffer the pulsing charge from the synchronous switches without creating large voltage swings, and the RC time constant (RL*C) is too long for the output to settle within 0.8s. By adding a filter inductor L between the rectifier bridge and the storage capacitor, we can significantly reduce the output ripple (Vpp) while allowing for a smaller storage capacitor. A smaller C will reduce the output time constant (RL*C), thereby improving the settling time (dv) and potentially the startup time (tup). A DZ33 Zener is kept as a clamp to ensure the voltage never exceeds the absolute maximum of 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0001118056187013851,
+   "phase": 0.04858601882755899,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.3004357338318918e-05,
+   "phase": 0.12464818627969461,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.00027709049158923033
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.988773674077279e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

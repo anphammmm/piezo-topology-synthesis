@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_LC_bleeder",
+ "rationale": "The 'sync_bridge_LC' design was very close to passing, failing only on S3's settling time (dv) and slightly on ripple. The settling failure is due to the extremely light load on S3 (4.7 MOhm), which creates a massive time constant (tau = RL * Cout) that prevents the output from stabilizing within the 0.8s simulation window. Adding a bleeder resistor (R_bleed) in parallel with the load reduces the effective resistance, significantly shortening the time constant for light loads. This allows the storage capacitor to settle faster and provides the tuner more flexibility to increase Cout (to further reduce ripple) without violating the 'settled' constraint. I have also corrected the Zener diode orientation to ensure it clamps the output without draining it.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.978060700527359e-05,
+   "phase": 0.13854090452105872,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.851832891901931e-05,
+   "phase": 0.024153212149701554,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0008413965911898014
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2278916448608628e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R_bleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2469626.8151858514
+  }
+ ]
+}
