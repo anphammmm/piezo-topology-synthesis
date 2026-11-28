@@ -400,10 +400,10 @@ def invalid_warnings(summary: List[dict], threshold: float = 0.2) -> List[str]:
             for s in summary if s.get("invalid_rate") is not None and s["invalid_rate"] > threshold]
 
 
-def _bench_table(summary: List[dict]) -> str:
+def _bench_table(summary: List[dict], variants=None) -> str:
     """Specs as rows, variants as columns: runs meeting the search spec / runs (and also held-out)."""
     specs = [sp for sp in spec.SPECS if any(s["spec"] == sp for s in summary)]
-    variants = [v for v in BENCH_VARIANTS if any(s["variant"] == v for s in summary)]
+    variants = [v for v in (variants or BENCH_VARIANTS) if any(s["variant"] == v for s in summary)]
     cell = {(s["spec"], s["variant"]): s for s in summary}
     rows = []
     for sp in specs:
@@ -421,23 +421,36 @@ def _bench_table(summary: List[dict]) -> str:
                     2 + max(1, len(variants)))
 
 
-def write_bench_tables(gen_dir, root) -> None:
-    gen = Path(gen_dir)
-    gen.mkdir(parents=True, exist_ok=True)
-    runs, summary = aggregate(Path(root))
-
+def bench_macros(summary: List[dict], variants=None) -> str:
+    """Pooled counts over the specs per variant (Bench<Variant>Success: runs meeting the search spec,
+    Bench<Variant>All: also held-out) and two-sided Fisher p-values between every pair of variants."""
     def m(name, val):
         return "\\newcommand{\\" + name + "}{" + (val if val is not None else r"\textbf{[pending]}") + "}\n"
 
-    model = [s for s in summary if s["variant"] != "random"]
-    rnd = [s for s in summary if s["variant"] == "random"]
-    out = m("BenchRuns", str(len(runs)) if runs else None)
-    out += m("BenchModelSuccess", f"{sum(s['successes'] for s in model)}/{sum(s['runs'] for s in model)}"
-             if model else None)
-    out += m("BenchRandomSuccess", f"{sum(s['successes'] for s in rnd)}/{sum(s['runs'] for s in rnd)}"
-             if rnd else None)
-    (gen / "tab_bench.tex").write_text(_bench_table(summary), encoding="utf-8")
-    (gen / "macros_bench.tex").write_text(out, encoding="utf-8")
+    def camel(v):
+        return "".join(w.capitalize() for w in v.split("_"))
+
+    variants = [v for v in (variants or BENCH_VARIANTS) if any(s["variant"] == v for s in summary)]
+    tot = {}
+    for v in variants:
+        rs = [s for s in summary if s["variant"] == v]
+        tot[v] = (sum(s["successes"] for s in rs), sum(s["successes_all"] for s in rs), sum(s["runs"] for s in rs))
+    out = m("BenchRuns", str(sum(t[2] for t in tot.values())) if tot else None)
+    for v, (k, a, n) in tot.items():
+        out += m(f"Bench{camel(v)}Success", f"{k}/{n}") + m(f"Bench{camel(v)}All", f"{a}/{n}")
+    for i, v in enumerate(variants):
+        for w in variants[i + 1:]:
+            p = fisher_two_sided(tot[v][0], tot[v][2], tot[w][0], tot[w][2])
+            out += m(f"Bench{camel(v)}Vs{camel(w)}P", f"{p:.1g}")
+    return out
+
+
+def write_bench_tables(gen_dir, root, variants=None) -> None:
+    gen = Path(gen_dir)
+    gen.mkdir(parents=True, exist_ok=True)
+    _, summary = aggregate(Path(root))
+    (gen / "tab_bench.tex").write_text(_bench_table(summary, variants), encoding="utf-8")
+    (gen / "macros_bench.tex").write_text(bench_macros(summary, variants), encoding="utf-8")
 
 
 def main(argv=None) -> int:
@@ -446,6 +459,7 @@ def main(argv=None) -> int:
     ap.add_argument("--paper", help="write LaTeX tables into this folder (e.g. paper/generated)")
     ap.add_argument("--smoke", help="smoke-test run folder, for the reference/witness table")
     ap.add_argument("--bench", action="store_true", help="root is a benchmark (runs/bench): write tab_bench.tex")
+    ap.add_argument("--bench-variants", help="with --bench: comma list of variants for the paper's table")
     a = ap.parse_args(argv)
     runs, summary = aggregate(a.root)
     print(f"{len(runs)} runs, {len(summary)} variants")
@@ -455,7 +469,8 @@ def main(argv=None) -> int:
     for w in invalid_warnings(summary):
         print(w)
     if a.paper and a.bench:
-        write_bench_tables(a.paper, a.root)
+        write_bench_tables(a.paper, a.root,
+                           [v.strip() for v in a.bench_variants.split(",")] if a.bench_variants else None)
         print(f"benchmark tables written to {a.paper}")
     elif a.paper:
         write_paper_tables(a.paper, a.root, a.smoke)

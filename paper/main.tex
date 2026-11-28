@@ -17,6 +17,7 @@
 \newcommand{\maybegraphic}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
   \fbox{\parbox{#2}{\centering\vspace{1.5em}\pending{figure pending: #1}\vspace{1.5em}}}}}
 \input{generated/macros.tex}
+\input{generated/macros_bench.tex}
 
 \begin{document}
 
@@ -46,7 +47,11 @@ simulations to the first design meeting the specification. Every selected design
 (SSHI) interface with a full bridge and a zener clamp. Only 8 of the 35 designs also pass the four held-out
 conditions: all others fail at the hottest, most heavily loaded condition, which the hand-made witness fails
 as well. With five seeds per variant, the ablations do not separate the screen, the diagnoses or the
-sizing strategy from one another; on this specification the language model's prior does most of the work..
+sizing strategy from one another; on this specification the language model's prior does most of the work.
+The prompt used there contained fragments of the textbook answer. On a benchmark of five specifications
+with a prompt free of them, the method met the search specification in \BenchFullSuccess{} runs, against
+\BenchHintedSuccess{} with the original prompt (two-sided Fisher exact test, $p=\BenchFullVsHintedP{}$) and
+\BenchRandomSuccess{} for the model-free baseline ($p=\BenchFullVsRandomP{}$).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -627,6 +632,45 @@ simulations in the runs of the full method and of the variant without the screen
 against simulations, for every seed of the full method and of the variant without the screen. Runs whose
 first proposal met the specification appear as single points at 6.}\label{fig:progress}
 \end{figure}
+
+\subsection{Benchmark of five specifications and prompt hints}\label{sec:bench}
+A single specification cannot show whether the method generalizes, and the prompt of the campaign above
+contained fragments of the textbook answer (Section~\ref{sec:diag}). We therefore ran a benchmark of five
+specifications (Table~\ref{tab:bench}): P1 is the specification above; P2 asks for a 4.5--5.5\,V rail, above
+the open-circuit voltage on most conditions, with only a 3.3\,V zener in the vocabulary; P3 has an
+excitation so weak that the synchronous controller's supply current is comparable to the load's need; P4
+spans 50--200\,Hz with the source capacitance varying by $\pm$30\,\%; P5 keeps P1's conditions but demands
+a ripple of at most 20\,mV together with a start-up within 0.15\,s. Each specification was run with the full
+method and a neutral prompt (five seeds), with the original prompt (\emph{hinted}, five seeds), and with the
+model-free random baseline (three seeds), all with the same budget.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Benchmark: runs meeting the search specification / runs (in parentheses: also passing the
+held-out conditions), and the median number of simulations to the first such design. \emph{full}: neutral
+prompt; \emph{hinted}: original prompt; \emph{random}: model-free baseline.}\label{tab:bench}
+\resizebox{\columnwidth}{!}{\input{generated/tab_bench.tex}}
+\end{table}
+
+Pooled over the five specifications, the full method met the search specification in \BenchFullSuccess{}
+runs (\BenchFullAll{} also held-out), the hinted variant in \BenchHintedSuccess{} (\BenchHintedAll{}) and
+the random baseline in \BenchRandomSuccess{}. Both model-based variants beat the random baseline
+($p=\BenchFullVsRandomP{}$ and $p=\BenchHintedVsRandomP{}$). The difference between the two prompts is
+not significant at five seeds per specification ($p=\BenchFullVsHintedP{}$), but its direction is
+consistent on P1--P4: without the hints the model needed more simulations on P1 and P4 and solved neither
+P2 nor P3 in five attempts. The hints therefore carry part of the success reported for the campaign,
+which is why its results should be read as conditional on that prompt.
+
+Two results are not recombinations of the hinted fragments. On P2 both successful hinted runs composed a
+clamp near 5\,V from the 3.3\,V zener in series with three or four silicon diodes, a structure the prompt
+does not mention and that the hand-made witness of P2 did not size into a solution. On P5, which no hinted
+run met, one neutral run met the search specification with a two-stage RC filter between the bridge and
+the clamped output, trading series resistance for ripple at the start-up the specification allows. The
+held-out condition H4 remains the common failure, as in the campaign. A first version of the neutral
+prompt, whose syntax example showed only resistors and capacitors, made the model reject most of its own
+proposals for malformed component fields; the runs reported here use a corrected example that shows every
+field of every component type without forming a known interface, and their invalid-proposal rate is
+close to that of the hinted prompt.
 
 \subsection{Cost}
 Table~\ref{tab:cost} reports the cost per run. A run of

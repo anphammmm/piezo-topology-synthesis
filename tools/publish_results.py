@@ -8,8 +8,10 @@ Published: reports, JSON, CSV, logs, netlists and LTspice logs (each at most a f
 of every simulation folder (sims_index.txt). Never published: .raw waveforms and anything larger.
 The results branch is kept in a separate worktree beside the repository (<repo>-results), so the
 repository's own checkout and branch are not touched.
-The branch's runs/ and paper_generated/ mirror the repository: a file that is no longer there (a run
-moved aside or deleted) is removed from the branch too; older versions remain in its history.
+Inside every top-level run folder that exists here (runs/bench2, runs/logs, ...), the branch mirrors the
+repository: a file moved aside or deleted is removed from the branch too. Run folders that exist only on
+the branch (published from another Panda folder, e.g. runs/exp) are kept. Older versions remain in the
+branch's history.
 """
 from __future__ import annotations
 
@@ -80,15 +82,19 @@ def _collect(repo: Path):
     return picked, listings
 
 
-MIRRORED = ("runs", "paper_generated")    # top-level folders of the results branch that mirror the repo
-
-
-def _prune(wt: Path, keep: set) -> None:
+def _prune(repo: Path, wt: Path, keep: set) -> None:
     """Remove from the results worktree every published file that this publish would not write again (a
-    run moved aside or removed on Panda), so stale files never mix with new runs. Earlier versions stay
-    in the results branch's history."""
-    for top in MIRRORED:
-        base = wt / top
+    run moved aside or removed on Panda), so stale files never mix with new runs. Only inside top-level
+    run folders that exist in this repository: runs/exp published from another Panda folder stays.
+    paper_generated/ is mirrored when paper/generated exists. Earlier versions stay in the history."""
+    trees = [wt / "runs" / p.name for p in (repo / "runs").iterdir()] if (repo / "runs").exists() else []
+    if (repo / "paper" / "generated").exists():
+        trees.append(wt / "paper_generated")
+    for base in trees:
+        if base.is_file():
+            if base.relative_to(wt).as_posix() not in keep:
+                base.unlink()
+            continue
         if not base.exists():
             continue
         for f in sorted(base.rglob("*"), reverse=True):
@@ -109,7 +115,7 @@ def main(argv=None) -> int:
     _ensure_worktree(repo, wt)
     picked, listings = _collect(repo)
     keep = {rel.as_posix() for _, rel in picked} | {(run_dir / "sims_index.txt").as_posix() for run_dir in listings}
-    _prune(wt, keep)
+    _prune(repo, wt, keep)
     for src, rel in picked:
         dst = wt / rel
         dst.parent.mkdir(parents=True, exist_ok=True)

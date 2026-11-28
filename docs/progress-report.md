@@ -133,6 +133,32 @@ symptoms such as "the output never exceeds 0.9 V".
   must be re-run (`TASK = "random_rerun"` in `panda_sync.ipynb`) before the comparison claims an
   equal budget.
 
+### 3.6 Benchmark of five specifications (2026-11-28, `runs/bench2`, 115 runs)
+
+Variants: **full** = neutral prompt (neutral-2: no textbook fragments, full syntax example), five seeds;
+**hinted** = original prompt, five seeds; **random** = model-free, three seeds; equal budget (3000
+simulations, 1 h). Search spec met / runs (also held-out), median simulations to the first success:
+
+| spec | full | hinted | random |
+|---|---|---|---|
+| P1 sensor supply 1.8-3.6 V | 4/5 (1), 63 | 5/5 (1), 27 | 0/3 |
+| P2 4.5-5.5 V rail | 0/5 | 2/5 (0), 1818 | 0/3 |
+| P3 very weak excitation | 0/5 | 2/5 (1), 756 | 0/3 |
+| P4 50-200 Hz, Cp +/-30 % | 2/5 (2), 588 | 5/5 (4), 105 | 0/3 |
+| P5 ripple <= 20 mV, start <= 0.15 s | 1/5 (0), 1629 | 0/5 | 0/3 |
+| **pooled** | **7/25 (3)** | **14/25 (6)** | **0/15** |
+
+- Both model variants beat random (Fisher two-sided: full p = 0.03, hinted p = 0.0003).
+- Full vs hinted: p = 0.08, not significant at 5 seeds, but in the same direction on P1-P4. The prompt
+  hints carry part of the campaign's success; the campaign (3.5) used the hinted prompt.
+- New structures: P2 hinted runs composed a ~5 V clamp from the 3.3 V zener and 3-4 silicon diodes; one P5
+  neutral run met P5 (no hinted run did) with a two-stage RC output filter.
+- H4 (85 C, heavy load) is still the common held-out failure.
+- Invalid proposals: full 4/214, hinted 2/185. The first neutral prompt (neutral-1, R-C-only example) had
+  75 % invalid proposals; those 25 runs are in `runs/bench2_superseded/` and are not used. The no_screen and
+  no_diag variants in `runs/bench2` also used neutral-1 and are **not** valid.
+- The spec check mislabelled P3 as unproven: a textbook SSHI + bridge + zener with other values meets it.
+
 ## 4. Problems found and fixed on the way
 
 | problem | effect | fix |
@@ -140,6 +166,8 @@ symptoms such as "the output never exceeds 0.9 V".
 | Schottky model without temperature parameters | saturation current near the piezo current at 85 C; every circuit collapsed under H4 | EG = 0.69, XTI = 2 |
 | zener clamp wired backwards by the model | output pinned at 0.66 V in every proposal | rejected at validation with the correct orientation; prompt states it |
 | LTspice .raw waveform files kept for every simulation | a campaign of about 10^5 simulations filled the shared /work volume; the first campaign's jobs ended in Error | .raw deleted once measured; cleanup script; free-space warning |
+| neutral prompt v1 showed only R and C in its JSON example | 75 % of proposals malformed (`"value": "DSCH"` for diodes) | neutral-2 example shows every field; WARNING above 20 % invalid; prompt version in run_meta |
+| results branch kept files moved aside on Panda, then (first fix) dropped run folders published from another Panda folder | stale outcomes mixed with new runs; runs/exp vanished from the branch (still in history) | mirror only inside run folders present locally |
 | Claude Code cannot run on Panda | Panda blocks claude.ai and api.anthropic.com | code and results exchanged through GitHub (`panda_sync.ipynb`, `results` branch) |
 
 ## 5. Next steps
@@ -163,6 +191,8 @@ symptoms such as "the output never exceeds 0.9 V".
    first tests the textbook circuit, sized, and a hand-made witness on each. Then 5 specs x 5 variants x
    5 seeds.
 6. **H4 gap**: P4 puts the hot, heavy-load corner in the search set.
+7. ~~Benchmark~~: done, see 3.6. Still to run: no_screen and no_diag with the neutral-2 prompt (50 runs),
+   and more seeds for full and hinted to settle the prompt effect.
 
 ## 6. Open questions for discussion
 

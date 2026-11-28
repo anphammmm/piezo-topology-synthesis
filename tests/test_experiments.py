@@ -203,3 +203,27 @@ class InvalidRateTest(unittest.TestCase):
             from piezo_synth.prompts import PROMPT_VERSION
             self.assertEqual(meta["prompt"], PROMPT_VERSION)
             self.assertEqual(PROMPT_VERSION, "neutral-2")
+
+
+class BenchPaperTablesTest(unittest.TestCase):
+    def _summary(self):
+        def s(sp, v, k, n, a):
+            return {"spec": sp, "variant": v, "runs": n, "successes": k, "successes_all": a,
+                    "median_sims_to_success": 100.0 if k else None, "invalid_rate": 0.0}
+        return [s("P1", "full", 4, 5, 1), s("P1", "hinted", 5, 5, 1), s("P1", "random", 0, 3, 0),
+                s("P1", "no_diag", 0, 5, 0), s("P2", "full", 3, 20, 0), s("P2", "hinted", 9, 20, 0),
+                s("P2", "random", 0, 12, 0)]
+
+    def test_variant_filter_and_pooled_fisher_macros(self):
+        from piezo_synth.experiments import bench_macros, _bench_table
+        summ = self._summary()
+        t = _bench_table(summ, variants=["full", "hinted", "random"])
+        self.assertNotIn(r"no\_diag", t)
+        mac = bench_macros(summ, variants=["full", "hinted", "random"])
+        self.assertIn(r"\newcommand{\BenchFullSuccess}{7/25}", mac)
+        self.assertIn(r"\newcommand{\BenchHintedSuccess}{14/25}", mac)
+        self.assertIn(r"\newcommand{\BenchRandomSuccess}{0/15}", mac)
+        self.assertIn(r"\newcommand{\BenchFullAll}{1/25}", mac)
+        self.assertIn(r"\newcommand{\BenchFullVsHintedP}{0.08}", mac)
+        self.assertIn(r"\newcommand{\BenchFullVsRandomP}{0.03}", mac)
+        self.assertIn(r"\newcommand{\BenchHintedVsRandomP}{0.0003}", mac)

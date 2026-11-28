@@ -69,20 +69,43 @@ class PublishTest(unittest.TestCase):
         self.assertIn("runs/smoke/summary.json", self.published())
         self.assertEqual(int(git(self.remote, "rev-list", "--count", "results")), n1 + 1)
 
-    def test_results_branch_mirrors_runs_after_a_move(self):
-        """bench2: runs moved aside on Panda stayed on the results branch, so stale outcome.json files mixed
-        with new runs. A publish must remove what no longer exists locally."""
-        import shutil
+    def test_runs_published_from_another_folder_are_kept(self):
+        """The P1 campaign was published from another Panda folder; a publish from a folder that never had
+        runs/exp must not remove runs/exp from the branch (it did on 2026-11-28)."""
         publish_results.main(["--repo", str(self.repo)])
-        aside = self.repo / "runs" / "aside" / "smoke"
-        aside.parent.mkdir(parents=True)
-        shutil.move(str(self.repo / "runs" / "smoke"), str(aside))
+        wt = self.repo.parent / f"{self.repo.name}-results"
+        (wt / "runs" / "exp" / "full").mkdir(parents=True)
+        (wt / "runs" / "exp" / "full" / "outcome.json").write_text("{}")
+        git(wt, "add", "-A")
+        git(wt, "-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "-m", "other folder")
+        git(wt, "push", "-q", "origin", "results")
+        (self.repo / "runs" / "smoke" / "summary.json").write_text("{}")
         publish_results.main(["--repo", str(self.repo)])
         files = self.published()
-        self.assertFalse(any(f.startswith("runs/smoke/") for f in files), sorted(files))
-        self.assertIn("runs/aside/smoke/report.md", files)
-        self.assertIn("runs/aside/smoke/sims_index.txt", files)
-        self.assertIn("runs/logs/piezo-smoke.log", files)
+        self.assertIn("runs/exp/full/outcome.json", files)
+        self.assertIn("runs/smoke/summary.json", files)
+
+    def test_results_branch_mirrors_runs_after_a_move(self):
+        """bench2: runs moved aside within runs/bench2 stayed on the results branch, so stale outcome.json
+        files mixed with new runs. Inside a run folder that exists here, a publish removes what is gone.
+        (A whole top-level folder missing here is kept: see test_runs_published_from_another_folder_are_kept.)"""
+        import shutil
+        seed = self.repo / "runs" / "bench2" / "P1" / "full" / "seed1"
+        seed.mkdir(parents=True)
+        (seed / "outcome.json").write_text("{}")
+        (self.repo / "runs" / "bench2" / "P1" / "hinted").mkdir()
+        (self.repo / "runs" / "bench2" / "P1" / "hinted" / "outcome.json").write_text("{}")
+        publish_results.main(["--repo", str(self.repo)])
+        self.assertIn("runs/bench2/P1/full/seed1/outcome.json", self.published())
+        aside = self.repo / "runs" / "bench2_superseded" / "P1"
+        aside.mkdir(parents=True)
+        shutil.move(str(self.repo / "runs" / "bench2" / "P1" / "full"), str(aside / "full"))
+        publish_results.main(["--repo", str(self.repo)])
+        files = self.published()
+        self.assertNotIn("runs/bench2/P1/full/seed1/outcome.json", files)
+        self.assertIn("runs/bench2_superseded/P1/full/seed1/outcome.json", files)
+        self.assertIn("runs/bench2/P1/hinted/outcome.json", files)
+        self.assertIn("runs/smoke/report.md", files)
         self.assertIn("PUBLISHED.md", files)
 
 
