@@ -8,6 +8,8 @@ Published: reports, JSON, CSV, logs, netlists and LTspice logs (each at most a f
 of every simulation folder (sims_index.txt). Never published: .raw waveforms and anything larger.
 The results branch is kept in a separate worktree beside the repository (<repo>-results), so the
 repository's own checkout and branch are not touched.
+The branch's runs/ and paper_generated/ mirror the repository: a file that is no longer there (a run
+moved aside or deleted) is removed from the branch too; older versions remain in its history.
 """
 from __future__ import annotations
 
@@ -78,6 +80,25 @@ def _collect(repo: Path):
     return picked, listings
 
 
+MIRRORED = ("runs", "paper_generated")    # top-level folders of the results branch that mirror the repo
+
+
+def _prune(wt: Path, keep: set) -> None:
+    """Remove from the results worktree every published file that this publish would not write again (a
+    run moved aside or removed on Panda), so stale files never mix with new runs. Earlier versions stay
+    in the results branch's history."""
+    for top in MIRRORED:
+        base = wt / top
+        if not base.exists():
+            continue
+        for f in sorted(base.rglob("*"), reverse=True):
+            rel = f.relative_to(wt).as_posix()
+            if f.is_file() and rel not in keep:
+                f.unlink()
+            elif f.is_dir() and not any(f.iterdir()):
+                f.rmdir()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", default=str(Path(__file__).resolve().parents[1]))
@@ -87,6 +108,8 @@ def main(argv=None) -> int:
     wt = repo.parent / f"{repo.name}-results"
     _ensure_worktree(repo, wt)
     picked, listings = _collect(repo)
+    keep = {rel.as_posix() for _, rel in picked} | {(run_dir / "sims_index.txt").as_posix() for run_dir in listings}
+    _prune(wt, keep)
     for src, rel in picked:
         dst = wt / rel
         dst.parent.mkdir(parents=True, exist_ok=True)

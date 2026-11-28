@@ -69,6 +69,22 @@ class PublishTest(unittest.TestCase):
         self.assertIn("runs/smoke/summary.json", self.published())
         self.assertEqual(int(git(self.remote, "rev-list", "--count", "results")), n1 + 1)
 
+    def test_results_branch_mirrors_runs_after_a_move(self):
+        """bench2: runs moved aside on Panda stayed on the results branch, so stale outcome.json files mixed
+        with new runs. A publish must remove what no longer exists locally."""
+        import shutil
+        publish_results.main(["--repo", str(self.repo)])
+        aside = self.repo / "runs" / "aside" / "smoke"
+        aside.parent.mkdir(parents=True)
+        shutil.move(str(self.repo / "runs" / "smoke"), str(aside))
+        publish_results.main(["--repo", str(self.repo)])
+        files = self.published()
+        self.assertFalse(any(f.startswith("runs/smoke/") for f in files), sorted(files))
+        self.assertIn("runs/aside/smoke/report.md", files)
+        self.assertIn("runs/aside/smoke/sims_index.txt", files)
+        self.assertIn("runs/logs/piezo-smoke.log", files)
+        self.assertIn("PUBLISHED.md", files)
+
 
 if __name__ == "__main__":
     unittest.main()
