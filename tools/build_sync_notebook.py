@@ -93,7 +93,10 @@ TASK_MD = """## 2. Chạy việc
   run `full` đã xong của chúng (prompt cũ) thành biến thể `hinted` trong `runs/bench2`, rồi submit 5 job
   (mỗi spec một job): 5 spec x (full, no_screen, no_diag, hinted x 5 seed + random x 3 seed) = 115 run,
   khoảng 18 run đã có sẵn nhờ bước chuyển. Chạy NGAY sau khi ô 1 lấy code mới, để các job cũ không chạy tiếp
-  với prompt mới. Chạy lại thì chạy tiếp."""
+  với prompt mới. Chạy lại thì chạy tiếp.
+- `"bench2_full_rerun"`: chạy lại riêng biến thể `full` (25 run) với prompt trung tính đã sửa (neutral-2). Các run
+  `full` cũ (neutral-1: 75 % đề xuất sai cú pháp) được chuyển (không xóa) sang `runs/bench2_superseded/`.
+  5 job `piezo-bench2-p*-full`, khoảng 6-10 tiếng."""
 
 # job names of the first benchmark, the only jobs the "bench2" task stops (all submitted from this notebook)
 OLD_BENCH_JOB = r"piezo-bench-p[1-5]"
@@ -134,6 +137,10 @@ elif TASK == "bench2" or TASK == "bench":   # "bench" kept as an alias
         time.sleep(30)                          # let the stopped pods exit before their runs are moved
     sh(sys.executable, "tools/migrate_hinted.py", "--apply")
     tools.panda_campaign.main(["--cwd", str(REPO), "--bench"])
+elif TASK == "bench2_full_rerun":
+    dest = f"runs/bench2_superseded/full-neutral1-{stamp}"
+    sh(sys.executable, "tools/set_aside.py", "runs/bench2", "full", dest)
+    tools.panda_campaign.main(["--cwd", str(REPO), "--bench", "--variants", "full"])
 elif TASK == "random_rerun":
     import shutil
     old = REPO / "runs/exp/random"

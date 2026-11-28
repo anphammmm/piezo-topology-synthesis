@@ -392,6 +392,14 @@ def write_paper_tables(gen_dir, root, smoke=None) -> None:
         (gen / name).write_text(text, encoding="utf-8")
 
 
+def invalid_warnings(summary: List[dict], threshold: float = 0.2) -> List[str]:
+    """Spec/variant groups where more than `threshold` of the model's proposals were rejected before
+    simulation: a prompt or syntax problem, not a design result (bench2 neutral-1: 75 %)."""
+    return [f"WARNING: {s['spec']} {s['variant']}: {s['invalid_rate'] * 100:.0f} % of proposals invalid "
+            f"(a prompt/syntax problem, not a design result)"
+            for s in summary if s.get("invalid_rate") is not None and s["invalid_rate"] > threshold]
+
+
 def _bench_table(summary: List[dict]) -> str:
     """Specs as rows, variants as columns: runs meeting the search spec / runs (and also held-out)."""
     specs = [sp for sp in spec.SPECS if any(s["spec"] == sp for s in summary)]
@@ -444,6 +452,8 @@ def main(argv=None) -> int:
     for s in summary:
         print(f"  {s['spec']:<3} {s['variant']:<10} runs {s['runs']:>2}  spec met {s['success_rate'] * 100:5.1f} %  "
               f"median sims to success {s['median_sims_to_success']}")
+    for w in invalid_warnings(summary):
+        print(w)
     if a.paper and a.bench:
         write_bench_tables(a.paper, a.root)
         print(f"benchmark tables written to {a.paper}")

@@ -12,6 +12,10 @@ from . import spec
 from .circuit import DIODE_MODELS, MOVES
 from .evaluate import Evaluation
 
+# Recorded in run_meta.json. neutral-1 (R-C-only example, no field schema) produced 75 % invalid
+# proposals in bench2; neutral-2 shows every field. "hinted" is the original prompt.
+PROMPT_VERSION = "neutral-2"
+
 EXAMPLE_CIRCUIT = {
     "move": "new_topology",
     "name": "short label for this design",
@@ -27,19 +31,32 @@ EXAMPLE_CIRCUIT = {
 }
 EXAMPLE_JSON = {"proposals": [EXAMPLE_CIRCUIT]}
 
-# The default (neutral) example: the same JSON syntax with a meaningless R-C network, so the example
-# carries no piece of a known interface. EXAMPLE_CIRCUIT (hinted variant only) is the SSHI branch.
+# The default (neutral) example: every field of every component type (diode "model", switch "ctrl",
+# SYNC "ton"/"phase"/"edges"), wired arbitrarily so that it is no piece of a known interface: no inductor,
+# no bridge, no clamp on out, no switch across the piezo. EXAMPLE_CIRCUIT (hinted only) is the SSHI branch.
+# (An R-C-only example made the model write diodes as "value": "DSCH": 75 % invalid proposals in bench2.)
 NEUTRAL_EXAMPLE_JSON = {"proposals": [{
     "move": "new_topology",
     "name": "short label for this design",
     "rationale": "what you changed and why it should fix the failing checks",
     "done": False,
     "components": [
-        {"id": "R1", "type": "R", "nodes": ["pzp", "n1"], "value": 1e3},
-        {"id": "C1", "type": "C", "nodes": ["n1", "out"], "value": 1e-6},
-        {"id": "C2", "type": "C", "nodes": ["out", "pzn"], "value": 1e-6},
+        {"id": "D1", "type": "D", "nodes": ["pzn", "n1"], "model": "DSI"},
+        {"id": "C1", "type": "C", "nodes": ["n1", "0"], "value": 1e-6},
+        {"id": "S1", "type": "S", "nodes": ["n1", "out"], "ctrl": "G1"},
+        {"id": "G1", "type": "SYNC", "ton": 1e-4, "phase": 0.1, "edges": "pos"},
+        {"id": "R1", "type": "R", "nodes": ["out", "pzp"], "value": 1e6},
     ],
 }]}
+
+_SCHEMA_NEUTRAL = """JSON fields by type (every component also has "id" and "type"):
+  R, C, L: "nodes": [a, b], "value": a number in the range above
+  D: "nodes": [anode, cathode], "model": "DSCH" | "DSI" | "DZ33" (a diode has no "value")
+  S: "nodes": [a, b], "ctrl": the id of a SYNC component
+  SYNC: no "nodes"; "ton": seconds, "phase": fraction of the period, "edges": "both" | "pos" | "neg"
+"""
+_EXAMPLE_NOTE_NEUTRAL = ("(syntax only: the connections in this example are arbitrary and do not work as a "
+                         "harvester)\n")
 
 _DIODE_WIRING = """     Orientation matters:
        full bridge: ["pzp", "out"], ["pzn", "out"], ["0", "pzp"], ["0", "pzn"] (return diodes have
@@ -107,6 +124,8 @@ def system_prompt(reference_eval: Evaluation, per_round: int = 3, screen: bool =
     ton_hint = "" if not hinted else "\n     For L-Cp inversion, ton is about pi*sqrt(L*Cp)."
     diode_wiring = _DIODE_WIRING if hinted else _DIODE_WIRING_NEUTRAL
     example = json.dumps(EXAMPLE_JSON if hinted else NEUTRAL_EXAMPLE_JSON, indent=1)
+    schema = "" if hinted else _SCHEMA_NEUTRAL
+    example_note = "" if hinted else _EXAMPLE_NOTE_NEUTRAL
     return f"""You are an expert power-electronics designer synthesising the interface circuit of a
 piezoelectric energy harvester. You work by experiment: you propose a circuit, it is simulated in
 LTspice under several operating conditions, and you receive the measurements.
@@ -145,7 +164,7 @@ COMPONENTS YOU MAY USE (at most {L['max_components']} components)
      crossings of the piezo current. "edges": "both" (every half period), "pos" (positive peak only)
      or "neg" (negative peak only). "phase" shifts the pulses by that fraction of the excitation
      period ({L['phase'][0]}..{L['phase'][1]}). It tracks the excitation frequency automatically.{ton_hint}
-Nodes: "0" is ground; pzp, pzn are the piezo terminals; out is the load/storage node; name any other
+{schema}Nodes: "0" is ground; pzp, pzn are the piezo terminals; out is the load/storage node; name any other
 nodes yourself (lower-case, e.g. n1, mid). Every node needs at least two connections, and out must
 connect to the piezo through your circuit.
 
@@ -162,7 +181,7 @@ HOW TO WORK
   in "rationale". Set "done": true only when you believe no further structural change can improve on
   the best design so far.
 - Reply with ONE JSON object only, in this form:
-{example}
+{example_note}{example}
 """
 
 

@@ -115,3 +115,13 @@ class SyncBench2TaskTest(unittest.TestCase):
             self.assertTrue(pat.fullmatch(ok), ok)
         for no in ("piezo-bench2-p1", "piezo-bench-p6", "piezo-bench-p1-hinted", "piezo-full", "piezo-speccheck"):
             self.assertFalse(pat.fullmatch(no), no)
+
+
+class SyncFullRerunTaskTest(unittest.TestCase):
+    def test_full_rerun_sets_old_full_aside_and_submits_full_only(self):
+        from build_sync_notebook import TASK, TASK_MD
+        self.assertIn('TASK == "bench2_full_rerun"', TASK)
+        self.assertIn("set_aside.py", TASK)
+        self.assertIn("runs/bench2_superseded", TASK)
+        self.assertIn('"--bench", "--variants", "full"', TASK)
+        self.assertIn('"bench2_full_rerun"', TASK_MD)

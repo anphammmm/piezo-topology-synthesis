@@ -177,3 +177,29 @@ class BenchmarkTest(unittest.TestCase):
             self.assertIn("P2", t)
             self.assertIn("1/1", t)
             self.assertTrue((gen / "macros_bench.tex").exists())
+
+
+class InvalidRateTest(unittest.TestCase):
+    def test_summary_has_invalid_rate_and_warning_above_20_percent(self):
+        from piezo_synth.experiments import invalid_warnings
+        summary = [{"spec": "P1", "variant": "full", "invalid_rate": 0.75},
+                   {"spec": "P1", "variant": "hinted", "invalid_rate": 0.01},
+                   {"spec": "P1", "variant": "random", "invalid_rate": None}]
+        w = invalid_warnings(summary)
+        self.assertEqual(len(w), 1)
+        self.assertIn("P1 full", w[0])
+        self.assertIn("75 %", w[0])
+
+    def test_aggregate_computes_invalid_rate(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "bench"
+            cfg = Path(d) / "c.json"
+            cfg.write_text(json.dumps({"max_rounds": 2, "mc_samples": 0, "size_budget": 4, "size_lambda": 2}))
+            run_mod.main(["--fake", "--spec", "P1", "--config", str(cfg), "--label", "full", "--seed", "1",
+                          "--out", str(root / "P1" / "full" / "seed1")])
+            _, summary = aggregate(root)
+            self.assertIn("invalid_rate", summary[0])
+            meta = json.loads((root / "P1" / "full" / "seed1" / "run_meta.json").read_text())
+            from piezo_synth.prompts import PROMPT_VERSION
+            self.assertEqual(meta["prompt"], PROMPT_VERSION)
+            self.assertEqual(PROMPT_VERSION, "neutral-2")

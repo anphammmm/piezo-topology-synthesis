@@ -111,6 +111,14 @@ first benchmark (`runs/bench`) used the original prompt. The finished `full` run
 moved into `runs/bench2/<spec>/hinted/` by `tools/migrate_hinted.py --apply` (the `"bench2"` task does it
 after stopping the old `piezo-bench-p*` jobs), so they are not run again.
 
+The first neutral prompt (neutral-1) showed only an R-C network as JSON example and listed no field names:
+the model wrote diodes as `"value": "DSCH"` and 75 % of its proposals in bench2 were rejected before
+simulation, so bench2's neutral variants measured syntax, not design. neutral-2 (`prompts.PROMPT_VERSION`,
+recorded as `"prompt"` in `run_meta.json`) shows every field of every type in an arbitrary, non-working
+example and states the fields per type. `experiments.py` prints a WARNING for any spec/variant with more
+than 20 % invalid proposals. Notebook task `"bench2_full_rerun"` moves the neutral-1 `full` runs to
+`runs/bench2_superseded/` (`tools/set_aside.py`) and re-runs `full` on the five specs (25 runs).
+
 ## Design choices
 
 - **Circuits as structured data.** The model returns `{"proposals": [...]}`, each design a JSON list of

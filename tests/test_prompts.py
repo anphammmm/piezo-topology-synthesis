@@ -103,7 +103,8 @@ class PromptTest(unittest.TestCase):
         """The default (neutral) prompt must not hand the model pieces of the textbook answer (SSHI branch, its timing
         formula, bridge and zener-clamp wiring), while keeping the spec, the components and the reference."""
         p = system_prompt(REF_EV)
-        for s in ['"type": "L"', '"type": "S"', '"type": "SYNC"', "pi*sqrt", '["0", "out"]', '["0", "pzp"]',
+        # S and SYNC may appear (the syntax example needs them), but not the inductor of the SSHI branch
+        for s in ['"type": "L"', "pi*sqrt", '["0", "out"]', '["0", "pzp"]',
                   "full bridge", "zener clamp", "3.4e-05"]:
             self.assertNotIn(s, p, s)
         for s in ["S1", "S6", "1.8", "3.6", "DZ33", "DSCH", "SYNC", "\"components\"", "FBR", "anode", "ctrl",
@@ -112,6 +113,37 @@ class PromptTest(unittest.TestCase):
         d = system_prompt(REF_EV, hinted=True)   # the hinted variant keeps the old prompt
         self.assertIn("pi*sqrt", d)
         self.assertIn('"type": "SYNC"', d)
+
+    def test_default_prompt_teaches_every_json_field(self):
+        """bench2 showed 75 % invalid proposals when the neutral example had only R and C: the model wrote
+        diodes as "value": "DSCH". The example must show every field, be a valid circuit, and still be
+        no piece of a known interface."""
+        import json as _json
+        from piezo_synth.circuit import CircuitError, parse_circuit, validate
+        from piezo_synth.prompts import NEUTRAL_EXAMPLE_JSON
+        comps = NEUTRAL_EXAMPLE_JSON["proposals"][0]["components"]
+        self.assertEqual({c["type"] for c in comps} >= {"R", "C", "D", "S", "SYNC"}, True)
+        self.assertNotIn("L", {c["type"] for c in comps})
+        d = next(c for c in comps if c["type"] == "D")
+        self.assertIn("model", d)
+        self.assertNotIn("value", d)
+        s = next(c for c in comps if c["type"] == "S")
+        g = next(c for c in comps if c["type"] == "SYNC")
+        self.assertEqual(s["ctrl"], g["id"])
+        self.assertTrue({"ton", "phase", "edges"} <= set(g))
+        self.assertNotIn("nodes", g)
+        self.assertNotIn(set(s["nodes"]), [{"pzp", "pzn"}])            # no switch across the piezo
+        self.assertFalse(any(c["type"] == "D" and c["nodes"] == ["0", "out"] for c in comps))
+        try:
+            circ = parse_circuit(NEUTRAL_EXAMPLE_JSON["proposals"][0])
+        except CircuitError as e:
+            self.fail(f"the syntax example is itself invalid: {e.problems}")
+        self.assertEqual(validate(circ), [])
+        p = system_prompt(REF_EV)
+        for s_ in ['"model": "DSCH"', '"ctrl"', '"ton"', '"edges"', "JSON fields by type", "syntax only"]:
+            self.assertIn(s_, p, s_)
+        self.assertIn(_json.dumps(NEUTRAL_EXAMPLE_JSON, indent=1), p)
+        self.assertNotIn("JSON fields by type", system_prompt(REF_EV, hinted=True))   # hinted stays the original
 
     def test_repair_messages(self):
         m = repair_messages("sys", "user", "bad answer", ["C1: value 1 outside"])
