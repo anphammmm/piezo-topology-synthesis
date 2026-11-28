@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_fbr_dual_zener",
+ "rationale": "The sshi_fbr_both topology is highly efficient and passes nominal cases (S1, S2, S5), but it fails on S3 because the output voltage (11.1V) exceeds the absolute maximum of 5.5V due to the light load. Adding two DZ33 Zeners in series from 'out' to ground creates a shunt clamp with a breakdown voltage of approximately 6.6V. This will limit the maximum voltage on S3 without drawing significant current on S4 or S6, where the output voltage is already below 4.5V. The excessive power available in S4/S6 (as seen in the screening) suggests the tuner should be able to find parameters to reach 4.5V if the clamp doesn't interfere.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.002925847188291284
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.614474545023927e-06,
+   "phase": -0.21261669243800163,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0543960375761702e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "nz",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nz"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

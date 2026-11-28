@@ -1,0 +1,82 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/hinted/seed3; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (6.0 s)
+[00:00:08] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.5 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] waiting 165 s (round 1)
+[00:03:08] [model  ] waiting 180 s (round 1)
+[00:03:16] [model  ] reply after 188 s (2332 in / 6612 out)
+[00:03:16] [eval   ] round 1 design 1: new_topology 'sshi_fbr_zener' (9 parts)
+[00:03:21] [screen ] r01d1: PASS, worst 245 % of the power needed (4 presets, 5.3 s)
+[00:03:21] [sim    ] r01d1: simulating 6 conditions
+[00:03:28] [eval   ] r01d1: score 31.90, 2/6 conditions, 20/30 checks pass (7.3 s)
+[00:03:28] [eval   ] new best c0001 (sshi_fbr_zener): score 31.90, 2/6 conditions pass
+[00:03:28] [eval   ] round 1 design 3: new_topology 'fbr_zener' (6 parts)
+[00:03:34] [screen ] r01d3: PASS, worst 61 % of the power needed (4 presets, 5.6 s)
+[00:03:34] [sim    ] r01d3: simulating 6 conditions
+[00:03:42] [eval   ] r01d3: score 37.89, 2/6 conditions, 22/30 checks pass (8.2 s)
+[00:03:42] [eval   ] new best c0002 (fbr_zener): score 37.89, 2/6 conditions pass
+[00:03:42] [model  ] round 2: asking the model (thinking on)
+[00:04:27] [eval   ] new best c0003 (fbr_zener): score 38.61, 2/6 conditions pass
+[00:04:27] [eval   ] new best c0006 (fbr_zener): score 62.58, 4/6 conditions pass
+[00:04:27] [size   ] c0002 (fbr_zener) generation 1: best score 37.89 -> 62.58, 8/48 evaluations (45 s)
+[00:05:11] [eval   ] new best c0014 (fbr_zener): score 62.92, 4/6 conditions pass
+[00:05:11] [eval   ] new best c0016 (fbr_zener): score 63.30, 4/6 conditions pass
+[00:05:11] [size   ] c0002 (fbr_zener) generation 2: best score 62.58 -> 63.30, 16/48 evaluations (44 s)
+[00:05:54] [size   ] c0002 (fbr_zener) generation 3: best score 63.30 -> 63.30, 24/48 evaluations (43 s)
+[00:06:35] [eval   ] new best c0034 (fbr_zener): score 64.34, 4/6 conditions pass
+[00:06:35] [size   ] c0002 (fbr_zener) generation 4: best score 63.30 -> 64.34, 32/48 evaluations (41 s)
+[00:07:24] [size   ] c0002 (fbr_zener) generation 5: best score 64.34 -> 64.34, 40/48 evaluations (49 s)
+[00:08:11] [size   ] c0002 (fbr_zener) generation 6: best score 64.34 -> 64.34, 48/48 evaluations (47 s); budget
+[00:08:11] [model  ] reply after 232 s (6102 in / 8261 out)
+[00:08:11] [eval   ] round 2 design 1: new_topology 'half_bridge_sshi' (7 parts)
+[00:08:19] [screen ] r02d1: PASS, worst 343 % of the power needed (4 presets, 7.5 s)
+[00:08:19] [sim    ] r02d1: simulating 6 conditions
+[00:08:26] [eval   ] r02d1: score 22.61, 0/6 conditions, 24/30 checks pass (7.6 s)
+[00:08:26] [model  ] round 3: asking the model (thinking on)
+[00:09:18] [size   ] c0001 (sshi_fbr_zener) generation 1: best score 31.90 -> 48.42, 8/48 evaluations (52 s)
+[00:10:12] [eval   ] new best c0061 (sshi_fbr_zener): score 64.74, 4/6 conditions pass
+[00:10:12] [size   ] c0001 (sshi_fbr_zener) generation 2: best score 48.42 -> 64.74, 16/48 evaluations (54 s)
+[00:11:00] [eval   ] new best c0068 (sshi_fbr_zener): score 66.69, 4/6 conditions pass
+[00:11:00] [size   ] c0001 (sshi_fbr_zener) generation 3: best score 64.74 -> 66.69, 24/48 evaluations (49 s)
+[00:11:45] [eval   ] new best c0083 (sshi_fbr_zener): score 68.10, 4/6 conditions pass
+[00:11:45] [size   ] c0001 (sshi_fbr_zener) generation 4: best score 66.69 -> 68.10, 32/48 evaluations (45 s)
+[00:12:28] [size   ] c0001 (sshi_fbr_zener) generation 5: best score 68.10 -> 68.10, 40/48 evaluations (43 s)
+[00:13:18] [size   ] c0001 (sshi_fbr_zener) generation 6: best score 68.10 -> 68.10, 48/48 evaluations (49 s); budget
+[00:13:18] [model  ] reply after 275 s (5529 in / 9886 out)
+[00:13:18] [eval   ] round 3 design 1: new_topology 'sshi_half_rect' (8 parts)
+[00:13:23] [screen ] r03d1: PASS, worst 318 % of the power needed (4 presets, 5.6 s)
+[00:13:23] [sim    ] r03d1: simulating 6 conditions
+[00:13:32] [eval   ] r03d1: score 45.87, 3/6 conditions, 22/30 checks pass (8.3 s)
+[00:13:32] [model  ] round 4: asking the model (thinking on)
+[00:14:23] [size   ] c0100 (sshi_half_rect) generation 1: best score 45.87 -> 65.38, 8/48 evaluations (51 s)
+[00:15:15] [size   ] c0100 (sshi_half_rect) generation 2: best score 65.38 -> 65.38, 16/48 evaluations (52 s)
+[00:16:03] [size   ] c0100 (sshi_half_rect) generation 3: best score 65.38 -> 65.38, 24/48 evaluations (48 s)
+[00:16:54] [eval   ] new best c0125 (sshi_half_rect): score 78.19, 5/6 conditions pass
+[00:16:54] [size   ] c0100 (sshi_half_rect) generation 4: best score 65.38 -> 78.19, 32/48 evaluations (52 s)
+[00:17:45] [size   ] c0100 (sshi_half_rect) generation 5: best score 78.19 -> 78.19, 40/48 evaluations (51 s)
+[00:17:45] [model  ] reply after 212 s (6330 in / 7529 out)
+[00:17:45] [eval   ] round 4 design 1: new_topology 'sshi_fbr_lc_filter' (10 parts)
+[00:17:57] [screen ] r04d1: PASS, worst 241 % of the power needed (4 presets, 11.8 s)
+[00:17:57] [sim    ] r04d1: simulating 6 conditions
+[00:18:15] [eval   ] r04d1: score 90.55, 6/6 conditions, 30/30 checks pass (18.4 s)
+[00:18:15] [eval   ] new best c0141 (sshi_fbr_lc_filter): score 90.55, 6/6 conditions pass
+[00:18:15] [done   ] search stopped: search_spec_met; selected c0141 (sshi_fbr_lc_filter)
+[00:18:15] [heldout] checking c0141 and the reference on 4 held-out conditions
+[00:18:36] [heldout] c0141: 4/4 held-out conditions pass; reference: 1/4
+[00:18:36] [robust ] Monte Carlo: 16 samples of c0141 on all 10 conditions
+[00:26:04] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:26:04] [done   ] spec met on search conditions: True; on all conditions: True
+[00:26:04] [done   ] report: runs/bench2/P4/hinted/seed3/report.md

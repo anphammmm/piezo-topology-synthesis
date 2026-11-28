@@ -1,0 +1,91 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0091",
+  "selected_topology": {
+    "name": "FullWave_SECE_Symmetric",
+    "topo_hash": "ebf8ab966517"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": "6.22013807297",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.7278161313805556,
+      "split": "search"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_min",
+      "measured": null,
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": null,
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "settled",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 3126.9,
+    "model_s": 2917.2,
+    "model_calls": 22,
+    "model_errors": 0,
+    "prompt_tokens": 88592,
+    "completion_tokens": 105867,
+    "reasoning_tokens": 0,
+    "sim_seconds": 5241.1,
+    "sim_wall_s": 710.9,
+    "n_sims": 792,
+    "cache_hits": 9,
+    "sim_failures": 20,
+    "size_s": 528.5,
+    "screen_s": 18.4,
+    "n_screen_sims": 36,
+    "n_proposals": 18,
+    "n_invalid": 15,
+    "n_duplicate": 0,
+    "n_topologies": 3,
+    "n_screen_pass": 2,
+    "rounds": 12,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

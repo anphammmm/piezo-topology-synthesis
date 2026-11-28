@@ -1,0 +1,180 @@
+[00:00:00] [setup  ] output in runs/bench2/P3/no_diag/seed4; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (7.6 s)
+[00:00:11] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 3.8 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:52] [model  ] reply after 221 s (2179 in / 7869 out)
+[00:03:52] [eval   ] round 1: no usable design (11 problems); asking for a correction
+[00:03:52] [model  ] round 1: asking the model (thinking off)
+[00:04:07] [model  ] waiting 15 s (round 1)
+[00:04:11] [model  ] reply after 19 s (3197 in / 668 out)
+[00:04:11] [eval   ] round 1 design 1: new_topology 'parallel_sshi_fixed' (9 parts)
+[00:04:21] [screen ] r01d1: PASS, worst 2040 % of the power needed (4 presets, 9.9 s)
+[00:04:21] [sim    ] r01d1: simulating 6 conditions
+[00:04:28] [eval   ] r01d1: score 7.25, 1/6 conditions, 12/30 checks pass (7.4 s)
+[00:04:28] [model  ] round 2: asking the model (thinking on)
+[00:05:16] [eval   ] new best c0005 (parallel_sshi_fixed): score 9.90, 0/6 conditions pass
+[00:05:16] [eval   ] new best c0007 (parallel_sshi_fixed): score 20.98, 1/6 conditions pass
+[00:05:16] [size   ] c0001 (parallel_sshi_fixed) generation 1: best score 7.25 -> 20.98, 8/48 evaluations (47 s)
+[00:06:13] [eval   ] new best c0010 (parallel_sshi_fixed): score 21.45, 1/6 conditions pass
+[00:06:13] [eval   ] new best c0011 (parallel_sshi_fixed): score 22.32, 1/6 conditions pass
+[00:06:13] [eval   ] new best c0017 (parallel_sshi_fixed): score 53.22, 3/6 conditions pass
+[00:06:13] [size   ] c0001 (parallel_sshi_fixed) generation 2: best score 20.98 -> 53.22, 16/48 evaluations (58 s)
+[00:07:09] [size   ] c0001 (parallel_sshi_fixed) generation 3: best score 53.22 -> 53.22, 24/48 evaluations (56 s)
+[00:08:04] [eval   ] new best c0030 (parallel_sshi_fixed): score 79.29, 5/6 conditions pass
+[00:08:04] [size   ] c0001 (parallel_sshi_fixed) generation 4: best score 53.22 -> 79.29, 32/48 evaluations (55 s)
+[00:08:52] [size   ] c0001 (parallel_sshi_fixed) generation 5: best score 79.29 -> 79.29, 40/48 evaluations (48 s)
+[00:09:39] [size   ] c0001 (parallel_sshi_fixed) generation 6: best score 79.29 -> 79.29, 48/48 evaluations (46 s); budget
+[00:09:54] [model  ] waiting 325 s (round 2)
+[00:09:57] [model  ] reply after 329 s (3795 in / 11828 out)
+[00:09:57] [eval   ] round 2: no usable design (16 problems); asking for a correction
+[00:09:57] [model  ] round 2: asking the model (thinking off)
+[00:10:12] [model  ] waiting 15 s (round 2)
+[00:10:18] [model  ] reply after 20 s (5073 in / 709 out)
+[00:10:18] [model  ] round 3: asking the model (thinking on)
+[00:10:33] [model  ] waiting 15 s (round 3)
+[00:10:48] [model  ] waiting 30 s (round 3)
+[00:11:03] [model  ] waiting 45 s (round 3)
+[00:11:18] [model  ] waiting 60 s (round 3)
+[00:11:33] [model  ] waiting 75 s (round 3)
+[00:11:48] [model  ] waiting 90 s (round 3)
+[00:12:03] [model  ] waiting 105 s (round 3)
+[00:12:18] [model  ] waiting 120 s (round 3)
+[00:12:33] [model  ] waiting 135 s (round 3)
+[00:12:48] [model  ] waiting 150 s (round 3)
+[00:13:03] [model  ] waiting 165 s (round 3)
+[00:13:18] [model  ] waiting 180 s (round 3)
+[00:13:33] [model  ] waiting 195 s (round 3)
+[00:13:48] [model  ] waiting 210 s (round 3)
+[00:13:59] [model  ] reply after 222 s (2997 in / 8540 out)
+[00:13:59] [eval   ] round 3: no usable design (10 problems); asking for a correction
+[00:13:59] [model  ] round 3: asking the model (thinking off)
+[00:14:14] [model  ] waiting 15 s (round 3)
+[00:14:21] [model  ] reply after 21 s (4102 in / 762 out)
+[00:14:21] [model  ] round 4: asking the model (thinking on)
+[00:14:36] [model  ] waiting 15 s (round 4)
+[00:14:51] [model  ] waiting 30 s (round 4)
+[00:15:06] [model  ] waiting 45 s (round 4)
+[00:15:21] [model  ] waiting 60 s (round 4)
+[00:15:36] [model  ] waiting 75 s (round 4)
+[00:15:51] [model  ] waiting 90 s (round 4)
+[00:16:06] [model  ] waiting 105 s (round 4)
+[00:16:21] [model  ] waiting 120 s (round 4)
+[00:16:24] [model  ] reply after 124 s (2993 in / 4577 out)
+[00:16:24] [eval   ] round 4: no usable design (10 problems); asking for a correction
+[00:16:24] [model  ] round 4: asking the model (thinking off)
+[00:16:39] [model  ] waiting 15 s (round 4)
+[00:16:44] [model  ] reply after 19 s (4022 in / 684 out)
+[00:16:44] [eval   ] round 4 design 1: new_topology 'filtered_parallel_sshi' (10 parts)
+[00:16:51] [screen ] r04d1: PASS, worst 1716 % of the power needed (4 presets, 7.9 s)
+[00:16:51] [sim    ] r04d1: simulating 6 conditions
+[00:16:59] [eval   ] r04d1: score 3.78, 1/6 conditions, 10/30 checks pass (7.3 s)
+[00:16:59] [model  ] round 5: asking the model (thinking on)
+[00:17:48] [size   ] c0050 (filtered_parallel_sshi) generation 1: best score 3.78 -> 13.59, 8/48 evaluations (49 s)
+[00:18:36] [size   ] c0050 (filtered_parallel_sshi) generation 2: best score 13.59 -> 22.92, 16/48 evaluations (48 s)
+[00:19:26] [eval   ] new best c0069 (filtered_parallel_sshi): score 79.55, 5/6 conditions pass
+[00:19:26] [size   ] c0050 (filtered_parallel_sshi) generation 3: best score 22.92 -> 79.55, 24/48 evaluations (50 s)
+[00:20:10] [size   ] c0050 (filtered_parallel_sshi) generation 4: best score 79.55 -> 79.55, 32/48 evaluations (44 s)
+[00:20:10] [model  ] reply after 183 s (4445 in / 6622 out)
+[00:20:10] [eval   ] round 5: no usable design (10 problems); asking for a correction
+[00:20:10] [model  ] round 5: asking the model (thinking off)
+[00:20:25] [model  ] waiting 15 s (round 5)
+[00:20:31] [model  ] reply after 21 s (5485 in / 744 out)
+[00:20:31] [eval   ] round 5 design 1: new_topology 'sshi_lc_filter' (10 parts)
+[00:20:38] [screen ] r05d1: PASS, worst 1665 % of the power needed (4 presets, 6.4 s)
+[00:20:38] [sim    ] r05d1: simulating 6 conditions
+[00:20:47] [eval   ] r05d1: score 16.42, 1/6 conditions, 17/30 checks pass (9.1 s)
+[00:20:47] [model  ] round 6: asking the model (thinking on)
+[00:21:38] [size   ] c0050 (filtered_parallel_sshi) generation 5: best score 79.55 -> 79.55, 40/48 evaluations (51 s)
+[00:22:36] [size   ] c0050 (filtered_parallel_sshi) generation 6: best score 79.55 -> 79.55, 48/48 evaluations (58 s); budget
+[00:22:36] [model  ] reply after 103 s (5084 in / 3830 out)
+[00:22:36] [eval   ] round 6: no usable design (15 problems); asking for a correction
+[00:22:36] [model  ] round 6: asking the model (thinking off)
+[00:22:51] [model  ] waiting 15 s (round 6)
+[00:22:58] [model  ] reply after 22 s (6358 in / 778 out)
+[00:22:58] [eval   ] round 6 design 1: new_topology 'crc_filtered_parallel_sshi' (11 parts)
+[00:23:04] [screen ] r06d1: PASS, worst 2262 % of the power needed (4 presets, 6.1 s)
+[00:23:04] [sim    ] r06d1: simulating 6 conditions
+[00:23:11] [eval   ] r06d1: score 9.71, 1/6 conditions, 13/30 checks pass (7.1 s)
+[00:23:11] [model  ] round 7: asking the model (thinking on)
+[00:24:44] [size   ] c0083 (sshi_lc_filter) generation 1: best score 16.42 -> 22.89, 8/48 evaluations (93 s)
+[00:26:54] [size   ] c0083 (sshi_lc_filter) generation 2: best score 22.89 -> 47.18, 16/48 evaluations (130 s)
+[00:28:30] [size   ] c0083 (sshi_lc_filter) generation 3: best score 47.18 -> 47.18, 24/48 evaluations (95 s)
+[00:28:30] [model  ] reply after 268 s (5951 in / 9340 out)
+[00:28:30] [eval   ] round 7: no usable design (30 problems); asking for a correction
+[00:28:30] [model  ] round 7: asking the model (thinking off)
+[00:28:45] [model  ] waiting 15 s (round 7)
+[00:29:00] [model  ] waiting 30 s (round 7)
+[00:29:15] [model  ] waiting 45 s (round 7)
+[00:29:16] [model  ] reply after 46 s (8473 in / 1558 out)
+[00:29:16] [eval   ] round 7 design 1: new_topology 'proper_crc_parallel_sshi' (11 parts)
+[00:29:21] [screen ] r07d1: PASS, worst 2034 % of the power needed (4 presets, 5.6 s)
+[00:29:21] [sim    ] r07d1: simulating 6 conditions
+[00:29:29] [eval   ] r07d1: score 9.25, 1/6 conditions, 13/30 checks pass (7.8 s)
+[00:29:29] [eval   ] round 7 design 2: new_topology 'double_rc_parallel_sshi' (12 parts)
+[00:29:37] [screen ] r07d2: PASS, worst 1827 % of the power needed (4 presets, 8.2 s)
+[00:29:37] [sim    ] r07d2: simulating 6 conditions
+[00:29:46] [eval   ] r07d2: score 7.37, 1/6 conditions, 12/30 checks pass (8.5 s)
+[00:29:46] [model  ] round 8: asking the model (thinking on)
+[00:31:47] [size   ] c0083 (sshi_lc_filter) generation 4: best score 47.18 -> 51.13, 32/48 evaluations (121 s)
+[00:34:16] [size   ] c0083 (sshi_lc_filter) generation 5: best score 51.13 -> 51.13, 40/48 evaluations (148 s)
+[00:34:16] [model  ] reply after 207 s (6851 in / 7700 out)
+[00:34:16] [eval   ] round 8: no usable design (10 problems); asking for a correction
+[00:34:16] [model  ] round 8: asking the model (thinking off)
+[00:34:31] [model  ] waiting 15 s (round 8)
+[00:34:38] [model  ] reply after 22 s (7962 in / 774 out)
+[00:34:38] [eval   ] round 8 design 1: new_topology 'double_r_filtered_sshi' (11 parts)
+[00:34:43] [screen ] r08d1: PASS, worst 1898 % of the power needed (4 presets, 5.5 s)
+[00:34:43] [sim    ] r08d1: simulating 6 conditions
+[00:34:52] [eval   ] r08d1: score 20.81, 1/6 conditions, 19/30 checks pass (8.4 s)
+[00:34:52] [model  ] round 9: asking the model (thinking on)
+[00:37:01] [size   ] c0083 (sshi_lc_filter) generation 6: best score 51.13 -> 51.13, 48/48 evaluations (129 s); budget
+[00:37:01] [model  ] reply after 64 s (5994 in / 2393 out)
+[00:37:01] [eval   ] round 9: no usable design (10 problems); asking for a correction
+[00:37:01] [model  ] round 9: asking the model (thinking off)
+[00:37:16] [model  ] waiting 15 s (round 9)
+[00:37:22] [model  ] reply after 22 s (7095 in / 772 out)
+[00:37:22] [eval   ] round 9 design 1 'pi_filtered_parallel_sshi' repeats structure c0125; not simulated
+[00:37:22] [model  ] round 10: asking the model (thinking on)
+[00:38:16] [size   ] c0143 (double_r_filtered_sshi) generation 1: best score 20.81 -> 79.37, 8/48 evaluations (54 s)
+[00:39:08] [size   ] c0143 (double_r_filtered_sshi) generation 2: best score 79.37 -> 79.37, 16/48 evaluations (53 s)
+[00:40:03] [size   ] c0143 (double_r_filtered_sshi) generation 3: best score 79.37 -> 79.37, 24/48 evaluations (55 s)
+[00:41:06] [size   ] c0143 (double_r_filtered_sshi) generation 4: best score 79.37 -> 79.41, 32/48 evaluations (62 s)
+[00:41:56] [size   ] c0143 (double_r_filtered_sshi) generation 5: best score 79.41 -> 79.41, 40/48 evaluations (50 s)
+[00:41:56] [model  ] reply after 241 s (5192 in / 9267 out)
+[00:41:56] [eval   ] round 10: no usable design (10 problems); asking for a correction
+[00:41:56] [model  ] round 10: asking the model (thinking off)
+[00:42:11] [model  ] waiting 15 s (round 10)
+[00:42:12] [model  ] reply after 16 s (6171 in / 546 out)
+[00:42:12] [size   ] finishing the sizing of c0143 (double_r_filtered_sshi)
+[00:43:01] [size   ] c0143 (double_r_filtered_sshi) generation 6: best score 79.41 -> 79.41, 48/48 evaluations (49 s); budget
+[00:43:01] [size   ] finishing the sizing of c0100 (crc_filtered_parallel_sshi)
+[00:43:51] [size   ] c0100 (crc_filtered_parallel_sshi) generation 1: best score 9.71 -> 16.84, 8/48 evaluations (50 s)
+[00:44:45] [size   ] c0100 (crc_filtered_parallel_sshi) generation 2: best score 16.84 -> 19.12, 16/48 evaluations (53 s)
+[00:45:42] [size   ] c0100 (crc_filtered_parallel_sshi) generation 3: best score 19.12 -> 47.56, 24/48 evaluations (58 s)
+[00:46:33] [size   ] c0100 (crc_filtered_parallel_sshi) generation 4: best score 47.56 -> 47.56, 32/48 evaluations (51 s)
+[00:47:27] [size   ] c0100 (crc_filtered_parallel_sshi) generation 5: best score 47.56 -> 47.56, 40/48 evaluations (54 s)
+[00:48:22] [size   ] c0100 (crc_filtered_parallel_sshi) generation 6: best score 47.56 -> 52.19, 48/48 evaluations (55 s); budget
+[00:48:22] [done   ] search stopped: stagnation; selected c0069 (filtered_parallel_sshi)
+[00:48:22] [heldout] checking c0069 and the reference on 4 held-out conditions
+[00:48:35] [heldout] c0069: 2/4 held-out conditions pass; reference: 0/4
+[00:48:35] [robust ] Monte Carlo: 16 samples of c0069 on all 10 conditions
+[00:51:39] [robust ] 12 % of samples meet the spec on every condition; weakest: H4
+[00:51:39] [done   ] spec met on search conditions: False; on all conditions: False
+[00:51:40] [done   ] report: runs/bench2/P3/no_diag/seed4/report.md

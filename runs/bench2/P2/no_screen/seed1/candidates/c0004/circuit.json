@@ -1,0 +1,44 @@
+{
+ "move": "new_topology",
+ "name": "Piezo_Doubler",
+ "rationale": "A charge-pump based voltage doubler can step up the piezo voltage without the timing complexity of an inductor. In this topology, C1 stores energy during one half-cycle and adds to the source voltage during the next, effectively doubling the peak voltage. Given V_oc approx 3.8V, a doubler provides approx 7.6V, which is well above the 4.5V minimum. I include a large storage capacitor to maintain stability.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  }
+ ]
+}

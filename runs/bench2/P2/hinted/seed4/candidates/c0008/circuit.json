@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR",
+ "rationale": "The piezo's open-circuit voltage (3.8 V) is below the required output (4.5 V), explaining why the reference FBR fails and why a simple boost without a proper charge-pumping or voltage-flipping mechanism fails. I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) circuit. This combines a full-bridge rectifier (FBR) with an inductor-switch flipping circuit in parallel with the piezo. By flipping the voltage across the piezo capacitance at its extrema, the effective voltage seen by the rectifier diodes is increased, allowing the output capacitor to charge well above the open-circuit voltage of the piezo, targeting the 4.5-5.5 V range. C_out is chosen as 1 uF to balance ripple and startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.567881020584711e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.003206939688927376
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00014233017182734866,
+   "phase": 0.05087999969286886,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Shunt",
+ "rationale": "The previous SSHI_FBR design was very successful on S1, S2, and S6, but it failed on S3 and S5 due to overvoltage (lack of regulation for light loads) and on S4 due to insufficient harvested power. To fix the overvoltage, I am adding a shunt regulator consisting of a Zener diode (DZ33) and a resistor. This regulator only conducts when Vout exceeds 3.3 V, and by choosing a large resistor value, we can clamp the high voltages on S3 and S5 without significantly draining power during the critical S4 condition. To address S4, I rely on the evolution strategy to optimize the inductor L1 and the switch timing ton more precisely, as the previous tuned ton of 1ms was likely an artifact and not the physical optimum (~50us).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.8910990504862816e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0044146436029580335
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.57529994597392e-05,
+   "phase": -0.04387529234175716,
+   "edges": "both"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "nz",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Rz",
+   "type": "R",
+   "nodes": [
+    "nz",
+    "0"
+   ],
+   "value": 652087.5561580792
+  }
+ ]
+}

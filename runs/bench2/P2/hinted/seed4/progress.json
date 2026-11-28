@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2327.6,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0031",
+  "best_name": "SSHI_FBR",
+  "best_scalar": 51.45,
+  "best_cond_pass": 3,
+  "n_candidates": 197,
+  "n_sims": 1281,
+  "model_wait_s": 0
+}

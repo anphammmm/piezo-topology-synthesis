@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "Synchronous-Charge-Extraction",
+ "rationale": "Previous designs failed due to high ripple and slow startup, partly caused by diode drops and Zener clipping of a high-voltage output. I am proposing a Synchronized Electric Charge Extraction (SECE) topology. This uses synchronous switches instead of diodes to transfer the charge from the piezo capacitance Cp to the storage capacitor Cout at the voltage extrema. By using four switches (S1/S3 for positive peaks, S2/S4 for negative peaks) and an inductor, we create a closed loop that efficiently pumps charge into Cout without the forward voltage drops of a bridge. This should significantly improve startup time (tup) and efficiency (power delivery), while the L-C-Dz network handles the voltage regulation and ripple. The Zener DZ33 prevents overvoltage on S3 (light load).",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.0021191863243567575
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.197862028870471e-05,
+   "phase": 0.12600081555609527,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.7815286508644254e-05,
+   "phase": 0.018841787824754652,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.161207562297187e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

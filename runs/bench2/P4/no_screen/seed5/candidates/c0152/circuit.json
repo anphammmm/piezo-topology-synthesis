@@ -1,0 +1,62 @@
+{
+ "move": "new_topology",
+ "name": "fbr_corrected",
+ "rationale": "Correcting the diode model specification to use the 'model' field (implied by the error that 'value' must be a number) and fixing the FBR orientation. The previous FBR had D3/D4 oriented such that they clamped the output to ground. Here, D1/D2 are the top bridge and D3/D4 are the bottom bridge returning to ground.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.288648983188564e-06
+  }
+ ]
+}

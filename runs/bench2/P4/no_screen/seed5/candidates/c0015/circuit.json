@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge",
+ "rationale": "Implementing a synchronous full-bridge to avoid diode drops. SYNC1 handles the positive peak (pzp->out, pzn->0) and SYNC2 handles the negative peak (pzn->out, pzp->0).",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0002303957680393727,
+   "phase": 0.010649448138196294,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.00034914879857641097,
+   "phase": 0.13367191229711894,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1774593748753562e-06
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3769.4,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0247",
+  "best_name": "psshi_fbr_lc_clamp",
+  "best_scalar": 90.425,
+  "best_cond_pass": 6,
+  "n_candidates": 248,
+  "n_sims": 1659,
+  "model_wait_s": 0
+}

@@ -1,0 +1,51 @@
+{
+ "move": "new_topology",
+ "name": "sync_half_bridge",
+ "rationale": "A simpler synchronous half-bridge extracting energy only on the positive peak to reduce complexity and potential for oscillation, while still avoiding diode drops.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  }
+ ]
+}

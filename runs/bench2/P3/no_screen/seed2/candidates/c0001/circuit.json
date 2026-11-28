@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "SyncBoost_Corrected",
+ "rationale": "Correcting the previous design: 1) Adding explicit SYNC components so the switches have valid controllers. 2) Reversing the Zener diode (DZ33) so the cathode is at 'out' and anode at '0', allowing it to clamp the voltage at 3.3V without draining the capacitor. 3) Using the 'model' attribute for diodes as requested. This topology acts as a synchronous boost converter to lift the low piezo voltage (0.76V) to the required 1.8V-3.6V range.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_l"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "n_d"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n_d",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

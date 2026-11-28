@@ -1,0 +1,33 @@
+* r15d3-screen3 | condition S4
+Ipz pzn pzp SINE(0 3e-05 100)
+Cpz pzp pzn 2.5e-08
+Rpz pzp pzn 2e+07
+Rsense out vsn 100
+Vst vsn 0 1.8
+C1 0 n1 3.36842e-07
+C2 n1 n2 2.30265e-09
+C3 pzn pzp 1.30636e-10
+D1 out pzn DSCH
+D2 n2 0 DSI
+D3 n2 n1 DSI
+D4 0 pzp DZ33
+D5 n3 pzp DZ33
+R1 0 n3 702.801
+R2 0 n2 17.3061
+R3 n2 pzn 1e+08
+R4 n1 out 685.849
+Rbleed_pzp pzp 0 1G
+Rbleed_pzn pzn 0 1G
+Rbleed_n1 n1 0 1G
+Rbleed_n2 n2 0 1G
+Rbleed_n3 n3 0 1G
+.model DSCH D(Is=5e-8 Rs=1 N=1.05 Cjo=10p BV=30 IBV=1u EG=0.69 XTI=2)
+.model DSI D(Is=2.5n Rs=0.6 N=1.75 Cjo=4p BV=75 IBV=1u)
+.model DZ33 D(Is=1e-12 Rs=5 N=1.5 BV=3.3 IBV=1u)
+.model SWI SW(Ron=2 Roff=1G Vt=0.5 Vh=0)
+.temp 27
+.tran 0 0.1 0 2e-06
+.save V(out) V(vsn)
+.meas TRAN isn AVG V(out,vsn) FROM=0.06 TO=0.1
+.meas TRAN vout AVG V(out) FROM=0.06 TO=0.1
+.end

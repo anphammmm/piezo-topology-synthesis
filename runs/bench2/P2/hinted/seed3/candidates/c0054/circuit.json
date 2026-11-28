@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Rectified-Boost",
+ "rationale": "The previous designs failed because the open-circuit voltage of the piezo (approx 3.8V) is lower than the required output (4.5V-5.5V). A simple rectifier cannot boost voltage. This design implements a full-bridge rectifier followed by an inductive boost converter. The full-bridge converts the piezo's AC current to pulsating DC. The boost stage (L1, S1, D5) then stores energy in the inductor when S1 is closed and pumps it to the output capacitor Cout when S1 is open. By closing S1 at the voltage peaks (using the SYNC controller), we maximize the energy extracted and can boost the voltage to the target range regardless of the input amplitude.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_boost"
+   ],
+   "value": 0.002800609892146091
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_boost",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_boost",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5738834750965986e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0398166694450714e-05,
+   "phase": -0.08560148687458836,
+   "edges": "both"
+  }
+ ]
+}

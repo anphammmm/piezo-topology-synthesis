@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "FBR-SSHI-Clamp",
+ "rationale": "This design uses the full-bridge SSHI for maximum power extraction (helping cold start and weak excitation) but adds a Zener-based voltage clamp. Two DZ33 Zeners in series (cathode-to-anode) will clamp the output voltage to approximately 6.6 V, preventing the extreme overvoltage seen in Design 1 while allowing the output to reach the required 4.5 V. A larger Cout is used for stability.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.005914419333351435
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.462855133138943e-05,
+   "phase": 0.07415324424291786,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.980244236883235e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "nz",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nz"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

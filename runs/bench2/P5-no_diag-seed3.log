@@ -1,0 +1,93 @@
+[00:00:00] [setup  ] output in runs/bench2/P5/no_diag/seed3; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (7.5 s)
+[00:00:09] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.0 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:39] [model  ] waiting 210 s (round 1)
+[00:03:54] [model  ] waiting 225 s (round 1)
+[00:04:09] [model  ] waiting 240 s (round 1)
+[00:04:24] [model  ] waiting 255 s (round 1)
+[00:04:39] [model  ] waiting 270 s (round 1)
+[00:04:54] [model  ] waiting 285 s (round 1)
+[00:05:09] [model  ] waiting 300 s (round 1)
+[00:05:16] [model  ] reply after 307 s (2163 in / 11326 out)
+[00:05:16] [eval   ] round 1: no usable design (30 problems); asking for a correction
+[00:05:16] [model  ] round 1: asking the model (thinking off)
+[00:05:31] [model  ] waiting 15 s (round 1)
+[00:05:46] [model  ] waiting 30 s (round 1)
+[00:05:58] [model  ] reply after 42 s (4722 in / 1522 out)
+[00:05:58] [eval   ] round 1 design 1: new_topology 'FBR_LC_Zener' (7 parts)
+[00:06:03] [screen ] r01d1: fail, worst -3 % of the power needed (4 presets, 4.8 s)
+[00:06:03] [eval   ] round 1 design 2: new_topology 'Doubler_LC_Zener' (6 parts)
+[00:06:08] [screen ] r01d2: fail, worst -0 % of the power needed (4 presets, 5.2 s)
+[00:06:08] [eval   ] round 1 design 3: new_topology 'SSHI_LC_Zener' (10 parts)
+[00:06:17] [screen ] r01d3: PASS, worst 253 % of the power needed (4 presets, 9.5 s)
+[00:06:17] [sim    ] r01d3: simulating 6 conditions
+[00:06:27] [eval   ] r01d3: score 20.44, 0/6 conditions, 24/30 checks pass (9.7 s)
+[00:06:27] [eval   ] new best c0001 (SSHI_LC_Zener): score 20.44, 0/6 conditions pass
+[00:06:27] [model  ] round 2: asking the model (thinking on)
+[00:10:38] [eval   ] new best c0008 (SSHI_LC_Zener): score 21.49, 0/6 conditions pass
+[00:10:38] [size   ] c0001 (SSHI_LC_Zener) generation 1: best score 20.44 -> 21.49, 8/48 evaluations (251 s)
+[00:10:38] [model  ] reply after 234 s (4146 in / 8590 out)
+[00:10:38] [eval   ] round 2: no usable design (35 problems); asking for a correction
+[00:10:38] [model  ] round 2: asking the model (thinking off)
+[00:10:53] [model  ] waiting 15 s (round 2)
+[00:11:08] [model  ] waiting 30 s (round 2)
+[00:11:21] [model  ] reply after 43 s (6759 in / 1472 out)
+[00:11:21] [model  ] round 3: asking the model (thinking on)
+[00:16:29] [size   ] c0001 (SSHI_LC_Zener) generation 2: best score 21.49 -> 21.49, 16/48 evaluations (307 s)
+[00:16:29] [model  ] reply after 189 s (3378 in / 6743 out)
+[00:16:29] [eval   ] round 3: no usable design (15 problems); asking for a correction
+[00:16:29] [model  ] round 3: asking the model (thinking off)
+[00:16:44] [model  ] waiting 15 s (round 3)
+[00:16:44] [model  ] reply after 16 s (4599 in / 556 out)
+[00:16:44] [model  ] round 4: asking the model (thinking on)
+[00:21:10] [size   ] c0001 (SSHI_LC_Zener) generation 3: best score 21.49 -> 21.49, 24/48 evaluations (266 s)
+[00:21:10] [model  ] reply after 196 s (3100 in / 7327 out)
+[00:21:10] [eval   ] round 4: no usable design (15 problems); asking for a correction
+[00:21:10] [model  ] round 4: asking the model (thinking off)
+[00:21:25] [model  ] waiting 15 s (round 4)
+[00:21:33] [model  ] reply after 22 s (4317 in / 751 out)
+[00:21:33] [model  ] round 5: asking the model (thinking on)
+[00:26:53] [size   ] c0001 (SSHI_LC_Zener) generation 4: best score 21.49 -> 21.49, 32/48 evaluations (321 s)
+[00:26:53] [model  ] reply after 252 s (3193 in / 9183 out)
+[00:26:53] [eval   ] round 5: no usable design (14 problems); asking for a correction
+[00:26:53] [model  ] round 5: asking the model (thinking off)
+[00:27:08] [model  ] waiting 15 s (round 5)
+[00:27:15] [model  ] reply after 22 s (4448 in / 745 out)
+[00:27:15] [model  ] round 6: asking the model (thinking on)
+[00:32:08] [size   ] c0001 (SSHI_LC_Zener) generation 5: best score 21.49 -> 21.49, 40/48 evaluations (293 s)
+[00:32:08] [model  ] reply after 261 s (3159 in / 9304 out)
+[00:32:08] [eval   ] round 6: no usable design (15 problems); asking for a correction
+[00:32:08] [model  ] round 6: asking the model (thinking off)
+[00:32:23] [model  ] waiting 15 s (round 6)
+[00:32:32] [model  ] reply after 23 s (4442 in / 770 out)
+[00:32:32] [model  ] round 7: asking the model (thinking on)
+[00:37:54] [size   ] c0001 (SSHI_LC_Zener) generation 6: best score 21.49 -> 21.49, 48/48 evaluations (322 s); budget
+[00:37:54] [model  ] reply after 224 s (3192 in / 8234 out)
+[00:37:54] [eval   ] round 7: no usable design (15 problems); asking for a correction
+[00:37:54] [model  ] round 7: asking the model (thinking off)
+[00:38:09] [model  ] waiting 15 s (round 7)
+[00:38:18] [model  ] reply after 24 s (4495 in / 833 out)
+[00:38:18] [done   ] search stopped: stagnation; selected c0008 (SSHI_LC_Zener)
+[00:38:18] [heldout] checking c0008 and the reference on 4 held-out conditions
+[00:38:58] [heldout] c0008: 0/4 held-out conditions pass; reference: 0/4
+[00:38:58] [robust ] Monte Carlo: 16 samples of c0008 on all 10 conditions
+[00:54:59] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:54:59] [done   ] spec met on search conditions: False; on all conditions: False
+[00:54:59] [done   ] report: runs/bench2/P5/no_diag/seed3/report.md

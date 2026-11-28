@@ -1,0 +1,33 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/hinted/seed1; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (6.6 s)
+[00:00:09] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.5 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:31] [model  ] reply after 202 s (2332 in / 7126 out)
+[00:03:31] [eval   ] round 1 design 1: new_topology 'SSHI-FBR' (9 parts)
+[00:03:36] [screen ] r01d1: PASS, worst 242 % of the power needed (4 presets, 5.9 s)
+[00:03:36] [sim    ] r01d1: simulating 6 conditions
+[00:03:47] [eval   ] r01d1: score 90.61, 6/6 conditions, 30/30 checks pass (10.2 s)
+[00:03:47] [eval   ] new best c0001 (SSHI-FBR): score 90.61, 6/6 conditions pass
+[00:03:47] [done   ] search stopped: search_spec_met; selected c0001 (SSHI-FBR)
+[00:03:47] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:03:59] [heldout] c0001: 4/4 held-out conditions pass; reference: 1/4
+[00:03:59] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:06:28] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:06:28] [done   ] spec met on search conditions: True; on all conditions: True
+[00:06:28] [done   ] report: runs/bench2/P4/hinted/seed1/report.md

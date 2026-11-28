@@ -1,0 +1,62 @@
+{
+ "move": "new_topology",
+ "name": "greinacher_zener_fixed",
+ "rationale": "Correcting the Zener diode orientation to cathode='out', anode='0'. The Greinacher topology provides a voltage boost to help with vout_min and startup on heavy loads (S5, S6) while the Zener prevents overvoltage on light loads (S3).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1000000.0
+  }
+ ]
+}

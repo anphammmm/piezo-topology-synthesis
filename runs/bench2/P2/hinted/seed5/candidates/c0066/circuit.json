@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "psshi_fbr_clamped",
+ "rationale": "The psshi_fbr design was very close to passing, but it failed due to overvoltage on S3 and slight undervoltage on S4/S6. I am adding a Zener-based shunt regulator (R1 and DZ1) to bleed excess energy when Vout exceeds 5.5V, preventing the S3 failure. The tuner is expected to find a slightly more optimal L, ton, and C1 to push S4 and S6 over the 4.5V threshold, as the power delivered was already >50% of the requirement.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0075412026563439465
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.9093229987759706e-05,
+   "phase": 0.10307747722324177,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.0790436845214226e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "out",
+    "nz"
+   ],
+   "value": 341964.60213459824
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nz"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2906.4,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0097",
+  "best_name": "sync_bridge_lfilter",
+  "best_scalar": 66.945,
+  "best_cond_pass": 4,
+  "n_candidates": 203,
+  "n_sims": 1218,
+  "model_wait_s": 15
+}

@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_full_bridge_zener",
+ "rationale": "To overcome the diode voltage drop that caused failures in the Reference Design (especially S4), I am implementing a synchronous full-bridge rectifier using two SYNC controllers and four switches. This removes the forward voltage drop. A Zener diode (DZ33) is added from node 'out' to ground to clamp the voltage and satisfy vout_max (S3). A storage capacitor is used to minimize ripple. I have omitted the 'value' field for diodes and used a 'model' field to avoid previous simulation errors.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.00037535270159120264,
+   "phase": 0.17250319568493686,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0005615391750441482,
+   "phase": -0.08375648012352119,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.7016180267385343e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Bridge_Boost",
+ "rationale": "The open-circuit voltage of the piezo (~3.8V) is below the minimum required output voltage (4.5V). A passive rectifier is insufficient. This topology uses a full-bridge rectifier to create a DC rail (vrect), followed by a switched-inductor boost converter to step up the voltage to the 4.5-5.5V range. The SYNC controller operates the boost switch at twice the excitation frequency to maximize energy transfer while staying within the 0.001s ton limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "vrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "vrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "vrect",
+    "mid"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "mid",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0001,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

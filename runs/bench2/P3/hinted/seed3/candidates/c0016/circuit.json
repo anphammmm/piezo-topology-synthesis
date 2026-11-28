@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge",
+ "rationale": "The piezo's open-circuit voltage (approx 0.76 V) is too low to power a 1.8 V load. I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit. This topology uses an inductor and a synchronous switch to invert the charge on the piezo's internal capacitance at the voltage peaks, effectively multiplying the voltage available to the rectifier. A full-bridge rectifier then converts this boosted AC voltage to DC for the storage capacitor. A Zener diode is added to clamp the output voltage to 3.3 V to prevent it from exceeding the absolute maximum of 3.6 V. I've chosen a 1 uF storage capacitor to balance fast startup time (tup <= 0.4 s) and low output ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0061749131375424164
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.167954243753736e-05,
+   "phase": 0.017357734990128146,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5337813439301368e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

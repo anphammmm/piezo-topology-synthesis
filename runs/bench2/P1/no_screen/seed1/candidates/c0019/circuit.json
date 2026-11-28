@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "Synchronous_Bridge_Zener",
+ "rationale": "Replacing the diode bridge with a synchronous bridge eliminates the 0.5V forward drop, which should fix the under-voltage issues in S2 and S4. Adding a DZ33 Zener clamp on the output will limit the voltage to ~3.3V, fixing the over-voltage issue in S3. The synchronous bridge uses two SYNC controllers to manage the positive and negative half-cycles separately.",
+ "done": false,
+ "components": [
+  {
+   "id": "sync_pos",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.04723245245082491,
+   "edges": "pos"
+  },
+  {
+   "id": "sync_neg",
+   "type": "SYNC",
+   "ton": 0.0008107915613221725,
+   "phase": 0.120116977670733,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "sync_pos"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "sync_pos"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "sync_neg"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "sync_neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.114663253136216e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_lc_filter",
+ "rationale": "The previous best design 'sshi_fbr' succeeded in delivering sufficient power but failed the ripple requirement (vpp <= 0.02V). This was due to a trade-off between output capacitance C1: a large C1 reduces ripple but increases startup time (tup > 0.15s). To decouple these, I am adding a second-order LC filter at the output. By placing an inductor L2 between the rectifier and the storage capacitor C1, the high-frequency charge pulses are smoothed, allowing a reasonably sized C1 to meet both the ripple and startup constraints. The SSHI flip-switch (L1+S1) is retained to maximize energy extraction from the piezo.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.003250623320248994
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.952668506777461e-05,
+   "phase": 0.007099260325011109,
+   "edges": "both"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.163914746057856e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

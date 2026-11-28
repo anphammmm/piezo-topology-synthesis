@@ -1,0 +1,80 @@
+{
+ "move": "new_topology",
+ "name": "sshi_greinacher",
+ "rationale": "Combines a Greinacher voltage doubler with an SSHI flipping inductor. This reduces the number of diode drops in the charging path compared to a full bridge, which should improve the minimum output voltage (vout_min) and startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cfly",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "pzn"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

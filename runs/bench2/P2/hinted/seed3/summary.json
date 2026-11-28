@@ -1,0 +1,91 @@
+{
+  "stop_reason": "time_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0102",
+  "selected_topology": {
+    "name": "P-SSHI-LC",
+    "topo_hash": "54e5ac0e7f06"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": "0.509473194981",
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -0.27368298745249986,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": "0.44413085803",
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -0.110327145075,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "5.73785591125",
+      "op": "<=",
+      "limit": 5.5,
+      "margin": -0.043246529318181744,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "0.0552101135254",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.10420227050799993,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "4.40103331794",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.021992596013333414,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 5070.4,
+    "model_s": 2491.9,
+    "model_calls": 12,
+    "model_errors": 0,
+    "prompt_tokens": 66954,
+    "completion_tokens": 96441,
+    "reasoning_tokens": 0,
+    "sim_seconds": 34506.0,
+    "sim_wall_s": 4739.0,
+    "n_sims": 1107,
+    "cache_hits": 0,
+    "sim_failures": 151,
+    "size_s": 3058.5,
+    "screen_s": 121.9,
+    "n_screen_sims": 123,
+    "n_proposals": 12,
+    "n_invalid": 0,
+    "n_duplicate": 2,
+    "n_topologies": 10,
+    "n_screen_pass": 7,
+    "rounds": 11,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

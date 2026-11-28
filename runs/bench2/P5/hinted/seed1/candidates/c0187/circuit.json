@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "SSHI_FBR_Pi_Filter",
+ "rationale": "The previous LC filter (L2, Cout) suffered from a trade-off: increasing Cout to reduce ripple in S3 slowed down the startup time in S4. By implementing a Pi-filter (Cpre, L2, Cout), we can achieve significantly higher ripple attenuation for the same total capacitance. This should allow the optimizer to reduce the total capacitance to meet the 0.15s startup requirement while keeping the ripple below 20mV in S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0015609775238299617
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.1301979762266974e-05,
+   "phase": 0.007516826764848762,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 8.398125743744311e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.003440085059499046
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.614766900177938e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_inductor_flip_fixed",
+ "rationale": "Correcting the diode specification format. The previous failure was due to placing the model name in the 'value' field instead of the 'model' field (or rather, the system expects the model name as a separate property or specifically handled). Based on the provided component list, the diode model is specified as a property. I am implementing an SSHI (Synchronized Switch Harvesting on Inductor) circuit to increase the voltage swing of the piezo, which helps meet the vout_min requirement for S4 (weak excitation) and improves overall efficiency. The full-bridge rectifier converts the flipped AC to DC, and the DZ33 zener prevents overvoltage on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.9713869099448295e-05,
+   "phase": -0.12809447316353445,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2287739281269947e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

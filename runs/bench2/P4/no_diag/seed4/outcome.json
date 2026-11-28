@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0072",
+  "selected_name": "SSHI_FullBridge_Corrected",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1311.49,
+    "n_sims": 513,
+    "id": "c0072"
+  },
+  "failed_checks": []
+}

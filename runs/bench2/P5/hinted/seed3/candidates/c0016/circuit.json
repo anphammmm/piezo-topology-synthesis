@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_pi_zener",
+ "rationale": "Design 2 (sshi_fbr_lc_zener) was very close to passing all conditions, failing only on ripple (vpp <= 0.02 V). To reduce ripple without increasing startup time (tup <= 0.15 s)\u2014which would happen if we simply increased the output capacitor C1\u2014I am introducing a pi-filter (C-L-C) at the rectifier output. Adding a capacitor (C_rect) at the rectifier output node (n_rect) creates a reservoir that buffers the charge pulses before the inductor L2, significantly smoothing the voltage at the load node 'out'. This should reduce vpp below 20 mV while maintaining a fast startup time and high vavg.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00012704796838043528,
+   "phase": -0.05546595863957644,
+   "edges": "both"
+  },
+  {
+   "id": "C_rect",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 1.2650670764495083e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0051120397276020035
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3735640204816774e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

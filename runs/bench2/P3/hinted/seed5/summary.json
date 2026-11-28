@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0124",
+  "selected_topology": {
+    "name": "SSHI_LC_Filter",
+    "topo_hash": "797ef4cba6c7"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.025166502779999878",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -0.2583251389999939,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 2819.1,
+    "model_s": 1224.8,
+    "model_calls": 6,
+    "model_errors": 0,
+    "prompt_tokens": 27909,
+    "completion_tokens": 47625,
+    "reasoning_tokens": 0,
+    "sim_seconds": 18971.1,
+    "sim_wall_s": 2580.3,
+    "n_sims": 981,
+    "cache_hits": 0,
+    "sim_failures": 43,
+    "size_s": 1394.4,
+    "screen_s": 39.0,
+    "n_screen_sims": 63,
+    "n_proposals": 5,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 5,
+    "n_screen_pass": 4,
+    "rounds": 6,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

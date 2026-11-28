@@ -1,0 +1,71 @@
+{
+ "move": "new_topology",
+ "name": "FBR_Zener_Fixed",
+ "rationale": "A traditional Full-Bridge Rectifier (FBR) is very stable. The reference FBR almost passed all conditions except for the voltage ceiling (S3) and a small margin on the floor (S2, S4). By adding a DZ33 Zener clamp, we fix S3. If the model specification is handled via the 'model' field instead of the 'value' field, this should be a robust baseline.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D_ret",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-06
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "quasi_sync_bridge",
+ "rationale": "A modified full-bridge where the top diodes are replaced by synchronous switches to eliminate the diode voltage drop during the charging phase. This increases the output voltage for low-power conditions (S2, S4, S6) while the bottom diodes maintain the rectification. A Zener diode is included for over-voltage protection.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

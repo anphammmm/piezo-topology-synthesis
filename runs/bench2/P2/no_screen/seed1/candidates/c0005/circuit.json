@@ -1,0 +1,51 @@
+{
+ "move": "new_topology",
+ "name": "Half_Wave_Boost",
+ "rationale": "A simpler version of the Full_Wave_Boost using only one inductor and one switch. It harvests energy only during the positive peak of Vpzp. While it captures half the energy, the differential input (Vpzp - Vpzn) still provides a 7.6V source, which is sufficient to meet the 4.5V target. This reduces component count and potential interference between switches.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "mid",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0001,
+   "phase": 0.0,
+   "edges": "pos"
+  }
+ ]
+}

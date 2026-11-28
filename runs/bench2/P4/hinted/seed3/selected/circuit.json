@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_lc_filter",
+ "rationale": "The previous best design (sshi_fbr_zener) failed on S4 settled and S6 ripple. S4 (light load) has a very long time constant (RL*C), meaning the output voltage drifts for seconds and doesn't settle within the 0.8s window. S6 (heavy load) requires more capacitance to buffer ripple. These requirements conflict: a large C reduces ripple but increases settling time. I am adding an LC filter (L2 and C2) after the full-bridge rectifier. This allows me to use a much smaller C2 to ensure fast settling on S4, while the inductor L2 provides the necessary ripple attenuation for S6. The SSHI inversion circuit is retained to maintain high power efficiency.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.967294132898051e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

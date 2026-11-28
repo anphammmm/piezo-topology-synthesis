@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_filtered",
+ "rationale": "The best performing design so far (sshi_rectifier_v4) failed only on the ripple constraint for S3 and S6. The ripple is not caused by load discharge but by the sharp current pulses delivered by the inductor during the SSHI switching events. I am introducing a small series resistor R1 between the rectification node (n2) and the output storage capacitor (Cout), creating an RC low-pass filter. This will smooth the charging spikes and reduce the peak-to-peak ripple without significantly affecting the average output voltage or startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.007623302580831777
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 3.1322100513081564e-05,
+   "phase": 0.02862238406747869,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 3.6475479002397937
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.7729473638491613e-06
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "move": "new_topology",
+ "name": "sshi_triple_lc",
+ "rationale": "The previous 'sshi_lclc_filter' was very close to passing all conditions, but faced a trade-off between startup time (tup) and ripple (vpp). To resolve this, I am implementing a 3-stage LC ladder filter. By increasing the filter order, we can achieve significantly higher ripple attenuation for a lower total capacitance. This should allow the optimizer to reduce the sum of C1+C2+C3 to satisfy the tup < 0.15s requirement while still pushing the ripple under 20mV for the strong-excitation and heavy-load cases (S3, S6, S2).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_f1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_f1",
+    "0"
+   ],
+   "value": 5e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_f1",
+    "n_f2"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_f2",
+    "0"
+   ],
+   "value": 5e-07
+  },
+  {
+   "id": "L4",
+   "type": "L",
+   "nodes": [
+    "n_f2",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_rectifier_v4",
+ "rationale": "Correcting the diode specification format. The previous failure was due to placing the diode model in the 'value' field instead of the 'model' field (or as a string in a way the parser rejected). I am adding a Zener diode (DZ33) from 0 to 'out' to clamp the voltage for S3 and relying on the optimizer to adjust Cout and L1 to fix the ripple for S6 while maintaining startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.006547867847771335
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 9.884939849512174e-05,
+   "phase": -0.014157609464589608,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5949904929335497e-07
+  }
+ ]
+}

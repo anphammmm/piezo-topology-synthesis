@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "Half-Sync-SSHI",
+ "rationale": "The SSHI-LC-Filtered-Clamp is very close but suffers from slow startup due to the diode bridge voltage drop and the L2 filter. The Synchronous-Charge-Extraction has excellent startup but high ripple and slightly low efficiency on S4. This new topology combines the high efficiency of SSHI with a half-synchronous rectifier (using one switch and one SYNC) to reduce the forward voltage drop during the positive half-cycle, thus speeding up startup while maintaining the LC filter for ripple reduction. We use one SYNC for the SSHI inversion and the second SYNC to synchronize the positive rectification path.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00042265633831826553
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.588947500814669e-05,
+   "phase": 0.05944533551826656,
+   "edges": "both"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.0926736840114345,
+   "edges": "pos"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.002663185927360921
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.344003462443811e-06
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

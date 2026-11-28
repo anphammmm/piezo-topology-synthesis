@@ -1,0 +1,170 @@
+[00:00:00] [setup  ] output in runs/bench2/P2/hinted/seed5; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 43.1 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (8.1 s)
+[00:00:10] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.2 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] waiting 225 s (round 1)
+[00:04:10] [model  ] waiting 240 s (round 1)
+[00:04:25] [model  ] waiting 255 s (round 1)
+[00:04:33] [model  ] reply after 263 s (2303 in / 10278 out)
+[00:04:33] [eval   ] round 1 design 1: new_topology 'psshi_fbr' (8 parts)
+[00:04:38] [screen ] r01d1: PASS, worst 764 % of the power needed (4 presets, 5.3 s)
+[00:04:38] [sim    ] r01d1: simulating 6 conditions
+[00:04:46] [eval   ] r01d1: score -5.66, 0/6 conditions, 11/30 checks pass (8.3 s)
+[00:04:46] [eval   ] round 1 design 2: new_topology 'sep_sym' (9 parts)
+[00:04:51] [screen ] r01d2: fail, worst -106 % of the power needed (4 presets, 5.1 s)
+[00:04:51] [eval   ] round 1 design 3: new_topology 'psshi_half' (6 parts)
+[00:04:57] [screen ] r01d3: fail, worst -49 % of the power needed (4 presets, 5.2 s)
+[00:04:57] [model  ] round 2: asking the model (thinking on)
+[00:05:46] [eval   ] new best c0004 (psshi_fbr): score -1.84, 0/6 conditions pass
+[00:05:46] [size   ] c0001 (psshi_fbr) generation 1: best score -5.66 -> -1.84, 8/48 evaluations (50 s)
+[00:06:34] [eval   ] new best c0010 (psshi_fbr): score 12.62, 0/6 conditions pass
+[00:06:34] [eval   ] new best c0014 (psshi_fbr): score 39.80, 2/6 conditions pass
+[00:06:34] [size   ] c0001 (psshi_fbr) generation 2: best score -1.84 -> 39.80, 16/48 evaluations (47 s)
+[00:07:19] [size   ] c0001 (psshi_fbr) generation 3: best score 39.80 -> 39.80, 24/48 evaluations (45 s)
+[00:08:06] [size   ] c0001 (psshi_fbr) generation 4: best score 39.80 -> 39.80, 32/48 evaluations (47 s)
+[00:08:52] [size   ] c0001 (psshi_fbr) generation 5: best score 39.80 -> 39.80, 40/48 evaluations (46 s)
+[00:08:52] [model  ] reply after 233 s (5028 in / 8858 out)
+[00:08:52] [eval   ] round 2 design 1: new_topology 'sshi_fbr_shunt' (10 parts)
+[00:08:57] [screen ] r02d1: fail, worst -1731 % of the power needed (4 presets, 4.6 s)
+[00:08:57] [eval   ] round 2 design 2: new_topology 'half_sshi_fbr' (8 parts)
+[00:09:02] [screen ] r02d2: PASS, worst 122 % of the power needed (4 presets, 5.2 s)
+[00:09:02] [sim    ] r02d2: simulating 6 conditions
+[00:09:12] [eval   ] r02d2: score -15.55, 0/6 conditions, 6/30 checks pass (10.1 s)
+[00:09:12] [size   ] not sizing c0042 (half_sshi_fbr): output never reaches 2.25 V
+[00:09:12] [model  ] round 3: asking the model (thinking on)
+[00:09:57] [size   ] c0001 (psshi_fbr) generation 6: best score 39.80 -> 39.80, 48/48 evaluations (46 s); budget
+[00:10:12] [model  ] waiting 61 s (round 3)
+[00:10:27] [model  ] waiting 76 s (round 3)
+[00:10:42] [model  ] waiting 91 s (round 3)
+[00:10:57] [model  ] waiting 106 s (round 3)
+[00:11:12] [model  ] waiting 121 s (round 3)
+[00:11:27] [model  ] waiting 136 s (round 3)
+[00:11:42] [model  ] waiting 151 s (round 3)
+[00:11:57] [model  ] waiting 166 s (round 3)
+[00:12:12] [model  ] waiting 181 s (round 3)
+[00:12:27] [model  ] waiting 196 s (round 3)
+[00:12:42] [model  ] waiting 211 s (round 3)
+[00:12:57] [model  ] waiting 226 s (round 3)
+[00:13:01] [model  ] reply after 229 s (5262 in / 8765 out)
+[00:13:01] [eval   ] round 3 design 1: new_topology 'sece_boost' (7 parts)
+[00:13:10] [screen ] r03d1: fail, worst -106 % of the power needed (4 presets, 9.3 s)
+[00:13:10] [model  ] round 4: asking the model (thinking on)
+[00:13:25] [model  ] waiting 15 s (round 4)
+[00:13:40] [model  ] waiting 30 s (round 4)
+[00:13:55] [model  ] waiting 45 s (round 4)
+[00:14:10] [model  ] waiting 60 s (round 4)
+[00:14:25] [model  ] waiting 75 s (round 4)
+[00:14:40] [model  ] waiting 90 s (round 4)
+[00:14:55] [model  ] waiting 105 s (round 4)
+[00:15:10] [model  ] waiting 120 s (round 4)
+[00:15:25] [model  ] waiting 135 s (round 4)
+[00:15:40] [model  ] waiting 150 s (round 4)
+[00:15:55] [model  ] waiting 165 s (round 4)
+[00:16:10] [model  ] waiting 180 s (round 4)
+[00:16:25] [model  ] waiting 195 s (round 4)
+[00:16:40] [model  ] waiting 210 s (round 4)
+[00:16:55] [model  ] waiting 225 s (round 4)
+[00:17:02] [model  ] reply after 231 s (4433 in / 8721 out)
+[00:17:02] [eval   ] round 4 design 1: modify_topology 'psshi_fbr_clamped' (10 parts)
+[00:17:08] [screen ] r04d1: PASS, worst 567 % of the power needed (4 presets, 6.0 s)
+[00:17:08] [sim    ] r04d1: simulating 6 conditions
+[00:17:16] [eval   ] r04d1: score -4.69, 0/6 conditions, 12/30 checks pass (8.2 s)
+[00:17:16] [model  ] round 5: asking the model (thinking on)
+[00:18:02] [size   ] c0051 (psshi_fbr_clamped) generation 1: best score -4.69 -> 33.25, 8/48 evaluations (46 s)
+[00:18:47] [size   ] c0051 (psshi_fbr_clamped) generation 2: best score 33.25 -> 33.25, 16/48 evaluations (46 s)
+[00:19:35] [eval   ] new best c0069 (psshi_fbr_clamped): score 50.83, 3/6 conditions pass
+[00:19:35] [size   ] c0051 (psshi_fbr_clamped) generation 3: best score 33.25 -> 50.83, 24/48 evaluations (48 s)
+[00:20:28] [size   ] c0051 (psshi_fbr_clamped) generation 4: best score 50.83 -> 50.83, 32/48 evaluations (52 s)
+[00:21:19] [size   ] c0051 (psshi_fbr_clamped) generation 5: best score 50.83 -> 50.83, 40/48 evaluations (51 s)
+[00:21:19] [model  ] reply after 237 s (6163 in / 9305 out)
+[00:21:19] [eval   ] round 5 design 1: new_topology 'psshi_fbr_zshunt' (11 parts)
+[00:21:23] [screen ] r05d1: PASS, worst 370 % of the power needed (4 presets, 4.7 s)
+[00:21:23] [sim    ] r05d1: simulating 6 conditions
+[00:21:30] [eval   ] r05d1: score -2.71, 0/6 conditions, 12/30 checks pass (6.7 s)
+[00:21:30] [model  ] round 6: asking the model (thinking on)
+[00:22:19] [size   ] c0051 (psshi_fbr_clamped) generation 6: best score 50.83 -> 50.83, 48/48 evaluations (49 s); budget
+[00:23:04] [size   ] c0092 (psshi_fbr_zshunt) generation 1: best score -2.71 -> 11.69, 8/48 evaluations (45 s)
+[00:23:55] [size   ] c0092 (psshi_fbr_zshunt) generation 2: best score 11.69 -> 12.09, 16/48 evaluations (51 s)
+[00:24:41] [size   ] c0092 (psshi_fbr_zshunt) generation 3: best score 12.09 -> 12.42, 24/48 evaluations (46 s)
+[00:25:25] [size   ] c0092 (psshi_fbr_zshunt) generation 4: best score 12.42 -> 12.55, 32/48 evaluations (45 s)
+[00:25:25] [model  ] reply after 218 s (7052 in / 8478 out)
+[00:25:25] [eval   ] round 6 design 1: new_topology 'psshi_fbr_smart_clamp' (13 parts)
+[00:25:33] [screen ] r06d1: PASS, worst 632 % of the power needed (4 presets, 7.8 s)
+[00:25:33] [sim    ] r06d1: simulating 6 conditions
+[00:25:41] [eval   ] r06d1: score 68.29, 4/6 conditions, 28/30 checks pass (8.3 s)
+[00:25:41] [eval   ] new best c0133 (psshi_fbr_smart_clamp): score 68.29, 4/6 conditions pass
+[00:25:41] [model  ] round 7: asking the model (thinking on)
+[00:26:35] [eval   ] new best c0139 (psshi_fbr_smart_clamp): score 77.76, 5/6 conditions pass
+[00:26:35] [size   ] c0133 (psshi_fbr_smart_clamp) generation 1: best score 68.29 -> 77.76, 8/48 evaluations (53 s)
+[00:27:24] [size   ] c0133 (psshi_fbr_smart_clamp) generation 2: best score 77.76 -> 77.76, 16/48 evaluations (49 s)
+[00:28:10] [size   ] c0133 (psshi_fbr_smart_clamp) generation 3: best score 77.76 -> 77.76, 24/48 evaluations (46 s)
+[00:29:07] [size   ] c0133 (psshi_fbr_smart_clamp) generation 4: best score 77.76 -> 77.76, 32/48 evaluations (56 s)
+[00:30:00] [eval   ] new best c0169 (psshi_fbr_smart_clamp): score 78.31, 5/6 conditions pass
+[00:30:00] [size   ] c0133 (psshi_fbr_smart_clamp) generation 5: best score 77.76 -> 78.31, 40/48 evaluations (53 s)
+[00:30:00] [model  ] reply after 207 s (6729 in / 8117 out)
+[00:30:00] [eval   ] round 7 design 1: new_topology 'psshi_fbr_dual_clamp' (15 parts)
+[00:30:07] [screen ] r07d1: fail, worst -3956 % of the power needed (4 presets, 7.7 s)
+[00:30:07] [model  ] round 8: asking the model (thinking on)
+[00:30:54] [size   ] c0133 (psshi_fbr_smart_clamp) generation 6: best score 78.31 -> 78.31, 48/48 evaluations (47 s); budget
+[00:31:36] [size   ] c0092 (psshi_fbr_zshunt) generation 5: best score 12.55 -> 13.39, 40/48 evaluations (42 s)
+[00:32:26] [size   ] c0092 (psshi_fbr_zshunt) generation 6: best score 13.39 -> 13.39, 48/48 evaluations (50 s); budget
+[00:32:41] [model  ] waiting 154 s (round 8)
+[00:32:56] [model  ] waiting 169 s (round 8)
+[00:33:11] [model  ] waiting 184 s (round 8)
+[00:33:26] [model  ] waiting 199 s (round 8)
+[00:33:29] [model  ] reply after 202 s (6311 in / 7903 out)
+[00:33:29] [eval   ] round 8 design 1: new_topology 'psshi_fbr_lc_clamp' (14 parts)
+[00:33:39] [screen ] r08d1: PASS, worst 631 % of the power needed (4 presets, 9.7 s)
+[00:33:39] [sim    ] r08d1: simulating 6 conditions
+[00:33:50] [eval   ] r08d1: score 68.40, 4/6 conditions, 28/30 checks pass (11.9 s)
+[00:33:50] [model  ] round 9: asking the model (thinking on)
+[00:37:03] [size   ] c0198 (psshi_fbr_lc_clamp) generation 1: best score 68.40 -> 68.40, 8/48 evaluations (193 s)
+[00:37:03] [model  ] reply after 132 s (6588 in / 5200 out)
+[00:37:03] [eval   ] round 9 design 1: new_topology 'psshi_fbr_pi_clamp' (15 parts)
+[00:37:11] [screen ] r09d1: PASS, worst 632 % of the power needed (4 presets, 7.6 s)
+[00:37:11] [sim    ] r09d1: simulating 6 conditions
+[00:37:19] [eval   ] r09d1: score 31.18, 1/6 conditions, 23/30 checks pass (8.6 s)
+[00:37:19] [model  ] round 10: asking the model (thinking on)
+[00:40:37] [eval   ] new best c0211 (psshi_fbr_lc_clamp): score 78.72, 5/6 conditions pass
+[00:40:37] [size   ] c0198 (psshi_fbr_lc_clamp) generation 2: best score 68.40 -> 78.72, 16/48 evaluations (197 s)
+[00:40:37] [model  ] reply after 137 s (6858 in / 5352 out)
+[00:40:37] [eval   ] round 10 design 1: new_topology 'psshi_fbr_lc_hard_clamp' (13 parts)
+[00:40:46] [screen ] r10d1: fail, worst -1451711 % of the power needed (4 presets, 8.7 s)
+[00:40:46] [model  ] round 11: asking the model (thinking on)
+[00:44:57] [size   ] c0198 (psshi_fbr_lc_clamp) generation 3: best score 78.72 -> 78.72, 24/48 evaluations (252 s)
+[00:44:57] [model  ] reply after 150 s (6208 in / 6036 out)
+[00:44:57] [eval   ] round 11 design 1 'psshi_fbr_pi_filter_clamp' repeats structure c0207; not simulated
+[00:44:57] [model  ] round 12: asking the model (thinking on)
+[00:48:36] [size   ] c0198 (psshi_fbr_lc_clamp) generation 4: best score 78.72 -> 78.72, 32/48 evaluations (219 s)
+[00:52:49] [size   ] c0198 (psshi_fbr_lc_clamp) generation 5: best score 78.72 -> 78.72, 40/48 evaluations (252 s)
+[00:52:49] [model  ] reply after 241 s (5853 in / 9453 out)
+[00:52:49] [eval   ] round 12 design 1: new_topology 'psshi_fbr_clamp_2d' (12 parts)
+[00:52:54] [screen ] r12d1: fail, worst -10171 % of the power needed (4 presets, 5.2 s)
+[00:52:54] [size   ] finishing the sizing of c0198 (psshi_fbr_lc_clamp)
+[00:56:30] [eval   ] new best c0244 (psshi_fbr_lc_clamp): score 79.11, 5/6 conditions pass
+[00:56:30] [eval   ] new best c0247 (psshi_fbr_lc_clamp): score 90.42, 6/6 conditions pass
+[00:56:30] [size   ] c0198 (psshi_fbr_lc_clamp) generation 6: best score 78.72 -> 90.42, 48/48 evaluations (216 s); spec_met
+[00:56:30] [done   ] search stopped: round_budget; selected c0247 (psshi_fbr_lc_clamp)
+[00:56:30] [heldout] checking c0247 and the reference on 4 held-out conditions
+[00:56:48] [heldout] c0247: 2/4 held-out conditions pass; reference: 0/4
+[00:56:48] [robust ] Monte Carlo: 16 samples of c0247 on all 10 conditions
+[01:02:49] [robust ] 0 % of samples meet the spec on every condition; weakest: H3
+[01:02:49] [done   ] spec met on search conditions: True; on all conditions: False
+[01:02:49] [done   ] report: runs/bench2/P2/hinted/seed5/report.md

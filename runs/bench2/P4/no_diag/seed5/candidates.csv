@@ -1,0 +1,21 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,2,llm,,new_topology,sshi_full_bridge,40eae91a637a,ffd4330d3d63,9,search,31.8311,2,20,False
+c0002,3,size,c0001,size,sshi_full_bridge,40eae91a637a,68bfa534484f,9,search,12.4573,1,15,False
+c0003,3,size,c0001,size,sshi_full_bridge,40eae91a637a,a7064d626b06,9,search,44.8317,3,21,False
+c0004,3,size,c0001,size,sshi_full_bridge,40eae91a637a,bade2f926ba0,9,search,27.8898,2,17,False
+c0005,3,size,c0001,size,sshi_full_bridge,40eae91a637a,552d30e7aedd,9,search,13.1138,1,15,False
+c0006,3,size,c0001,size,sshi_full_bridge,40eae91a637a,f1942e1514b0,9,search,7.0425,1,12,False
+c0007,3,size,c0001,size,sshi_full_bridge,40eae91a637a,d19478258c53,9,search,63.3209,4,26,False
+c0008,3,size,c0001,size,sshi_full_bridge,40eae91a637a,957c2027fbf7,9,search,77.1559,5,28,False
+c0009,3,size,c0001,size,sshi_full_bridge,40eae91a637a,6bd2b39c7a13,9,search,12.4606,1,14,False
+c0010,3,size,c0001,size,sshi_full_bridge,40eae91a637a,1534441d2e1e,9,search,67.9869,4,28,False
+c0011,3,size,c0001,size,sshi_full_bridge,40eae91a637a,8a48973a12b6,9,search,65.4556,4,27,False
+c0012,3,size,c0001,size,sshi_full_bridge,40eae91a637a,b5e5ab59cdd7,9,search,77.4071,5,28,False
+c0013,3,size,c0001,size,sshi_full_bridge,40eae91a637a,decf1c2fc720,9,search,90.6064,6,30,True
+c0014,3,size,c0001,size,sshi_full_bridge,40eae91a637a,05da9851cee9,9,search,34.822,1,25,False
+c0015,3,size,c0001,size,sshi_full_bridge,40eae91a637a,fbb1e187d60e,9,search,21.3502,1,18,False
+c0016,3,size,c0001,size,sshi_full_bridge,40eae91a637a,d07a3ccb7f9a,9,search,44.989,3,21,False
+c0017,3,size,c0001,size,sshi_full_bridge,40eae91a637a,befc9b39c166,9,search,53.1705,3,25,False
+c0013,3,size,c0001,size,sshi_full_bridge,40eae91a637a,decf1c2fc720,9,heldout,60.4052,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

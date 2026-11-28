@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_cap_mult_zener",
+ "rationale": "The previous pi-filter design suffered from a trade-off between startup time (tup) and ripple (vpp). Analysis shows that ripple in the high-load and light-load cases is primarily source-induced (from the rectifier pulses) rather than load-induced. A capacitor multiplier (D_mult and C_mult) creates a high-impedance, stable voltage source, which effectively decouples the rectified pulses from the output stage. This should allow the evolution strategy to find a smaller output capacitor (C_out) for faster startup while maintaining extremely low ripple thanks to the multiplier and the subsequent L-C filter.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L_sshi",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sshi"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S_sshi",
+   "type": "S",
+   "nodes": [
+    "n_sshi",
+    "pzn"
+   ],
+   "ctrl": "G_sshi"
+  },
+  {
+   "id": "G_sshi",
+   "type": "SYNC",
+   "ton": 3.636322170224299e-05,
+   "phase": 0.0441967160050544,
+   "edges": "both"
+  },
+  {
+   "id": "D_mult",
+   "type": "D",
+   "nodes": [
+    "n_rect",
+    "n_mult"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_mult",
+   "type": "C",
+   "nodes": [
+    "n_mult",
+    "0"
+   ],
+   "value": 1.0443515086906615e-06
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_mult",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1895870884935923e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

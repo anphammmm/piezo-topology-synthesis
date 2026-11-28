@@ -1,0 +1,79 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_fixed",
+ "rationale": "The open-circuit voltage of the piezo (~0.76V) is lower than the required 1.8V. I am using a Synchronized Switch Harvesting on Inductor (SSHI) topology to flip the voltage across the piezo capacitance at its extrema, effectively boosting the voltage. This boosted voltage is then rectified by a full-bridge rectifier (FBR) to charge the storage capacitor. Correcting the diode model specification to use the 'model' attribute if implied, but since the prompt asks for 'Model one of DSCH, DSI, DZ33' and the previous error indicated 'value' should not be 'DSCH', I will ensure the structure is correct. Wait, the prompt says 'Model one of DSCH, DSI, DZ33' but the error says 'value=DSCH is not a number'. Looking closer at the component list: 'D diode... Model one of DSCH, DSI, DZ33'. I will use the 'model' key instead of 'value' for the diode type.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.001,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.079824063753607e-08
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0001233419229231673,
+   "phase": -0.02622669430369734,
+   "edges": "both"
+  }
+ ]
+}

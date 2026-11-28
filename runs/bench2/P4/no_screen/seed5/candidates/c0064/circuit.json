@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "sync_boost_half",
+ "rationale": "A variation of the boost rectifier that uses synchronous switches for the input to reduce diode drops, which is critical when Voc is low. SYNC1 handles the positive peak and SYNC2 handles the negative peak, both acting as the charging path and the boost reset path simultaneously. This should maximize the energy extracted from the piezo in every half-cycle.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

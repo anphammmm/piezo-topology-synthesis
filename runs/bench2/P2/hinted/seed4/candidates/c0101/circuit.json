@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Zshunt",
+ "rationale": "Instead of a simple resistor, this design uses a Zener-based shunt regulator. By placing a Zener diode (DZ33) in series with a resistor (Rclamp), we create a voltage clamp that activates more aggressively once the output exceeds a specific threshold. This provides a more stable regulation of Vout (clamping it closer to 5.5V) while minimizing the power draw in weak excitation scenarios (S4) compared to a linear shunt resistor, thus improving the chances of meeting both the vout_min and vout_max constraints.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.570721543130911e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0033323822657944646
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.114251723729626e-05,
+   "phase": 0.08609484797445326,
+   "edges": "both"
+  },
+  {
+   "id": "Rclamp",
+   "type": "R",
+   "nodes": [
+    "out",
+    "nz"
+   ],
+   "value": 125706.37309010967
+  },
+  {
+   "id": "DZclamp",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nz"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

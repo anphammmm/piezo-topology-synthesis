@@ -1,0 +1,72 @@
+{
+  "stop_reason": "time_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0102",
+  "selected_name": "P-SSHI-LC",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.509473194981,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.27368298745249986,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.44413085803,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.110327145075,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.73785591125,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.043246529318181744,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0552101135254,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.10420227050799993,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.40103331794,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.021992596013333414,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

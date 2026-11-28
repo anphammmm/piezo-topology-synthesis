@@ -1,0 +1,12 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SSH_Parallel_FullBridge,new_topology,40eae91a637a,evaluated,c0001,,20.399076547055554,21.423221470079998,38.302262987755554,20.399076547055554,6.996134147645304,8.698943991990449,5.435932023008411,4,underpower | slow_start | not_settled | ripple,
+2,1,SSHI_Tuned_Cap,modify_topology,40eae91a637a,duplicate,,c0001,,,,,,,,,,
+2,2,SSHI_Low_L,new_topology,40eae91a637a,duplicate,,c0001,,,,,,,,,,
+3,1,Filtered_Parallel_SSHI,new_topology,797ef4cba6c7,evaluated,c0050,,9.873533372666666,14.284796305351112,24.107186174866666,9.873533372666666,4.664954398366269,5.475056719408214,2.6310924475876867,4,ripple,
+4,1,SSH_Parallel_PiFilter,new_topology,55d1b27ebd06,evaluated,c0067,,11.031141433028889,11.031141433028889,13.638672288144443,11.589345875055553,3.6024155085593748,3.0975205406951583,3.0883209944632677,4,underpower | ripple,
+5,1,SSHI_Optimized_LC_Filter,modify_topology,797ef4cba6c7,duplicate,,c0050,,,,,,,,,,
+6,1,SSHI_Voltage_Doubler,new_topology,4df784fe51ea,screen_failed,,,-5.989431938147777,-1.8257374894926663,-5.989431938147777,-2.7301529081222218,-0.5962270619624115,-1.3602781901017746,-0.7275292872565499,4,underpower,
+7,1,SSHI_Doubler_PiFilter,new_topology,383bb84e9f23,screen_failed,,,-6.222744210136666,-1.9218181407117778,-6.222744210136666,-2.7919574388388884,-0.6276039081505919,-1.4132664531536,-0.7439989165024986,4,underpower,
+8,1,SSHI_Parallel_PiFilter,new_topology,55d1b27ebd06,duplicate,,c0067,,,,,,,,,,
+9,1,SSHI_PiFilter_HighStability,new_topology,55d1b27ebd06,duplicate,,c0067,,,,,,,,,,
+10,1,SSHI_Parallel_PiFilter_Robust,new_topology,55d1b27ebd06,duplicate,,c0067,,,,,,,,,,

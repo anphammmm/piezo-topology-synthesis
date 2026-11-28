@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "Boost-Conv-Fixed",
+ "rationale": "The open-circuit voltage of the piezo (3.8V) is lower than the target output (4.5V). I am proposing a Boost Converter topology to step up the voltage. I've added a connection for pzn to ground via a diode to complete the half-wave rectification path, ensuring all piezo terminals are connected. A half-wave rectifier charges an intermediate capacitor C1, and a synchronous boost stage (L1, S1, D2) pumps the energy to the output capacitor Cout.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D_ret",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

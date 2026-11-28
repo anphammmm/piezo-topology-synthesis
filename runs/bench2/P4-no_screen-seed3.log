@@ -1,0 +1,132 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/no_screen/seed3; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (8.2 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] waiting 165 s (round 1)
+[00:03:08] [model  ] waiting 180 s (round 1)
+[00:03:22] [model  ] reply after 194 s (2081 in / 7606 out)
+[00:03:22] [eval   ] round 1: no usable design (30 problems); asking for a correction
+[00:03:22] [model  ] round 1: asking the model (thinking off)
+[00:03:37] [model  ] waiting 15 s (round 1)
+[00:03:52] [model  ] waiting 30 s (round 1)
+[00:04:06] [model  ] reply after 44 s (4398 in / 1673 out)
+[00:04:06] [model  ] round 2: asking the model (thinking on)
+[00:04:21] [model  ] waiting 15 s (round 2)
+[00:04:36] [model  ] waiting 30 s (round 2)
+[00:04:51] [model  ] waiting 45 s (round 2)
+[00:05:06] [model  ] waiting 60 s (round 2)
+[00:05:21] [model  ] waiting 75 s (round 2)
+[00:05:36] [model  ] waiting 90 s (round 2)
+[00:05:51] [model  ] waiting 105 s (round 2)
+[00:06:06] [model  ] waiting 120 s (round 2)
+[00:06:21] [model  ] waiting 135 s (round 2)
+[00:06:36] [model  ] waiting 150 s (round 2)
+[00:06:51] [model  ] waiting 165 s (round 2)
+[00:07:06] [model  ] waiting 180 s (round 2)
+[00:07:21] [model  ] waiting 195 s (round 2)
+[00:07:36] [model  ] waiting 210 s (round 2)
+[00:07:51] [model  ] waiting 225 s (round 2)
+[00:08:06] [model  ] waiting 240 s (round 2)
+[00:08:21] [model  ] waiting 255 s (round 2)
+[00:08:36] [model  ] waiting 270 s (round 2)
+[00:08:39] [model  ] reply after 274 s (2578 in / 10129 out)
+[00:08:39] [eval   ] round 2 design 1: new_topology 'HalfBridge_Zener' (4 parts)
+[00:08:39] [sim    ] r02d1: simulating 6 conditions
+[00:08:46] [eval   ] r02d1: score 6.68, 0/6 conditions, 18/30 checks pass (6.3 s)
+[00:08:46] [size   ] not sizing c0001 (HalfBridge_Zener): output never reaches 0.9 V
+[00:08:46] [eval   ] round 2 design 2: new_topology 'FullBridge_Zener' (6 parts)
+[00:08:46] [sim    ] r02d2: simulating 6 conditions
+[00:08:52] [eval   ] r02d2: score 6.45, 0/6 conditions, 18/30 checks pass (6.7 s)
+[00:08:52] [size   ] not sizing c0002 (FullBridge_Zener): output never reaches 0.9 V
+[00:08:52] [eval   ] round 2 design 3: new_topology 'SECE_Zener' (7 parts)
+[00:08:52] [sim    ] r02d3: simulating 6 conditions
+[00:09:20] [eval   ] r02d3: score -5.70, 0/6 conditions, 12/30 checks pass (28.1 s)
+[00:09:20] [size   ] not sizing c0003 (SECE_Zener): output never reaches 0.9 V
+[00:09:20] [model  ] round 3: asking the model (thinking on)
+[00:09:35] [model  ] waiting 15 s (round 3)
+[00:09:50] [model  ] waiting 30 s (round 3)
+[00:10:05] [model  ] waiting 45 s (round 3)
+[00:10:20] [model  ] waiting 60 s (round 3)
+[00:10:35] [model  ] waiting 75 s (round 3)
+[00:10:50] [model  ] waiting 90 s (round 3)
+[00:11:05] [model  ] waiting 105 s (round 3)
+[00:11:20] [model  ] waiting 120 s (round 3)
+[00:11:35] [model  ] waiting 135 s (round 3)
+[00:11:50] [model  ] waiting 150 s (round 3)
+[00:12:05] [model  ] waiting 165 s (round 3)
+[00:12:20] [model  ] waiting 180 s (round 3)
+[00:12:35] [model  ] waiting 195 s (round 3)
+[00:12:50] [model  ] waiting 210 s (round 3)
+[00:13:05] [model  ] waiting 225 s (round 3)
+[00:13:20] [model  ] waiting 240 s (round 3)
+[00:13:35] [model  ] waiting 255 s (round 3)
+[00:13:49] [model  ] reply after 268 s (6530 in / 9482 out)
+[00:13:49] [eval   ] round 3: no usable design (13 problems); asking for a correction
+[00:13:49] [model  ] round 3: asking the model (thinking off)
+[00:14:04] [model  ] waiting 15 s (round 3)
+[00:14:17] [model  ] reply after 28 s (7909 in / 971 out)
+[00:14:17] [eval   ] round 3 design 1: new_topology 'Voltage_Doubler' (6 parts)
+[00:14:17] [sim    ] r03d1: simulating 6 conditions
+[00:14:23] [eval   ] r03d1: score 6.47, 0/6 conditions, 18/30 checks pass (6.7 s)
+[00:14:23] [size   ] not sizing c0004 (Voltage_Doubler): output never reaches 0.9 V
+[00:14:23] [eval   ] round 3 design 2: new_topology 'Synch_Bridge' (8 parts)
+[00:14:23] [sim    ] r03d2: simulating 6 conditions
+[00:14:33] [eval   ] r03d2: score 5.50, 0/6 conditions, 15/30 checks pass (9.5 s)
+[00:14:33] [model  ] round 4: asking the model (thinking on)
+[00:15:20] [size   ] c0005 (Synch_Bridge) generation 1: best score 5.50 -> 7.10, 8/48 evaluations (47 s)
+[00:15:59] [eval   ] new best c0014 (Synch_Bridge): score 47.82, 3/6 conditions pass
+[00:15:59] [eval   ] new best c0019 (Synch_Bridge): score 47.98, 3/6 conditions pass
+[00:15:59] [size   ] c0005 (Synch_Bridge) generation 2: best score 7.10 -> 47.98, 16/48 evaluations (39 s)
+[00:16:39] [size   ] c0005 (Synch_Bridge) generation 3: best score 47.98 -> 47.98, 24/48 evaluations (40 s)
+[00:17:18] [eval   ] new best c0037 (Synch_Bridge): score 57.41, 4/6 conditions pass
+[00:17:18] [size   ] c0005 (Synch_Bridge) generation 4: best score 47.98 -> 57.41, 32/48 evaluations (38 s)
+[00:18:02] [eval   ] new best c0043 (Synch_Bridge): score 59.60, 4/6 conditions pass
+[00:18:02] [size   ] c0005 (Synch_Bridge) generation 5: best score 57.41 -> 59.60, 40/48 evaluations (44 s)
+[00:18:42] [size   ] c0005 (Synch_Bridge) generation 6: best score 59.60 -> 59.60, 48/48 evaluations (40 s); budget
+[00:18:42] [model  ] reply after 219 s (6809 in / 7761 out)
+[00:18:42] [eval   ] round 4: no usable design (18 problems); asking for a correction
+[00:18:42] [model  ] round 4: asking the model (thinking off)
+[00:18:57] [model  ] waiting 15 s (round 4)
+[00:19:06] [model  ] reply after 24 s (8092 in / 741 out)
+[00:19:06] [eval   ] round 4 design 1: new_topology 'SECE_Full_Corrected' (10 parts)
+[00:19:06] [sim    ] r04d1: simulating 6 conditions
+[00:19:19] [eval   ] r04d1: score 77.55, 5/6 conditions, 28/30 checks pass (12.4 s)
+[00:19:19] [eval   ] new best c0054 (SECE_Full_Corrected): score 77.55, 5/6 conditions pass
+[00:19:19] [model  ] round 5: asking the model (thinking on)
+[00:20:29] [size   ] c0054 (SECE_Full_Corrected) generation 1: best score 77.55 -> 77.55, 8/48 evaluations (71 s)
+[00:21:57] [size   ] c0054 (SECE_Full_Corrected) generation 2: best score 77.55 -> 77.55, 16/48 evaluations (88 s)
+[00:21:57] [model  ] reply after 155 s (5610 in / 5571 out)
+[00:21:57] [eval   ] round 5: no usable design (4 problems); asking for a correction
+[00:21:57] [model  ] round 5: asking the model (thinking off)
+[00:22:12] [model  ] waiting 15 s (round 5)
+[00:22:20] [model  ] reply after 22 s (6595 in / 758 out)
+[00:22:20] [eval   ] round 5 design 1: modify_topology 'SECE_LC_Filter' (11 parts)
+[00:22:20] [sim    ] r05d1: simulating 6 conditions
+[00:22:33] [eval   ] r05d1: score 77.58, 5/6 conditions, 28/30 checks pass (13.2 s)
+[00:22:33] [eval   ] new best c0071 (SECE_LC_Filter): score 77.58, 5/6 conditions pass
+[00:22:33] [model  ] round 6: asking the model (thinking on)
+[00:23:41] [eval   ] new best c0073 (SECE_LC_Filter): score 78.88, 5/6 conditions pass
+[00:23:41] [eval   ] new best c0075 (SECE_LC_Filter): score 79.20, 5/6 conditions pass
+[00:23:41] [eval   ] new best c0077 (SECE_LC_Filter): score 90.62, 6/6 conditions pass
+[00:23:41] [size   ] c0071 (SECE_LC_Filter) generation 1: best score 77.58 -> 90.62, 8/48 evaluations (68 s); spec_met
+[00:23:41] [model  ] spec met while waiting; not waiting for the model's answer
+[00:23:41] [model  ] reply after 68 s (no token counts); ERROR spec_met_during_wait
+[00:23:41] [done   ] search stopped: search_spec_met; selected c0077 (SECE_LC_Filter)
+[00:23:41] [heldout] checking c0077 and the reference on 4 held-out conditions
+[00:23:53] [heldout] c0077: 3/4 held-out conditions pass; reference: 1/4
+[00:23:53] [robust ] Monte Carlo: 16 samples of c0077 on all 10 conditions
+[00:27:25] [robust ] 0 % of samples meet the spec on every condition; weakest: H3
+[00:27:25] [done   ] spec met on search conditions: True; on all conditions: False
+[00:27:25] [done   ] report: runs/bench2/P4/no_screen/seed3/report.md

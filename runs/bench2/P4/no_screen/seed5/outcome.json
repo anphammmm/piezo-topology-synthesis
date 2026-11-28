@@ -1,0 +1,62 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0097",
+  "selected_name": "sync_bridge_lfilter",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 0.0636496543884,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.2729930877680001,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "settled",
+      "measured": 0.02081698912999963,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.040849456499981486,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0595016479492,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.19003295898399997,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.0514919757843,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.02983951568599999,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0734686851501,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.4693737030019998,
+      "passed": false
+    }
+  ]
+}

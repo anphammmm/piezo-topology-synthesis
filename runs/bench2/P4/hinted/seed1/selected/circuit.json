@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR",
+ "rationale": "The Reference Design (FBR) fails due to insufficient power extraction on heavy loads (S5, S6), slow startup (S2, S4), and overvoltage on light loads (S3). I am introducing a Parallel SSHI (Synchronized Switch Harvesting on Inductor) circuit to flip the piezoelectric capacitance voltage at its extrema, significantly increasing the energy extracted per cycle. A Zener diode (DZ33) is added to clamp the output voltage at 3.3V to satisfy the vmax <= 3.6V requirement. The output capacitor Cout is reduced to 1.5uF to accelerate cold-start (tup <= 0.4s) while maintaining low ripple for the load.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0047
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.405405287374763e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

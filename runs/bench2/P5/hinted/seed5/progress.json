@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3776.3,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0086",
+  "best_name": "Synchronous-Charge-Extraction",
+  "best_scalar": 52.893,
+  "best_cond_pass": 3,
+  "n_candidates": 175,
+  "n_sims": 1197,
+  "model_wait_s": 0
+}

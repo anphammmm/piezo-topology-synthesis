@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2314.2,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0004",
+  "best_name": "Piezo_Doubler",
+  "best_scalar": 6.453,
+  "best_cond_pass": 0,
+  "n_candidates": 6,
+  "n_sims": 36,
+  "model_wait_s": 15
+}

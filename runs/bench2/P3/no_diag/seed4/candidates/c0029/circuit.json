@@ -1,0 +1,88 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi_fixed",
+ "rationale": "Correcting the diode model specification and the Zener orientation. The Parallel SSHI topology is used to boost the low open-circuit voltage of the piezo (0.76V) above the 1.8V threshold by flipping the voltage across Cp using an inductor and a synchronous switch. A full-bridge rectifier then charges the storage capacitor. The Zener diode is placed in reverse (cathode to 'out', anode to '0') to clamp the voltage at 3.3V, preventing it from exceeding the 3.6V limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0046974739927420975
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.455510351492112e-07
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 2.306574697491069e-05,
+   "phase": 0.22776258660018028,
+   "edges": "both"
+  }
+ ]
+}

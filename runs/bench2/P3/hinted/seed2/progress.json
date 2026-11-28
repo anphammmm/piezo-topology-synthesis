@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3408.0,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0080",
+  "best_name": "Filtered_Parallel_SSHI",
+  "best_scalar": 66.592,
+  "best_cond_pass": 4,
+  "n_candidates": 148,
+  "n_sims": 951,
+  "model_wait_s": 210
+}

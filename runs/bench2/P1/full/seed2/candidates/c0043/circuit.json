@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "ssh_full_bridge_zener",
+ "rationale": "Using Synchronous Switch Harvesting (SSH) to improve energy extraction efficiency, which should fix the low output voltage on S2 and S4. A full-bridge rectifier (D1-D4) converts the flipped piezo AC to DC. A zener diode (Z1) clamps the output to 3.3V to prevent exceeding the 3.6V maximum on S3. The capacitor C1 is sized to balance the ripple requirements (S2) and startup time (S4).",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.00013771652468254374,
+   "phase": -0.25,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.127773644773264e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

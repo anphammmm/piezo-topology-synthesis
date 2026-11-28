@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Pi_Filter",
+ "rationale": "The previous best design (SSHI_LC_Filter) failed only on the ripple check for the strong excitation condition (S3), with 53.2 mV vs a 50 mV limit. This indicates the output LC filter is just slightly insufficient for the high-charge pulses of S3. Adding a pre-filter capacitor (C_pre) at the rectifier output (vrect) creates a Pi-filter (C-L-C), which significantly reduces the current ripple flowing through the inductor L2 into the storage capacitor C1. This allows for a reduction in ripple without requiring an excessively large C1, which could otherwise jeopardize the 'settled' (dv) and 'startup' (tup) requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "vrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "vrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0002
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.024814731040727e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C_pre",
+   "type": "C",
+   "nodes": [
+    "vrect",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "vrect",
+    "out"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

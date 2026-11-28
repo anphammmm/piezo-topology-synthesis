@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_zener_clamp",
+ "rationale": "The reference FBR failed due to diode drops causing undervoltage in heavy loads (S4-S6) and lack of regulation causing overvoltage in light loads (S3). This design implements Synchronized Switch Harvesting on Inductor (SSHI) by using a SYNC-controlled switch and inductor to flip the voltage on the piezo capacitance Cp at every peak, significantly increasing the effective source voltage. A full-bridge rectifier then converts this to DC. To prevent the output from exceeding 3.6V, a Zener diode (DZ33) is used as a clamp from ground to 'out'. The diode model is specified using the 'model' field to resolve previous parsing errors.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 3.902792411663997e-05,
+   "phase": -0.06581478693410696,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 0.008735730733213825
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.277858680095623e-06
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0001",
+  "selected_name": "sshi_bridge_zener",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 215.3,
+    "n_sims": 27,
+    "id": "c0001"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.041688561800000024,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.0844280900000012,
+      "passed": false
+    }
+  ]
+}

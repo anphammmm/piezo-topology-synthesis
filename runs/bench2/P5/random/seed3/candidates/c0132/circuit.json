@@ -1,0 +1,51 @@
+{
+ "move": "new_topology",
+ "name": "random-142",
+ "rationale": "random baseline",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "value": 2.242489021203429e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "out",
+    "n2"
+   ],
+   "value": 0.003861538805480803
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.9838878119327915e-05,
+   "phase": -0.12680891686931242,
+   "edges": "neg"
+  }
+ ]
+}

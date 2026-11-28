@@ -1,0 +1,14 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,1,llm,,new_topology,parallel_sshi_fbr,40eae91a637a,a3ea61e3e3da,9,search,78.8435,5,29,False
+c0002,1,llm,,new_topology,quasi_sync_bridge,46ef5f42975f,77ccd1a1de38,8,search,24.8829,1,20,False
+c0003,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,cd0774e06885,9,search,78.5616,5,29,False
+c0004,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,2df6e269e3b9,9,search,62.5107,4,26,False
+c0005,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,c7610d872838,9,search,37.3185,2,23,False
+c0006,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,a90e2ca88786,9,search,35.4284,2,21,False
+c0007,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,f7fbf90c9172,9,search,11.7402,1,14,False
+c0008,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,855c86f9984a,9,search,-4.0152,0,11,False
+c0009,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,9b8634e96354,9,search,90.5822,6,30,True
+c0010,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,5b7bd1cfbcd2,9,search,64.2776,4,26,False
+c0009,2,size,c0001,size,parallel_sshi_fbr,40eae91a637a,9b8634e96354,9,heldout,48.8744,3,19,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

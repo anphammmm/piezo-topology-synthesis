@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3052.1,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0042",
+  "best_name": "Synchronous_Bridge_Zener",
+  "best_scalar": 54.401,
+  "best_cond_pass": 3,
+  "n_candidates": 52,
+  "n_sims": 312,
+  "model_wait_s": 15
+}

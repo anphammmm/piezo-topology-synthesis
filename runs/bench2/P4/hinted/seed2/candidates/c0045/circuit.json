@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR",
+ "rationale": "The reference FBR failed on power (vavg, tup) for low-power cases (S2, S4, S5, S6) and exceeded vmax for light-load cases (S3). I am implementing a Parallel-SSHI (Synchronized Switch Harvesting on Inductor) circuit. By adding an inductor and a switch in parallel with the piezo transducer, we can flip the voltage across the internal capacitance Cp at its extrema. This significantly increases the energy extracted per cycle. I also added a DZ33 zener clamp on the output to ensure vout never exceeds 3.6V, and increased the storage capacitor to reduce ripple (vpp).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5950579614284499e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0024044447310256835
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.012365228313972e-06,
+   "phase": 0.15413677327797037,
+   "edges": "both"
+  }
+ ]
+}

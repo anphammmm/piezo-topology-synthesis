@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_clamp",
+ "rationale": "The reference FBR was close but failed on S2 and S4 (insufficient voltage) and S3 (excessive voltage). I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit to boost the energy extraction by flipping the piezo voltage at its peaks. A DZ33 Zener diode is used as a shunt regulator to clamp the output voltage to approximately 3.3V, ensuring it stays below the 3.6V maximum. Correcting the component definition format to use 'model' for diodes and specific fields for SYNC.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "value": 0.1,
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "value": 0.1,
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 0.1,
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 0.1,
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "value": 0.1,
+   "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "move": "modify_topology",
+ "name": "SECE_LC_Filter",
+ "rationale": "The SECE_Full_Corrected design is very close to passing, but fails S3 due to output ripple (159mV) and a slight voltage overshoot (3.66V). By adding a second inductor (L2) between the rectifier diode and the storage capacitor, I create an LC filter. This will smooth the current pulses entering the storage capacitor, reducing both the peak-to-peak ripple and the transient voltage spikes, while having negligible impact on the heavy-load cases due to the low DC current.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.006943474172214382
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 0.008990211600028188
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.874843131804134e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 7.084552090644312e-05,
+   "phase": 0.06894642935612752,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 6.615679596274866e-05,
+   "phase": 0.0218702085159431,
+   "edges": "neg"
+  }
+ ]
+}

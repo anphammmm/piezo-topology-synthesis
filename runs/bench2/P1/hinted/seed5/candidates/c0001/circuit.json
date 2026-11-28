@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_bridge_zener",
+ "rationale": "Implemented a Parallel-SSHI flip circuit using an inductor and a synchronous switch to invert the piezo voltage at its peaks. This significantly reduces the rectification 'dead-zone' and increases the energy extracted per cycle, which is necessary to meet the vavg minimums for S2 (heavy load) and S4 (weak excitation). To address the failures in S3 (strong excitation), a DZ33 Zener clamp is added to limit vout to 3.3V. The storage capacitor value is chosen to balance the trade-off between fast startup (tup < 0.4s) and low output ripple (vpp < 0.05V).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0022
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.3298674684623473e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

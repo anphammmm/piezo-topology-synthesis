@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 453.9,
+  "iteration": 2,
+  "max_rounds": 12,
+  "best_id": "c0009",
+  "best_name": "parallel_sshi_fbr",
+  "best_scalar": 90.582,
+  "best_cond_pass": 6,
+  "n_candidates": 11,
+  "n_sims": 105,
+  "model_wait_s": 0
+}

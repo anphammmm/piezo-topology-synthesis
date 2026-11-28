@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi",
+ "rationale": "The open-circuit voltage of the piezo (approx 3.8V) is lower than the required minimum output voltage (4.5V). A standard rectifier cannot boost voltage. Parallel SSHI (Synchronized Switch Harvesting on Inductor) is used to invert the voltage across the piezo capacitance at every peak, effectively boosting the voltage seen by the rectifier. A full-bridge rectifier is used to charge the storage capacitor, and a SYNC controller manages the inversion switch and inductor to maximize energy extraction while allowing the optimizer to tune the boost level to stay within the 4.5V-5.5V range.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.00015,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

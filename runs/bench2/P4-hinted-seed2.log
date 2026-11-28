@@ -1,0 +1,75 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/hinted/seed2; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (6.5 s)
+[00:00:10] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 3.7 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] waiting 225 s (round 1)
+[00:04:10] [model  ] waiting 240 s (round 1)
+[00:04:25] [model  ] waiting 255 s (round 1)
+[00:04:30] [model  ] reply after 261 s (2332 in / 9508 out)
+[00:04:30] [eval   ] round 1 design 1: new_topology 'SSHI_FBR' (9 parts)
+[00:04:36] [screen ] r01d1: PASS, worst 239 % of the power needed (4 presets, 5.9 s)
+[00:04:36] [sim    ] r01d1: simulating 6 conditions
+[00:04:45] [eval   ] r01d1: score 8.40, 1/6 conditions, 13/30 checks pass (8.3 s)
+[00:04:45] [eval   ] round 1 design 2: new_topology 'SECE_Clamp' (10 parts)
+[00:04:53] [screen ] r01d2: fail, worst -56 % of the power needed (4 presets, 8.4 s)
+[00:04:53] [eval   ] round 1 design 3: new_topology 'FBR_Zener' (6 parts)
+[00:04:59] [screen ] r01d3: PASS, worst 61 % of the power needed (4 presets, 5.7 s)
+[00:04:59] [sim    ] r01d3: simulating 6 conditions
+[00:05:06] [eval   ] r01d3: score -8.33, 0/6 conditions, 9/30 checks pass (7.4 s)
+[00:05:06] [model  ] round 2: asking the model (thinking on)
+[00:05:53] [eval   ] new best c0005 (SSHI_FBR): score 24.87, 2/6 conditions pass
+[00:05:53] [size   ] c0001 (SSHI_FBR) generation 1: best score 8.40 -> 24.87, 8/48 evaluations (46 s)
+[00:06:36] [eval   ] new best c0012 (SSHI_FBR): score 48.21, 3/6 conditions pass
+[00:06:36] [size   ] c0001 (SSHI_FBR) generation 2: best score 24.87 -> 48.21, 16/48 evaluations (43 s)
+[00:07:25] [eval   ] new best c0021 (SSHI_FBR): score 64.70, 4/6 conditions pass
+[00:07:25] [size   ] c0001 (SSHI_FBR) generation 3: best score 48.21 -> 64.70, 24/48 evaluations (49 s)
+[00:08:10] [size   ] c0001 (SSHI_FBR) generation 4: best score 64.70 -> 64.70, 32/48 evaluations (45 s)
+[00:08:10] [model  ] reply after 181 s (6430 in / 6658 out)
+[00:08:10] [eval   ] round 2 design 1: new_topology 'SECE_Full' (12 parts)
+[00:08:18] [screen ] r02d1: PASS, worst 249 % of the power needed (4 presets, 8.3 s)
+[00:08:18] [sim    ] r02d1: simulating 6 conditions
+[00:08:25] [eval   ] r02d1: score -7.47, 0/6 conditions, 10/30 checks pass (7.1 s)
+[00:08:25] [model  ] round 3: asking the model (thinking on)
+[00:09:20] [eval   ] new best c0037 (SSHI_FBR): score 79.15, 5/6 conditions pass
+[00:09:20] [size   ] c0001 (SSHI_FBR) generation 5: best score 64.70 -> 79.15, 40/48 evaluations (54 s)
+[00:10:03] [size   ] c0001 (SSHI_FBR) generation 6: best score 79.15 -> 79.15, 48/48 evaluations (43 s); budget
+[00:11:02] [size   ] c0035 (SECE_Full) generation 1: best score -7.47 -> -6.23, 8/48 evaluations (59 s)
+[00:12:20] [size   ] c0035 (SECE_Full) generation 2: best score -6.23 -> 68.28, 16/48 evaluations (78 s)
+[00:13:52] [size   ] c0035 (SECE_Full) generation 3: best score 68.28 -> 68.28, 24/48 evaluations (92 s)
+[00:13:52] [model  ] reply after 235 s (6101 in / 8562 out)
+[00:13:52] [eval   ] round 3 design 1: new_topology 'SSHI_Doubler' (9 parts)
+[00:13:58] [screen ] r03d1: fail, worst -28 % of the power needed (4 presets, 5.5 s)
+[00:13:58] [model  ] round 4: asking the model (thinking on)
+[00:16:08] [size   ] c0035 (SECE_Full) generation 4: best score 68.28 -> 68.28, 32/48 evaluations (131 s)
+[00:18:13] [eval   ] new best c0085 (SECE_Full): score 79.46, 5/6 conditions pass
+[00:18:13] [size   ] c0035 (SECE_Full) generation 5: best score 68.28 -> 79.46, 40/48 evaluations (125 s)
+[00:18:13] [model  ] reply after 253 s (4991 in / 9264 out)
+[00:18:13] [eval   ] round 4 design 1: new_topology 'Symmetric_SSHI_FBR' (12 parts)
+[00:18:19] [screen ] r04d1: PASS, worst 239 % of the power needed (4 presets, 6.1 s)
+[00:18:19] [sim    ] r04d1: simulating 6 conditions
+[00:18:28] [eval   ] r04d1: score 90.59, 6/6 conditions, 30/30 checks pass (8.4 s)
+[00:18:28] [eval   ] new best c0092 (Symmetric_SSHI_FBR): score 90.59, 6/6 conditions pass
+[00:18:28] [done   ] search stopped: search_spec_met; selected c0092 (Symmetric_SSHI_FBR)
+[00:18:28] [heldout] checking c0092 and the reference on 4 held-out conditions
+[00:18:39] [heldout] c0092: 4/4 held-out conditions pass; reference: 1/4
+[00:18:39] [robust ] Monte Carlo: 16 samples of c0092 on all 10 conditions
+[00:21:21] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:21:21] [done   ] spec met on search conditions: True; on all conditions: True
+[00:21:21] [done   ] report: runs/bench2/P4/hinted/seed2/report.md

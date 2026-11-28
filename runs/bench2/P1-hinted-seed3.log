@@ -1,0 +1,42 @@
+[00:00:00] [setup  ] output in runs/bench2/P1/hinted/seed3; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:05] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (5.7 s)
+[00:00:09] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.7 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:30] [model  ] reply after 201 s (2316 in / 7152 out)
+[00:03:30] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener' (9 parts)
+[00:03:35] [screen ] r01d1: PASS, worst 249 % of the power needed (4 presets, 5.3 s)
+[00:03:35] [sim    ] r01d1: simulating 6 conditions
+[00:03:43] [eval   ] r01d1: score 7.37, 1/6 conditions, 12/30 checks pass (8.4 s)
+[00:03:43] [model  ] round 2: asking the model (thinking on)
+[00:04:42] [size   ] c0001 (SSHI_FBR_Zener) generation 1: best score 7.37 -> 13.99, 8/48 evaluations (59 s)
+[00:05:33] [eval   ] new best c0014 (SSHI_FBR_Zener): score 77.16, 5/6 conditions pass
+[00:05:33] [size   ] c0001 (SSHI_FBR_Zener) generation 2: best score 13.99 -> 77.16, 16/48 evaluations (51 s)
+[00:06:24] [eval   ] new best c0018 (SSHI_FBR_Zener): score 79.29, 5/6 conditions pass
+[00:06:24] [size   ] c0001 (SSHI_FBR_Zener) generation 3: best score 77.16 -> 79.29, 24/48 evaluations (51 s)
+[00:07:19] [eval   ] new best c0033 (SSHI_FBR_Zener): score 90.54, 6/6 conditions pass
+[00:07:19] [size   ] c0001 (SSHI_FBR_Zener) generation 4: best score 79.29 -> 90.54, 32/48 evaluations (55 s); spec_met
+[00:07:19] [model  ] spec met while waiting; not waiting for the model's answer
+[00:07:19] [model  ] reply after 216 s (no token counts); ERROR spec_met_during_wait
+[00:07:19] [done   ] search stopped: search_spec_met; selected c0033 (SSHI_FBR_Zener)
+[00:07:19] [heldout] checking c0033 and the reference on 4 held-out conditions
+[00:07:33] [heldout] c0033: 4/4 held-out conditions pass; reference: 1/4
+[00:07:33] [robust ] Monte Carlo: 16 samples of c0033 on all 10 conditions
+[00:10:20] [robust ] 56 % of samples meet the spec on every condition; weakest: S3
+[00:10:20] [done   ] spec met on search conditions: True; on all conditions: True
+[00:10:20] [done   ] report: runs/bench2/P1/hinted/seed3/report.md

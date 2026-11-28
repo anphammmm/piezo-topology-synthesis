@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "DoubleL_Filtered_SSHI",
+ "rationale": "The LC_Filtered_SSHI design was very close to passing, with only S3 ripple (63.9 mV) exceeding the 50 mV limit. Since S3 is a strong-excitation case, higher current pulses enter the storage capacitor. To further reduce this ripple without significantly increasing the storage capacitor (which would slow down the startup time tup), I am increasing the total filter inductance. Since the maximum value for a single inductor is 0.01 H, I am placing two inductors in series between the rectifier output and the storage node. This effectively doubles the inductance, which should reduce the voltage ripple by approximately 50%, bringing S3 well within the limit while keeping the startup time fast.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.3e-05,
+   "phase": 0.02,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2a",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_filter"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "L2b",
+   "type": "L",
+   "nodes": [
+    "n_filter",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

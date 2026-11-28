@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "Dual-Boost-Converter",
+ "rationale": "The previous Parallel-SSHI failed to maintain the minimum output voltage (1.8V), likely due to the combined diode drops and inefficient energy transfer. I am proposing a dual-boost converter topology. This design uses two synchronous switches and two inductors to actively boost the piezoelectric energy. During the positive half-cycle, S1 charges L1, which then pumps charge into the storage capacitor through D1. Similarly, during the negative half-cycle, S2 charges L2, which pumps charge through D2. This removes the bottleneck of the full-bridge diode drop and allows the output voltage to be boosted above the piezo's open-circuit voltage, which should satisfy the vout_min and startup requirements across all operating conditions, including heavy load (S2) and weak excitation (S4).",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 0.0011796276364270282
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 0.007573721388609776
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 7.836105055855541e-06
+  },
+  {
+   "id": "DZ",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.034859644447396e-05,
+   "phase": -0.00979709789106991,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.5378139626428952e-05,
+   "phase": -0.06450819849305024,
+   "edges": "neg"
+  }
+ ]
+}

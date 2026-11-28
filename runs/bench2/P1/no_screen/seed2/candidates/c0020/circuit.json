@@ -1,0 +1,82 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_clamp",
+ "rationale": "The reference FBR fails on heavy loads (S2) and weak excitation (S4) due to diode voltage drops. I am replacing the diode bridge with a synchronous rectifier using switches and two SYNC controllers to minimize voltage drop and maximize charge transfer. To prevent overvoltage in strong excitation conditions (S3), a DZ33 Zener diode is used as a clamp at the output. C_out is sized at 2.2 uF to balance startup time (tup <= 0.4s) and output ripple (vpp <= 0.05V).",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.0005721701053615927,
+   "phase": -0.0839749974412122,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.0005304448425403735,
+   "phase": -0.07225870459445632,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.6622937253603485e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "move": "new_topology",
+ "name": "HalfBridge_Zener",
+ "rationale": "The Reference FBR failed S4-S6 due to two diode drops reducing vavg below 1.8V when the open-circuit voltage is low (~2.45V). A half-bridge rectifier reduces the drop to a single diode (DSCH), which should keep vavg > 1.8V. To fix the S3 failure (vmax > 3.6V), a Zener diode (DZ33) is added in reverse parallel to the storage capacitor to clip the voltage at 3.3V. pzn is connected to ground to complete the circuit.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.0
+  }
+ ]
+}

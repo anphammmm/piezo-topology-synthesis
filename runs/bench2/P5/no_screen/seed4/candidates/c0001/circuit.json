@@ -1,0 +1,67 @@
+{
+ "move": "new_topology",
+ "name": "SECE_Charge_Extraction_Fixed",
+ "rationale": "Correcting the diode model specification. SECE (Synchronous Electric Charge Extraction) is used to overcome the diode drop limitations of the FBR, which caused failures in S4. By using synchronous switches at the voltage peaks, we can transfer charge more efficiently to the storage capacitor. A DZ33 Zener diode is used as a voltage clamp to ensure the output does not exceed 3.6V under strong excitation (S3), and a large storage capacitor is used to meet the ripple and stability requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

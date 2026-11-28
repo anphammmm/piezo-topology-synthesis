@@ -1,0 +1,192 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/no_screen/seed5; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (7.1 s)
+[00:00:07] [model  ] round 1: asking the model (thinking on)
+[00:00:22] [model  ] waiting 15 s (round 1)
+[00:00:37] [model  ] waiting 30 s (round 1)
+[00:00:52] [model  ] waiting 45 s (round 1)
+[00:01:07] [model  ] waiting 60 s (round 1)
+[00:01:22] [model  ] waiting 75 s (round 1)
+[00:01:37] [model  ] waiting 90 s (round 1)
+[00:01:52] [model  ] waiting 105 s (round 1)
+[00:02:07] [model  ] waiting 120 s (round 1)
+[00:02:22] [model  ] waiting 135 s (round 1)
+[00:02:37] [model  ] waiting 150 s (round 1)
+[00:02:52] [model  ] waiting 165 s (round 1)
+[00:03:07] [model  ] waiting 180 s (round 1)
+[00:03:17] [model  ] reply after 191 s (2081 in / 7164 out)
+[00:03:17] [eval   ] round 1: no usable design (29 problems); asking for a correction
+[00:03:17] [model  ] round 1: asking the model (thinking off)
+[00:03:32] [model  ] waiting 15 s (round 1)
+[00:03:47] [model  ] waiting 30 s (round 1)
+[00:03:55] [model  ] reply after 38 s (4326 in / 1351 out)
+[00:03:55] [eval   ] round 1 design 1: new_topology 'fbr_zener_fixed' (6 parts)
+[00:03:55] [sim    ] r01d1: simulating 6 conditions
+[00:04:02] [eval   ] r01d1: score 6.45, 0/6 conditions, 18/30 checks pass (7.1 s)
+[00:04:02] [size   ] not sizing c0001 (fbr_zener_fixed): output never reaches 0.9 V
+[00:04:02] [eval   ] round 1 design 2: new_topology 'sync_zener_fixed' (6 parts)
+[00:04:02] [sim    ] r01d2: simulating 6 conditions
+[00:04:10] [eval   ] r01d2: score 6.45, 0/6 conditions, 18/30 checks pass (7.9 s)
+[00:04:10] [size   ] not sizing c0002 (sync_zener_fixed): output never reaches 0.9 V
+[00:04:10] [eval   ] round 1 design 3: new_topology 'sync_diode_zener_fixed' (8 parts)
+[00:04:10] [sim    ] r01d3: simulating 6 conditions
+[00:04:17] [eval   ] r01d3: score 6.45, 0/6 conditions, 18/30 checks pass (6.6 s)
+[00:04:17] [size   ] not sizing c0003 (sync_diode_zener_fixed): output never reaches 0.9 V
+[00:04:17] [model  ] round 2: asking the model (thinking on)
+[00:04:32] [model  ] waiting 15 s (round 2)
+[00:04:47] [model  ] waiting 30 s (round 2)
+[00:05:02] [model  ] waiting 45 s (round 2)
+[00:05:17] [model  ] waiting 60 s (round 2)
+[00:05:32] [model  ] waiting 75 s (round 2)
+[00:05:47] [model  ] waiting 90 s (round 2)
+[00:06:02] [model  ] waiting 105 s (round 2)
+[00:06:17] [model  ] waiting 120 s (round 2)
+[00:06:32] [model  ] waiting 135 s (round 2)
+[00:06:47] [model  ] waiting 150 s (round 2)
+[00:07:02] [model  ] waiting 165 s (round 2)
+[00:07:17] [model  ] waiting 180 s (round 2)
+[00:07:19] [model  ] reply after 182 s (6768 in / 6566 out)
+[00:07:19] [eval   ] round 2: no usable design (16 problems); asking for a correction
+[00:07:19] [model  ] round 2: asking the model (thinking off)
+[00:07:34] [model  ] waiting 15 s (round 2)
+[00:07:38] [model  ] reply after 19 s (7880 in / 636 out)
+[00:07:38] [model  ] round 3: asking the model (thinking on)
+[00:07:53] [model  ] waiting 15 s (round 3)
+[00:08:08] [model  ] waiting 30 s (round 3)
+[00:08:23] [model  ] waiting 45 s (round 3)
+[00:08:38] [model  ] waiting 60 s (round 3)
+[00:08:53] [model  ] waiting 75 s (round 3)
+[00:09:08] [model  ] waiting 90 s (round 3)
+[00:09:23] [model  ] waiting 105 s (round 3)
+[00:09:38] [model  ] waiting 120 s (round 3)
+[00:09:53] [model  ] waiting 135 s (round 3)
+[00:10:08] [model  ] waiting 150 s (round 3)
+[00:10:23] [model  ] waiting 165 s (round 3)
+[00:10:38] [model  ] waiting 180 s (round 3)
+[00:10:53] [model  ] waiting 195 s (round 3)
+[00:11:08] [model  ] waiting 210 s (round 3)
+[00:11:23] [model  ] waiting 225 s (round 3)
+[00:11:38] [model  ] waiting 240 s (round 3)
+[00:11:53] [model  ] waiting 255 s (round 3)
+[00:12:08] [model  ] waiting 270 s (round 3)
+[00:12:10] [model  ] reply after 272 s (4513 in / 9723 out)
+[00:12:10] [eval   ] round 3: no usable design (14 problems); asking for a correction
+[00:12:10] [model  ] round 3: asking the model (thinking off)
+[00:12:25] [model  ] waiting 15 s (round 3)
+[00:12:40] [model  ] waiting 30 s (round 3)
+[00:12:49] [model  ] reply after 39 s (6321 in / 1320 out)
+[00:12:49] [eval   ] round 3 design 1: new_topology 'fbr_corrected' (6 parts)
+[00:12:49] [sim    ] r03d1: simulating 6 conditions
+[00:12:56] [eval   ] r03d1: score 22.10, 1/6 conditions, 18/30 checks pass (7.3 s)
+[00:12:56] [eval   ] new best c0004 (fbr_corrected): score 22.10, 1/6 conditions pass
+[00:12:56] [eval   ] round 3 design 2: new_topology 'sync_bridge' (8 parts)
+[00:12:56] [sim    ] r03d2: simulating 6 conditions
+[00:13:03] [eval   ] r03d2: score 33.78, 2/6 conditions, 20/30 checks pass (6.8 s)
+[00:13:03] [eval   ] new best c0005 (sync_bridge): score 33.78, 2/6 conditions pass
+[00:13:03] [eval   ] round 3 design 3: new_topology 'sync_half_bridge' (5 parts)
+[00:13:03] [sim    ] r03d3: simulating 6 conditions
+[00:13:10] [eval   ] r03d3: score 6.45, 0/6 conditions, 18/30 checks pass (7.1 s)
+[00:13:10] [size   ] not sizing c0006 (sync_half_bridge): output never reaches 0.9 V
+[00:13:10] [model  ] round 4: asking the model (thinking on)
+[00:13:55] [eval   ] new best c0010 (sync_bridge): score 43.80, 2/6 conditions pass
+[00:13:55] [eval   ] new best c0014 (sync_bridge): score 51.26, 3/6 conditions pass
+[00:13:55] [size   ] c0005 (sync_bridge) generation 1: best score 33.78 -> 51.26, 8/48 evaluations (45 s)
+[00:14:37] [size   ] c0005 (sync_bridge) generation 2: best score 51.26 -> 51.26, 16/48 evaluations (42 s)
+[00:15:22] [size   ] c0005 (sync_bridge) generation 3: best score 51.26 -> 51.26, 24/48 evaluations (45 s)
+[00:16:05] [size   ] c0005 (sync_bridge) generation 4: best score 51.26 -> 51.26, 32/48 evaluations (44 s)
+[00:16:48] [eval   ] new best c0039 (sync_bridge): score 51.37, 3/6 conditions pass
+[00:16:48] [size   ] c0005 (sync_bridge) generation 5: best score 51.26 -> 51.37, 40/48 evaluations (43 s)
+[00:17:30] [eval   ] new best c0047 (sync_bridge): score 56.98, 3/6 conditions pass
+[00:17:30] [size   ] c0005 (sync_bridge) generation 6: best score 51.37 -> 56.98, 48/48 evaluations (42 s); budget
+[00:18:16] [eval   ] new best c0061 (fbr_corrected): score 62.89, 4/6 conditions pass
+[00:18:16] [size   ] c0004 (fbr_corrected) generation 1: best score 22.10 -> 62.89, 8/48 evaluations (46 s)
+[00:18:16] [model  ] reply after 280 s (7816 in / 9865 out)
+[00:18:16] [eval   ] round 4: no usable design (12 problems); asking for a correction
+[00:18:16] [model  ] round 4: asking the model (thinking off)
+[00:18:31] [model  ] waiting 15 s (round 4)
+[00:18:46] [model  ] waiting 30 s (round 4)
+[00:18:51] [model  ] reply after 36 s (9406 in / 1187 out)
+[00:18:51] [eval   ] round 4 design 1: new_topology 'boost_rectifier' (8 parts)
+[00:18:51] [sim    ] r04d1: simulating 6 conditions
+[00:18:58] [eval   ] r04d1: score 0.38, 0/6 conditions, 15/30 checks pass (6.9 s)
+[00:18:58] [size   ] not sizing c0063 (boost_rectifier): output never reaches 0.9 V
+[00:18:58] [eval   ] round 4 design 2: new_topology 'sync_boost_half' (9 parts)
+[00:18:58] [sim    ] r04d2: simulating 6 conditions
+[00:19:01] [eval   ] r04d2: score -30.00, 0/6 conditions, 0/30 checks pass (3.2 s)
+[00:19:01] [size   ] not sizing c0064 (sync_boost_half): output never reaches 0.9 V
+[00:19:01] [model  ] round 5: asking the model (thinking on)
+[00:19:47] [eval   ] new best c0065 (fbr_corrected): score 63.27, 4/6 conditions pass
+[00:19:47] [size   ] c0004 (fbr_corrected) generation 2: best score 62.89 -> 63.27, 16/48 evaluations (45 s)
+[00:20:36] [size   ] c0004 (fbr_corrected) generation 3: best score 63.27 -> 63.27, 24/48 evaluations (50 s)
+[00:21:24] [size   ] c0004 (fbr_corrected) generation 4: best score 63.27 -> 63.27, 32/48 evaluations (47 s)
+[00:22:06] [eval   ] new best c0091 (fbr_corrected): score 64.35, 4/6 conditions pass
+[00:22:06] [size   ] c0004 (fbr_corrected) generation 5: best score 63.27 -> 64.35, 40/48 evaluations (43 s)
+[00:22:06] [model  ] reply after 147 s (6921 in / 5126 out)
+[00:22:06] [eval   ] round 5: no usable design (16 problems); asking for a correction
+[00:22:06] [model  ] round 5: asking the model (thinking off)
+[00:22:21] [model  ] waiting 15 s (round 5)
+[00:22:36] [model  ] waiting 30 s (round 5)
+[00:22:43] [model  ] reply after 37 s (8715 in / 1297 out)
+[00:22:43] [eval   ] round 5 design 1: new_topology 'sync_bridge_lfilter' (10 parts)
+[00:22:43] [sim    ] r05d1: simulating 6 conditions
+[00:22:57] [eval   ] r05d1: score 66.95, 4/6 conditions, 27/30 checks pass (14.2 s)
+[00:22:57] [eval   ] new best c0097 (sync_bridge_lfilter): score 66.95, 4/6 conditions pass
+[00:22:57] [eval   ] round 5 design 2: new_topology 'fbr_lfilter' (8 parts)
+[00:22:57] [sim    ] r05d2: simulating 6 conditions
+[00:23:07] [eval   ] r05d2: score 64.33, 4/6 conditions, 26/30 checks pass (10.0 s)
+[00:23:07] [model  ] round 6: asking the model (thinking on)
+[00:24:47] [size   ] c0097 (sync_bridge_lfilter) generation 1: best score 66.95 -> 66.95, 8/48 evaluations (100 s)
+[00:26:31] [size   ] c0097 (sync_bridge_lfilter) generation 2: best score 66.95 -> 66.95, 16/48 evaluations (104 s)
+[00:26:31] [model  ] reply after 148 s (6013 in / 5223 out)
+[00:26:31] [eval   ] round 6: no usable design (2 problems); asking for a correction
+[00:26:31] [model  ] round 6: asking the model (thinking off)
+[00:26:46] [model  ] waiting 15 s (round 6)
+[00:26:56] [model  ] reply after 24 s (6917 in / 815 out)
+[00:26:56] [model  ] round 7: asking the model (thinking on)
+[00:28:17] [size   ] c0097 (sync_bridge_lfilter) generation 3: best score 66.95 -> 66.95, 24/48 evaluations (81 s)
+[00:29:51] [size   ] c0097 (sync_bridge_lfilter) generation 4: best score 66.95 -> 66.95, 32/48 evaluations (94 s)
+[00:29:51] [model  ] reply after 165 s (4808 in / 5862 out)
+[00:29:51] [eval   ] round 7: no usable design (2 problems); asking for a correction
+[00:29:51] [model  ] round 7: asking the model (thinking off)
+[00:30:06] [model  ] waiting 15 s (round 7)
+[00:30:12] [model  ] reply after 21 s (5681 in / 706 out)
+[00:30:12] [model  ] round 8: asking the model (thinking on)
+[00:31:36] [size   ] c0097 (sync_bridge_lfilter) generation 5: best score 66.95 -> 66.95, 40/48 evaluations (85 s)
+[00:32:58] [size   ] c0097 (sync_bridge_lfilter) generation 6: best score 66.95 -> 66.95, 48/48 evaluations (82 s); budget
+[00:32:58] [model  ] reply after 151 s (4808 in / 5274 out)
+[00:32:58] [eval   ] round 8: no usable design (17 problems); asking for a correction
+[00:32:58] [model  ] round 8: asking the model (thinking off)
+[00:33:13] [model  ] waiting 15 s (round 8)
+[00:33:21] [model  ] reply after 23 s (6071 in / 777 out)
+[00:33:21] [model  ] round 9: asking the model (thinking on)
+[00:34:00] [size   ] c0004 (fbr_corrected) generation 6: best score 64.35 -> 64.35, 48/48 evaluations (39 s); budget
+[00:34:47] [size   ] c0098 (fbr_lfilter) generation 1: best score 64.33 -> 64.33, 8/48 evaluations (47 s)
+[00:35:34] [size   ] c0098 (fbr_lfilter) generation 2: best score 64.33 -> 64.35, 16/48 evaluations (47 s)
+[00:36:21] [size   ] c0098 (fbr_lfilter) generation 3: best score 64.35 -> 64.35, 24/48 evaluations (47 s)
+[00:37:05] [size   ] c0098 (fbr_lfilter) generation 4: best score 64.35 -> 64.35, 32/48 evaluations (44 s)
+[00:37:05] [model  ] reply after 195 s (4811 in / 6833 out)
+[00:37:05] [eval   ] round 9: no usable design (5 problems); asking for a correction
+[00:37:05] [model  ] round 9: asking the model (thinking off)
+[00:37:20] [model  ] waiting 15 s (round 9)
+[00:37:29] [model  ] reply after 24 s (5891 in / 880 out)
+[00:37:29] [model  ] round 10: asking the model (thinking on)
+[00:38:19] [size   ] c0098 (fbr_lfilter) generation 5: best score 64.35 -> 64.35, 40/48 evaluations (51 s)
+[00:39:02] [size   ] c0098 (fbr_lfilter) generation 6: best score 64.35 -> 64.35, 48/48 evaluations (43 s); budget
+[00:39:17] [model  ] waiting 109 s (round 10)
+[00:39:32] [model  ] waiting 124 s (round 10)
+[00:39:47] [model  ] waiting 139 s (round 10)
+[00:40:02] [model  ] waiting 154 s (round 10)
+[00:40:10] [model  ] reply after 161 s (4853 in / 5875 out)
+[00:40:10] [eval   ] round 10: no usable design (3 problems); asking for a correction
+[00:40:10] [model  ] round 10: asking the model (thinking off)
+[00:40:25] [model  ] waiting 15 s (round 10)
+[00:40:33] [model  ] reply after 23 s (5771 in / 743 out)
+[00:40:33] [done   ] search stopped: stagnation; selected c0097 (sync_bridge_lfilter)
+[00:40:33] [heldout] checking c0097 and the reference on 4 held-out conditions
+[00:42:09] [heldout] c0097: 2/4 held-out conditions pass; reference: 1/4
+[00:42:09] [robust ] Monte Carlo: 16 samples of c0097 on all 10 conditions
+[00:48:26] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[00:48:26] [done   ] spec met on search conditions: False; on all conditions: False
+[00:48:26] [done   ] report: runs/bench2/P4/no_screen/seed5/report.md

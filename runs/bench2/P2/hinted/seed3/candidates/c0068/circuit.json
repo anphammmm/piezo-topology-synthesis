@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-Clamp-LowRipple",
+ "rationale": "The previous P-SSHI design successfully boosted the voltage but suffered from excessive output ripple and overvoltage on strong excitation (S3). To fix this, I am adding a Zener-based shunt clamp (R_shunt + DZ33) to limit the maximum voltage to approximately 5.5 V. To resolve the ripple issue, I am significantly increasing the storage capacitor Cout from 44 nF to 10 uF, which is sufficient to buffer the pulses without hindering startup (given the available power and the 0.4 s time limit). The SSHI inductor-switch combination is retained as it is effective for boosting the piezo's 3.8 V open-circuit voltage to the target 4.5-5.5 V range.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_clamp"
+   ],
+   "value": 200000.0
+  },
+  {
+   "id": "D_zener",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_clamp"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

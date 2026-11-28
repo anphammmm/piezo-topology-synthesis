@@ -1,0 +1,132 @@
+{
+ "move": "new_topology",
+ "name": "FBR-SSHI-Lfilt-HighClamp",
+ "rationale": "The previous 'FBR-SSHI-HighClamp' design was very close, but failed on ripple in cases of strong excitation (S3) or high capacitance (S6). The ripple is caused by the pulsed nature of the SSHI energy delivery. Increasing Cout would reduce ripple but slow down startup (tup) beyond the 0.4s limit. To solve this, I'm adding an LC filter (Lfilt) between the rectifier output and the storage capacitor. This smooths the current pulses from the FBR and SSHI before they reach the output node 'out', effectively reducing ripple without requiring a larger storage capacitor that would hinder startup.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.007131211732555014
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.557510149049924e-05,
+   "phase": 0.05746978330995395,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "nrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "nrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Lfilt",
+   "type": "L",
+   "nodes": [
+    "nrect",
+    "out"
+   ],
+   "value": 0.006972224869515124
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.1125980256023114e-06
+  },
+  {
+   "id": "Dcl1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "cl1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl2",
+   "type": "D",
+   "nodes": [
+    "cl1",
+    "cl2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl3",
+   "type": "D",
+   "nodes": [
+    "cl2",
+    "cl3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl4",
+   "type": "D",
+   "nodes": [
+    "cl3",
+    "cl4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "cl4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

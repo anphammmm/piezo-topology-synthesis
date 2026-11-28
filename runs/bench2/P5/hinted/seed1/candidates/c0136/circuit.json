@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_DoubleLC",
+ "rationale": "The previous best design [c0050] failed on startup time (tup) and ripple (vpp) for some cases. The trade-off is that a larger L2 reduces ripple but increases series resistance, slowing down startup. To break this trade-off, I am introducing a second-order LC filter (L2, Cmid, L3, Cout). This should allow for a smaller overall output capacitance (speeding up tup) while providing superior ripple attenuation (fixing vpp), even with smaller individual inductor values to keep the series resistance low.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0025447893142822413
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.9785370399643975e-05,
+   "phase": -0.07246964047554966,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 0.0016624822199214806
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "n3",
+    "0"
+   ],
+   "value": 5.870992375529843e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 0.0013919260861523766
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2326840314552701e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

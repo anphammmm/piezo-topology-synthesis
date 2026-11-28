@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "sshi_half_rect",
+ "rationale": "The previous 'half_bridge_sshi' was very close to passing, with power levels well above requirements but ripple slightly over the 50mV limit. It succeeded because it avoided the heavy clamping of the Full-Bridge Rectifier (FBR), allowing the SSHI inverter to operate more effectively. To further reduce ripple while maintaining high power, I'm proposing a variation that uses the same inverter but a slightly more symmetric rectification path that still avoids the full FBR clamping. By using a diode from both piezo terminals to the output and a single ground-return diode, we can increase the charging frequency (reducing ripple) without fully constraining the piezo voltage swing.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0010546279143483974
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.942182876201612e-05,
+   "phase": 0.07692220805292925,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.799243390307571e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

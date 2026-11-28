@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "psshi_fbr_smart_clamp",
+ "rationale": "The previous PSSHI+FBR designs were efficient enough for nominal conditions but struggled with the tradeoff between S3 (voltage too high) and S4/S6 (voltage too low). The clamping mechanism in 'psshi_fbr_clamped' triggered too early (3.3V), hindering startup for weak excitations. I am implementing a 'smart' clamp that triggers only above ~4.8V by stacking three DSI diodes and one DZ33 Zener in series with a resistor. This should protect the load from S3's high voltage without stealing precious charge during S4/S6's cold start. I also expect the automatic tuner to optimize L1 and ton for maximum efficiency and C1 for a balance between ripple and startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.2214414690791832e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "R_clamp",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_c1"
+   ],
+   "value": 10000.0
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "n_c1",
+    "n_c2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "n_c2",
+    "n_c3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "n_c3",
+    "n_c4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DZ_clamp",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_c4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

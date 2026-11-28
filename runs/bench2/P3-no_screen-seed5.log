@@ -1,0 +1,146 @@
+[00:00:00] [setup  ] output in runs/bench2/P3/no_screen/seed5; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:05] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (5.6 s)
+[00:00:05] [model  ] round 1: asking the model (thinking on)
+[00:00:20] [model  ] waiting 15 s (round 1)
+[00:00:35] [model  ] waiting 30 s (round 1)
+[00:00:50] [model  ] waiting 45 s (round 1)
+[00:01:05] [model  ] waiting 60 s (round 1)
+[00:01:20] [model  ] waiting 75 s (round 1)
+[00:01:35] [model  ] waiting 90 s (round 1)
+[00:01:50] [model  ] waiting 105 s (round 1)
+[00:02:05] [model  ] waiting 120 s (round 1)
+[00:02:20] [model  ] waiting 135 s (round 1)
+[00:02:35] [model  ] waiting 150 s (round 1)
+[00:02:50] [model  ] waiting 165 s (round 1)
+[00:03:05] [model  ] waiting 180 s (round 1)
+[00:03:20] [model  ] waiting 195 s (round 1)
+[00:03:35] [model  ] waiting 210 s (round 1)
+[00:03:50] [model  ] waiting 225 s (round 1)
+[00:04:05] [model  ] waiting 240 s (round 1)
+[00:04:20] [model  ] waiting 255 s (round 1)
+[00:04:35] [model  ] waiting 270 s (round 1)
+[00:04:50] [model  ] waiting 285 s (round 1)
+[00:04:51] [model  ] reply after 286 s (2082 in / 10536 out)
+[00:04:51] [eval   ] round 1: no usable design (29 problems); asking for a correction
+[00:04:51] [model  ] round 1: asking the model (thinking off)
+[00:05:06] [model  ] waiting 15 s (round 1)
+[00:05:21] [model  ] waiting 30 s (round 1)
+[00:05:28] [model  ] reply after 36 s (4286 in / 1258 out)
+[00:05:28] [model  ] round 2: asking the model (thinking on)
+[00:05:43] [model  ] waiting 15 s (round 2)
+[00:05:58] [model  ] waiting 30 s (round 2)
+[00:06:13] [model  ] waiting 45 s (round 2)
+[00:06:28] [model  ] waiting 60 s (round 2)
+[00:06:43] [model  ] waiting 75 s (round 2)
+[00:06:58] [model  ] waiting 90 s (round 2)
+[00:07:13] [model  ] waiting 105 s (round 2)
+[00:07:28] [model  ] waiting 120 s (round 2)
+[00:07:43] [model  ] waiting 135 s (round 2)
+[00:07:58] [model  ] waiting 150 s (round 2)
+[00:08:13] [model  ] waiting 165 s (round 2)
+[00:08:28] [model  ] waiting 180 s (round 2)
+[00:08:43] [model  ] waiting 195 s (round 2)
+[00:08:58] [model  ] waiting 210 s (round 2)
+[00:09:13] [model  ] waiting 225 s (round 2)
+[00:09:28] [model  ] waiting 240 s (round 2)
+[00:09:43] [model  ] waiting 255 s (round 2)
+[00:09:58] [model  ] waiting 270 s (round 2)
+[00:10:04] [model  ] reply after 276 s (2305 in / 10110 out)
+[00:10:04] [eval   ] round 2 design 2: new_topology 'sshi_rectifier_v3' (8 parts)
+[00:10:04] [sim    ] r02d2: simulating 6 conditions
+[00:10:10] [eval   ] r02d2: score -3.85, 0/6 conditions, 10/30 checks pass (6.3 s)
+[00:10:10] [eval   ] round 2 design 3: new_topology 'sync_rectifier_boost' (6 parts)
+[00:10:10] [sim    ] r02d3: simulating 6 conditions
+[00:10:16] [eval   ] r02d3: score 6.45, 0/6 conditions, 18/30 checks pass (6.3 s)
+[00:10:16] [size   ] not sizing c0002 (sync_rectifier_boost): output never reaches 0.9 V
+[00:10:16] [model  ] round 3: asking the model (thinking on)
+[00:11:05] [eval   ] new best c0008 (sshi_rectifier_v3): score 10.92, 0/6 conditions pass
+[00:11:05] [size   ] c0001 (sshi_rectifier_v3) generation 1: best score -3.85 -> 10.92, 8/48 evaluations (48 s)
+[00:11:54] [eval   ] new best c0011 (sshi_rectifier_v3): score 21.82, 1/6 conditions pass
+[00:11:54] [eval   ] new best c0014 (sshi_rectifier_v3): score 22.56, 1/6 conditions pass
+[00:11:54] [size   ] c0001 (sshi_rectifier_v3) generation 2: best score 10.92 -> 22.56, 16/48 evaluations (49 s)
+[00:12:45] [eval   ] new best c0021 (sshi_rectifier_v3): score 67.38, 4/6 conditions pass
+[00:12:45] [size   ] c0001 (sshi_rectifier_v3) generation 3: best score 22.56 -> 67.38, 24/48 evaluations (51 s)
+[00:13:34] [size   ] c0001 (sshi_rectifier_v3) generation 4: best score 67.38 -> 67.38, 32/48 evaluations (49 s)
+[00:13:34] [model  ] reply after 170 s (5621 in / 6146 out)
+[00:13:34] [eval   ] round 3: no usable design (10 problems); asking for a correction
+[00:13:34] [model  ] round 3: asking the model (thinking off)
+[00:13:49] [model  ] waiting 15 s (round 3)
+[00:13:54] [model  ] reply after 20 s (6679 in / 652 out)
+[00:13:54] [model  ] round 4: asking the model (thinking on)
+[00:14:47] [size   ] c0001 (sshi_rectifier_v3) generation 5: best score 67.38 -> 67.38, 40/48 evaluations (53 s)
+[00:15:34] [size   ] c0001 (sshi_rectifier_v3) generation 6: best score 67.38 -> 67.38, 48/48 evaluations (47 s); budget
+[00:15:49] [model  ] waiting 115 s (round 4)
+[00:16:04] [model  ] waiting 130 s (round 4)
+[00:16:19] [model  ] waiting 145 s (round 4)
+[00:16:34] [model  ] waiting 160 s (round 4)
+[00:16:49] [model  ] waiting 175 s (round 4)
+[00:16:52] [model  ] reply after 178 s (3750 in / 6649 out)
+[00:16:52] [eval   ] round 4: no usable design (10 problems); asking for a correction
+[00:16:52] [model  ] round 4: asking the model (thinking off)
+[00:17:07] [model  ] waiting 15 s (round 4)
+[00:17:10] [model  ] reply after 18 s (4796 in / 644 out)
+[00:17:10] [eval   ] round 4 design 1: modify_topology 'sshi_rectifier_v4' (9 parts)
+[00:17:10] [sim    ] r04d1: simulating 6 conditions
+[00:17:16] [eval   ] r04d1: score 67.44, 4/6 conditions, 28/30 checks pass (6.5 s)
+[00:17:16] [eval   ] new best c0051 (sshi_rectifier_v4): score 67.44, 4/6 conditions pass
+[00:17:16] [model  ] round 5: asking the model (thinking on)
+[00:18:07] [size   ] c0051 (sshi_rectifier_v4) generation 1: best score 67.44 -> 67.44, 8/48 evaluations (51 s)
+[00:18:54] [size   ] c0051 (sshi_rectifier_v4) generation 2: best score 67.44 -> 67.44, 16/48 evaluations (47 s)
+[00:19:38] [size   ] c0051 (sshi_rectifier_v4) generation 3: best score 67.44 -> 67.44, 24/48 evaluations (45 s)
+[00:20:27] [eval   ] new best c0076 (sshi_rectifier_v4): score 67.91, 4/6 conditions pass
+[00:20:27] [size   ] c0051 (sshi_rectifier_v4) generation 4: best score 67.44 -> 67.91, 32/48 evaluations (49 s)
+[00:21:15] [size   ] c0051 (sshi_rectifier_v4) generation 5: best score 67.91 -> 67.91, 40/48 evaluations (49 s)
+[00:21:15] [model  ] reply after 206 s (4694 in / 7511 out)
+[00:21:15] [eval   ] round 5: no usable design (1 problems); asking for a correction
+[00:21:15] [model  ] round 5: asking the model (thinking off)
+[00:21:30] [model  ] waiting 15 s (round 5)
+[00:21:37] [model  ] reply after 22 s (5584 in / 767 out)
+[00:21:37] [eval   ] round 5 design 1: new_topology 'sshi_doubler_fixed' (11 parts)
+[00:21:37] [sim    ] r05d1: simulating 6 conditions
+[00:21:46] [eval   ] r05d1: score 6.45, 0/6 conditions, 18/30 checks pass (8.3 s)
+[00:21:46] [size   ] not sizing c0092 (sshi_doubler_fixed): output never reaches 0.9 V
+[00:21:46] [model  ] round 6: asking the model (thinking on)
+[00:22:31] [eval   ] new best c0094 (sshi_rectifier_v4): score 79.23, 5/6 conditions pass
+[00:22:31] [eval   ] new best c0096 (sshi_rectifier_v4): score 79.30, 5/6 conditions pass
+[00:22:31] [size   ] c0051 (sshi_rectifier_v4) generation 6: best score 67.91 -> 79.30, 48/48 evaluations (45 s); budget
+[00:22:46] [model  ] waiting 60 s (round 6)
+[00:23:01] [model  ] waiting 75 s (round 6)
+[00:23:16] [model  ] waiting 90 s (round 6)
+[00:23:31] [model  ] waiting 105 s (round 6)
+[00:23:46] [model  ] waiting 120 s (round 6)
+[00:24:01] [model  ] waiting 135 s (round 6)
+[00:24:16] [model  ] waiting 150 s (round 6)
+[00:24:31] [model  ] waiting 165 s (round 6)
+[00:24:46] [model  ] waiting 180 s (round 6)
+[00:24:52] [model  ] reply after 186 s (5730 in / 6556 out)
+[00:24:52] [eval   ] round 6 design 1: modify_topology 'sshi_filtered' (10 parts)
+[00:24:52] [sim    ] r06d1: simulating 6 conditions
+[00:25:05] [eval   ] r06d1: score 10.48, 1/6 conditions, 14/30 checks pass (12.5 s)
+[00:25:05] [model  ] round 7: asking the model (thinking on)
+[00:25:52] [size   ] c0101 (sshi_filtered) generation 1: best score 10.48 -> 64.50, 8/48 evaluations (48 s)
+[00:26:43] [size   ] c0101 (sshi_filtered) generation 2: best score 64.50 -> 64.50, 16/48 evaluations (50 s)
+[00:27:29] [size   ] c0101 (sshi_filtered) generation 3: best score 64.50 -> 64.50, 24/48 evaluations (47 s)
+[00:28:15] [size   ] c0101 (sshi_filtered) generation 4: best score 64.50 -> 64.50, 32/48 evaluations (45 s)
+[00:28:15] [model  ] reply after 183 s (5971 in / 6590 out)
+[00:28:15] [eval   ] round 7: no usable design (10 problems); asking for a correction
+[00:28:15] [model  ] round 7: asking the model (thinking off)
+[00:28:30] [model  ] waiting 15 s (round 7)
+[00:28:37] [model  ] reply after 22 s (7005 in / 744 out)
+[00:28:37] [eval   ] round 7 design 1: modify_topology 'sshi_lc_filter' (10 parts)
+[00:28:37] [sim    ] r07d1: simulating 6 conditions
+[00:29:15] [eval   ] r07d1: score 67.21, 4/6 conditions, 28/30 checks pass (37.9 s)
+[00:29:15] [model  ] round 8: asking the model (thinking on)
+[00:33:10] [eval   ] new best c0138 (sshi_lc_filter): score 90.59, 6/6 conditions pass
+[00:33:10] [size   ] c0134 (sshi_lc_filter) generation 1: best score 67.21 -> 90.59, 8/48 evaluations (235 s); spec_met
+[00:33:10] [model  ] reply after 211 s (5208 in / 7641 out)
+[00:33:10] [done   ] search stopped: search_spec_met; selected c0138 (sshi_lc_filter)
+[00:33:10] [heldout] checking c0138 and the reference on 4 held-out conditions
+[00:33:48] [heldout] c0138: 3/4 held-out conditions pass; reference: 0/4
+[00:33:48] [robust ] Monte Carlo: 16 samples of c0138 on all 10 conditions
+[00:44:10] [robust ] 0 % of samples meet the spec on every condition; weakest: H4
+[00:44:10] [done   ] spec met on search conditions: True; on all conditions: False
+[00:44:10] [done   ] report: runs/bench2/P3/no_screen/seed5/report.md

@@ -1,0 +1,26 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0124",
+  "selected_name": "SSHI_LC_Filter",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1730.44,
+    "n_sims": 813,
+    "id": "c0124"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.025166502779999878,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.2583251389999939,
+      "passed": false
+    }
+  ]
+}

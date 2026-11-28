@@ -1,0 +1,89 @@
+{
+ "move": "new_topology",
+ "name": "sece_inductor",
+ "rationale": "Implements a Synchronous Electric Charge Extraction (SECE) circuit. It uses two switches to dump the piezoelectric energy into an inductor and then into the storage capacitor at each peak. This is generally more efficient than a bridge and can reduce ripple if the inductor and capacitor are tuned correctly.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.0005,
+   "phase": 0.0,
+   "edges": "neg"
+  }
+ ]
+}

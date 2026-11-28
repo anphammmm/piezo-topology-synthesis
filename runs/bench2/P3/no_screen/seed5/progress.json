@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 2650.4,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0138",
+  "best_name": "sshi_lc_filter",
+  "best_scalar": 90.589,
+  "best_cond_pass": 6,
+  "n_candidates": 143,
+  "n_sims": 858,
+  "model_wait_s": 0
+}

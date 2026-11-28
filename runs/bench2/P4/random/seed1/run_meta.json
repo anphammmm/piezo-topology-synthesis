@@ -1,0 +1,9 @@
+{
+  "label": "random",
+  "baseline": "random",
+  "fake": false,
+  "smoke": false,
+  "seed": 1,
+  "spec": "P4",
+  "argv": null
+}

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3890.7,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0079",
+  "best_name": "Full-SECE",
+  "best_scalar": 53.032,
+  "best_cond_pass": 3,
+  "n_candidates": 132,
+  "n_sims": 879,
+  "model_wait_s": 0
+}

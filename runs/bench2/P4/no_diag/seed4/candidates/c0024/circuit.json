@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "Synchronous_Bridge_Zener_Corrected",
+ "rationale": "Correcting the Zener diode orientation: the cathode must be at 'out' and the anode at '0' so that it only conducts in reverse breakdown when V(out) exceeds 3.3V. This prevents the output from being clamped to the forward voltage of the diode. The synchronous bridge (S1-S4) eliminates diode drops to ensure cold start and minimum voltage requirements are met across all load conditions (S1-S6).",
+ "done": false,
+ "components": [
+  {
+   "id": "sync1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.007893437251899213,
+   "edges": "pos"
+  },
+  {
+   "id": "sync2",
+   "type": "SYNC",
+   "ton": 0.00028186384319762325,
+   "phase": -0.02255001673321373,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "sync1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "sync1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "sync2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "sync2"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.3356140349594933e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

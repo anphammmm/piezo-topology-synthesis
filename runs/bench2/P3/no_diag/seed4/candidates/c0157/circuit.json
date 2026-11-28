@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "double_r_filtered_sshi",
+ "rationale": "The 'filtered_parallel_sshi' design is extremely close to passing, failing only on S3 ripple (0.052V vs 0.05V limit). To reduce this ripple further without slowing down startup too much, I am introducing a second series resistor in the output filter (R-R-C). This increases the total smoothing resistance and allows the evolution strategy to better optimize the trade-off between ripple and startup time compared to a single R_filt, potentially damping the high-power pulses seen in S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.007076282366590029
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_rect",
+    "n_mid"
+   ],
+   "value": 2768.3991733088483
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 6873.403920624519
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.7514773050549039e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.5153131276379784e-05,
+   "phase": 0.14373662357811748,
+   "edges": "both"
+  }
+ ]
+}

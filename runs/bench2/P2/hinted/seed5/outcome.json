@@ -1,0 +1,56 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0247",
+  "selected_name": "psshi_fbr_lc_clamp",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 3390.26,
+    "n_sims": 1659,
+    "id": "c0247"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.66089582443,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.02925378625999997,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0542578697205,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.08515739440999995,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.33008276967,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.03775938451777784,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

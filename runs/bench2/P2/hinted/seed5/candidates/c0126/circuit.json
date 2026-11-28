@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "psshi_fbr_zshunt",
+ "rationale": "The previous best design 'psshi_fbr' was very close but failed S3 due to overvoltage (10.9V) and S4/S6 due to slightly insufficient voltage (3.37V and 3.84V). To fix S3 without harming S4/S6, I am adding a non-linear shunt regulator consisting of two Zener diodes (DZ33) in series and a resistor. This shunt only starts conducting when V(out) exceeds ~6.6V (3.3V + 3.3V), effectively clamping S3 while remaining invisible to the lower voltage conditions (S4, S6). To further improve performance in S4/S6, the evolution strategy will optimize L1, ton, and C1 for higher voltage gain and efficiency.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0038594365277981727
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.628910233329106e-06,
+   "phase": -0.017663520976647626,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4086667898810812e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "n2"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "n3",
+    "0"
+   ],
+   "value": 401416.65605043445
+  }
+ ]
+}

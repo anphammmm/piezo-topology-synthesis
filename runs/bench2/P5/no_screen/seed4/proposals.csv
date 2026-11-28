@@ -1,0 +1,10 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SyncBridge_Clamp,,,invalid,,,,,,,,,,,,"D1: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | SYNC1: ton None outside [1e-07, 0.001] s | SYNC2: ton None outside [1e-07, 0.001] s"
+1,2,SECE_HalfBridge,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D_clamp: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D_clamp: diode model must be one of DSCH, DSI, DZ33 | SYNC1: ton None outside [1e-07, 0.001] s"
+2,1,SECE_with_Clamp_Fixed,,,invalid,,,,,,,,,,,,S1: ctrl must name a SYNC component (got 'SYNC1') | S2: ctrl must name a SYNC component (got 'SYNC2')
+3,1,SECE_Charge_Extraction_Fixed,new_topology,83d35f29da4e,evaluated,c0001,,,,,,,,,,pinned,
+4,1,Synchronous_Full_Bridge_Fixed,,,invalid,,,,,,,,,,,,"Z1: value='DZ33' is not a number | S1: ctrl must name a SYNC component (got 'SYNC1') | S2: ctrl must name a SYNC component (got 'SYNC1') | S3: ctrl must name a SYNC component (got 'SYNC2') | S4: ctrl must name a SYNC component (got 'SYNC2') | Z1: diode model must be one of DSCH, DSI, DZ33"
+5,1,Synchronous_Bridge_Clamped,,,invalid,,,,,,,,,,,,"Z1: value='DZ33' is not a number | Z1: diode model must be one of DSCH, DSI, DZ33"
+6,1,Synchronous_Bridge_Clamped_Fixed,,,invalid,,,,,,,,,,,,"Z1: value='DZ33' is not a number | Z1: diode model must be one of DSCH, DSI, DZ33"
+7,1,Synchronous_Full_Bridge_Corrected,,,invalid,,,,,,,,,,,,"SYNC1: value='ton=0.0005, edges=pos, phase=0' is not a number | SYNC2: value='ton=0.0005, edges=neg, phase=0' is not a number | Z1: value='DZ33' is not a number | SYNC1: ton None outside [1e-07, 0.001] s | SYNC2: ton None outside [1e-07, 0.001] s | Z1: diode model must be one of DSCH, DSI, DZ33"
+8,1,Symmetric_Sync_Boost_Bridge_Corrected,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | Z1: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | Z1: diode model must be one of DSCH, DSI, DZ33"

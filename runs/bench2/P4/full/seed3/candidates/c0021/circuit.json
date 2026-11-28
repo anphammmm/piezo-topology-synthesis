@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_full_bridge_fixed",
+ "rationale": "Correcting the Zener diode orientation: the cathode must be at 'out' and the anode at '0' so that it only conducts when V(out) exceeds the Zener breakdown voltage (~3.3V), preventing the output from exceeding the 3.6V limit (vmax) while allowing it to charge up to 1.8V for startup. The synchronous bridge eliminates the diode drops that caused failures in S4, S5, and S6 in the reference design.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.000551953394792317,
+   "phase": 0.06142106887124088,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.00012095037314129462,
+   "phase": 0.040270928735601244,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.1995741706760464e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

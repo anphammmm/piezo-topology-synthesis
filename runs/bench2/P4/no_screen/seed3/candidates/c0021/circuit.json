@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "Synch_Bridge",
+ "rationale": "Using synchronous switches instead of diodes eliminates the forward voltage drop, which is critical for S5 and S6. I use two SYNC controllers to implement a full-bridge rectifier. A Zener clamp is used for overvoltage protection.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.983567224599294e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0003928020691229432,
+   "phase": -0.03024134834300098,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0008180842890350362,
+   "phase": -0.012898932174150841,
+   "edges": "neg"
+  }
+ ]
+}

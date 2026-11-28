@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-LC-Filtered-Clamp",
+ "rationale": "The SSHI-LC-Filter [c0099] was very close to passing, but failed on startup time (too slow) and ripple on S3 (too high). S3 ripple is caused by the high excitation current pulses hitting the storage capacitor. By adding a Zener clamp (DZ33) directly at the rectifier output (node n2) before the LC filter, we can clip the peak voltage of the charge pulses, which should reduce the peak current flowing through the inductor L2 and thus decrease the output ripple. This reduction in ripple allows for a smaller Cout, which will in turn speed up the startup time (tup) across all conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0010274249509091879
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.3469768704545558e-05,
+   "phase": 0.003558742096450889,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.0009417087202801932
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.5645011034014268e-06
+  },
+  {
+   "id": "Dz2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

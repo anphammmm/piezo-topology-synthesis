@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_both_bleed",
+ "rationale": "The best performing topology 'sshi_fbr_both' fails on S3 because Vout exceeds 5.5V due to the very light load (10 MOhm). Adding a bleed resistor in parallel with the output will increase the total load, effectively clamping Vmax for S3. Based on the power budget (screen results for S4 show ~100 uW available vs ~6 uW needed), a bleed resistor in the 5-15 MOhm range should lower the voltage in S3 to the 4.5-5.5V range without preventing S4 or S6 from reaching their minimum supply requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0013052772977220637
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.3595741898184258e-05,
+   "phase": 0.06603543874547405,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.418438282200154e-07
+  },
+  {
+   "id": "R_bleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 10628721.215108752
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,-3.0418,0,11,False
+c0001,2,llm,,new_topology,Bridge_Boost,18b5cb21c8d2,d94009fedbd4,9,search,6.45,0,18,False
+c0002,2,llm,,new_topology,SSHI_FullBridge,fb1820b9f608,b0f5d5807f87,8,search,6.45,0,18,False
+c0003,3,llm,,new_topology,Full_Wave_Boost,c70091121f69,8edde86d8f40,9,search,6.45,0,18,False
+c0004,3,llm,,new_topology,Piezo_Doubler,6496daeb9558,8e16fa28fdae,4,search,6.4525,0,18,False
+c0005,3,llm,,new_topology,Half_Wave_Boost,1b961dc25a82,f39e01be055b,5,search,0.375,0,15,False
+c0004,3,llm,,new_topology,Piezo_Doubler,6496daeb9558,8e16fa28fdae,4,heldout,4.302,0,12,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,-3.4115,0,6,False

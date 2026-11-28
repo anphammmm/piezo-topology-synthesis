@@ -1,0 +1,13 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,1,llm,,new_topology,SSHI_FBR_Zener,40eae91a637a,c3fa8ca804b7,9,search,55.1526,3,27,False
+c0002,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,fb9359fd796f,9,search,47.4099,3,23,False
+c0003,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,d62dba943330,9,search,90.6075,6,30,True
+c0004,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,13d1395973e9,9,search,50.7002,3,24,False
+c0005,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,c0221d2274d3,9,search,46.2655,3,22,False
+c0006,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,7d08b167e024,9,search,15.8903,1,17,False
+c0007,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,0a998a32e1e5,9,search,45.737,2,26,False
+c0008,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,ab49cf9eadaa,9,search,34.7372,1,25,False
+c0009,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,97c60e3f4810,9,search,36.9796,2,22,False
+c0003,2,size,c0001,size,SSHI_FBR_Zener,40eae91a637a,d62dba943330,9,heldout,60.4033,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

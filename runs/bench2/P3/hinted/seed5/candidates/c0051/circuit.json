@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_OneEnd",
+ "rationale": "The previous SSHI_FBR design failed primarily due to the high voltage drop of the full-bridge rectifier (approximately 0.5V), which is very significant given the piezo's low open-circuit voltage (~0.76V). This reduced the delivered power, leading to slow startup, poor settling, and insufficient voltage under weak excitation (S4). I am proposing a 'one-ended' SSHI topology. By tying the pzn terminal to ground through a low-resistance path, we can use a single diode (D1) to charge the storage capacitor. This reduces the rectifier drop to approximately 0.25V, increasing the power extracted from the piezo. The L1-S1 circuit still performs the voltage flipping on the piezo's capacitance Cp to maximize energy harvest. The increased power will allow for a larger storage capacitor to meet the ripple requirements without compromising the startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.984582263966114e-05,
+   "phase": 0.09088558812451751,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.965780296113141e-06
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 102.06368154587237
+  }
+ ]
+}

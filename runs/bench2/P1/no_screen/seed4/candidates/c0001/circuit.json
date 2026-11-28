@@ -1,0 +1,58 @@
+{
+ "move": "new_topology",
+ "name": "Sync-Rectifier-Zener",
+ "rationale": "The reference FBR failed under heavy load (S2) and weak excitation (S4) due to the diode voltage drops (approx 0.5V). To eliminate these losses and allow the output to reach the open-circuit voltage of the piezo, I am replacing the diode bridge with a synchronous rectifier using two switches controlled by two SYNC controllers. S1 closes at the positive voltage peak of the piezo to charge the output, and S2 closes at the negative peak (since pzn then becomes the positive terminal). A Zener clamp (DZ33) is added from ground to 'out' to prevent the voltage from exceeding 3.6V in strong excitation conditions (S3), and a large capacitor is used to minimize ripple and settling time.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-05
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

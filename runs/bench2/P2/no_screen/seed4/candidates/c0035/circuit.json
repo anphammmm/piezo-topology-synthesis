@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI_Corrected_Model",
+ "rationale": "Implementing a Parallel-SSHI (P-SSHI) circuit with a full-bridge rectifier. The inductor L1 and switch S1 are placed in parallel with the piezo to flip its voltage at the peaks, boosting the voltage beyond the open-circuit value of 3.8V to meet the 4.5-5.5V requirement. Based on the previous error, I am using a 'model' key instead of 'value' for diodes and 'ctrl' for the switch. I've adjusted the resonant timing (L=1mH, ton=15us) to ensure an efficient charge flip across the 25nF piezo capacitance.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.5719104381219383e-06,
+   "phase": 0.15158515647752263,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4536127206571484e-07
+  }
+ ]
+}

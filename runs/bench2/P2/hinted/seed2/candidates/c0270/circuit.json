@@ -1,0 +1,141 @@
+{
+ "move": "modify_topology",
+ "name": "FBR-SSHI-PiFilter-HighClamp",
+ "rationale": "The 'FBR-SSHI-Lfilt-HighClamp' design is very close to meeting all specifications but fails on output voltage ripple (Vpp), particularly under strong excitation (S3). Adding a capacitor 'Crect' at the rectifier output creates a Pi-filter (Crect-Lfilt-Cout) which provides much higher ripple attenuation than a simple L-C filter. This should reduce the Vpp below 50mV while maintaining the power delivery and startup time characteristics.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008681135625538463
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.65677765359257e-05,
+   "phase": -0.025473065671524166,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "nrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "nrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Crect",
+   "type": "C",
+   "nodes": [
+    "nrect",
+    "0"
+   ],
+   "value": 1.3821259976805597e-06
+  },
+  {
+   "id": "Lfilt",
+   "type": "L",
+   "nodes": [
+    "nrect",
+    "out"
+   ],
+   "value": 0.007788667816875538
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.464234365675909e-07
+  },
+  {
+   "id": "Dcl1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "cl1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl2",
+   "type": "D",
+   "nodes": [
+    "cl1",
+    "cl2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl3",
+   "type": "D",
+   "nodes": [
+    "cl2",
+    "cl3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl4",
+   "type": "D",
+   "nodes": [
+    "cl3",
+    "cl4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "cl4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

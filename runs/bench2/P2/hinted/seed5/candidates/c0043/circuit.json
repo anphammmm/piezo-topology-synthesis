@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "psshi_fbr",
+ "rationale": "The reference FBR failed because the open-circuit voltage of the piezo (3.8V) is too low to overcome diode drops and reach 4.5V. Parallel-SSHI (P-SSHI) uses an inductor and a switch to flip the voltage across the piezo capacitance at the current zero-crossings, significantly boosting the peak voltage available to the rectifier. A full-bridge rectifier (FBR) is then used to charge the storage capacitor.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.742296838893994e-05,
+   "phase": 0.17687979222646547,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.393966608899336e-07
+  }
+ ]
+}

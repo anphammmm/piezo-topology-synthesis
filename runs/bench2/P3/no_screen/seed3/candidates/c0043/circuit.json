@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_bridge",
+ "rationale": "The piezo open-circuit voltage (~0.76V) is too low to overcome the diode drop of a standard bridge rectifier and reach the 1.8V target. I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) topology. An inductor and a synchronous switch are used to flip the voltage across the piezo capacitance at its extrema, effectively boosting the voltage seen by the rectifier. A full-bridge rectifier then converts this boosted AC voltage to DC to charge the output capacitor. A Zener diode is added as a clamp to ensure the output never exceeds 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0001465427797836459,
+   "phase": -0.10629279100741809,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.287164021606591e-08
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

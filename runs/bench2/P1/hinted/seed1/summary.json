@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0050",
+  "selected_topology": {
+    "name": "Parallel-SSHI-LC",
+    "topo_hash": "797ef4cba6c7"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.04061708448000001",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -1.0308542240000005,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 981.0,
+    "model_s": 664.6,
+    "model_calls": 3,
+    "model_errors": 0,
+    "prompt_tokens": 11086,
+    "completion_tokens": 23943,
+    "reasoning_tokens": 0,
+    "sim_seconds": 4567.5,
+    "sim_wall_s": 625.2,
+    "n_sims": 549,
+    "cache_hits": 0,
+    "sim_failures": 2,
+    "size_s": 319.5,
+    "screen_s": 40.8,
+    "n_screen_sims": 75,
+    "n_proposals": 6,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 6,
+    "n_screen_pass": 2,
+    "rounds": 3,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

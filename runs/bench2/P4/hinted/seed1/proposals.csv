@@ -1,0 +1,2 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SSHI-FBR,new_topology,40eae91a637a,evaluated,c0001,,2.422277883422222,5.565101375668888,7.817540416388888,2.422277883422222,2.0936250689009976,2.5998496306607315,1.549168704935773,4,,

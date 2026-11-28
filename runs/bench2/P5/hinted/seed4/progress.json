@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3488.3,
+  "iteration": 11,
+  "max_rounds": 12,
+  "best_id": "c0059",
+  "best_name": "sshi_pi_filter",
+  "best_scalar": 33.075,
+  "best_cond_pass": 1,
+  "n_candidates": 199,
+  "n_sims": 1341,
+  "model_wait_s": 0
+}

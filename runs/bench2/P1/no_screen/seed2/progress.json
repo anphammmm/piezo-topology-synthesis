@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2586.1,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0085",
+  "best_name": "sshi_inductor_flip_fixed",
+  "best_scalar": 79.341,
+  "best_cond_pass": 5,
+  "n_candidates": 100,
+  "n_sims": 600,
+  "model_wait_s": 15
+}

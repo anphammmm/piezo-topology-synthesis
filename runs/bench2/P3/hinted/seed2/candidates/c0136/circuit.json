@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSH_Parallel_PiFilter",
+ "rationale": "The previous SSH_Parallel_FullBridge was very close to succeeding but failed on ripple (especially in S3) and settling (S4). Ripple is caused by the current pulses from the SSHI flip. A simple capacitor C1 cannot buffer these pulses sufficiently without becoming so large that the startup time (tup) or settling time (dv) fails. A Pi filter (C2-L2-C1) is proposed: the first capacitor C2 buffers the immediate rectifier output, the inductor L2 blocks the high-frequency ripple, and C1 provides a stable output voltage. This configuration significantly reduces ripple with much lower total capacitance than a single large C1, preserving the fast startup and settling times.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008638549727071884
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0005663977089160729,
+   "phase": 0.24727997135218227,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 6.911413535899638e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.0011944708859157407
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.920089819241138e-08
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

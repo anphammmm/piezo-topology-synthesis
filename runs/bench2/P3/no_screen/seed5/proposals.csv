@@ -1,0 +1,11 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,sshi_rectifier,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | DZ1: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | DZ1: diode model must be one of DSCH, DSI, DZ33"
+1,2,dual_boost,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | DZ1: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | DZ1: diode model must be one of DSCH, DSI, DZ33"
+2,1,sshi_rectifier_v2,,,invalid,,,,,,,,,,,,"D1: type 'DSCH' is not allowed (use R, C, L, D, S, SYNC) | D2: type 'DSCH' is not allowed (use R, C, L, D, S, SYNC) | D3: type 'DSCH' is not allowed (use R, C, L, D, S, SYNC) | D4: type 'DSCH' is not allowed (use R, C, L, D, S, SYNC) | node out is not connected to the piezo (pzp) through the circuit"
+2,2,sshi_rectifier_v3,new_topology,6e6749432f4c,evaluated,c0001,,,,,,,,,,underpower | overvoltage | not_settled | ripple,
+2,3,sync_rectifier_boost,new_topology,2b56df88e003,evaluated,c0002,,,,,,,,,,pinned,
+3,1,sshi_fbr_zener_fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | D3: value='DSCH' is not a number | D4: value='DSCH' is not a number | D5: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | D3: diode model must be one of DSCH, DSI, DZ33 | D4: diode model must be one of DSCH, DSI, DZ33 | D5: diode model must be one of DSCH, DSI, DZ33 | D5: nodes [""out"", ""0""] put the anode on out, so the diode is forward-biased, hol"
+4,1,sshi_rectifier_v4,modify_topology,40eae91a637a,evaluated,c0051,,,,,,,,,,ripple,
+5,1,sshi_doubler_fixed,new_topology,a083de3687b6,evaluated,c0092,,,,,,,,,,pinned,
+6,1,sshi_filtered,modify_topology,c2996e3d6878,evaluated,c0101,,,,,,,,,,underpower | slow_start | not_settled | ripple,
+7,1,sshi_lc_filter,modify_topology,797ef4cba6c7,evaluated,c0134,,,,,,,,,,not_settled | ripple,

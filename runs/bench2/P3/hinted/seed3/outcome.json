@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0101",
+  "selected_name": "LCLC_Filtered_SSHI",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1781.79,
+    "n_sims": 699,
+    "id": "c0101"
+  },
+  "failed_checks": []
+}

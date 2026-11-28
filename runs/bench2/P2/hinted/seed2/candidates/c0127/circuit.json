@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "FBR-SSHI-Shunt",
+ "rationale": "The FBR-SSHI (c0022) is highly efficient and meets all goals except for vout_max, as it over-delivers power under light loads (S3) or strong excitation (S1, S5). To limit the voltage without starving the load under weak conditions (S4), I am adding a shunt regulator consisting of a Zener diode (DZ33) in series with a resistor. This creates a leakage path that activates once Vout exceeds ~3.3V, effectively capping the maximum voltage. A value of 1.2M Ohm for the resistor is chosen as a starting point to balance the clamping of S3 with the power requirements of S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0019177037964885782
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0009877381194929305,
+   "phase": 0.25,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.784537500497365e-07
+  },
+  {
+   "id": "Rshunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "nz"
+   ],
+   "value": 19396511.406110514
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nz"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

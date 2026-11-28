@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1645.9,
+  "iteration": 6,
+  "max_rounds": 12,
+  "best_id": "c0077",
+  "best_name": "SECE_LC_Filter",
+  "best_scalar": 90.62,
+  "best_cond_pass": 6,
+  "n_candidates": 80,
+  "n_sims": 480,
+  "model_wait_s": 0
+}

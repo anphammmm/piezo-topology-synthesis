@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0014",
+  "selected_name": "SSHI_Zener_Rectifier",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1291.96,
+    "n_sims": 126,
+    "id": "c0014"
+  },
+  "failed_checks": []
+}

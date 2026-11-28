@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0001",
+  "selected_topology": {
+    "name": "sshi_bridge_zener",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.041688561800000024",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -1.0844280900000012,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 410.4,
+    "model_s": 186.0,
+    "model_calls": 1,
+    "model_errors": 0,
+    "prompt_tokens": 2316,
+    "completion_tokens": 6982,
+    "reasoning_tokens": 0,
+    "sim_seconds": 1598.5,
+    "sim_wall_s": 224.3,
+    "n_sims": 195,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 0.0,
+    "screen_s": 11.4,
+    "n_screen_sims": 15,
+    "n_proposals": 1,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 1,
+    "n_screen_pass": 1,
+    "rounds": 1,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

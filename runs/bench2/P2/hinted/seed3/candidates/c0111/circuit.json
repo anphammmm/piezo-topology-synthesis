@@ -1,0 +1,141 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI-pi-filter",
+ "rationale": "P-SSHI-LC is very close but fails S4 startup due to the large storage capacitor (2.2uF) needed to keep ripple low. By introducing a pi-filter (C2-L2-C1) at the output of the rectifier, we can significantly reduce the peak-to-peak ripple using the inductor L2 and a smaller storage capacitor C1. This allows the total capacitance (C1+C2) to be reduced, which speeds up the cold-start time tup on S4 without exceeding the ripple limit on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "nc1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "nc1",
+    "nc2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "nc2",
+    "nc3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc4",
+   "type": "D",
+   "nodes": [
+    "nc3",
+    "nc4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Zc",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nc4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

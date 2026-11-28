@@ -1,0 +1,58 @@
+{
+ "move": "new_topology",
+ "name": "sync_rectifier_zener",
+ "rationale": "The reference FBR failed due to diode drops (lowering vavg in S2/S4) and lack of voltage clamping (exceeding vmax in S3). I am proposing a synchronous rectifier using two switches and two SYNC controllers to eliminate the forward voltage drop and improve startup time (tup). To prevent the output voltage from exceeding the load's maximum (3.6V), I have added a DZ33 Zener diode clamp. The switches are triggered at the piezo voltage peaks (zero crossings of current), ensuring efficient energy transfer. The Zener is oriented to conduct only when Vout exceeds 3.3V.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

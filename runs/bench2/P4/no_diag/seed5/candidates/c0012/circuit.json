@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge",
+ "rationale": "Previous failures were caused by incorrect diode model specification and Zener orientation. I am now using 'model' as a separate field for diodes and 'ton', 'edges', and 'phase' for the SYNC controller, as the 'value' field was rejected for these. I've implemented a standard Full-Bridge Rectifier (FBR) to capture energy from both piezo half-cycles and an SSHI (Synchronous Switch Harvesting on Inductor) branch (L1 and S1) in parallel with the piezo to flip the voltage at peaks, significantly improving startup time and efficiency. A Zener diode (DZ1) is placed from ground to 'out' as a clamp to prevent vout from exceeding 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n3"
+   ],
+   "value": 0.006355966341758175
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n3",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 8.272412530270109e-05,
+   "phase": 0.007595664865730475,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.961063214868396e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

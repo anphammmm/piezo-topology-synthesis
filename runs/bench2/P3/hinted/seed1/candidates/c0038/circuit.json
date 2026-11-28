@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi_full_bridge",
+ "rationale": "The open-circuit voltage of the piezo (0.76V) is significantly lower than the required output voltage (1.8V). A simple bridge rectifier fails because it cannot boost voltage. I am implementing a Parallel Synchronous Switch Harvesting on Inductor (SSHI) circuit. By using an inductor and a switch to flip the voltage across the piezo capacitance at the peaks of the excitation, we can effectively boost the voltage across the piezo terminals to a level where a full-bridge rectifier can charge the storage capacitor to the target range. A Zener diode is added to ensure the output does not exceed 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0025451138118404984
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.400287786574926e-05,
+   "phase": -0.002763986471177239,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.061191947741242e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

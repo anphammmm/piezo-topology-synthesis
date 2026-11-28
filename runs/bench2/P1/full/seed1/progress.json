@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3126.9,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0091",
+  "best_name": "FullWave_SECE_Symmetric",
+  "best_scalar": 78.879,
+  "best_cond_pass": 5,
+  "n_candidates": 99,
+  "n_sims": 624,
+  "model_wait_s": 30
+}

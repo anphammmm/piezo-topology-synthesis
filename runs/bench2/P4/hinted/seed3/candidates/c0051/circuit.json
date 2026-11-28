@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "half_bridge_sshi",
+ "rationale": "The FBR design failed on S5 and S6 due to insufficient power delivery (voltage drop across 4 diodes and passive rectification). The SSHI-FBR hybrid failed due to excessive ripple. A Half-Bridge SSHI is more efficient: it uses a flipping inductor-switch to ensure the piezo voltage is always the same polarity, allowing rectification with only 2 diodes instead of 4. This reduces the voltage drop and reduces the high-frequency current spikes that caused the ripple and settling issues in the hybrid design. The Zener clamp is retained to prevent overvoltage on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

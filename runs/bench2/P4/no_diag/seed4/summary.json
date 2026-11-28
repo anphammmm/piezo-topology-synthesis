@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0072",
+  "selected_topology": {
+    "name": "SSHI_FullBridge_Corrected",
+    "topo_hash": "c364d0f2b6ab"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 1484.3,
+    "model_s": 1222.2,
+    "model_calls": 9,
+    "model_errors": 0,
+    "prompt_tokens": 33179,
+    "completion_tokens": 44373,
+    "reasoning_tokens": 0,
+    "sim_seconds": 4668.2,
+    "sim_wall_s": 638.0,
+    "n_sims": 681,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 408.0,
+    "screen_s": 35.8,
+    "n_screen_sims": 63,
+    "n_proposals": 7,
+    "n_invalid": 2,
+    "n_duplicate": 0,
+    "n_topologies": 5,
+    "n_screen_pass": 2,
+    "rounds": 5,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

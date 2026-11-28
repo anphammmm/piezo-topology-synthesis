@@ -1,0 +1,72 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0035",
+  "selected_name": "sshi_bridge",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.102270841599,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.04541683198,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0792150497437,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.5843009948739999,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0924286842346,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.848573684692,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 1.64813187718,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.08437117934444448,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.0986995697021,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.973991394042,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

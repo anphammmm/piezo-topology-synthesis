@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_zener",
+ "rationale": "A full synchronous bridge is implemented using 4 switches and 2 SYNC controllers to maximize power extraction efficiency and reduce the diode voltage drops that hindered the FBR design (specifically for S4, S5, and S6). A Zener diode (DZ33) is placed in reverse bias from 0 to 'out' to clamp the output voltage at approximately 3.3 V, preventing the output from exceeding the absolute maximum of 3.6 V in light-load conditions (S3). A storage capacitor is used to stabilize the output voltage and reduce ripple, with a value chosen to balance fast startup (tup < 0.4s) and low ripple (vpp < 0.05V).",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.05426052315733164,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.000202108145822807,
+   "phase": -0.07883900523262055,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.308850790170065e-07
+  }
+ ]
+}

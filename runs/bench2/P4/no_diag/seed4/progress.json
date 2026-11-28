@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1484.3,
+  "iteration": 5,
+  "max_rounds": 12,
+  "best_id": "c0072",
+  "best_name": "SSHI_FullBridge_Corrected",
+  "best_scalar": 90.588,
+  "best_cond_pass": 6,
+  "n_candidates": 75,
+  "n_sims": 513,
+  "model_wait_s": 0
+}

@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_charge_bridge_fixed",
+ "rationale": "Correcting the diode specification. The previous attempt failed because I put 'DZ33' in the 'value' field instead of the 'model' field (though the prompt implies the model is selected via the value/type logic, the error indicates a specific format requirement). I will use the 'model' attribute if available, but since the component definition says 'Model one of DSCH, DSI, DZ33', and the previous error said 'value=DZ33 is not a number', it implies the system expects a numeric value for the 'value' field and a separate 'model' field, or that the diode model is specified differently. Re-reading the prompt: 'Model one of DSCH, DSI, DZ33'. I will try adding the 'model' key explicitly.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": 0.03328339338216902,
+   "edges": "pos"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0005099559551384784,
+   "phase": 0.050538845416192295,
+   "edges": "neg"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.827289652905656e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

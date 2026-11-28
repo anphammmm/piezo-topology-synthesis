@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "Filtered_Parallel_SSHI",
+ "rationale": "The previous best design (c0012) suffered from a trade-off between ripple and settling time. Specifically, the large load resistance (up to 22 MOhm) creates a very long time constant (tau = RL * Cout), meaning the output takes seconds to settle, leading to a 'settled' FAIL. Simultaneously, the discrete charge packets from the SSHI flip cause ripple, which required a larger Cout to suppress. By introducing a series inductor L2 after the bridge rectifier, we create an LC filter. This allows us to drastically reduce Cout to satisfy the 'settled' and 'startup' constraints while using the inductor to maintain low ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00499609835576355
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.348213760860097e-05,
+   "phase": -0.13034050829131333,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.009444056684039956
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.0044819536279908e-07
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

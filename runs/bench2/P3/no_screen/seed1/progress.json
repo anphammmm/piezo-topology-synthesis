@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 4752.4,
+  "iteration": 11,
+  "max_rounds": 12,
+  "best_id": "c0035",
+  "best_name": "Boost_Converter_SSHI",
+  "best_scalar": 20.98,
+  "best_cond_pass": 1,
+  "n_candidates": 51,
+  "n_sims": 306,
+  "model_wait_s": 316
+}

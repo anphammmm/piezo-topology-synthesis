@@ -1,0 +1,82 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0017",
+  "selected_name": "SR_Bridge",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 0.0701580047607,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.4031600952139999,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": 0.430304587215,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.07576146803749989,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "settled",
+      "measured": 0.04588489868000023,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.2942449340000115,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.698166266463,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.7454156661574998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "settled",
+      "measured": 0.028236713450000117,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.4118356725000058,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 1.76977380622,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.016792329877777852,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

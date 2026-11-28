@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_clamped",
+ "rationale": "The previous SSHI with a full-bridge rectifier (FBR) delivered far more than enough power (especially with 'both' edges), but lacked voltage regulation, causing vout_max failures. I am adding a Zener-based shunt regulator to clamp the output voltage. Since the available DZ33 Zener is 3.3V, I'm placing it in series with a resistor (Rz) to shift the clamp voltage towards 5.5V. This should allow the 'both' edges configuration to easily meet the vout_min requirement for the weak excitation (S4) while preventing the output from exceeding the absolute maximum on S1-S3. A larger storage capacitor will be tuned to reduce ripple and improve settling time.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 3.96051858239644e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.700902551046772e-05,
+   "phase": 0.06863007174714639,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8621321894553504e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "nz",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Rz",
+   "type": "R",
+   "nodes": [
+    "nz",
+    "0"
+   ],
+   "value": 21007.297001002462
+  }
+ ]
+}

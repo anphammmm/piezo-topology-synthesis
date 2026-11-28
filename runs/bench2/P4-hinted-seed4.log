@@ -1,0 +1,43 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/hinted/seed4; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:05] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (6.0 s)
+[00:00:08] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.5 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] waiting 165 s (round 1)
+[00:03:08] [model  ] waiting 180 s (round 1)
+[00:03:13] [model  ] reply after 185 s (2332 in / 6653 out)
+[00:03:13] [eval   ] round 1 design 1: new_topology 'parallel_sshi_fbr' (9 parts)
+[00:03:22] [screen ] r01d1: PASS, worst 245 % of the power needed (4 presets, 9.6 s)
+[00:03:22] [sim    ] r01d1: simulating 6 conditions
+[00:03:32] [eval   ] r01d1: score 78.84, 5/6 conditions, 29/30 checks pass (9.4 s)
+[00:03:32] [eval   ] new best c0001 (parallel_sshi_fbr): score 78.84, 5/6 conditions pass
+[00:03:32] [eval   ] round 1 design 2: new_topology 'sece_charge_pump' (9 parts)
+[00:03:40] [screen ] r01d2: fail, worst -59 % of the power needed (4 presets, 8.1 s)
+[00:03:40] [eval   ] round 1 design 3: new_topology 'quasi_sync_bridge' (8 parts)
+[00:03:46] [screen ] r01d3: PASS, worst 109 % of the power needed (4 presets, 6.1 s)
+[00:03:46] [sim    ] r01d3: simulating 6 conditions
+[00:03:55] [eval   ] r01d3: score 24.88, 1/6 conditions, 20/30 checks pass (8.8 s)
+[00:03:55] [model  ] round 2: asking the model (thinking on)
+[00:04:48] [eval   ] new best c0009 (parallel_sshi_fbr): score 90.58, 6/6 conditions pass
+[00:04:48] [size   ] c0001 (parallel_sshi_fbr) generation 1: best score 78.84 -> 90.58, 8/48 evaluations (53 s); spec_met
+[00:04:48] [model  ] spec met while waiting; not waiting for the model's answer
+[00:04:48] [model  ] reply after 53 s (no token counts); ERROR spec_met_during_wait
+[00:04:48] [done   ] search stopped: search_spec_met; selected c0009 (parallel_sshi_fbr)
+[00:04:48] [heldout] checking c0009 and the reference on 4 held-out conditions
+[00:04:59] [heldout] c0009: 3/4 held-out conditions pass; reference: 1/4
+[00:04:59] [robust ] Monte Carlo: 16 samples of c0009 on all 10 conditions
+[00:07:33] [robust ] 44 % of samples meet the spec on every condition; weakest: H4
+[00:07:33] [done   ] spec met on search conditions: True; on all conditions: False
+[00:07:33] [done   ] report: runs/bench2/P4/hinted/seed4/report.md

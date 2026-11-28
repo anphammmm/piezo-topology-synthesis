@@ -1,0 +1,52 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0085",
+  "selected_name": "sshi_inductor_flip_fixed",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0597100257874,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.19420051574799993,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "settled",
+      "measured": 0.02844384772999975,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.4221923864999874,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0576865673065,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.15373134612999995,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.0505435466766,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.010870933531999943,
+      "passed": false
+    }
+  ]
+}

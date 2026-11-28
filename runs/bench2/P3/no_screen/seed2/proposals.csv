@@ -1,0 +1,12 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SECE,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D1: diode model must be one of DSCH, DSI, DZ33"
+1,2,SymmetricBoost,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D1: diode model must be one of DSCH, DSI, DZ33"
+1,3,FlipBoost,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33"
+2,1,SyncBoost_Corrected,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33"
+3,1,SyncBoost_Fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | Z1: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | Z1: diode model must be one of DSCH, DSI, DZ33"
+4,1,SyncBoost_Corrected,new_topology,2c7f143a90f6,evaluated,c0001,,,,,,,,,,pinned,
+5,1,DualPath_SyncBoost_Fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | Dz: value='DZ33' is not a number | S1: ctrl must name a SYNC component (got 'SYNC1') | S2: ctrl must name a SYNC component (got 'SYNC2') | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | Dz: diode model must be one of DSCH, DSI, DZ33"
+6,1,DualPath_SyncBoost_Fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | Dz: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | D2: diode model must be one of DSCH, DSI, DZ33 | Dz: diode model must be one of DSCH, DSI, DZ33"
+7,1,Symm_SyncBoost_Fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | Dz: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | Dz: diode model must be one of DSCH, DSI, DZ33"
+8,1,Sync_Dual_Boost_Corrected,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | Dz: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | Dz: diode model must be one of DSCH, DSI, DZ33"
+9,1,Sync_Full_Boost_Rectifier_Fixed,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | Dz: value='DZ33' is not a number | D1: diode model must be one of DSCH, DSI, DZ33 | Dz: diode model must be one of DSCH, DSI, DZ33"

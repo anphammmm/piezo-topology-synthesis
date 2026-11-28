@@ -1,0 +1,53 @@
+{
+ "move": "new_topology",
+ "name": "ChargePump",
+ "rationale": "A simple synchronous charge pump topology utilizing the SYNC controller to shift charge from the piezo to the output node. This is a less complex structure that may suffice if the excitation is strong enough.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

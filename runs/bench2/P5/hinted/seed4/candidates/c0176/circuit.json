@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "sshi_lclc_filter",
+ "rationale": "The previous pi-filters and double-pi designs were very close on S2 and S6, but struggled with ripple on light loads (S3) and startup on weak excitations (S4). The ripple on light loads suggests that the charging pulses from the bridge are not being sufficiently attenuated. An L-C-L-C filter structure (L2-C1-L3-C2) provides better attenuation of high-frequency pulses than a C-L-C filter for the same total capacitance. By keeping the total capacitance (C1+C2) modest, we can maintain a fast startup time while achieving the strict 20mV ripple requirement.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.0814340867822865e-05,
+   "phase": 0.03401605648371224,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_f1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_f1",
+    "0"
+   ],
+   "value": 1.0696220974038212e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_f1",
+    "out"
+   ],
+   "value": 0.009231785430094598
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2107451791724216e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

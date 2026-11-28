@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "FBR-SSHI",
+ "rationale": "The reference FBR fails because the open-circuit voltage of the piezo (3.8V) is lower than the required output voltage (4.5V). By adding a Synchronized Switch Harvesting on Inductor (SSHI) flip circuit (L1 and S1) in parallel with the piezo, we can invert the voltage across the piezo capacitance Cp at its extrema. This effectively boosts the voltage delivered to the full-bridge rectifier, allowing Vout to exceed the open-circuit voltage and reach the 4.5V-5.5V target.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0059518937387685105
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00010881556001528186,
+   "phase": 0.14337653695340039,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.388142976494632e-07
+  }
+ ]
+}

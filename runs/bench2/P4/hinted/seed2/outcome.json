@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0092",
+  "selected_name": "Symmetric_SSHI_FBR",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1108.14,
+    "n_sims": 633,
+    "id": "c0092"
+  },
+  "failed_checks": []
+}

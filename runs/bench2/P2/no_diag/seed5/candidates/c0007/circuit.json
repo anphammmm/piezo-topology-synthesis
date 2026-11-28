@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_corrected",
+ "rationale": "Correcting the diode model specification. The piezo open-circuit voltage (~3.8V) is below the target 4.5V, so a standard rectifier fails. I am using a Synchronous Switch Harvesting on Inductor (SSHI) topology. The SYNC switch and inductor L1 flip the voltage at the piezo extrema, increasing the effective voltage seen by the full-bridge rectifier (D1-D4), allowing the output to reach and maintain 4.5V-5.5V.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 9.826959934941323e-05
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.662753851840759e-05
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 7.625054411820413e-06,
+   "phase": 0.06347680080729567,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_double_l_zener",
+ "rationale": "Previous designs faced a trade-off between startup time (requiring low capacitance) and ripple (requiring high capacitance). The charge pulses from the SSHI (approx 80nC) create a voltage jump of ~80mV on a 1uF capacitor. To reduce this ripple to <20mV without exceeding the startup time limit, I'm implementing a second-order LC filter (L2-C1-L3-C2). This provides much steeper attenuation of the switching ripple than a single LC stage, allowing for smaller individual capacitor values that maintain a fast cold-start.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.006494001416328016
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.2271065018646224e-05,
+   "phase": 0.03732607743493029,
+   "edges": "both"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_filt"
+   ],
+   "value": 0.009126046959365065
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_filt",
+    "0"
+   ],
+   "value": 1.5100112074809299e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_filt",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.321046322390425e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

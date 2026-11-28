@@ -1,0 +1,62 @@
+{
+ "move": "new_topology",
+ "name": "Voltage_Doubler",
+ "rationale": "A Greinacher voltage doubler boosts the output voltage, helping to meet the 1.8V minimum under heavy loads (S5, S6) where a standard bridge fails. I've added a Zener clamp to prevent exceeding 3.6V (S3) and connected pzn to ground to ensure the circuit is complete.",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1000.0
+  }
+ ]
+}

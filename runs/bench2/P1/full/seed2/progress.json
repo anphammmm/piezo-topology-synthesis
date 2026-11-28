@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2970.3,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0048",
+  "best_name": "ssh_full_bridge_zener",
+  "best_scalar": 68.221,
+  "best_cond_pass": 4,
+  "n_candidates": 50,
+  "n_sims": 327,
+  "model_wait_s": 15
+}

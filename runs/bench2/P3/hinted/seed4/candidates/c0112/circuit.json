@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "Single-Ended-SSHI",
+ "rationale": "The open-circuit voltage of the piezo is very low (0.76V), and previous designs failed because the full-bridge rectifier's double diode drop (~0.5V) clamped the voltage too low to reach 1.8V. By connecting pzn to ground, we can use a single-ended SSHI configuration with only one diode (D1) between pzp and out. This reduces the voltage drop to ~0.25V and allows the piezo voltage to build up more effectively during the flip cycles, which is essential for reaching the 1.8V target. The inductor and switch in parallel with the piezo (pzp to 0) flip the negative half-cycle to positive, increasing the charge delivered to the storage capacitor.",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.0
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.013998245229081e-05,
+   "phase": 0.16127100474844286,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.484424606531533e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

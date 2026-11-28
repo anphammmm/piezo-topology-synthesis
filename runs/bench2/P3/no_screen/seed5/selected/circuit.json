@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_lc_filter",
+ "rationale": "The 'sshi_rectifier_v4' design was very close to passing, failing only on ripple for S3 (63mV vs 50mV). To reduce this ripple without significantly increasing the storage capacitor (which would slow down the startup tup on S4), I am adding an output inductor L2 between the rectification node and the storage capacitor. This creates an LC low-pass filter that smooths the charge pulses injected into the storage capacitor, which should bring the ripple within the 50mV limit while maintaining the Zener clamp for overvoltage protection. Correcting the diode model specification to use the 'model' key instead of 'value'.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 4.9416451859677295e-05,
+   "phase": -0.03043256071562532,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rec"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rec"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rec",
+    "out"
+   ],
+   "value": 0.00046266625593880317
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.905464931738079e-07
+  }
+ ]
+}

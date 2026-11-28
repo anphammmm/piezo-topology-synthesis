@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "HBR-SSHI",
+ "rationale": "Similar to FBR-SSHI, but uses a half-bridge rectifier with a flying capacitor (Cfly). This reduces the voltage drop from two diodes to one (or zero in some phases), and the presence of Cfly allows the piezo voltage to swing more widely, potentially providing a higher boost and better efficiency to reach the 4.5V minimum.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0006704823988140612
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.000428175667145613,
+   "phase": -0.04177733742779313,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cfly",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.2145579043743148e-05
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.567979108051366e-07
+  }
+ ]
+}

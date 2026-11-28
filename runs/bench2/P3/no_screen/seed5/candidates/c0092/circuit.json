@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_doubler_fixed",
+ "rationale": "Correcting the Zener diode orientation from the previous attempt. The Zener (DZ33) must be placed with the cathode at 'out' and anode at '0' to act as a voltage clamp at 3.3V. The overall topology uses an SSHI-like inductor-switch combination to boost the piezo voltage, followed by a voltage doubler structure to efficiently transfer charge to the output capacitor. This should provide enough energy to allow for a larger Cout, reducing the ripple on S3 and S6 while maintaining a fast startup on S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 5e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n3"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n3",
+    "0"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3137.4,
+  "iteration": 11,
+  "max_rounds": 12,
+  "best_id": "c0040",
+  "best_name": "P-SSHI_Corrected_Model",
+  "best_scalar": 26.914,
+  "best_cond_pass": 1,
+  "n_candidates": 51,
+  "n_sims": 306,
+  "model_wait_s": 15
+}

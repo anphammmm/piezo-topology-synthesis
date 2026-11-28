@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSH_Parallel_FullBridge",
+ "rationale": "The open-circuit voltage of the piezo (0.76V) is lower than the required output (1.8V), making a standard bridge rectifier (FBR) insufficient. I am implementing a Parallel Synchronous Switch Harvesting on Inductor (SSHI) circuit. By using an inductor (L1) and a switch (S1) triggered at the piezo voltage extrema, the charge on the internal capacitance Cp is inverted, effectively increasing the voltage delivered to the rectifier and allowing it to exceed the 1.8V threshold. A full-bridge rectifier with low-drop Schottky diodes (DSCH) converts the AC to DC, and a Zener diode (DZ33) ensures the output does not exceed 3.6V during strong excitation (S3).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001968056346071382
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.934585615078795e-06,
+   "phase": -0.0935217550172061,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 7.709245804583975e-08
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

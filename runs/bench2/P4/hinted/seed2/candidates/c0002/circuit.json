@@ -1,0 +1,62 @@
+{
+ "move": "new_topology",
+ "name": "FBR_Zener",
+ "rationale": "A baseline modification of the reference FBR. I am adding the DZ33 zener clamp to fix the vmax violation seen in S3 and increasing C_out to potentially fix the ripple and settling issues. This tests whether simple voltage regulation and storage are sufficient to pass most conditions without the complexity of synchronous switching.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.591123069478794e-05
+  }
+ ]
+}

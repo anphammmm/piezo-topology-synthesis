@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_pi_filter",
+ "rationale": "The previous design 'sshi_lc_filter' met all requirements except for the ripple voltage, which was consistently around 24-44 mV (limit 20 mV). The ripple in SSHI circuits is often caused by high-frequency current spikes during the switching phase and rectifier conduction. I am replacing the simple LC filter with a pi-filter (C-L-C) by adding a pre-filter capacitor (C_pre) at the rectifier output. This C-L-C structure provides much higher attenuation of the switching transients and prevents the L-C ringing from dominating the output voltage, which should bring the ripple below the 20 mV threshold while maintaining the high average voltage provided by the SSHI technique.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.0154815669969725e-05,
+   "phase": -0.010688764830073126,
+   "edges": "both"
+  },
+  {
+   "id": "C_pre",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 5.197879177703255e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.162610003797256e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

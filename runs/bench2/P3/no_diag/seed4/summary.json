@@ -1,0 +1,64 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0069",
+  "selected_topology": {
+    "name": "filtered_parallel_sshi",
+    "topo_hash": "c2996e3d6878"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": "0.0523357391357",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.046714782713999925,
+      "split": "search"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "0.0502550601959",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.00510120391799998,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.07737901008000003",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -2.868950504000001,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 3100.0,
+    "model_s": 2190.5,
+    "model_calls": 20,
+    "model_errors": 0,
+    "prompt_tokens": 103419,
+    "completion_tokens": 79961,
+    "reasoning_tokens": 0,
+    "sim_seconds": 16689.8,
+    "sim_wall_s": 2285.0,
+    "n_sims": 1743,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 1972.3,
+    "screen_s": 53.5,
+    "n_screen_sims": 87,
+    "n_proposals": 11,
+    "n_invalid": 3,
+    "n_duplicate": 1,
+    "n_topologies": 7,
+    "n_screen_pass": 7,
+    "rounds": 10,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

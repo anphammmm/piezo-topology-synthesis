@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 1962.6,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0002",
+  "best_name": "sshi_classic",
+  "best_scalar": 6.45,
+  "best_cond_pass": 0,
+  "n_candidates": 3,
+  "n_sims": 18,
+  "model_wait_s": 15
+}

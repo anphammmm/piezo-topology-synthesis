@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Rshunt",
+ "rationale": "The SSHI_FBR design was close to passing, but failed on S3 and S5 due to overvoltage (vmax > 5.5V) and minor settling issues. This is caused by the low load resistance in those scenarios (light load, strong excitation). Adding a shunt resistor (Rshunt) from the output node to ground will bleed excess energy, clamping the voltage to the required 4.5-5.5V range without significantly impacting the weak excitation case (S4), as the available power is much higher than the combined load and shunt requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.283234750208714e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.007130791970206083
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00025120933440034255,
+   "phase": 0.08706559504284571,
+   "edges": "both"
+  },
+  {
+   "id": "Rshunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 139100.3312063938
+  }
+ ]
+}

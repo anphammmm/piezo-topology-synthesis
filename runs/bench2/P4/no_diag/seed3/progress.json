@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2026.1,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0017",
+  "best_name": "SR_Bridge",
+  "best_scalar": 62.784,
+  "best_cond_pass": 4,
+  "n_candidates": 50,
+  "n_sims": 339,
+  "model_wait_s": 15
+}

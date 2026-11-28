@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2506.1,
+  "iteration": 9,
+  "max_rounds": 12,
+  "best_id": "c0039",
+  "best_name": "sync_charge_bridge_fixed",
+  "best_scalar": 14.226,
+  "best_cond_pass": 0,
+  "n_candidates": 50,
+  "n_sims": 300,
+  "model_wait_s": 15
+}

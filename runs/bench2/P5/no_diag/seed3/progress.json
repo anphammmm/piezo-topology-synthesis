@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3299.5,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0008",
+  "best_name": "SSHI_LC_Zener",
+  "best_scalar": 21.495,
+  "best_cond_pass": 0,
+  "n_candidates": 50,
+  "n_sims": 339,
+  "model_wait_s": 15
+}

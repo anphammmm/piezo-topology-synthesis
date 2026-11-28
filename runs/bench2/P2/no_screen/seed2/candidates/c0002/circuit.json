@@ -1,0 +1,51 @@
+{
+ "move": "new_topology",
+ "name": "sshi_classic",
+ "rationale": "Synchronous Switch Harvesting on Inductor (SSHI) is a proven technique for piezo energy harvesting. It uses an inductor and switch to flip the voltage across the piezo capacitance at the extrema, effectively increasing the peak voltage seen by the rectifier. This allows the circuit to reach the 4.5V threshold more efficiently than a standard bridge.",
+ "done": false,
+ "components": [
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0001,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  }
+ ]
+}

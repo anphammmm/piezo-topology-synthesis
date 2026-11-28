@@ -1,0 +1,154 @@
+[00:00:00] [setup  ] output in runs/bench2/P2/hinted/seed2; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (7.5 s)
+[00:00:09] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.0 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:35] [model  ] reply after 206 s (2303 in / 7971 out)
+[00:03:35] [eval   ] round 1 design 1: new_topology 'FBR-SSHI' (8 parts)
+[00:03:42] [screen ] r01d1: PASS, worst 764 % of the power needed (4 presets, 6.8 s)
+[00:03:42] [sim    ] r01d1: simulating 6 conditions
+[00:03:50] [eval   ] r01d1: score -5.66, 0/6 conditions, 11/30 checks pass (8.1 s)
+[00:03:50] [eval   ] round 1 design 2: new_topology 'HBR-SSHI' (7 parts)
+[00:03:56] [screen ] r01d2: PASS, worst 1229 % of the power needed (4 presets, 5.5 s)
+[00:03:56] [sim    ] r01d2: simulating 6 conditions
+[00:04:04] [eval   ] r01d2: score -11.24, 0/6 conditions, 7/30 checks pass (8.4 s)
+[00:04:04] [eval   ] round 1 design 3: new_topology 'Boost-FBR' (10 parts)
+[00:04:54] [screen ] r01d3: fail, worst -15 % of the power needed (4 presets, 49.8 s)
+[00:04:54] [model  ] round 2: asking the model (thinking on)
+[00:05:44] [eval   ] new best c0009 (FBR-SSHI): score 12.76, 0/6 conditions pass
+[00:05:44] [size   ] c0001 (FBR-SSHI) generation 1: best score -5.66 -> 12.76, 8/48 evaluations (50 s)
+[00:06:45] [eval   ] new best c0011 (FBR-SSHI): score 38.45, 2/6 conditions pass
+[00:06:45] [eval   ] new best c0016 (FBR-SSHI): score 39.07, 2/6 conditions pass
+[00:06:45] [size   ] c0001 (FBR-SSHI) generation 2: best score 12.76 -> 39.07, 16/48 evaluations (60 s)
+[00:07:50] [eval   ] new best c0022 (FBR-SSHI): score 43.56, 2/6 conditions pass
+[00:07:50] [size   ] c0001 (FBR-SSHI) generation 3: best score 39.07 -> 43.56, 24/48 evaluations (65 s)
+[00:08:46] [size   ] c0001 (FBR-SSHI) generation 4: best score 43.56 -> 43.56, 32/48 evaluations (56 s)
+[00:08:46] [model  ] reply after 204 s (6779 in / 7643 out)
+[00:08:46] [eval   ] round 2 design 1: new_topology 'FBR-SSHI-Half' (8 parts)
+[00:08:52] [screen ] r02d1: PASS, worst 122 % of the power needed (4 presets, 6.3 s)
+[00:08:52] [sim    ] r02d1: simulating 6 conditions
+[00:09:00] [eval   ] r02d1: score -16.14, 0/6 conditions, 6/30 checks pass (8.2 s)
+[00:09:00] [size   ] not sizing c0035 (FBR-SSHI-Half): output never reaches 2.25 V
+[00:09:00] [eval   ] round 2 design 2: new_topology 'FBR-SSHI-Clamp' (10 parts)
+[00:09:06] [screen ] r02d2: PASS, worst 764 % of the power needed (4 presets, 6.0 s)
+[00:09:06] [sim    ] r02d2: simulating 6 conditions
+[00:09:16] [eval   ] r02d2: score -16.16, 0/6 conditions, 6/30 checks pass (9.9 s)
+[00:09:16] [eval   ] round 2 design 3 'HBR-SSHI-Cout' repeats structure c0002; not simulated
+[00:09:16] [model  ] round 3: asking the model (thinking on)
+[00:10:03] [size   ] c0001 (FBR-SSHI) generation 5: best score 43.56 -> 43.56, 40/48 evaluations (47 s)
+[00:10:50] [size   ] c0001 (FBR-SSHI) generation 6: best score 43.56 -> 43.56, 48/48 evaluations (47 s); budget
+[00:11:37] [size   ] c0002 (HBR-SSHI) generation 1: best score -11.24 -> -7.50, 8/48 evaluations (47 s)
+[00:12:23] [size   ] c0002 (HBR-SSHI) generation 2: best score -7.50 -> 6.58, 16/48 evaluations (46 s)
+[00:13:08] [size   ] c0002 (HBR-SSHI) generation 3: best score 6.58 -> 24.32, 24/48 evaluations (46 s)
+[00:13:08] [model  ] reply after 201 s (7882 in / 7320 out)
+[00:13:08] [eval   ] round 3 design 1: new_topology 'FBR-SSHI-Shunt' (10 parts)
+[00:13:14] [screen ] r03d1: PASS, worst 735 % of the power needed (4 presets, 5.3 s)
+[00:13:14] [sim    ] r03d1: simulating 6 conditions
+[00:13:20] [eval   ] r03d1: score -3.67, 0/6 conditions, 13/30 checks pass (6.8 s)
+[00:13:20] [model  ] round 4: asking the model (thinking on)
+[00:14:04] [size   ] c0002 (HBR-SSHI) generation 4: best score 24.32 -> 24.32, 32/48 evaluations (43 s)
+[00:14:52] [size   ] c0002 (HBR-SSHI) generation 5: best score 24.32 -> 24.32, 40/48 evaluations (48 s)
+[00:15:37] [size   ] c0002 (HBR-SSHI) generation 6: best score 24.32 -> 24.32, 48/48 evaluations (45 s); budget
+[00:16:28] [size   ] c0077 (FBR-SSHI-Shunt) generation 1: best score -3.67 -> 28.62, 8/48 evaluations (51 s)
+[00:17:23] [size   ] c0077 (FBR-SSHI-Shunt) generation 2: best score 28.62 -> 39.02, 16/48 evaluations (55 s)
+[00:17:23] [model  ] reply after 227 s (7106 in / 8385 out)
+[00:17:23] [eval   ] round 4 design 1: modify_topology 'FBR-SSHI-Clamp' (12 parts)
+[00:17:29] [screen ] r04d1: fail, worst -1451727 % of the power needed (4 presets, 6.0 s)
+[00:17:29] [model  ] round 5: asking the model (thinking on)
+[00:18:15] [size   ] c0077 (FBR-SSHI-Shunt) generation 3: best score 39.02 -> 41.04, 24/48 evaluations (46 s)
+[00:19:05] [size   ] c0077 (FBR-SSHI-Shunt) generation 4: best score 41.04 -> 41.04, 32/48 evaluations (50 s)
+[00:19:56] [size   ] c0077 (FBR-SSHI-Shunt) generation 5: best score 41.04 -> 41.04, 40/48 evaluations (51 s)
+[00:20:44] [size   ] c0077 (FBR-SSHI-Shunt) generation 6: best score 41.04 -> 41.04, 48/48 evaluations (49 s); budget
+[00:21:38] [size   ] c0036 (FBR-SSHI-Clamp) generation 1: best score -16.16 -> -14.05, 8/48 evaluations (53 s)
+[00:21:38] [model  ] reply after 209 s (6375 in / 7822 out)
+[00:21:38] [eval   ] round 5 design 1: new_topology 'FBR-SSHI-StringClamp' (12 parts)
+[00:21:43] [screen ] r05d1: fail, worst -1451727 % of the power needed (4 presets, 5.3 s)
+[00:21:43] [model  ] round 6: asking the model (thinking on)
+[00:22:28] [size   ] c0036 (FBR-SSHI-Clamp) generation 2: best score -14.05 -> -14.05, 16/48 evaluations (46 s)
+[00:23:19] [size   ] c0036 (FBR-SSHI-Clamp) generation 3: best score -14.05 -> -12.11, 24/48 evaluations (50 s)
+[00:24:17] [size   ] c0036 (FBR-SSHI-Clamp) generation 4: best score -12.11 -> -7.18, 32/48 evaluations (58 s)
+[00:25:07] [size   ] c0036 (FBR-SSHI-Clamp) generation 5: best score -7.18 -> 12.70, 40/48 evaluations (50 s)
+[00:26:06] [size   ] c0036 (FBR-SSHI-Clamp) generation 6: best score 12.70 -> 12.70, 48/48 evaluations (59 s); budget
+[00:26:06] [model  ] reply after 214 s (6377 in / 8373 out)
+[00:26:06] [eval   ] round 6 design 1: new_topology 'FBR-SSHI-StringClamp-Correct' (12 parts)
+[00:26:13] [screen ] r06d1: fail, worst -750 % of the power needed (4 presets, 7.5 s)
+[00:26:13] [model  ] round 7: asking the model (thinking on)
+[00:26:28] [model  ] waiting 15 s (round 7)
+[00:26:43] [model  ] waiting 30 s (round 7)
+[00:26:58] [model  ] waiting 45 s (round 7)
+[00:27:13] [model  ] waiting 60 s (round 7)
+[00:27:28] [model  ] waiting 75 s (round 7)
+[00:27:43] [model  ] waiting 90 s (round 7)
+[00:27:58] [model  ] waiting 105 s (round 7)
+[00:28:13] [model  ] waiting 120 s (round 7)
+[00:28:28] [model  ] waiting 135 s (round 7)
+[00:28:43] [model  ] waiting 150 s (round 7)
+[00:28:58] [model  ] waiting 165 s (round 7)
+[00:29:13] [model  ] waiting 180 s (round 7)
+[00:29:28] [model  ] waiting 195 s (round 7)
+[00:29:43] [model  ] waiting 210 s (round 7)
+[00:29:58] [model  ] waiting 225 s (round 7)
+[00:30:09] [model  ] reply after 236 s (6412 in / 8878 out)
+[00:30:09] [eval   ] round 7 design 1: new_topology 'FBR-SSHI-HighClamp' (13 parts)
+[00:30:15] [screen ] r07d1: PASS, worst 718 % of the power needed (4 presets, 5.8 s)
+[00:30:15] [sim    ] r07d1: simulating 6 conditions
+[00:30:24] [eval   ] r07d1: score 56.52, 3/6 conditions, 27/30 checks pass (8.7 s)
+[00:30:24] [eval   ] new best c0198 (FBR-SSHI-HighClamp): score 56.52, 3/6 conditions pass
+[00:30:24] [model  ] round 8: asking the model (thinking on)
+[00:31:33] [size   ] c0198 (FBR-SSHI-HighClamp) generation 1: best score 56.52 -> 56.52, 8/48 evaluations (69 s)
+[00:32:34] [eval   ] new best c0211 (FBR-SSHI-HighClamp): score 63.33, 4/6 conditions pass
+[00:32:34] [size   ] c0198 (FBR-SSHI-HighClamp) generation 2: best score 56.52 -> 63.33, 16/48 evaluations (61 s)
+[00:33:34] [size   ] c0198 (FBR-SSHI-HighClamp) generation 3: best score 63.33 -> 63.33, 24/48 evaluations (60 s)
+[00:34:31] [size   ] c0198 (FBR-SSHI-HighClamp) generation 4: best score 63.33 -> 63.33, 32/48 evaluations (57 s)
+[00:34:31] [model  ] reply after 198 s (6647 in / 7680 out)
+[00:34:31] [eval   ] round 8 design 1: new_topology 'FBR-SSHI-Lfilt-HighClamp' (14 parts)
+[00:34:41] [screen ] r08d1: PASS, worst 724 % of the power needed (4 presets, 9.5 s)
+[00:34:41] [sim    ] r08d1: simulating 6 conditions
+[00:35:13] [eval   ] r08d1: score 56.58, 3/6 conditions, 27/30 checks pass (32.0 s)
+[00:35:13] [model  ] round 9: asking the model (thinking on)
+[00:36:20] [size   ] c0198 (FBR-SSHI-HighClamp) generation 5: best score 63.33 -> 63.33, 40/48 evaluations (67 s)
+[00:37:17] [eval   ] new best c0241 (FBR-SSHI-HighClamp): score 78.67, 5/6 conditions pass
+[00:37:17] [size   ] c0198 (FBR-SSHI-HighClamp) generation 6: best score 63.33 -> 78.67, 48/48 evaluations (57 s); budget
+[00:41:56] [eval   ] new best c0251 (FBR-SSHI-Lfilt-HighClamp): score 78.91, 5/6 conditions pass
+[00:41:56] [size   ] c0231 (FBR-SSHI-Lfilt-HighClamp) generation 1: best score 56.58 -> 78.91, 8/48 evaluations (279 s)
+[00:41:56] [model  ] reply after 154 s (6505 in / 6036 out)
+[00:41:56] [eval   ] round 9 design 1: modify_topology 'FBR-SSHI-PiFilter-HighClamp' (15 parts)
+[00:42:01] [screen ] r09d1: PASS, worst 724 % of the power needed (4 presets, 5.6 s)
+[00:42:01] [sim    ] r09d1: simulating 6 conditions
+[00:42:11] [eval   ] r09d1: score 79.39, 5/6 conditions, 29/30 checks pass (9.2 s)
+[00:42:11] [eval   ] new best c0256 (FBR-SSHI-PiFilter-HighClamp): score 79.39, 5/6 conditions pass
+[00:42:11] [model  ] round 10: asking the model (thinking on)
+[00:43:08] [size   ] c0256 (FBR-SSHI-PiFilter-HighClamp) generation 1: best score 79.39 -> 79.39, 8/48 evaluations (58 s)
+[00:44:07] [size   ] c0256 (FBR-SSHI-PiFilter-HighClamp) generation 2: best score 79.39 -> 79.39, 16/48 evaluations (59 s)
+[00:45:13] [size   ] c0256 (FBR-SSHI-PiFilter-HighClamp) generation 3: best score 79.39 -> 79.39, 24/48 evaluations (66 s)
+[00:46:13] [size   ] c0256 (FBR-SSHI-PiFilter-HighClamp) generation 4: best score 79.39 -> 79.39, 32/48 evaluations (59 s)
+[00:46:13] [model  ] reply after 224 s (6132 in / 8822 out)
+[00:46:13] [eval   ] round 10 design 1 'FBR-SSHI-PiFilter-LowCrect' repeats structure c0256; not simulated
+[00:46:13] [model  ] round 11: asking the model (thinking on)
+[00:47:14] [size   ] c0256 (FBR-SSHI-PiFilter-HighClamp) generation 5: best score 79.39 -> 79.39, 40/48 evaluations (62 s)
+[00:48:12] [eval   ] new best c0301 (FBR-SSHI-PiFilter-HighClamp): score 90.42, 6/6 conditions pass
+[00:48:12] [size   ] c0256 (FBR-SSHI-PiFilter-HighClamp) generation 6: best score 79.39 -> 90.42, 48/48 evaluations (58 s); spec_met
+[00:48:12] [model  ] spec met while waiting; not waiting for the model's answer
+[00:48:12] [model  ] reply after 120 s (no token counts); ERROR spec_met_during_wait
+[00:48:12] [done   ] search stopped: search_spec_met; selected c0301 (FBR-SSHI-PiFilter-HighClamp)
+[00:48:12] [heldout] checking c0301 and the reference on 4 held-out conditions
+[00:48:24] [heldout] c0301: 2/4 held-out conditions pass; reference: 0/4
+[00:48:24] [robust ] Monte Carlo: 16 samples of c0301 on all 10 conditions
+[00:51:19] [robust ] 0 % of samples meet the spec on every condition; weakest: H3
+[00:51:19] [done   ] spec met on search conditions: True; on all conditions: False
+[00:51:19] [done   ] report: runs/bench2/P2/hinted/seed2/report.md

@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0141",
+  "selected_name": "sshi_fbr_lc_filter",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1095.7,
+    "n_sims": 915,
+    "id": "c0141"
+  },
+  "failed_checks": []
+}

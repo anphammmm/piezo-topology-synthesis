@@ -1,0 +1,121 @@
+[00:00:00] [setup  ] output in runs/bench2/P2/hinted/seed3; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (8.3 s)
+[00:00:11] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 3.3 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:23] [model  ] reply after 192 s (2303 in / 7670 out)
+[00:03:23] [eval   ] round 1 design 1: new_topology 'P-SSHI' (8 parts)
+[00:03:31] [screen ] r01d1: PASS, worst 764 % of the power needed (4 presets, 7.9 s)
+[00:03:31] [sim    ] r01d1: simulating 6 conditions
+[00:03:39] [eval   ] r01d1: score -16.16, 0/6 conditions, 6/30 checks pass (8.1 s)
+[00:03:39] [eval   ] round 1 design 2: new_topology 'SECE' (9 parts)
+[00:03:45] [screen ] r01d2: fail, worst -107 % of the power needed (4 presets, 5.9 s)
+[00:03:45] [model  ] round 2: asking the model (thinking on)
+[00:04:32] [size   ] c0001 (P-SSHI) generation 1: best score -16.16 -> -13.97, 8/48 evaluations (47 s)
+[00:05:21] [size   ] c0001 (P-SSHI) generation 2: best score -13.97 -> -12.13, 16/48 evaluations (49 s)
+[00:06:13] [size   ] c0001 (P-SSHI) generation 3: best score -12.13 -> -12.01, 24/48 evaluations (52 s)
+[00:07:07] [size   ] c0001 (P-SSHI) generation 4: best score -12.01 -> -9.04, 32/48 evaluations (54 s)
+[00:08:08] [size   ] c0001 (P-SSHI) generation 5: best score -9.04 -> -6.84, 40/48 evaluations (61 s)
+[00:08:08] [model  ] reply after 246 s (4443 in / 9646 out)
+[00:08:08] [eval   ] round 2: no usable design (1 problems); asking for a correction
+[00:08:08] [model  ] round 2: asking the model (thinking off)
+[00:08:23] [model  ] waiting 15 s (round 2)
+[00:08:24] [model  ] reply after 16 s (5047 in / 601 out)
+[00:08:24] [eval   ] round 2 design 1: new_topology 'Boost-Conv-Fixed' (8 parts)
+[00:08:57] [screen ] r02d1: PASS, worst 98 % of the power needed (4 presets, 32.4 s)
+[00:08:57] [sim    ] r02d1: simulating 6 conditions
+[00:10:02] [eval   ] r02d1: score 6.45, 0/6 conditions, 18/30 checks pass (65.4 s)
+[00:10:02] [eval   ] new best c0042 (Boost-Conv-Fixed): score 6.45, 0/6 conditions pass
+[00:10:02] [size   ] not sizing c0042 (Boost-Conv-Fixed): output never reaches 2.25 V
+[00:10:02] [model  ] round 3: asking the model (thinking on)
+[00:10:57] [eval   ] new best c0049 (P-SSHI): score 9.86, 0/6 conditions pass
+[00:10:57] [size   ] c0001 (P-SSHI) generation 6: best score -6.84 -> 9.86, 48/48 evaluations (55 s); budget
+[00:11:12] [model  ] waiting 70 s (round 3)
+[00:11:27] [model  ] waiting 85 s (round 3)
+[00:11:42] [model  ] waiting 100 s (round 3)
+[00:11:57] [model  ] waiting 115 s (round 3)
+[00:12:12] [model  ] waiting 130 s (round 3)
+[00:12:27] [model  ] waiting 145 s (round 3)
+[00:12:42] [model  ] waiting 160 s (round 3)
+[00:12:57] [model  ] waiting 175 s (round 3)
+[00:12:59] [model  ] reply after 177 s (5025 in / 7016 out)
+[00:12:59] [eval   ] round 3 design 1: new_topology 'Rectified-Boost' (9 parts)
+[00:13:13] [screen ] r03d1: PASS, worst 453 % of the power needed (4 presets, 14.2 s)
+[00:13:13] [sim    ] r03d1: simulating 6 conditions
+[00:14:10] [eval   ] r03d1: score -8.03, 0/6 conditions, 7/30 checks pass (56.6 s)
+[00:14:10] [model  ] round 4: asking the model (thinking on)
+[00:19:18] [size   ] c0051 (Rectified-Boost) generation 1: best score -8.03 -> -2.56, 8/48 evaluations (308 s)
+[00:19:18] [model  ] reply after 217 s (6397 in / 8290 out)
+[00:19:18] [eval   ] round 4 design 1: new_topology 'Half-Sync-SSHI' (7 parts)
+[00:19:24] [screen ] r04d1: fail, worst -45 % of the power needed (4 presets, 5.6 s)
+[00:19:24] [model  ] round 5: asking the model (thinking on)
+[00:23:20] [size   ] c0051 (Rectified-Boost) generation 2: best score -2.56 -> 3.22, 16/48 evaluations (236 s)
+[00:23:20] [model  ] reply after 160 s (5567 in / 6270 out)
+[00:23:20] [eval   ] round 5 design 1: new_topology 'SSHI-Clamp-LowRipple' (10 parts)
+[00:23:26] [screen ] r05d1: PASS, worst 635 % of the power needed (4 presets, 6.2 s)
+[00:23:26] [sim    ] r05d1: simulating 6 conditions
+[00:23:36] [eval   ] r05d1: score -13.89, 0/6 conditions, 6/30 checks pass (10.0 s)
+[00:23:36] [model  ] round 6: asking the model (thinking on)
+[00:27:45] [eval   ] new best c0073 (Rectified-Boost): score 30.39, 1/6 conditions pass
+[00:27:45] [size   ] c0051 (Rectified-Boost) generation 3: best score 3.22 -> 30.39, 24/48 evaluations (249 s)
+[00:27:45] [model  ] reply after 181 s (7386 in / 7013 out)
+[00:27:45] [eval   ] round 6 design 1: new_topology 'P-SSHI-Clamp' (13 parts)
+[00:27:51] [screen ] r06d1: PASS, worst 630 % of the power needed (4 presets, 5.9 s)
+[00:27:51] [sim    ] r06d1: simulating 6 conditions
+[00:28:01] [eval   ] r06d1: score 33.93, 1/6 conditions, 25/30 checks pass (9.9 s)
+[00:28:01] [eval   ] new best c0077 (P-SSHI-Clamp): score 33.93, 1/6 conditions pass
+[00:28:01] [model  ] round 7: asking the model (thinking on)
+[00:29:04] [eval   ] new best c0079 (P-SSHI-Clamp): score 67.58, 4/6 conditions pass
+[00:29:04] [eval   ] new best c0081 (P-SSHI-Clamp): score 78.48, 5/6 conditions pass
+[00:29:04] [size   ] c0077 (P-SSHI-Clamp) generation 1: best score 33.93 -> 78.48, 8/48 evaluations (63 s)
+[00:30:09] [size   ] c0077 (P-SSHI-Clamp) generation 2: best score 78.48 -> 78.48, 16/48 evaluations (66 s)
+[00:31:12] [eval   ] new best c0094 (P-SSHI-Clamp): score 78.75, 5/6 conditions pass
+[00:31:12] [eval   ] new best c0097 (P-SSHI-Clamp): score 79.07, 5/6 conditions pass
+[00:31:12] [size   ] c0077 (P-SSHI-Clamp) generation 3: best score 78.48 -> 79.07, 24/48 evaluations (63 s)
+[00:31:12] [model  ] reply after 142 s (6763 in / 5460 out)
+[00:31:12] [eval   ] round 7 design 1: new_topology 'P-SSHI-LC' (14 parts)
+[00:31:37] [screen ] r07d1: PASS, worst 626 % of the power needed (4 presets, 24.8 s)
+[00:31:37] [sim    ] r07d1: simulating 6 conditions
+[00:33:17] [eval   ] r07d1: score 79.10, 5/6 conditions, 29/30 checks pass (99.9 s)
+[00:33:17] [eval   ] new best c0102 (P-SSHI-LC): score 79.10, 5/6 conditions pass
+[00:33:17] [model  ] round 8: asking the model (thinking on)
+[00:40:27] [size   ] c0102 (P-SSHI-LC) generation 1: best score 79.10 -> 79.10, 8/48 evaluations (431 s)
+[00:40:27] [model  ] reply after 293 s (6346 in / 11015 out)
+[00:40:27] [eval   ] round 8 design 1: new_topology 'P-SSHI-pi-filter' (15 parts)
+[00:40:35] [screen ] r08d1: PASS, worst 648 % of the power needed (4 presets, 7.5 s)
+[00:40:35] [sim    ] r08d1: simulating 6 conditions
+[00:40:42] [eval   ] r08d1: score 68.24, 4/6 conditions, 28/30 checks pass (7.4 s)
+[00:40:42] [model  ] round 9: asking the model (thinking on)
+[00:47:54] [size   ] c0102 (P-SSHI-LC) generation 2: best score 79.10 -> 79.10, 16/48 evaluations (432 s)
+[00:47:54] [model  ] reply after 345 s (6234 in / 12911 out)
+[00:47:54] [eval   ] round 9 design 1 'P-SSHI-pi-filter-refined' repeats structure c0111; not simulated
+[00:47:54] [eval   ] round 9 design 2 'P-SSHI-LC-tuned' repeats structure c0102; not simulated
+[00:47:54] [model  ] round 10: asking the model (thinking on)
+[00:54:48] [size   ] c0102 (P-SSHI-LC) generation 3: best score 79.10 -> 79.10, 24/48 evaluations (414 s)
+[00:54:48] [model  ] reply after 226 s (5572 in / 8896 out)
+[00:54:48] [eval   ] round 10 design 1: new_topology 'P-SSHI-HalfBridge-LC' (12 parts)
+[00:54:56] [screen ] r10d1: fail, worst -492 % of the power needed (4 presets, 8.1 s)
+[00:54:56] [model  ] round 11: asking the model (thinking on)
+[01:02:56] [size   ] c0102 (P-SSHI-LC) generation 4: best score 79.10 -> 79.10, 32/48 evaluations (480 s)
+[01:02:56] [model  ] reply after 297 s (5871 in / 11653 out)
+[01:02:56] [done   ] search stopped: time_budget; selected c0102 (P-SSHI-LC)
+[01:02:56] [heldout] checking c0102 and the reference on 4 held-out conditions
+[01:03:48] [heldout] c0102: 1/4 held-out conditions pass; reference: 0/4
+[01:03:48] [robust ] Monte Carlo: 16 samples of c0102 on all 10 conditions
+[01:24:30] [robust ] 0 % of samples meet the spec on every condition; weakest: S4
+[01:24:30] [done   ] spec met on search conditions: False; on all conditions: False
+[01:24:30] [done   ] report: runs/bench2/P2/hinted/seed3/report.md

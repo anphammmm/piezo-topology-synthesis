@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "filtered_parallel_sshi",
+ "rationale": "The previous design 'parallel_sshi_fixed' failed only on ripple in S3. I am introducing a filter resistor R_filt between the rectifier output and the storage capacitor to smooth the charging spikes. I have corrected the diode specification to use the 'model' field instead of 'value' to comply with the tool's requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.006009779901150952
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R_filt",
+   "type": "R",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 16142.14392102483
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3047892590785052e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 3.627946173165261e-05,
+   "phase": 0.0331615355282957,
+   "edges": "both"
+  }
+ ]
+}

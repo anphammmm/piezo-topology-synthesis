@@ -1,0 +1,98 @@
+{
+ "move": "new_topology",
+ "name": "SR_Bridge",
+ "rationale": "A full synchronous rectifier replaces diode drops with low-resistance switches to increase vavg for heavy loads. Diodes are kept for cold-start, and a Zener clamp is added for S3. Corrected diode model field to 'model'.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "value": 0.0,
+   "ctrl": "sync1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 0.0,
+   "ctrl": "sync1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 0.0,
+   "ctrl": "sync2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "value": 0.0,
+   "ctrl": "sync2"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1678846490275461e-06
+  },
+  {
+   "id": "sync1",
+   "type": "SYNC",
+   "ton": 2.1870798580283382e-05,
+   "phase": 0.018433093196703266,
+   "edges": "pos"
+  },
+  {
+   "id": "sync2",
+   "type": "SYNC",
+   "ton": 9.922298122725718e-05,
+   "phase": -0.13951984007467733,
+   "edges": "neg"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_lc_filter",
+ "rationale": "The previous best design 'parallel_sshi_fixed' passed almost all conditions, failing only slightly on the ripple check for S3. To reduce the output voltage ripple (vpp) without compromising startup time (tup) or the 3.6V maximum limit, I am introducing a second inductor L2 between the rectifier and the storage capacitor C1, creating an LC low-pass filter. This should smooth the charging current pulses from the SSHI-rectifier stage into the storage capacitor, effectively reducing vpp. The Zener clamp is kept on the output to maintain the absolute maximum voltage limit. Correcting the diode model specification to use the 'model' field instead of 'value'.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.004824763240282544
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.827633027737389e-07
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.00011660003589856971,
+   "phase": 0.055339345289788046,
+   "edges": "both"
+  }
+ ]
+}

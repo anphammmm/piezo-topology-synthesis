@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "Full_Wave_Boost",
+ "rationale": "The target output voltage (4.5-5.5V) is higher than the piezo's nominal open-circuit voltage (3.8V). A simple bridge rectifier fails because it cannot boost. I propose a full-wave synchronous boost converter. By connecting the inductor L1/L2 across both terminals (pzp and pzn) during the peaks, we effectively create an input voltage of Vpzp - Vpzn approx 7.6V. This is high enough to reach 5V. I use two parallel boost branches (one for each half-cycle) to maximize energy harvest and reduce ripple. The SYNC controllers are set to 'pos' and 'neg' edges to capture both peaks.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "mid1"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "mid1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "mid1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "mid2"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "mid2",
+    "pzp"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "mid2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0001,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0001,
+   "phase": 0.0,
+   "edges": "neg"
+  }
+ ]
+}

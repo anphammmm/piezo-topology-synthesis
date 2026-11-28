@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0009",
+  "selected_topology": {
+    "name": "parallel_sshi_fbr",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.030054411530000102",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -0.5027205765000051,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 453.9,
+    "model_s": 237.8,
+    "model_calls": 2,
+    "model_errors": 0,
+    "prompt_tokens": 2332,
+    "completion_tokens": 6653,
+    "reasoning_tokens": 0,
+    "sim_seconds": 1905.6,
+    "sim_wall_s": 268.8,
+    "n_sims": 273,
+    "cache_hits": 0,
+    "sim_failures": 3,
+    "size_s": 52.9,
+    "screen_s": 26.3,
+    "n_screen_sims": 39,
+    "n_proposals": 3,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 3,
+    "n_screen_pass": 2,
+    "rounds": 2,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

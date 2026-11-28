@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "Full-SECE",
+ "rationale": "The previous designs failed due to insufficient power reaching the output, largely because the diode bridge in the Parallel-SSHI is too inefficient for the low open-circuit voltage of the piezo. I am replacing the rectifier with a Symmetric Synchronous Electric Charge Extraction (SECE) topology. This uses resonant inductor-based transfers at the voltage peaks to move charge from the piezo to the storage capacitor, eliminating the diode drops and significantly increasing extraction efficiency. I'll use a moderately sized output capacitor (2.2uF) as a compromise between the strict startup time (requiring low C) and the ripple requirement (requiring high C).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.006473756597866438
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 0.0012115100860998773
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.490640259826105e-06
+  },
+  {
+   "id": "DZ",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.464217430450631e-05,
+   "phase": 0.009325530118999411,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.1034115317949182e-05,
+   "phase": 0.02670860827667071,
+   "edges": "neg"
+  }
+ ]
+}

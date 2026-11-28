@@ -1,0 +1,98 @@
+{
+ "move": "new_topology",
+ "name": "SECE_Full_Corrected",
+ "rationale": "Implementing a Synchronous Electric Charge Extraction (SECE) circuit to maximize power extraction. The previous attempt failed due to incorrect JSON formatting of component properties. In this corrected version, switch control is specified in the 'ctrl' field, diode models in the 'model' field, and SYNC parameters in their respective fields. The circuit uses an inductor L1 to transfer energy from the piezo capacitance to the storage capacitor C1 at the voltage extrema, effectively flipping the voltage across the piezo to avoid the saturation seen in standard rectifiers.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 2.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 2.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 2.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 2.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.832790166608852e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.00025318192868919954,
+   "phase": 0.02467270362226573,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 0.0004806532115800141,
+   "phase": 0.026672475248908884,
+   "edges": "neg"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Parallel-SSHI-Bridge",
+ "rationale": "The reference FBR failed on low-voltage conditions (S2, S4) due to diode drops and insufficient voltage boosting, and failed on high-voltage conditions (S3) due to lack of regulation. I am implementing a Parallel-SSHI (Synchronous Switching Harvesting on Inductor) topology to invert the piezoelectric capacitance at the voltage peaks, which significantly increases the extracted energy and the effective voltage delivered to the rectifier. To handle the over-voltage condition in S3, a Zener diode (DZ33) is added to clamp the output. A large storage capacitor will be optimized to meet the strict ripple and settling requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.009771296026593218
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.6758860874740634e-05,
+   "phase": 0.029206186763223504,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8985207872040573e-05
+  }
+ ]
+}

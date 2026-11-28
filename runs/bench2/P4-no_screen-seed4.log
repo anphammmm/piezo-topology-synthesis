@@ -1,0 +1,55 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/no_screen/seed4; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (7.7 s)
+[00:00:07] [model  ] round 1: asking the model (thinking on)
+[00:00:22] [model  ] waiting 15 s (round 1)
+[00:00:37] [model  ] waiting 30 s (round 1)
+[00:00:52] [model  ] waiting 45 s (round 1)
+[00:01:07] [model  ] waiting 60 s (round 1)
+[00:01:22] [model  ] waiting 75 s (round 1)
+[00:01:37] [model  ] waiting 90 s (round 1)
+[00:01:52] [model  ] waiting 105 s (round 1)
+[00:02:07] [model  ] waiting 120 s (round 1)
+[00:02:22] [model  ] waiting 135 s (round 1)
+[00:02:37] [model  ] waiting 150 s (round 1)
+[00:02:52] [model  ] waiting 165 s (round 1)
+[00:03:07] [model  ] waiting 180 s (round 1)
+[00:03:22] [model  ] waiting 195 s (round 1)
+[00:03:37] [model  ] reply after 210 s (2081 in / 7647 out)
+[00:03:37] [eval   ] round 1: no usable design (29 problems); asking for a correction
+[00:03:37] [model  ] round 1: asking the model (thinking off)
+[00:03:52] [model  ] waiting 15 s (round 1)
+[00:04:07] [model  ] waiting 30 s (round 1)
+[00:04:18] [model  ] reply after 41 s (4183 in / 1404 out)
+[00:04:18] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Clamp' (9 parts)
+[00:04:18] [sim    ] r01d1: simulating 6 conditions
+[00:04:26] [eval   ] r01d1: score 35.14, 2/6 conditions, 21/30 checks pass (8.3 s)
+[00:04:26] [eval   ] new best c0001 (SSHI_FBR_Clamp): score 35.14, 2/6 conditions pass
+[00:04:26] [eval   ] round 1 design 2: new_topology 'FBR_Clamp' (6 parts)
+[00:04:26] [sim    ] r01d2: simulating 6 conditions
+[00:04:32] [eval   ] r01d2: score 22.10, 1/6 conditions, 18/30 checks pass (5.7 s)
+[00:04:32] [eval   ] round 1 design 3: new_topology 'HalfBridge_Clamp' (4 parts)
+[00:04:32] [sim    ] r01d3: simulating 6 conditions
+[00:04:43] [eval   ] r01d3: score 6.45, 0/6 conditions, 18/30 checks pass (11.4 s)
+[00:04:43] [size   ] not sizing c0003 (HalfBridge_Clamp): output never reaches 0.9 V
+[00:04:43] [model  ] round 2: asking the model (thinking on)
+[00:05:41] [eval   ] new best c0006 (SSHI_FBR_Clamp): score 50.29, 3/6 conditions pass
+[00:05:41] [size   ] c0001 (SSHI_FBR_Clamp) generation 1: best score 35.14 -> 50.29, 8/48 evaluations (58 s)
+[00:06:33] [eval   ] new best c0012 (SSHI_FBR_Clamp): score 52.89, 3/6 conditions pass
+[00:06:33] [eval   ] new best c0014 (SSHI_FBR_Clamp): score 78.90, 5/6 conditions pass
+[00:06:33] [eval   ] new best c0016 (SSHI_FBR_Clamp): score 79.44, 5/6 conditions pass
+[00:06:33] [size   ] c0001 (SSHI_FBR_Clamp) generation 2: best score 50.29 -> 79.44, 16/48 evaluations (52 s)
+[00:07:24] [size   ] c0001 (SSHI_FBR_Clamp) generation 3: best score 79.44 -> 79.44, 24/48 evaluations (50 s)
+[00:08:08] [eval   ] new best c0033 (SSHI_FBR_Clamp): score 90.53, 6/6 conditions pass
+[00:08:08] [size   ] c0001 (SSHI_FBR_Clamp) generation 4: best score 79.44 -> 90.53, 32/48 evaluations (45 s); spec_met
+[00:08:08] [model  ] spec met while waiting; not waiting for the model's answer
+[00:08:08] [model  ] reply after 205 s (no token counts); ERROR spec_met_during_wait
+[00:08:08] [done   ] search stopped: search_spec_met; selected c0033 (SSHI_FBR_Clamp)
+[00:08:08] [heldout] checking c0033 and the reference on 4 held-out conditions
+[00:08:20] [heldout] c0033: 4/4 held-out conditions pass; reference: 1/4
+[00:08:20] [robust ] Monte Carlo: 16 samples of c0033 on all 10 conditions
+[00:10:49] [robust ] 31 % of samples meet the spec on every condition; weakest: H4
+[00:10:49] [done   ] spec met on search conditions: True; on all conditions: True
+[00:10:49] [done   ] report: runs/bench2/P4/no_screen/seed4/report.md

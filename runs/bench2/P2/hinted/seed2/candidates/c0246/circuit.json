@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "FBR-SSHI-HighClamp",
+ "rationale": "The FBR-SSHI (c0022) is very efficient but exceeds the 5.5V limit on several conditions. To fix this without sacrificing startup or min-voltage (as seen in previous clamp attempts), I am adding a precision clamp consisting of 4 DSI diodes and one DZ33 Zener in series. This creates a breakdown voltage of approximately 3.3V + 4*0.6V = 5.7V. This threshold is high enough to avoid drawing power during startup and low-power conditions (S4), yet low enough to prevent the output from reaching the 15V levels seen in S3. I also slightly increase Cout to 1uF to further suppress the ripple on S2 while keeping startup within the 0.4s limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.007447722896070917
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00018312503045915507,
+   "phase": 0.02112816740878465,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.632795557804075e-06
+  },
+  {
+   "id": "Dcl1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "cl1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl2",
+   "type": "D",
+   "nodes": [
+    "cl1",
+    "cl2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl3",
+   "type": "D",
+   "nodes": [
+    "cl2",
+    "cl3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dcl4",
+   "type": "D",
+   "nodes": [
+    "cl3",
+    "cl4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "cl4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

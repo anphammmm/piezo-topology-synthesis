@@ -1,0 +1,70 @@
+{
+ "move": "new_topology",
+ "name": "Boost_Converter_SSHI",
+ "rationale": "The open-circuit voltage (0.76 V) is too low for a simple bridge rectifier to reach 1.8 V. A boost converter topology is used here to step up the voltage. An inductor L1 and a synchronous switch S1 are used to store energy during the piezo current peaks and then pump it into the storage capacitor Cout through diode D1. A Zener diode Dz1 clamps the output to 3.3 V to ensure it stays below the 3.6 V limit. R1 ensures a low-resistance return path for the piezo current to ground, preventing the circuit from floating. The SYNC controller is set to trigger at both peaks of the excitation cycle to maximize efficiency.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001314473150256517
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0,
+   "ctrl": "sync1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.0490829706575532e-07
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 20.718845829167556
+  },
+  {
+   "id": "Dz1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "sync1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.03572803787752546,
+   "edges": "both"
+  }
+ ]
+}

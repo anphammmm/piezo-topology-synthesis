@@ -1,0 +1,88 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FullBridge_Corrected",
+ "rationale": "Correcting the previous syntax errors. I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) topology. By using an inductor and a switch (S1) triggered at the voltage extrema (edges='both'), the voltage across the piezo capacitance is flipped, significantly increasing the energy extracted per cycle. This should address the power deficits in S5 and S6 and speed up the startup time (tup) for S2 and S4. The full-bridge rectifier (D1-D4) converts the AC to DC, and the Zener diode (DZ1) is correctly oriented (cathode to 'out') to clamp the voltage at 3.3V, preventing vout_max violations.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "sync1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.008655755975490181
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.448958044456577e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "sync1",
+   "type": "SYNC",
+   "ton": 2.982295315883109e-05,
+   "phase": 0.07182544856923577,
+   "edges": "both"
+  }
+ ]
+}

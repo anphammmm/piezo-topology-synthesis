@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "double_rc_parallel_sshi",
+ "rationale": "To achieve a sharper ripple cutoff, I am proposing a second-order RC filter (R-C-R-C). By adding an intermediate node 'n_mid' with its own storage capacitor, the ripple is filtered twice. This provides significantly more attenuation for the switching noise from the SSHI than a single RC filter, which should push the S3 ripple below the 50 mV limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_rect",
+    "n_mid"
+   ],
+   "value": 5000.0
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 5000.0
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 5e-05,
+   "phase": 0.05,
+   "edges": "both"
+  }
+ ]
+}

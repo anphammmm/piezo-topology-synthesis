@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "sshi_half_rect",
+ "rationale": "The previous full-bridge designs (sshi_fbr_pos, sshi_fbr_both) provided too much voltage on S1-S3 and too little on S4. By switching from a full-bridge rectifier (which effectively doubles the voltage potential) to a half-bridge configuration (pzn connected to ground), the average output voltage is significantly reduced. Combining this with 'both' edges for the SSHI flipping ensures we maintain enough power delivery to meet the vout_min requirement for the weak excitation (S4), while the lower rectification gain prevents the output from exceeding vout_max on the stronger conditions (S1-S3).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "R_ground",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 100.0
+  }
+ ]
+}

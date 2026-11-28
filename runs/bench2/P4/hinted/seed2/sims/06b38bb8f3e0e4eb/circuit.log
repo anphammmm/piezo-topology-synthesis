@@ -1,0 +1,15 @@
+LTspice 26.1.1 for Windows
+Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis\runs\bench2\P4\hinted\seed2\sims\06b38bb8f3e0e4eb\circuit.net
+Start Time: Sat Nov 28 06:06:27 2026
+solver = Normal
+Maximum thread count: 64
+tnom = 27
+temp = 85
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Singular matrix:  Check node pzp
+   Iteration No. 2
+Total elapsed time: 0.000 seconds.
+Total iterations: 5195
+Singular matrix:  check node pzp
+   Iteration No. 2

@@ -1,0 +1,80 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi_fbr",
+ "rationale": "The open-circuit voltage (0.76V) is significantly lower than the required output (1.8V). A standard full-bridge rectifier (FBR) fails because the diode drops consume most of the available voltage. This design implements Synchronous Switch Harvesting on Inductor (SSHI). An inductor and a switch (S1) are placed in parallel with the piezo; a SYNC controller flips the voltage across the piezo capacitor (Cp) at every current zero-crossing. This voltage inversion increases the effective peak voltage across the piezo, allowing it to exceed the combined threshold of the load supply and diode drops. A low-drop Schottky full-bridge rectifier (D1-D4) then extracts this boosted energy into the storage capacitor C1.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 4.967294132898051e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-05
+  }
+ ]
+}
