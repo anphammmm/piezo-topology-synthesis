@@ -1,4 +1,11 @@
 id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
 c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,-3.0418,0,11,False
-c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,-3.0418,0,11,False
-c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,-3.4115,0,6,False
+c0001,1,llm,,new_topology,SSHI_Bridge,f62104c5fd6f,90f7ba2f0dd3,8,search,-5.2279,0,11,False
+c0002,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,90265b8c380a,8,search,-0.11,0,12,False
+c0003,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,5cd1251409de,8,search,-11.3036,0,7,False
+c0004,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,12174f63425c,8,search,-5.8288,0,9,False
+c0005,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,0d85d4992b05,8,search,-8.1978,0,8,False
+c0006,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,ba39252d0f2f,8,search,8.4974,0,17,False
+c0007,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,7620368c4c81,8,search,-5.7999,0,11,False
+c0008,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,6c8adbc30cb9,8,search,-2.6429,0,12,False
+c0009,2,size,c0001,size,SSHI_Bridge,f62104c5fd6f,c1e7e15c8cef,8,search,-8.1716,0,9,False

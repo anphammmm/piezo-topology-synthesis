@@ -1,7 +1,7 @@
 {
  "move": "new_topology",
- "name": "sshi_fbr_fixed",
- "rationale": "The open-circuit voltage of the piezo (~0.76V) is lower than the required 1.8V. I am using a Synchronized Switch Harvesting on Inductor (SSHI) topology to flip the voltage across the piezo capacitance at its extrema, effectively boosting the voltage. This boosted voltage is then rectified by a full-bridge rectifier (FBR) to charge the storage capacitor. Correcting the diode model specification to use the 'model' attribute if implied, but since the prompt asks for 'Model one of DSCH, DSI, DZ33' and the previous error indicated 'value' should not be 'DSCH', I will ensure the structure is correct. Wait, the prompt says 'Model one of DSCH, DSI, DZ33' but the error says 'value=DSCH is not a number'. Looking closer at the component list: 'D diode... Model one of DSCH, DSI, DZ33'. I will use the 'model' key instead of 'value' for the diode type.",
+ "name": "SSHI-Flip-Bridge-Corrected",
+ "rationale": "Correcting the Zener diode orientation to prevent it from acting as a forward-biased clamp. The Zener DZ33 must have its cathode at 'out' and anode at '0' to protect the output from exceeding 3.3V without draining the storage capacitor. The core topology remains an SSHI-inspired flip circuit: an inductor and switch flip the piezo voltage at peaks to increase the voltage swing, followed by a bridge rectifier to step up the energy into the storage capacitor Cout, overcoming the low open-circuit voltage of the piezo.",
  "done": false,
  "components": [
   {
@@ -11,7 +11,7 @@
     "pzp",
     "n1"
    ],
-   "value": 0.006315750734992884
+   "value": 0.0005221439434275248
   },
   {
    "id": "S1",
@@ -20,8 +20,14 @@
     "n1",
     "pzn"
    ],
-   "value": 0.001,
-   "ctrl": "SYNC1"
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.10648414220944e-06,
+   "phase": 0.10955899865427832,
+   "edges": "both"
   },
   {
    "id": "D1",
@@ -66,14 +72,16 @@
     "out",
     "0"
    ],
-   "value": 1.1636457540511749e-08
+   "value": 4.4454746499420053e-07
   },
   {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 6.888408055268781e-05,
-   "phase": 0.08031914467108772,
-   "edges": "both"
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
   }
  ]
 }

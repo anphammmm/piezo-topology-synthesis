@@ -1,3 +1,19 @@
 id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
 c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
-c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False
+c0001,1,llm,,new_topology,sync_bridge_clamp_fixed,b8c15461bdb9,609abd96c97d,8,search,21.1531,1,19,False
+c0002,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,eb3394a579f5,8,search,1.5616,0,13,False
+c0003,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,f8b7f023db1b,8,search,28.7919,2,17,False
+c0004,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,dac3143471ef,8,search,20.6571,1,18,False
+c0005,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,ea5a260298cd,8,search,1.4781,0,13,False
+c0006,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,0d8a26f1f3ca,8,search,49.311,3,23,False
+c0007,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,a08c93666cb4,8,search,-2.7934,0,11,False
+c0008,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,d77fa7852438,8,search,-5.6666,0,10,False
+c0009,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,38ada539914a,8,search,21.6157,1,17,False
+c0010,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,ad78726d2e4b,8,search,55.0771,3,26,False
+c0011,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,4bf956267f55,8,search,24.0584,2,15,False
+c0012,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,b8c9cd7e61b4,8,search,6.8019,0,16,False
+c0013,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,8d6858cb1507,8,search,47.7684,3,22,False
+c0014,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,39254da97173,8,search,12.7666,1,14,False
+c0015,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,d0d586ca8735,8,search,53.7395,3,25,False
+c0016,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,ea038a00e548,8,search,20.9513,0,23,False
+c0017,2,size,c0001,size,sync_bridge_clamp_fixed,b8c15461bdb9,f5e933f0a44b,8,search,5.9255,0,15,False
