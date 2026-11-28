@@ -1,15 +1,52 @@
 {
-  "stop_reason": "search_spec_met",
-  "met_search": true,
-  "met_all": true,
-  "selected_id": "c0014",
-  "selected_name": "SSHI_Zener_Rectifier",
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0049",
+  "selected_name": "sync_full_bridge_clamp",
   "selected_origin": "size",
   "reference_id": "c0000",
-  "first_met": {
-    "t": 1291.96,
-    "n_sims": 126,
-    "id": "c0014"
-  },
-  "failed_checks": []
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 0.0593409538269,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.18681907653799998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0635581016541,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.271162033082,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.0524942874908,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.049885749815999914,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0787377357483,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.5747547149659998,
+      "passed": false
+    }
+  ]
 }

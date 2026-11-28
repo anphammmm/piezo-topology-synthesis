@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "Filtered-FB-SSHI",
+ "rationale": "The previous best design (FB-SSHI-Corrected) met all requirements except for the output ripple. To reduce ripple without significantly increasing the storage capacitor (which would increase startup time beyond the 0.15s limit), I am introducing an LC filter. By placing an inductor (L2) between the bridge rectifier's output junction and the storage capacitor, the charge pulses are smoothed, reducing vpp while maintaining the efficient power delivery and fast startup of the SSHI architecture.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 1.0632323241503707e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.382598775455199e-07,
+   "phase": 0.04637720280522502,
+   "edges": "both"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.7250972844746423e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

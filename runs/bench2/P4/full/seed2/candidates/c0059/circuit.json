@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "Synchronous_Full_Bridge",
+ "rationale": "The reference FBR failed due to diode voltage drops and lack of voltage regulation. I replace the diode bridge with a synchronous rectifier using four switches and two SYNC controllers to eliminate diode drops. A DZ33 Zener diode is added to clamp the output voltage at 3.3V, preventing vmax failures. The Zener is now correctly oriented with the cathode at 'out' and anode at '0' to act as a shunt regulator.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00020234537750303509,
+   "phase": -0.03480980164866732,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.0002836545144257821,
+   "phase": 0.030293119285076303,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.485720026790469e-05
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

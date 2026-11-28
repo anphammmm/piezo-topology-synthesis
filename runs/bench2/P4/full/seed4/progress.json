@@ -1,14 +1,14 @@
 {
   "phase": "done",
-  "stop_reason": "stagnation",
-  "elapsed_s": 2945.4,
-  "iteration": 10,
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1214.0,
+  "iteration": 4,
   "max_rounds": 12,
-  "best_id": "c0037",
-  "best_name": "sshi_zener_clamp",
-  "best_scalar": 64.503,
-  "best_cond_pass": 4,
-  "n_candidates": 50,
-  "n_sims": 327,
-  "model_wait_s": 15
+  "best_id": "c0100",
+  "best_name": "sync_bridge_lc",
+  "best_scalar": 90.601,
+  "best_cond_pass": 6,
+  "n_candidates": 101,
+  "n_sims": 669,
+  "model_wait_s": 0
 }

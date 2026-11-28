@@ -1,0 +1,92 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Zener_Rectifier",
+ "rationale": "To address the failures of the reference FBR, I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) circuit combined with a Zener clamp. The SSHI (L1, S1, SYNC1) increases the voltage swing across the piezo capacitor at every peak, significantly improving energy extraction for heavy load or low-frequency conditions (S4, S5, S6). The Zener diode (DZ1) clamps the output voltage to approximately 3.3V, preventing the over-voltage seen in light-load conditions (S3) and keeping it below the 3.6V absolute maximum. The full-bridge rectifier (D1-D4) ensures efficient DC conversion.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "value": 0.0,
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "value": 0.0,
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 0.0,
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "value": 0.0,
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "value": 0.0,
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1361597075247884e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 7.559415229687582e-05,
+   "phase": 0.0029536073326556817,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "Rectified_Boost_Corrected",
+ "rationale": "The previous design failed because the Zener diode was oriented as a forward-biased diode. I have corrected the orientation of D6 (DZ33) so that the cathode is at 'out' and the anode is at '0'. In this configuration, the Zener will only conduct in reverse breakdown when V(out) exceeds 3.3V, effectively clamping the output voltage to protect the load while allowing it to reach the required 1.8V. The overall topology remains a full-bridge rectifier followed by a boost stage to ensure sufficient power delivery for the heavy load condition S6.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_bp",
+    "n_boost"
+   ],
+   "value": 0.0011259762381629897
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_boost",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_boost",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.878115702128376e-06
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.1890282526648336e-06,
+   "phase": 0.02452092720313584,
+   "edges": "both"
+  }
+ ]
+}

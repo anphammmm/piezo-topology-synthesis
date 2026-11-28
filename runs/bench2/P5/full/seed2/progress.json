@@ -1,14 +1,14 @@
 {
   "phase": "done",
   "stop_reason": "stagnation",
-  "elapsed_s": 1431.7,
-  "iteration": 5,
+  "elapsed_s": 3988.2,
+  "iteration": 9,
   "max_rounds": 12,
-  "best_id": "c0000",
-  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
-  "best_scalar": 0.109,
-  "best_cond_pass": 0,
-  "n_candidates": 1,
-  "n_sims": 9,
+  "best_id": "c0228",
+  "best_name": "SECE_Buffered_Damped",
+  "best_scalar": 78.563,
+  "best_cond_pass": 5,
+  "n_candidates": 249,
+  "n_sims": 1629,
   "model_wait_s": 0
 }

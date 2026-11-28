@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "Two-Stage-RC-Filter-FB-SSHI",
+ "rationale": "If a single RC stage is insufficient to buffer the ripple for the heavy load (S2) while keeping the startup time fast, a two-stage RC filter (C1, R1, C2, R2, Cout) provides steeper high-frequency attenuation. This increases the smoothing effect significantly, which should drive the ripple below 20 mV.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 2.4809295372454613e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.137919722856291e-06,
+   "phase": -0.014106114897949093,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 9.429566364684291e-07
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 45962.40010374252
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n3",
+    "0"
+   ],
+   "value": 6.85417727299138e-07
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 6053.5529299705195
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.2127813632513e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,14 +1,14 @@
 {
-  "phase": "done",
-  "stop_reason": "stagnation",
-  "elapsed_s": 2681.7,
-  "iteration": 10,
+  "phase": "model",
+  "stop_reason": null,
+  "elapsed_s": 191.9,
+  "iteration": 0,
   "max_rounds": 12,
-  "best_id": "c0027",
-  "best_name": "sshi_bridge_zener_fixed",
-  "best_scalar": 21.04,
+  "best_id": "c0000",
+  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
+  "best_scalar": 0.109,
   "best_cond_pass": 0,
-  "n_candidates": 50,
-  "n_sims": 327,
-  "model_wait_s": 15
+  "n_candidates": 1,
+  "n_sims": 6,
+  "model_wait_s": 180
 }

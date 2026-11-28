@@ -1,0 +1,106 @@
+{
+ "move": "new_topology",
+ "name": "sshi_clc_filter",
+ "rationale": "The previous best designs (sshi_fbr_filter and sshi_fbr_clamp) only failed the ripple requirement on the S3 condition (strong excitation). S3 delivers significantly more charge per cycle, leading to higher voltage ripples on the storage capacitor. By adding a capacitor (C1) at the rectifier output before the series inductor (L2), we create a C-L-C (Pi) filter. This second-order filtering should significantly reduce the peak-to-peak ripple on 'out' by buffering the charge pulses at the 'n_rect' node and then smoothing the current flow through L2 into Cout.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 2.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0013079493227669133
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 2.8917034762186634e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8196588836674475e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.2337903882964724e-05,
+   "phase": 0.04617704416714721,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "move": "modify_topology",
+ "name": "FullWave_SECE_Clamped",
+ "rationale": "The previous 'FullWave_SECE_Symmetric' design provides excellent power delivery and startup speed but exceeds the maximum output voltage (3.6V), especially under light load or strong excitation (S3). Adding a DZ33 Zener diode in parallel with the storage capacitor will clamp the output voltage to approximately 3.3V, ensuring compliance with vout_max while preserving the high efficiency and low ripple of the synchronous SECE topology.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.00012532258692525393
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1941333519667014e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.5318517320221943e-05,
+   "phase": 0.0952368513960526,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "ton": 4.290580506027162e-06,
+   "phase": 0.025039232413517794,
+   "edges": "neg"
+  }
+ ]
+}

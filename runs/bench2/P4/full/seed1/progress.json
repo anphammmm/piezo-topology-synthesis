@@ -1,14 +1,14 @@
 {
   "phase": "done",
-  "stop_reason": "search_spec_met",
-  "elapsed_s": 1466.8,
-  "iteration": 6,
+  "stop_reason": "stagnation",
+  "elapsed_s": 4186.4,
+  "iteration": 8,
   "max_rounds": 12,
-  "best_id": "c0014",
-  "best_name": "SSHI_Zener_Rectifier",
-  "best_scalar": 90.534,
-  "best_cond_pass": 6,
-  "n_candidates": 18,
-  "n_sims": 126,
+  "best_id": "c0049",
+  "best_name": "sync_full_bridge_clamp",
+  "best_scalar": 68.014,
+  "best_cond_pass": 4,
+  "n_candidates": 102,
+  "n_sims": 711,
   "model_wait_s": 0
 }

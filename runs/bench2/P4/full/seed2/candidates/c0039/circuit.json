@@ -1,33 +1,33 @@
 {
  "move": "new_topology",
- "name": "SSHI_Bridge_Zener_Fixed",
- "rationale": "Correcting the previous errors: 1) Using the 'model' field instead of 'value' for diode types (DSCH, DZ33). 2) Reversing the Zener diode orientation so the cathode is at 'out' and anode at '0', allowing it to clamp the voltage at 3.3V without draining the storage capacitor. The SSHI topology (S1, L1, SYNC1) is maintained to boost energy extraction for heavy loads (S5, S6), and the bridge (D1-D4) ensures rectification. The storage capacitor C1 handles ripple.",
+ "name": "SSHI_FBR",
+ "rationale": "To address cases where the available open-circuit voltage is barely sufficient to power the load (S5, S6), I implement Synchronous Switch Harvesting on Inductor (SSHI). An inductor-switch combination flips the voltage on the piezo capacitance at every peak, increasing extracted energy. This is paired with a diode bridge and a correctly oriented Zener clamp (cathode at 'out') to ensure voltage stability.",
  "done": false,
  "components": [
   {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 5.9986634833492725e-05,
-   "phase": -0.048439756175611984,
-   "edges": "both"
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0003005801064998407
   },
   {
    "id": "S1",
    "type": "S",
    "nodes": [
-    "pzp",
-    "n1"
-   ],
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
     "n1",
     "pzn"
    ],
-   "value": 0.007273774552303454
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.64568209152597e-07,
+   "phase": 0.14309110345471715,
+   "edges": "both"
   },
   {
    "id": "D1",
@@ -66,22 +66,22 @@
    "model": "DSCH"
   },
   {
-   "id": "Z1",
-   "type": "D",
-   "nodes": [
-    "0",
-    "out"
-   ],
-   "model": "DZ33"
-  },
-  {
    "id": "C1",
    "type": "C",
    "nodes": [
     "out",
     "0"
    ],
-   "value": 3.4954042686465003e-06
+   "value": 2.0557789975688753e-05
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
   }
  ]
 }

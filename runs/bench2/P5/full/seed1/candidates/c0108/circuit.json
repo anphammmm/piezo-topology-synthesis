@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge_zener_filtered",
+ "rationale": "The previous best design (sshi_full_bridge_zener_fixed) suffered from a trade-off between ripple (Vpp) and startup time (tup). Increasing the storage capacitor reduces ripple but slows startup. To decouple these, I am introducing a low-pass RC filter between the energy reservoir node (out_raw) and the load node (out). This allows a smaller main storage capacitor (C1) for fast startup and a secondary filter capacitor (C2) to smooth the ripples induced by the SSHI pulses. The Zener clamp is placed on the reservoir node to ensure the output never exceeds the absolute maximum of 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.00030749188847842317
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.3602248172981847e-05,
+   "phase": -0.05667238567166184,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out_raw",
+    "0"
+   ],
+   "value": 1.353867925133974e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "out_raw",
+    "out"
+   ],
+   "value": 106.68856336500603
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8521395453346451e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out_raw"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

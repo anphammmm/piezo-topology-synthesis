@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "SECE_Diff",
+ "rationale": "A differential SECE topology using two inductors (L1 and L2). By extracting charge from both pzp and pzn symmetrically during each half-cycle, we can potentially increase the power delivery (helping startup time tup) and provide a more balanced current flow into the output capacitor, which may help in reducing the peak-to-peak ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.96729413289805e-06,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 4.96729413289805e-06,
+   "phase": 0.0,
+   "edges": "neg"
+  }
+ ]
+}

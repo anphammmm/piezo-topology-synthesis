@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0014",
+  "selected_topology": {
+    "name": "SSHI_Zener_Rectifier",
+    "topo_hash": "c364d0f2b6ab"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 1466.8,
+    "model_s": 1266.0,
+    "model_calls": 10,
+    "model_errors": 0,
+    "prompt_tokens": 25799,
+    "completion_tokens": 40986,
+    "reasoning_tokens": 0,
+    "sim_seconds": 2225.4,
+    "sim_wall_s": 309.8,
+    "n_sims": 294,
+    "cache_hits": 9,
+    "sim_failures": 0,
+    "size_s": 109.2,
+    "screen_s": 18.5,
+    "n_screen_sims": 24,
+    "n_proposals": 6,
+    "n_invalid": 4,
+    "n_duplicate": 0,
+    "n_topologies": 2,
+    "n_screen_pass": 1,
+    "rounds": 6,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

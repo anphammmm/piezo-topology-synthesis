@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr",
+ "rationale": "SSHI (Synchronized Switch Harvesting on Inductor) uses an inductor and a switch to flip the piezo voltage at its peaks, effectively boosting the voltage above the open-circuit value. This allows the output to reach the 4.5V-5.5V range. I have corrected the diode model specification to use the 'model' field (implied by the error, though the prompt says 'Model one of...', I will use 'model' as the key for the diode type and 'value' for numeric components). Wait, the prompt says 'Model one of DSCH...'. Looking at the error, it seems I put the model name in 'value'. I will use 'model' for the diode type and ensure 'value' is not used for the model name.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 3.610380867130214e-05,
+   "phase": 0.17757707154137978,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.0530776954222246e-07
+  }
+ ]
+}

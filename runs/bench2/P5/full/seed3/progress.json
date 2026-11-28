@@ -1,14 +1,14 @@
 {
   "phase": "done",
-  "stop_reason": "stagnation",
-  "elapsed_s": 1770.4,
-  "iteration": 5,
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 3352.6,
+  "iteration": 12,
   "max_rounds": 12,
-  "best_id": "c0000",
-  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
-  "best_scalar": 0.109,
-  "best_cond_pass": 0,
-  "n_candidates": 1,
-  "n_sims": 45,
-  "model_wait_s": 240
+  "best_id": "c0236",
+  "best_name": "Two-Stage-RC-Filter-FB-SSHI",
+  "best_scalar": 90.565,
+  "best_cond_pass": 6,
+  "n_candidates": 243,
+  "n_sims": 1629,
+  "model_wait_s": 0
 }

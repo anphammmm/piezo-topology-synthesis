@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "SECE_Damped_Clamp",
+ "rationale": "The previous best design (SECE_Shared_L) failed on S3 due to high ripple (328 mV) and vout_max (3.8 V). This suggests that under strong excitation/light load, the energy packets transferred by the inductor L1 create excessive ringing and overvoltage. To mitigate this, I am adding a damping resistor in series with the inductor to suppress LC oscillations and an additional Zener diode in parallel to increase the shunting current at the clamp voltage, which should lower both vmax and vpp on S3 while maintaining the efficiency for weaker conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n_temp"
+   ],
+   "value": 0.0026211518785677432
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_temp",
+    "out"
+   ],
+   "value": 6.998052491330302
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.601170645715686e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.1099077189646092e-05,
+   "phase": 0.020011920763949524,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 3.279033657048969e-05,
+   "phase": -0.0009161826757484604,
+   "edges": "neg"
+  }
+ ]
+}

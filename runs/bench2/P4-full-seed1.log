@@ -1,122 +1,90 @@
 [00:00:00] [setup  ] output in runs/bench2/P4/full/seed1; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
-[00:00:00] [setup  ] free disk where results go: 46.1 GiB
+[00:00:00] [setup  ] free disk where results go: 42.3 GiB
 [00:00:00] [setup  ] reference circuit on 6 search conditions
 [00:00:00] [sim    ] reference: simulating 6 conditions
-[00:00:00] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (0.0 s)
-[00:00:00] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 0.0 s)
-[00:00:00] [model  ] round 1: asking the model (thinking on)
-[00:00:15] [model  ] waiting 15 s (round 1)
-[00:00:30] [model  ] waiting 30 s (round 1)
-[00:00:45] [model  ] waiting 45 s (round 1)
-[00:01:00] [model  ] waiting 60 s (round 1)
-[00:01:15] [model  ] waiting 75 s (round 1)
-[00:01:30] [model  ] waiting 90 s (round 1)
-[00:01:45] [model  ] waiting 105 s (round 1)
-[00:02:00] [model  ] waiting 120 s (round 1)
-[00:02:15] [model  ] waiting 135 s (round 1)
-[00:02:30] [model  ] waiting 150 s (round 1)
-[00:02:45] [model  ] waiting 165 s (round 1)
-[00:03:00] [model  ] waiting 180 s (round 1)
-[00:03:15] [model  ] waiting 195 s (round 1)
-[00:03:30] [model  ] waiting 210 s (round 1)
-[00:03:45] [model  ] waiting 225 s (round 1)
-[00:03:59] [model  ] reply after 239 s (2178 in / 8353 out)
-[00:03:59] [eval   ] round 1: no usable design (19 problems); asking for a correction
-[00:03:59] [model  ] round 1: asking the model (thinking off)
-[00:04:14] [model  ] waiting 15 s (round 1)
-[00:04:29] [model  ] waiting 30 s (round 1)
-[00:04:33] [model  ] reply after 35 s (3868 in / 1228 out)
-[00:04:33] [model  ] round 2: asking the model (thinking on)
-[00:04:48] [model  ] waiting 15 s (round 2)
-[00:05:03] [model  ] waiting 30 s (round 2)
-[00:05:18] [model  ] waiting 45 s (round 2)
-[00:05:33] [model  ] waiting 60 s (round 2)
-[00:05:48] [model  ] waiting 75 s (round 2)
-[00:06:03] [model  ] waiting 90 s (round 2)
-[00:06:18] [model  ] waiting 105 s (round 2)
-[00:06:33] [model  ] waiting 120 s (round 2)
-[00:06:48] [model  ] waiting 135 s (round 2)
-[00:07:03] [model  ] waiting 150 s (round 2)
-[00:07:18] [model  ] waiting 165 s (round 2)
-[00:07:31] [model  ] reply after 178 s (2272 in / 6319 out)
-[00:07:31] [eval   ] round 2: no usable design (7 problems); asking for a correction
-[00:07:31] [model  ] round 2: asking the model (thinking off)
-[00:07:45] [model  ] reply after 14 s (3056 in / 491 out)
-[00:07:45] [eval   ] round 2 design 1: new_topology 'Piezo_Doubler_Zener_Fixed' (6 parts)
-[00:07:55] [screen ] r02d1: fail, worst 0 % of the power needed (4 presets, 9.3 s)
-[00:07:55] [model  ] round 3: asking the model (thinking on)
-[00:08:10] [model  ] waiting 15 s (round 3)
-[00:08:25] [model  ] waiting 30 s (round 3)
-[00:08:40] [model  ] waiting 45 s (round 3)
-[00:08:55] [model  ] waiting 60 s (round 3)
-[00:09:10] [model  ] waiting 75 s (round 3)
-[00:09:25] [model  ] waiting 90 s (round 3)
-[00:09:40] [model  ] waiting 105 s (round 3)
-[00:09:55] [model  ] waiting 120 s (round 3)
-[00:10:10] [model  ] waiting 135 s (round 3)
-[00:10:25] [model  ] waiting 150 s (round 3)
-[00:10:40] [model  ] waiting 165 s (round 3)
-[00:10:55] [model  ] waiting 180 s (round 3)
-[00:11:10] [model  ] waiting 195 s (round 3)
-[00:11:25] [model  ] waiting 210 s (round 3)
-[00:11:39] [model  ] reply after 224 s (2488 in / 8018 out)
-[00:11:39] [eval   ] round 3: no usable design (16 problems); asking for a correction
-[00:11:39] [model  ] round 3: asking the model (thinking off)
-[00:11:54] [model  ] waiting 15 s (round 3)
-[00:11:58] [model  ] reply after 20 s (3687 in / 686 out)
-[00:11:58] [model  ] round 4: asking the model (thinking on)
-[00:12:13] [model  ] waiting 15 s (round 4)
-[00:12:28] [model  ] waiting 30 s (round 4)
-[00:12:43] [model  ] waiting 45 s (round 4)
-[00:12:58] [model  ] waiting 60 s (round 4)
-[00:13:13] [model  ] waiting 75 s (round 4)
-[00:13:28] [model  ] waiting 90 s (round 4)
-[00:13:43] [model  ] waiting 105 s (round 4)
-[00:13:58] [model  ] waiting 120 s (round 4)
-[00:14:13] [model  ] waiting 135 s (round 4)
-[00:14:28] [model  ] waiting 150 s (round 4)
-[00:14:43] [model  ] waiting 165 s (round 4)
-[00:14:58] [model  ] waiting 180 s (round 4)
-[00:15:13] [model  ] waiting 195 s (round 4)
-[00:15:28] [model  ] waiting 210 s (round 4)
-[00:15:32] [model  ] reply after 213 s (2394 in / 7579 out)
-[00:15:32] [eval   ] round 4: no usable design (11 problems); asking for a correction
-[00:15:32] [model  ] round 4: asking the model (thinking off)
-[00:15:47] [model  ] waiting 15 s (round 4)
-[00:15:52] [model  ] reply after 20 s (3460 in / 725 out)
-[00:15:52] [model  ] round 5: asking the model (thinking on)
-[00:16:07] [model  ] waiting 15 s (round 5)
-[00:16:22] [model  ] waiting 30 s (round 5)
-[00:16:37] [model  ] waiting 45 s (round 5)
-[00:16:52] [model  ] waiting 60 s (round 5)
-[00:17:07] [model  ] waiting 75 s (round 5)
-[00:17:22] [model  ] waiting 90 s (round 5)
-[00:17:37] [model  ] waiting 105 s (round 5)
-[00:17:52] [model  ] waiting 120 s (round 5)
-[00:18:07] [model  ] waiting 135 s (round 5)
-[00:18:22] [model  ] waiting 150 s (round 5)
-[00:18:37] [model  ] waiting 165 s (round 5)
-[00:18:52] [model  ] waiting 180 s (round 5)
-[00:19:07] [model  ] waiting 195 s (round 5)
-[00:19:22] [model  ] waiting 210 s (round 5)
-[00:19:26] [model  ] reply after 214 s (2396 in / 7587 out)
-[00:19:26] [eval   ] round 5 design 1: new_topology 'SSHI_Zener_Rectifier' (9 parts)
-[00:19:35] [screen ] r05d1: PASS, worst 239 % of the power needed (4 presets, 9.3 s)
-[00:19:35] [sim    ] r05d1: simulating 6 conditions
-[00:19:42] [eval   ] r05d1: score 55.15, 3/6 conditions, 27/30 checks pass (7.2 s)
-[00:19:42] [eval   ] new best c0001 (SSHI_Zener_Rectifier): score 55.15, 3/6 conditions pass
-[00:19:42] [model  ] round 6: asking the model (thinking on)
-[00:20:35] [eval   ] new best c0002 (SSHI_Zener_Rectifier): score 64.48, 4/6 conditions pass
-[00:20:35] [size   ] c0001 (SSHI_Zener_Rectifier) generation 1: best score 55.15 -> 64.48, 8/48 evaluations (53 s)
-[00:21:31] [eval   ] new best c0013 (SSHI_Zener_Rectifier): score 79.36, 5/6 conditions pass
-[00:21:31] [eval   ] new best c0014 (SSHI_Zener_Rectifier): score 90.53, 6/6 conditions pass
-[00:21:31] [size   ] c0001 (SSHI_Zener_Rectifier) generation 2: best score 64.48 -> 90.53, 16/48 evaluations (56 s); spec_met
-[00:21:31] [model  ] spec met while waiting; not waiting for the model's answer
-[00:21:31] [model  ] reply after 109 s (no token counts); ERROR spec_met_during_wait
-[00:21:31] [done   ] search stopped: search_spec_met; selected c0014 (SSHI_Zener_Rectifier)
-[00:21:31] [heldout] checking c0014 and the reference on 4 held-out conditions
-[00:21:43] [heldout] c0014: 4/4 held-out conditions pass; reference: 1/4
-[00:21:43] [robust ] Monte Carlo: 16 samples of c0014 on all 10 conditions
-[00:24:26] [robust ] 81 % of samples meet the spec on every condition; weakest: S6
-[00:24:26] [done   ] spec met on search conditions: True; on all conditions: True
-[00:24:26] [done   ] report: runs/bench2/P4/full/seed1/report.md
+[00:00:09] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (9.7 s)
+[00:00:12] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.5 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:03:12] [model  ] waiting 180 s (round 1)
+[00:03:14] [model  ] reply after 182 s (2443 in / 7305 out)
+[00:03:14] [eval   ] round 1 design 1: new_topology 'sync_full_bridge_clamp' (8 parts)
+[00:03:21] [screen ] r01d1: PASS, worst 116 % of the power needed (4 presets, 6.4 s)
+[00:03:21] [sim    ] r01d1: simulating 6 conditions
+[00:03:28] [eval   ] r01d1: score 30.66, 1/6 conditions, 23/30 checks pass (7.5 s)
+[00:03:28] [eval   ] new best c0001 (sync_full_bridge_clamp): score 30.66, 1/6 conditions pass
+[00:03:28] [eval   ] round 1 design 2: new_topology 'fbr_clamp' (6 parts)
+[00:03:35] [screen ] r01d2: fail, worst -95 % of the power needed (4 presets, 6.7 s)
+[00:03:35] [model  ] round 2: asking the model (thinking on)
+[00:04:19] [eval   ] new best c0003 (sync_full_bridge_clamp): score 34.01, 2/6 conditions pass
+[00:04:19] [eval   ] new best c0009 (sync_full_bridge_clamp): score 48.11, 3/6 conditions pass
+[00:04:19] [size   ] c0001 (sync_full_bridge_clamp) generation 1: best score 30.66 -> 48.11, 8/48 evaluations (45 s)
+[00:05:03] [eval   ] new best c0016 (sync_full_bridge_clamp): score 68.00, 4/6 conditions pass
+[00:05:03] [size   ] c0001 (sync_full_bridge_clamp) generation 2: best score 48.11 -> 68.00, 16/48 evaluations (44 s)
+[00:06:18] [size   ] c0001 (sync_full_bridge_clamp) generation 3: best score 68.00 -> 68.00, 24/48 evaluations (75 s)
+[00:06:18] [model  ] reply after 152 s (4492 in / 6056 out)
+[00:06:18] [eval   ] round 2 design 1: new_topology 'sshi_fbr_clamp' (9 parts)
+[00:06:25] [screen ] r02d1: fail, worst -101 % of the power needed (4 presets, 7.0 s)
+[00:06:25] [model  ] round 3: asking the model (thinking on)
+[00:07:07] [size   ] c0001 (sync_full_bridge_clamp) generation 4: best score 68.00 -> 68.00, 32/48 evaluations (42 s)
+[00:07:50] [size   ] c0001 (sync_full_bridge_clamp) generation 5: best score 68.00 -> 68.00, 40/48 evaluations (43 s)
+[00:08:28] [eval   ] new best c0049 (sync_full_bridge_clamp): score 68.01, 4/6 conditions pass
+[00:08:28] [size   ] c0001 (sync_full_bridge_clamp) generation 6: best score 68.00 -> 68.01, 48/48 evaluations (38 s); budget
+[00:08:43] [model  ] waiting 138 s (round 3)
+[00:08:58] [model  ] waiting 153 s (round 3)
+[00:09:13] [model  ] waiting 168 s (round 3)
+[00:09:15] [model  ] reply after 170 s (3536 in / 6847 out)
+[00:09:18] [eval   ] round 3 design 1: new_topology 'sync_bridge_lc_filter' (10 parts)
+[00:10:41] [screen ] r03d1: PASS, worst 494 % of the power needed (4 presets, 83.9 s)
+[00:10:41] [sim    ] r03d1: simulating 6 conditions
+[00:12:41] [eval   ] r03d1: score -21.30, 0/6 conditions, 4/30 checks pass (120.0 s)
+[00:12:41] [model  ] round 4: asking the model (thinking on)
+[00:24:15] [size   ] c0050 (sync_bridge_lc_filter) generation 1: best score -21.30 -> -1.83, 8/48 evaluations (694 s)
+[00:24:15] [model  ] reply after 235 s (4432 in / 9198 out)
+[00:24:15] [eval   ] round 4 design 1: new_topology 'sync_bridge_lc_filter_stable' (11 parts)
+[00:24:59] [screen ] r04d1: PASS, worst 460 % of the power needed (4 presets, 43.4 s)
+[00:24:59] [sim    ] r04d1: simulating 6 conditions
+[00:26:29] [eval   ] r04d1: score 44.31, 2/6 conditions, 26/30 checks pass (89.8 s)
+[00:26:29] [model  ] round 5: asking the model (thinking on)
+[00:34:29] [size   ] c0059 (sync_bridge_lc_filter_stable) generation 1: best score 44.31 -> 44.31, 8/48 evaluations (480 s)
+[00:34:29] [model  ] reply after 146 s (5363 in / 5825 out)
+[00:34:29] [eval   ] round 5 design 1: new_topology 'sync_bridge_lc_damped' (10 parts)
+[00:34:43] [screen ] r05d1: PASS, worst 269 % of the power needed (4 presets, 14.2 s)
+[00:34:43] [sim    ] r05d1: simulating 6 conditions
+[00:34:51] [eval   ] r05d1: score 32.96, 1/6 conditions, 25/30 checks pass (7.7 s)
+[00:34:51] [model  ] round 6: asking the model (thinking on)
+[00:42:51] [size   ] c0059 (sync_bridge_lc_filter_stable) generation 2: best score 44.31 -> 44.31, 16/48 evaluations (480 s)
+[00:42:51] [model  ] reply after 157 s (6173 in / 6331 out)
+[00:42:51] [eval   ] round 6 design 1: new_topology 'sync_bridge_lc_clamp' (10 parts)
+[00:42:56] [screen ] r06d1: fail, worst -inf % of the power needed (4 presets, 4.9 s)
+[00:42:56] [model  ] round 7: asking the model (thinking on)
+[00:50:56] [size   ] c0059 (sync_bridge_lc_filter_stable) generation 3: best score 44.31 -> 44.31, 24/48 evaluations (480 s)
+[00:50:56] [model  ] reply after 154 s (5751 in / 6101 out)
+[00:50:56] [eval   ] round 7 design 1: new_topology 'sync_bridge_lc_damped_rect' (11 parts)
+[00:51:04] [screen ] r07d1: PASS, worst 81 % of the power needed (4 presets, 7.1 s)
+[00:51:04] [sim    ] r07d1: simulating 6 conditions
+[00:51:12] [eval   ] r07d1: score 17.38, 0/6 conditions, 21/30 checks pass (8.2 s)
+[00:51:12] [model  ] round 8: asking the model (thinking on)
+[00:59:12] [size   ] c0059 (sync_bridge_lc_filter_stable) generation 4: best score 44.31 -> 44.31, 32/48 evaluations (480 s)
+[00:59:12] [model  ] reply after 166 s (6689 in / 6537 out)
+[00:59:12] [eval   ] round 8 design 1 'sync_pi_filter_clamp' repeats structure c0068; not simulated
+[00:59:12] [size   ] finishing the sizing of c0059 (sync_bridge_lc_filter_stable)
+[01:07:12] [size   ] c0059 (sync_bridge_lc_filter_stable) generation 5: best score 44.31 -> 44.31, 40/48 evaluations (480 s)
+[01:07:12] [size   ] finishing the sizing of c0068 (sync_bridge_lc_damped)
+[01:07:12] [done   ] search stopped: stagnation; selected c0049 (sync_full_bridge_clamp)
+[01:07:12] [heldout] checking c0049 and the reference on 4 held-out conditions
+[01:07:22] [heldout] c0049: 2/4 held-out conditions pass; reference: 1/4
+[01:07:22] [robust ] Monte Carlo: 16 samples of c0049 on all 10 conditions
+[01:09:46] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[01:09:46] [done   ] spec met on search conditions: False; on all conditions: False
+[01:09:46] [done   ] report: runs/bench2/P4/full/seed1/report.md

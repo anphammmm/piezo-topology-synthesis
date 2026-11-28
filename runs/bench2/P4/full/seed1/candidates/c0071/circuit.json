@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_lc_filter_stable",
+ "rationale": "The previous LC filter likely failed simulation because of a lack of a proper freewheeling path and potential numerical instability. To fix this, I'm proposing a synchronous full-bridge rectifier with an LC filter and a dedicated freewheeling diode. The diode (D1) is placed from 0 to mid to allow the inductor (L1) to maintain current flow towards the output when the switches open. I've added a damping resistor (R1) in series with the inductor to prevent high-Q oscillations that can cause LTspice convergence failures. The DZ33 zener clamp (D2) is configured to limit the output voltage to 3.3V, and a large storage capacitor (C1) is used to minimize ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.219590522586605e-06,
+   "phase": -0.007090395091227157,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.569299244732191e-05,
+   "phase": 0.01127237906355577,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "n_filter"
+   ],
+   "value": 0.0017192576602938533
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_filter",
+    "out"
+   ],
+   "value": 8.853608686745716
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2626144631324516e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

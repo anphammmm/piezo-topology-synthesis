@@ -1,0 +1,4 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SECE_Zener,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | Z1: value='DZ33' is not a number | S1: ctrl must name a SYNC component (got 'SYNC1') | D1: diode model must be one of DSCH, DSI, DZ33 | S2: ctrl must name a SYNC component (got 'SYNC2') | D2: diode model must be one of DSCH, DSI, DZ33 | Z1: diode model must be one of DSCH, DSI, DZ33"
+2,1,SSHI_Bridge_Zener_Fixed,new_topology,c364d0f2b6ab,evaluated,c0001,,2.3908461858666668,5.506361641319999,7.6973593736111106,2.3908461858666668,2.071526822692744,2.5598814791660245,1.5290665512855575,4,not_settled,
+3,1,SSHI_Bridge_LCFilter_Fixed,new_topology,7a87dc7c5d58,evaluated,c0050,,2.3906625151000003,5.5052312521977775,7.697906011333333,2.3906625151000003,2.071101563412789,2.560063272390559,1.528949084579661,4,,

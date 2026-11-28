@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_clamp",
+ "rationale": "The reference FBR fails on S3 due to overvoltage and on S4, S5, S6 due to high diode drops reducing the average output voltage. I am proposing a synchronous rectifier bridge using two SYNC controllers and four switches to eliminate diode drops and maximize energy extraction. To prevent the output from exceeding 3.6V (as seen in S3), I've added a DZ33 Zener diode as a clamp. A 2.2uF storage capacitor is used to keep peak-to-peak ripple below 50mV while allowing the system to cold-start within 0.4s.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0003595939132960907,
+   "phase": -0.10165397457447944,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.0004372317774700302,
+   "phase": 0.01594501036807157,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0313925342586932e-06
+  },
+  {
+   "id": "Dclamp",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

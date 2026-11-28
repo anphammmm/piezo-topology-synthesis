@@ -1,0 +1,81 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_fixed",
+ "rationale": "Correcting the syntax for diode models and SYNC controller references. The topology remains a Synchronous Switch Harvesting on Inductor (SSHI) circuit combined with a full-bridge rectifier. The SSHI part flips the piezo voltage at extrema to boost the voltage above the 4.5V threshold, while the FBR rectifies the resulting AC signal into the storage capacitor. This addresses the low Voc problem seen in the reference FBR.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "value": 0.00086416512671631
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "ctrl": "SYNC1",
+   "ton": 0.001,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.0002720005813686881,
+   "phase": 0.2010668904512446,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.026521135099593e-07
+  }
+ ]
+}

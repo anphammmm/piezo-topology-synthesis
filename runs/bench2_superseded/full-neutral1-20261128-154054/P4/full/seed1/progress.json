@@ -1,0 +1,14 @@
+{
+  "phase": "size",
+  "stop_reason": null,
+  "elapsed_s": 665.6,
+  "iteration": 3,
+  "max_rounds": 12,
+  "best_id": "c0034",
+  "best_name": "sync_rect",
+  "best_scalar": 58.753,
+  "best_cond_pass": 4,
+  "n_candidates": 35,
+  "n_sims": 261,
+  "model_wait_s": 0
+}

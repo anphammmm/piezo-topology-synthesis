@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "SECE_Shared_L",
+ "rationale": "The previous SSHI_FBR_Clamp topology suffered from slow startup, slow settling, and high ripple, suggesting that the average power delivered was marginally sufficient and the charging pulses were poorly buffered. I am switching to a Synchronized Electric Charge Extraction (SECE) topology. SECE transfers charge from the piezo capacitor Cp to the storage capacitor Cout in high-current bursts at the voltage extrema, which is generally more efficient than a continuous rectifier and can provide faster startup. By using two synchronous controllers to manage the charge transfer at both positive and negative peaks and sharing a single inductor L1 to smooth the current into the storage capacitor, this design maximizes energy extraction while minimizing component count. The DZ33 Zener diode is used to clamp the output voltage to 3.3V, ensuring vout_max <= 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.0008962755304232767
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.3219591305508756e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.4160286877205e-06,
+   "phase": 0.03101400300704965,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.1932057672875395e-05,
+   "phase": 0.06147725884053939,
+   "edges": "neg"
+  }
+ ]
+}

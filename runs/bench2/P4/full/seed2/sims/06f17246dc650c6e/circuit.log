@@ -1,6 +1,6 @@
 LTspice 26.1.1 for Windows
 Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis\runs\bench2\P4\full\seed2\sims\06f17246dc650c6e\circuit.net
-Start Time: Fri Nov 27 23:21:51 2026
+Start Time: Sat Nov 28 17:14:21 2026
 solver = Normal
 Maximum thread count: 64
 tnom = 27
@@ -8,7 +8,7 @@ temp = 27
 method = trap
 .OP point found by inspection.
 .OP point found by inspection.
-Total elapsed time: 2.377 seconds.
+Total elapsed time: 2.275 seconds.
 Total iterations: 800034
 
 Files loaded:

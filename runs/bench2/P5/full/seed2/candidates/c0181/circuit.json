@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Filtered",
+ "rationale": "The previous SSHI_FBR_Clamp design was very close but failed on the ripple requirement (approx 50-70 mV vs 20 mV). To reduce ripple without increasing Cout to the point where cold-start (tup) fails, I am adding a filter inductor (L1) between the rectifier node (n1) and the storage capacitor (out). This creates an LC filter that should smooth the charging pulses delivered by both the bridge and the SSHI booster.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.00018426870718636905
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.5714731346984126e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 4.7819922283352876e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_mid",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.6728836509988e-06,
+   "phase": 0.16303578907741967,
+   "edges": "both"
+  }
+ ]
+}

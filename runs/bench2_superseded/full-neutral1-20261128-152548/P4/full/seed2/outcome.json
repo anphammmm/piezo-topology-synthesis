@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0050",
+  "selected_name": "SSHI_Bridge_LCFilter_Fixed",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 823.53,
+    "n_sims": 333,
+    "id": "c0050"
+  },
+  "failed_checks": []
+}

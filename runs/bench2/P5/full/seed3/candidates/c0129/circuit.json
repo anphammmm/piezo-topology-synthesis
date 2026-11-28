@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "RC-Filtered-FB-SSHI",
+ "rationale": "The previous best design (FB-SSHI-Corrected) failed only on the ripple requirement. To reduce ripple without drastically increasing the output capacitance (which would slow down startup, particularly in S4), I am adding a first-order RC filter between the rectifier output and the storage capacitor. This creates a Pi-filter (C-R-C) structure. The resistor provides the necessary damping and ripple reduction, while the split capacitance allows for a faster startup by keeping the total bulk capacitance moderate. This should effectively suppress the 200Hz ripple pulses to under 20mV while maintaining startup time and settling behavior.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 2.1185523390500087e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.6527917244706044e-05,
+   "phase": 0.13159662552157797,
+   "edges": "both"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 1.1203652417928692e-07
+  },
+  {
+   "id": "Rfilter",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 5991.553574622292
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.1364094977406694e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

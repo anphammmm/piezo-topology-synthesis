@@ -5,5 +5,6 @@
   "smoke": false,
   "seed": 2,
   "spec": "P1",
+  "prompt": "neutral-2",
   "argv": null
 }

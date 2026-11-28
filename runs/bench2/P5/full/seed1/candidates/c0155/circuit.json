@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge_lc_filter",
+ "rationale": "The previous best design (sshi_full_bridge_zener_filtered) was very close to meeting all specifications, but the RC filter (R1, C1, C2) created a tradeoff: the series resistor R1, while reducing ripple from SSHI charging pulses, slowed down the cold-start time (tup) by limiting the charging current to the output capacitor. Replacing the RC filter with an LC filter (L_filt, C_out) should resolve this. An inductor provides high impedance to the high-frequency current spikes (reducing ripple) while maintaining very low DC resistance, allowing the storage capacitor to charge much faster during startup. I also include a small capacitor at the input of the LC filter (out_raw) to provide a local reservoir for the rectifier and SSHI pulses.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0003572383031419396
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.1781285044584571e-05,
+   "phase": -0.04198309995697615,
+   "edges": "both"
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "out_raw",
+    "out"
+   ],
+   "value": 0.0007854518158059622
+  },
+  {
+   "id": "C_raw",
+   "type": "C",
+   "nodes": [
+    "out_raw",
+    "0"
+   ],
+   "value": 5.806279991554952e-08
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.706761632651744e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "SECE_LC_Filter",
+ "rationale": "The best designs so far (SECE_Shared_L, SECE_Damped_Clamp) failed primarily due to output ripple and voltage spikes on S3 (strong excitation, light load). In a SECE converter, energy is transferred in high-current pulses. While increasing Cout reduces ripple, it slows down startup (tup). Adding a second-order LC filter between the extraction node and the output capacitor allows the output node 'out' to be decoupled from the high-frequency current spikes of the SECE process, significantly reducing ripple without requiring a prohibitively large Cout that would violate the startup constraint.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n_filt"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "n_filt",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_filt",
+    "out"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.2214414690791832e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.2214414690791832e-05,
+   "phase": 0.0,
+   "edges": "neg"
+  }
+ ]
+}

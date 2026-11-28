@@ -1,15 +1,62 @@
 {
-  "stop_reason": "search_spec_met",
-  "met_search": true,
-  "met_all": true,
-  "selected_id": "c0050",
-  "selected_name": "SSHI_Bridge_LCFilter_Fixed",
-  "selected_origin": "llm",
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0029",
+  "selected_name": "SSHI_FBR",
+  "selected_origin": "size",
   "reference_id": "c0000",
-  "first_met": {
-    "t": 823.53,
-    "n_sims": 333,
-    "id": "c0050"
-  },
-  "failed_checks": []
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": 1.52147483553,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.1547362024833333,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.060515165329,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.21030330657999988,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 1.69061702038,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.06076832201111117,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
 }

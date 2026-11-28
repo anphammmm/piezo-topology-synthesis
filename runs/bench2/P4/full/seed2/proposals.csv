@@ -1,4 +1,10 @@
 round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
-1,1,SECE_Zener,,,invalid,,,,,,,,,,,,"D1: value='DSCH' is not a number | D2: value='DSCH' is not a number | Z1: value='DZ33' is not a number | S1: ctrl must name a SYNC component (got 'SYNC1') | D1: diode model must be one of DSCH, DSI, DZ33 | S2: ctrl must name a SYNC component (got 'SYNC2') | D2: diode model must be one of DSCH, DSI, DZ33 | Z1: diode model must be one of DSCH, DSI, DZ33"
-2,1,SSHI_Bridge_Zener_Fixed,new_topology,c364d0f2b6ab,evaluated,c0001,,2.3908461858666668,5.506361641319999,7.6973593736111106,2.3908461858666668,2.071526822692744,2.5598814791660245,1.5290665512855575,4,not_settled,
-3,1,SSHI_Bridge_LCFilter_Fixed,new_topology,7a87dc7c5d58,evaluated,c0050,,2.3906625151000003,5.5052312521977775,7.697906011333333,2.3906625151000003,2.071101563412789,2.560063272390559,1.528949084579661,4,,
+1,1,Synchronous_Full_Bridge,new_topology,b8c15461bdb9,evaluated,c0001,,1.2368591176666668,2.1600745556066667,1.6951086157555555,1.2368591176666668,0.8126332181630272,0.5637358138069746,0.7910337003930284,4,underpower | ripple,
+1,2,SSHI_FBR,new_topology,40eae91a637a,evaluated,c0002,,2.449940518988889,5.616835791535555,7.913417016444443,2.449940518988889,2.1130878715836143,2.631734946241688,1.5668603536145689,4,underpower | slow_start | not_settled | ripple,
+2,1,SSHI_FBR_Optimized,new_topology,40eae91a637a,duplicate,,c0002,,,,,,,,,,
+2,2,SFB_Pulsed,new_topology,b8c15461bdb9,duplicate,,c0001,,,,,,,,,,
+3,1,Rectified_Boost_Corrected,new_topology,b96d5fdbb6bb,evaluated,c0083,,1.726302322722222,3.977996609784445,4.690506520822222,1.726302322722222,1.4965465791262194,1.559903882326763,1.1040572809263618,4,slow_start | not_settled | ripple,
+4,1,Sync_SSHI_FBR,new_topology,a8b9213046b9,screen_failed,,,-0.539317887725,-0.1815027185884,-0.539317887725,-0.048350483302222226,-0.0682824293860566,-0.17935889506513764,-0.030922569253077778,4,underpower,
+5,1,Dual_Boost_Harvester,new_topology,91debbbb1096,screen_failed,,,-0.5592156824944443,-0.3799730612706667,-0.5592156824944443,-0.11376564020777777,-0.14294818241073032,-0.18597622885900614,-0.07275885674102561,4,underpower,
+6,1,Dual_SECE,new_topology,2c7f143a90f6,screen_failed,,,-0.5582789144444444,-0.3796160529708889,-0.5582789144444444,-0.11164776536333333,-0.14281387371161328,-0.18566469147779846,-0.0714043691108332,4,underpower,
+7,1,SSHI_Half_Bridge,new_topology,40eae91a637a,duplicate,,c0002,,,,,,,,,,

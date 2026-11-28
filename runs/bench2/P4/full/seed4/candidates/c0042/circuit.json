@@ -1,87 +1,85 @@
 {
  "move": "new_topology",
- "name": "sshi_zener_clamp",
- "rationale": "The reference FBR failed due to diode drops causing undervoltage in heavy loads (S4-S6) and lack of regulation causing overvoltage in light loads (S3). This design implements Synchronized Switch Harvesting on Inductor (SSHI) by using a SYNC-controlled switch and inductor to flip the voltage on the piezo capacitance Cp at every peak, significantly increasing the effective source voltage. A full-bridge rectifier then converts this to DC. To prevent the output from exceeding 3.6V, a Zener diode (DZ33) is used as a clamp from ground to 'out'. The diode model is specified using the 'model' field to resolve previous parsing errors.",
+ "name": "sync_bridge_lc",
+ "rationale": "The sync_bridge_clamp was very close to passing all checks. The main failures were ripple (S2, S6) and a slight power deficit (S5). Adding a series inductor (LC filter) between the synchronous bridge and the output capacitor should suppress the current spikes caused by the synchronous switching, thereby reducing the peak-to-peak ripple. This maintains the high efficiency of the synchronous bridge while improving the output quality.",
  "done": false,
  "components": [
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 4.427552207940157e-05,
-   "phase": -0.19145073507334237,
-   "edges": "both"
-  },
   {
    "id": "S1",
    "type": "S",
    "nodes": [
     "pzp",
-    "n_l"
+    "n_mid"
    ],
-   "ctrl": "SYNC1"
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_mid"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "neg"
   },
   {
    "id": "L1",
    "type": "L",
    "nodes": [
-    "n_l",
-    "pzn"
-   ],
-   "value": 0.003080151480036733
-  },
-  {
-   "id": "D1",
-   "type": "D",
-   "nodes": [
-    "pzp",
+    "n_mid",
     "out"
    ],
-   "model": "DSCH"
+   "value": 0.001
   },
   {
-   "id": "D2",
-   "type": "D",
+   "id": "Cout",
+   "type": "C",
    "nodes": [
-    "pzn",
-    "out"
+    "out",
+    "0"
    ],
-   "model": "DSCH"
+   "value": 1e-05
   },
   {
-   "id": "D3",
-   "type": "D",
-   "nodes": [
-    "0",
-    "pzp"
-   ],
-   "model": "DSCH"
-  },
-  {
-   "id": "D4",
-   "type": "D",
-   "nodes": [
-    "0",
-    "pzn"
-   ],
-   "model": "DSCH"
-  },
-  {
-   "id": "DZ1",
+   "id": "Dclamp",
    "type": "D",
    "nodes": [
     "0",
     "out"
    ],
    "model": "DZ33"
-  },
-  {
-   "id": "C1",
-   "type": "C",
-   "nodes": [
-    "out",
-    "0"
-   ],
-   "value": 1.1493655915458859e-07
   }
  ]
 }

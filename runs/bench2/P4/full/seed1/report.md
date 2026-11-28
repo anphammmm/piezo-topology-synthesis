@@ -1,6 +1,6 @@
 # Piezoelectric harvester topology synthesis: run report
 
-Run folder: `runs/bench2/P4/full/seed1`. Stop reason: **search_spec_met**. Selected design: **c0014** (SSHI_Zener_Rectifier).
+Run folder: `runs/bench2/P4/full/seed1`. Stop reason: **stagnation**. Selected design: **c0049** (sync_full_bridge_clamp).
 
 ## Specification
 
@@ -54,25 +54,29 @@ Reference: full-bridge rectifier, 4 x Schottky, 2.2 uF (candidate c0000).
 
 | round | # | name | move | topology | outcome | screen (power vs need) / detail | candidate | cond. pass | score | problems found |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | sync_bridge_zener |  |  | invalid | D1: value='DZ33' is not a number / D1: diode model must be one of DSCH, DSI, DZ33 / D1: nodes ["out", "0"] put the anode | - | - | - | - |
-| 2 | 1 | sshi_zener_clamp_fixed |  |  | invalid | D1: value='DSCH' is not a number / D2: value='DSCH' is not a number / D3: value='DZ33' is not a number / D1: diode model | - | - | - | - |
-| 1 | 1 | SSHI_FBR_Zener |  |  | invalid | SYNC1: ton None outside [1e-07, 0.001] s | - | - | - | - |
-| 1 | 2 | SyncRect_Zener |  |  | invalid | SYNC1: ton None outside [1e-07, 0.001] s / SYNC2: ton None outside [1e-07, 0.001] s | - | - | - | - |
-| 2 | 1 | Piezo_Doubler_Zener_Fixed | new_topology | d4fe9f507863 | screen_failed | S2 2 % S4 1 % S6 0 % | - | - | - | underpower |
-| 3 | 1 | SSHI_Corrected |  |  | invalid | D1: value='DSCH' is not a number / D2: value='DSCH' is not a number / D3: value='DSCH' is not a number / D4: value='DSCH | - | - | - | - |
-| 4 | 1 | SSHI_Fixed_Rectifier |  |  | invalid | D1: value='DSCH' is not a number / D2: value='DSCH' is not a number / D3: value='DSCH' is not a number / D4: value='DSCH | - | - | - | - |
-| 5 | 1 | SSHI_Zener_Rectifier | new_topology | c364d0f2b6ab | evaluated | S2 551 % S4 770 % S6 239 % | c0001 | 3/6 | 55.15 | not_settled |
+| 1 | 1 | sync_full_bridge_clamp | new_topology | b8c15461bdb9 | evaluated | S2 199 % S4 145 % S6 116 % | c0001 | 1/6 | 30.66 | underpower / ripple |
+| 1 | 2 | fbr_clamp | new_topology | 433624d3651f | screen_failed | S2 -4 % S4 -6 % S6 -95 % | - | - | - | underpower |
+| 1 | 3 | boost_clamp |  |  | invalid | node pzn is not connected to any component | - | - | - | - |
+| 2 | 1 | sshi_fbr_clamp | new_topology | 5dbdf815b760 | screen_failed | S2 -23 % S4 -33 % S6 -101 % | - | - | - | underpower |
+| 3 | 1 | sync_bridge_lc_filter | new_topology | bc1eff5d1238 | evaluated | S2 902 % S4 1095 % S6 494 % | c0050 | 0/6 | -21.30 | sim_failed / ripple |
+| 4 | 1 | sync_bridge_lc_filter_stable | new_topology | 7924031f48c1 | evaluated | S2 844 % S4 1038 % S6 460 % | c0059 | 2/6 | 44.31 | ripple |
+| 5 | 1 | sync_bridge_lc_damped | new_topology | d6348d6e7360 | evaluated | S2 434 % S4 334 % S6 269 % | c0068 | 1/6 | 32.96 | ripple |
+| 6 | 1 | sync_bridge_lc_clamp | new_topology | 213f1d3a995f | screen_failed |  | - | - | - | sim_failed |
+| 7 | 1 | sync_bridge_lc_damped_rect | new_topology | 27d5474b0e81 | evaluated | S2 197 % S4 146 % S6 81 % | c0085 | 0/6 | 17.38 | underpower / not_settled / ripple |
+| 8 | 1 | sync_pi_filter_clamp | new_topology | d6348d6e7360 | duplicate | same as c0068 | - | - | - | - |
 
 Model calls per round:
 
 | round | calls | model s | completion tokens |
 |---|---|---|---|
-| 1 | 4 | 467 | 16042 |
-| 2 | 4 | 396 | 14126 |
-| 3 | 2 | 244 | 8704 |
-| 4 | 2 | 233 | 8304 |
-| 5 | 1 | 214 | 7587 |
-| 6 | 1 | 109 | - |
+| 1 | 1 | 182 | 7305 |
+| 2 | 1 | 152 | 6056 |
+| 3 | 1 | 170 | 6847 |
+| 4 | 1 | 235 | 9198 |
+| 5 | 1 | 146 | 5825 |
+| 6 | 1 | 157 | 6331 |
+| 7 | 1 | 154 | 6101 |
+| 8 | 1 | 166 | 6537 |
 
 Reference on the screen (power delivered at 1.8 V vs need): S2 223 %, S4 161 %, S6 61 %.
 
@@ -80,34 +84,35 @@ Reference on the screen (power delivered at 1.8 V vs need): S2 223 %, S4 161 %, 
 
 | structure (first evaluation) | name | evaluations | start score | best score | best candidate | conditions passed |
 |---|---|---|---|---|---|---|
-| c0001 | SSHI_Zener_Rectifier | 16 | 55.15 | 90.53 | c0014 | 6/6 |
+| c0001 | sync_full_bridge_clamp | 48 | 30.66 | 68.01 | c0049 | 4/6 |
+| c0050 | sync_bridge_lc_filter | 8 | -21.30 | -1.83 | c0057 | 1/6 |
+| c0059 | sync_bridge_lc_filter_stable | 40 | 44.31 | 38.77 | c0079 | 3/6 |
 
-19 designs evaluated on the search conditions, 1 distinct structures (excluding the reference).
+102 designs evaluated on the search conditions, 5 distinct structures (excluding the reference).
 
 ## Selected design
 
-**c0014**: SSHI_Zener_Rectifier (origin size, topology c364d0f2b6ab)
+**c0049**: sync_full_bridge_clamp (origin size, topology b8c15461bdb9)
 
 ```
-D1 D pzp out DSCH
-D2 D pzn out DSCH
-D3 D 0 pzp DSCH
-D4 D 0 pzn DSCH
-DZ1 D 0 out DZ33
-C1 C out 0 9.66e-07
-L1 L n1 pzn 0.01
-S1 S pzp n1 ctrl=SYNC1
-SYNC1 SYNC ton=5.2e-05s phase=0.0197 edges=both
+G1 SYNC ton=0.00015s phase=-0.0118 edges=pos
+G2 SYNC ton=0.000208s phase=0.00418 edges=neg
+S1 S pzp out ctrl=G1
+S2 S pzn 0 ctrl=G1
+S3 S pzn out ctrl=G2
+S4 S pzp 0 ctrl=G2
+C1 C out 0 8.97e-07
+D1 D 0 out DZ33
 ```
 
 | cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | 3.37 | 3.39 | 38.1 | 0.0678 | 34.5 | 117 | ok | ok | ok | ok | ok |
-| S2 | 3.35 | 3.37 | 38 | 0.138 | 16.5 | 57.6 | ok | ok | ok | ok | ok |
-| S3 | 3.4 | 3.41 | 37.1 | 0.0314 | 2.46 | 231 | ok | ok | ok | ok | ok |
-| S4 | 3.36 | 3.37 | 38.9 | 0.137 | 11.3 | 57.2 | ok | ok | ok | ok | ok |
-| S5 | 3.39 | 3.4 | 40.9 | 0.0343 | 76.4 | 234 | ok | ok | ok | ok | ok |
-| S6 | 3.33 | 3.35 | 41.1 | 0.107 | 55.6 | 109 | ok | ok | ok | ok | ok |
+| S1 | 2.33 | 2.35 | 46.2 | 0.11 | 16.5 | 25.9 | ok | ok | ok | ok | ok |
+| S2 | 2.26 | 2.29 | 59.3 | 0.24 | 7.51 | 14.3 | ok | ok | **FAIL** | ok | ok |
+| S3 | 3.36 | 3.39 | 44.4 | 0.0424 | 2.41 | 67.4 | ok | ok | ok | ok | ok |
+| S4 | 1.96 | 1.98 | 38.3 | 0.32 | 3.85 | 7.49 | ok | ok | ok | ok | ok |
+| S5 | 1.86 | 1.88 | 40.7 | 0.09 | 23 | 32.9 | ok | ok | ok | ok | ok |
+| S6 | 2.02 | 2.05 | 63.6 | 0.135 | 20.4 | 35.5 | ok | ok | **FAIL** | ok | ok |
 
 ## Held-out check
 
@@ -115,10 +120,10 @@ Selected design:
 
 | cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| H1 | 3.36 | 3.38 | 38.2 | 0.0909 | 24.1 | 87 | ok | ok | ok | ok | ok |
-| H2 | 3.38 | 3.4 | 40.4 | 0.0451 | 52 | 175 | ok | ok | ok | ok | ok |
-| H3 | 3.39 | 3.4 | 38 | 0.0288 | 1.15 | 291 | ok | ok | ok | ok | ok |
-| H4 | 3.35 | 3.37 | 41.4 | 0.14 | 23.9 | 65.9 | ok | ok | ok | ok | ok |
+| H1 | 2.14 | 2.17 | 42.9 | 0.167 | 9.78 | 16 | ok | ok | ok | ok | ok |
+| H2 | 2.77 | 2.79 | 52.5 | 0.06 | 34.8 | 54.3 | ok | ok | **FAIL** | ok | ok |
+| H3 | 3.36 | 3.42 | 78.7 | 0.035 | 1.13 | 148 | ok | ok | **FAIL** | ok | ok |
+| H4 | 1.91 | 1.94 | 49.4 | 0.275 | 7.78 | 13.6 | ok | ok | ok | ok | ok |
 
 Reference:
 
@@ -131,49 +136,54 @@ Reference:
 
 ## Robustness
 
-Monte Carlo on c0014: 16 samples, values drawn uniformly within R +/-5 %, C +/-20 %, L +/-10 %, switch on-time +/-5 %, switch timing +/-2 % of a period. **81 %** of samples meet every criterion on every condition.
+Monte Carlo on c0049: 16 samples, values drawn uniformly within R +/-5 %, C +/-20 %, L +/-10 %, switch on-time +/-5 %, switch timing +/-2 % of a period. **0 %** of samples meet every criterion on every condition.
 
 | condition | samples passing |
 |---|---|
-| S1 | 100 % |
-| S2 | 100 % |
-| S3 | 100 % |
+| S1 | 69 % |
+| S2 | 0 % |
+| S3 | 75 % |
 | S4 | 100 % |
-| S5 | 94 % |
-| S6 | 81 % |
-| H1 | 100 % |
-| H2 | 100 % |
-| H3 | 100 % |
-| H4 | 88 % |
+| S5 | 88 % |
+| S6 | 0 % |
+| H1 | 75 % |
+| H2 | 38 % |
+| H3 | 0 % |
+| H4 | 50 % |
 
 ## Unmet requirements
 
-None: the selected design meets every criterion on every evaluated condition.
+| set | condition | criterion | measured | requirement | margin |
+|---|---|---|---|---|---|
+| search | S2 | ripple | 0.0593 | <= 0.05 | -0.19 |
+| search | S6 | ripple | 0.0636 | <= 0.05 | -0.27 |
+| heldout | H2 | ripple | 0.0525 | <= 0.05 | -0.05 |
+| heldout | H3 | ripple | 0.0787 | <= 0.05 | -0.57 |
 
 ## Stop reason
 
-**search_spec_met**: a design met every criterion on every search condition.
-Spec met on search conditions: **True**; on all conditions including held-out: **True**.
+**stagnation**: the best score stopped improving.
+Spec met on search conditions: **False**; on all conditions including held-out: **False**.
 
 ## Time and tokens
 
 | quantity | value |
 |---|---|
-| wall time | 1467 s |
-| model calls | 10 |
-| time in model calls | 1266 s |
-| prompt tokens | 25799 |
-| completion tokens | 40986 |
+| wall time | 4186 s |
+| model calls | 8 |
+| time in model calls | 1362 s |
+| prompt tokens | 38879 |
+| completion tokens | 54200 |
 | of which reasoning tokens | not reported |
-| simulations run | 294 |
-| cache hits (not re-simulated) | 9 |
-| simulator time (sum over parallel runs) | 2225 s |
-| simulation wall time | 310 s |
-| screening simulations | 24 |
-| screening wall time | 18 s |
-| value sizing wall time | 109 s |
-| designs proposed / invalid / duplicate | 6 / 4 / 0 |
-| structures / passed the screen | 2 / 1 |
+| simulations run | 879 |
+| cache hits (not re-simulated) | 0 |
+| simulator time (sum over parallel runs) | 28785 s |
+| simulation wall time | 3953 s |
+| screening simulations | 99 |
+| screening wall time | 176 s |
+| value sizing wall time | 3381 s |
+| designs proposed / invalid / duplicate | 10 / 1 / 1 |
+| structures / passed the screen | 8 / 5 |
 
 Value sizing runs while the model is thinking, so model and simulation times overlap.
 

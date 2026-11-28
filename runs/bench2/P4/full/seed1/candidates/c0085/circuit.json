@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_lc_damped_rect",
+ "rationale": "The previous best design (sync_full_bridge_clamp) failed on ripple for S2 and S6. To reduce ripple without significantly increasing startup time (which would happen with a larger output capacitor), an LC filter is required. Previous LC attempts failed due to simulation instability or resonance. This design adds a damping capacitor (C2) at the rectifier output (mid) and a freewheeling diode (D1) from ground to 'mid'. C2 buffers the high-current piezo pulses, and D1 provides a path for the inductor current during the switch-off time, preventing voltage spikes and ensuring stability. The DZ33 clamp (D2) on 'out' ensures the voltage remains within the 3.6V limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "mid",
+    "0"
+   ],
+   "value": 1e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

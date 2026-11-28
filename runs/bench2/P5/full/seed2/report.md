@@ -1,6 +1,6 @@
 # Piezoelectric harvester topology synthesis: run report
 
-Run folder: `runs/bench2/P5/full/seed2`. Stop reason: **stagnation**. Selected design: **c0000** (FBR reference (4x Schottky, 2.2 uF)).
+Run folder: `runs/bench2/P5/full/seed2`. Stop reason: **stagnation**. Selected design: **c0228** (SECE_Buffered_Damped).
 
 ## Specification
 
@@ -54,56 +54,86 @@ Reference: full-bridge rectifier, 4 x Schottky, 2.2 uF (candidate c0000).
 
 | round | # | name | move | topology | outcome | screen (power vs need) / detail | candidate | cond. pass | score | problems found |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | fbr_zener_fixed |  |  | invalid | D1: value='DSCH' is not a number / D2: value='DSCH' is not a number / D3: value='DSCH' is not a number / D4: value='DSCH | - | - | - | - |
-| 1 | 2 | doubler_zener_fixed |  |  | invalid | D1: value='DSCH' is not a number / D2: value='DSCH' is not a number / DZ1: value='DZ33' is not a number / D1: diode mode | - | - | - | - |
-| 1 | 3 | sync_sampler_fixed |  |  | invalid | DZ1: value='DZ33' is not a number / DZ1: diode model must be one of DSCH, DSI, DZ33 | - | - | - | - |
-| 2 | 1 | sync_rectifier_zener_fixed |  |  | invalid | DZ1: value='DZ33' is not a number / DZ1: diode model must be one of DSCH, DSI, DZ33 | - | - | - | - |
-| 3 | 1 | sync_bridge_zener_fixed |  |  | invalid | DZ1: value='DZ33' is not a number / S1: ctrl must name a SYNC component (got 'sync1') / S2: ctrl must name a SYNC compon | - | - | - | - |
-| 4 | 1 | sync_bridge_lc_zener_fixed |  |  | invalid | DZ1: value='DZ33' is not a number / DZ1: diode model must be one of DSCH, DSI, DZ33 | - | - | - | - |
-| 5 | 1 | boost_converter_sync_fixed |  |  | invalid | D1: value='DSCH' is not a number / DZ1: value='DZ33' is not a number / D1: diode model must be one of DSCH, DSI, DZ33 /  | - | - | - | - |
+| 1 | 1 | SSHI_FBR_Clamp | new_topology | 5b7d100d6d4b | screen_failed | S2 -4 % S4 -26 % S6 -8 % | - | - | - | underpower |
+| 1 | 2 | SECE_Simplified | new_topology | ad31d87f4030 | screen_failed | S2 -4 % S4 -28 % S6 -9 % | - | - | - | underpower |
+| 2 | 1 | SSHI_FBR_Clamp | new_topology | 40eae91a637a | evaluated | S2 250 % S4 962 % S6 515 % | c0001 | 1/6 | 12.24 | slow_start / not_settled / ripple |
+| 3 | 1 | SECE_Shared_L | new_topology | f5cf98bad746 | evaluated | S2 1396 % S4 591 % S6 1812 % | c0042 | 1/6 | 25.03 | overvoltage / ripple |
+| 4 | 1 | SSHI_Filtered | new_topology | 797ef4cba6c7 | evaluated | S2 206 % S4 743 % S6 432 % | c0091 | 0/6 | 14.35 | slow_start / not_settled / ripple |
+| 4 | 2 | SECE_Diff | new_topology | 4ea7f4da040e | evaluated | S2 344 % S4 126 % S6 371 % | c0092 | 0/6 | 2.49 | sim_failed / slow_start / not_settled / ripple |
+| 5 | 1 | SECE_Buffered | new_topology | d6348d6e7360 | screen_failed | S2 100 % S4 -2 % S6 157 % | - | - | - | underpower |
+| 6 | 1 | SECE_Damped_Clamp | new_topology | a7a037bd858e | evaluated | S2 1240 % S4 497 % S6 1598 % | c0117 | 3/6 | 46.14 | sim_failed / overvoltage / ripple |
+| 7 | 1 | SSHI_FBR_Fixed | new_topology | 729e430ba6b1 | evaluated | S2 250 % S4 962 % S6 515 % | c0150 | 0/6 | -5.24 | underpower / slow_start / not_settled / ripple |
+| 8 | 1 | SECE_LC_Filter | new_topology | c7d6a7dd89f1 | evaluated | S2 1360 % S4 579 % S6 1792 % | c0175 | 1/6 | -1.59 | sim_failed / ripple |
+| 9 | 1 | SECE_Buffered_Damped | new_topology | c0dfe3f04700 | evaluated | S2 1560 % S4 639 % S6 2012 % | c0184 | 4/6 | 58.48 | sim_failed / ripple |
 
 Model calls per round:
 
 | round | calls | model s | completion tokens |
 |---|---|---|---|
-| 1 | 2 | 232 | 8457 |
-| 2 | 2 | 304 | 10821 |
-| 3 | 2 | 220 | 7952 |
-| 4 | 2 | 243 | 9042 |
-| 5 | 2 | 253 | 9283 |
+| 1 | 1 | 191 | 7767 |
+| 2 | 1 | 212 | 8738 |
+| 3 | 1 | 219 | 8791 |
+| 4 | 1 | 248 | 9831 |
+| 5 | 1 | 159 | 6327 |
+| 6 | 1 | 179 | 7196 |
+| 7 | 1 | 174 | 6771 |
+| 8 | 1 | 152 | 5828 |
+| 9 | 1 | 164 | 6415 |
 
 Reference on the screen (power delivered at 1.8 V vs need): S2 96 %, S4 -3 %, S6 141 %.
 
 ## Value sizing
 
-No structure was sized (none passed the screen with an output to tune, or sizing was off).
+| structure (first evaluation) | name | evaluations | start score | best score | best candidate | conditions passed |
+|---|---|---|---|---|---|---|
+| c0001 | SSHI_FBR_Clamp | 48 | 12.24 | 30.47 | c0033 | 1/6 |
+| c0042 | SECE_Shared_L | 48 | 25.03 | 66.24 | c0090 | 4/6 |
+| c0091 | SSHI_Filtered | 48 | 14.35 | 19.48 | c0178 | 0/6 |
+| c0117 | SECE_Damped_Clamp | 48 | 46.14 | 55.51 | c0146 | 3/6 |
+| c0184 | SECE_Buffered_Damped | 48 | 58.48 | 78.56 | c0228 | 5/6 |
 
-1 designs evaluated on the search conditions, 0 distinct structures (excluding the reference).
+249 designs evaluated on the search conditions, 8 distinct structures (excluding the reference).
 
 ## Selected design
 
-**c0000**: FBR reference (4x Schottky, 2.2 uF) (origin reference, topology 3b1b75bd21b9)
+**c0228**: SECE_Buffered_Damped (origin size, topology c0dfe3f04700)
 
 ```
-D1 D pzp out DSCH
-D2 D pzn out DSCH
-D3 D 0 pzp DSCH
-D4 D 0 pzn DSCH
-C1 C out 0 2.2e-06
+S1 S pzp n1 ctrl=G1
+S2 S pzn 0 ctrl=G1
+S3 S pzn n1 ctrl=G2
+S4 S pzp 0 ctrl=G2
+L1 L n1 n_filt 0.00237
+C1 C n_filt 0 2.25e-06
+R1 R n_filt out 44.9
+Cout C out 0 2.95e-06
+Z1 D 0 out DZ33
+Z2 D 0 out DZ33
+G1 SYNC ton=2.05e-05s phase=-0.0151 edges=pos
+G2 SYNC ton=2.47e-05s phase=-0.0373 edges=neg
 ```
 
 | cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | 2.24 | 2.25 | 26.2 | 0.269 | 15.2 | 18.8 | ok | ok | **FAIL** | **FAIL** | **FAIL** |
-| S2 | 1.76 | 1.77 | 20.3 | - | 20.7 | 25.4 | **FAIL** | ok | **FAIL** | **FAIL** | ok |
-| S3 | 5.68 | 5.72 | 84.4 | 0.0779 | 14.7 | 27.8 | ok | **FAIL** | **FAIL** | ok | **FAIL** |
-| S4 | 1.51 | 1.52 | 20.8 | - | 2.27 | 3.67 | **FAIL** | ok | **FAIL** | **FAIL** | **FAIL** |
-| S5 | 2.26 | 2.28 | 43.5 | 0.318 | 10.9 | 14.9 | ok | ok | **FAIL** | **FAIL** | **FAIL** |
-| S6 | 1.93 | 1.94 | 18.8 | 0.379 | 11.3 | 16.3 | ok | ok | ok | **FAIL** | **FAIL** |
+| S1 | 3.05 | 3.32 | 9.66 | 0.0597 | 28.2 | 32.4 | ok | ok | ok | ok | ok |
+| S2 | 2.96 | 3.22 | 19.5 | 0.0596 | 58.3 | 65.2 | ok | ok | ok | ok | ok |
+| S3 | 3.4 | 3.54 | 154 | 0.0396 | 5.26 | 2e+03 | ok | ok | **FAIL** | ok | ok |
+| S4 | 1.86 | 2.05 | 2.7 | 0.0997 | 3.45 | 5.48 | ok | ok | ok | ok | ok |
+| S5 | 3.05 | 3.32 | 9.02 | 0.0746 | 19.9 | 23.8 | ok | ok | ok | ok | ok |
+| S6 | 2.52 | 2.53 | 8.13 | 0.0796 | 19.2 | 22.7 | ok | ok | ok | ok | ok |
 
 ## Held-out check
 
 Selected design:
+
+| cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| H1 | sim failed |  |  |  |  |  | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
+| H2 | 3.37 | 3.46 | 33.3 | 0.0458 | 51.5 | 163 | ok | ok | **FAIL** | ok | ok |
+| H3 | 3.38 | 3.53 | 164 | 0.0349 | 1.15 | 3.45e+03 | ok | ok | **FAIL** | ok | ok |
+| H4 | 3 | 3.26 | 15.1 | 0.0597 | 45 | 50.4 | ok | ok | ok | ok | ok |
+
+Reference:
 
 | cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -112,59 +142,35 @@ Selected design:
 | H3 | 6.9 | 6.95 | 107 | 0.0633 | 4.77 | 24.1 | ok | **FAIL** | **FAIL** | ok | **FAIL** |
 | H4 | 1.55 | 1.56 | 25.4 | - | 12 | 27.9 | **FAIL** | ok | **FAIL** | **FAIL** | ok |
 
-
 ## Robustness
 
-Monte Carlo on c0000: 16 samples, values drawn uniformly within R +/-5 %, C +/-20 %, L +/-10 %, switch on-time +/-5 %, switch timing +/-2 % of a period. **0 %** of samples meet every criterion on every condition.
+Monte Carlo on c0228: 16 samples, values drawn uniformly within R +/-5 %, C +/-20 %, L +/-10 %, switch on-time +/-5 %, switch timing +/-2 % of a period. **0 %** of samples meet every criterion on every condition.
 
 | condition | samples passing |
 |---|---|
-| S1 | 0 % |
-| S2 | 0 % |
+| S1 | 69 % |
+| S2 | 38 % |
 | S3 | 0 % |
-| S4 | 0 % |
-| S5 | 0 % |
-| S6 | 0 % |
-| H1 | 0 % |
+| S4 | 94 % |
+| S5 | 62 % |
+| S6 | 75 % |
+| H1 | 75 % |
 | H2 | 0 % |
 | H3 | 0 % |
-| H4 | 0 % |
+| H4 | 88 % |
 
 ## Unmet requirements
 
 | set | condition | criterion | measured | requirement | margin |
 |---|---|---|---|---|---|
-| search | S1 | ripple | 0.0262 | <= 0.02 | -0.31 |
-| search | S1 | startup | 0.269 | <= 0.15 | -0.79 |
-| search | S1 | settled | 0.022 | <= 0.01 | -1.20 |
-| search | S2 | vout_min | 1.76 | >= 1.8 | -0.02 |
-| search | S2 | ripple | 0.0203 | <= 0.02 | -0.02 |
-| search | S2 | startup | not reached | <= 0.15 | -1.00 |
-| search | S3 | vout_max | 5.72 | <= 3.6 | -0.59 |
-| search | S3 | ripple | 0.0844 | <= 0.02 | -3.22 |
-| search | S3 | settled | 0.103 | <= 0.01 | -9.29 |
-| search | S4 | vout_min | 1.51 | >= 1.8 | -0.16 |
-| search | S4 | ripple | 0.0208 | <= 0.02 | -0.04 |
-| search | S4 | startup | not reached | <= 0.15 | -1.00 |
-| search | S4 | settled | 0.024 | <= 0.01 | -1.40 |
-| search | S5 | ripple | 0.0435 | <= 0.02 | -1.17 |
-| search | S5 | startup | 0.318 | <= 0.15 | -1.12 |
-| search | S5 | settled | 0.0439 | <= 0.01 | -3.39 |
-| search | S6 | startup | 0.379 | <= 0.15 | -1.53 |
-| search | S6 | settled | 0.0117 | <= 0.01 | -0.17 |
-| heldout | H1 | vout_min | 1.63 | >= 1.8 | -0.09 |
-| heldout | H1 | ripple | 0.0202 | <= 0.02 | -0.01 |
+| search | S3 | ripple | 0.154 | <= 0.02 | -6.72 |
+| heldout | H1 | vout_min | not reached | >= 1.8 | -1.00 |
+| heldout | H1 | vout_max | not reached | <= 3.6 | -1.00 |
+| heldout | H1 | ripple | not reached | <= 0.02 | -1.00 |
 | heldout | H1 | startup | not reached | <= 0.15 | -1.00 |
-| heldout | H1 | settled | 0.0199 | <= 0.01 | -0.99 |
-| heldout | H2 | ripple | 0.0239 | <= 0.02 | -0.20 |
-| heldout | H2 | startup | 0.203 | <= 0.15 | -0.35 |
-| heldout | H2 | settled | 0.0155 | <= 0.01 | -0.55 |
-| heldout | H3 | vout_max | 6.95 | <= 3.6 | -0.93 |
-| heldout | H3 | ripple | 0.107 | <= 0.02 | -4.36 |
-| heldout | H3 | settled | 0.136 | <= 0.01 | -12.57 |
-| heldout | H4 | vout_min | 1.55 | >= 1.8 | -0.14 |
-| heldout | H4 | ripple | 0.0254 | <= 0.02 | -0.27 |
-| heldout | H4 | startup | not reached | <= 0.15 | -1.00 |
+| heldout | H1 | settled | not reached | <= 0.01 | -1.00 |
+| heldout | H2 | ripple | 0.0333 | <= 0.02 | -0.67 |
+| heldout | H3 | ripple | 0.164 | <= 0.02 | -7.19 |
 
 ## Stop reason
 
@@ -175,21 +181,21 @@ Spec met on search conditions: **False**; on all conditions including held-out: 
 
 | quantity | value |
 |---|---|
-| wall time | 1432 s |
-| model calls | 10 |
-| time in model calls | 1252 s |
-| prompt tokens | 28432 |
-| completion tokens | 45555 |
+| wall time | 3988 s |
+| model calls | 9 |
+| time in model calls | 1698 s |
+| prompt tokens | 50570 |
+| completion tokens | 67664 |
 | of which reasoning tokens | not reported |
-| simulations run | 173 |
+| simulations run | 1797 |
 | cache hits (not re-simulated) | 0 |
-| simulator time (sum over parallel runs) | 1353 s |
-| simulation wall time | 180 s |
-| screening simulations | 3 |
-| screening wall time | 2 s |
-| value sizing wall time | 0 s |
-| designs proposed / invalid / duplicate | 7 / 7 / 0 |
-| structures / passed the screen | 0 / 0 |
+| simulator time (sum over parallel runs) | 26489 s |
+| simulation wall time | 3566 s |
+| screening simulations | 135 |
+| screening wall time | 84 s |
+| value sizing wall time | 3193 s |
+| designs proposed / invalid / duplicate | 11 / 0 / 0 |
+| structures / passed the screen | 11 / 8 |
 
 Value sizing runs while the model is thinking, so model and simulation times overlap.
 

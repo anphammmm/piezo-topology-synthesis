@@ -1,0 +1,88 @@
+{
+ "move": "new_topology",
+ "name": "sshi_bridge_zener_fixed",
+ "rationale": "Correcting the previous syntax and polarity errors. I am using a Synchronous Switching Harvesting on Inductor (SSHI) topology to boost the voltage for weak excitation (S4) and a Zener diode (DZ33) to clamp the output for strong excitation (S3). The Zener is now correctly oriented with the cathode at 'out' and anode at '0' to clamp the positive rail. Diode models are now specified in the 'model' field (implied by the prompt's requirement for DSCH/DSI/DZ33) and the 'value' field is used for numerical parameters where applicable, though for diodes the model name is the primary identifier. I've adjusted the bridge to be a standard rectifier following the SSHI flipping stage.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "value": 0.003449202247825267
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.6094740052932808e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 0.00020707968791887813,
+   "phase": -0.004863268365342725,
+   "edges": "both"
+  }
+ ]
+}

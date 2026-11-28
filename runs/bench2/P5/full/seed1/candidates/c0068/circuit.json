@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge_dual_sync",
+ "rationale": "The best design so far (P-SSHI with full-bridge) is very close, but it fails to balance startup time (tup) and output ripple (vpp) using a single storage capacitor. To fix this, we need to increase the average current delivered to the storage capacitor, allowing for a larger capacitor that reduces ripple without slowing down startup. I am proposing a dual-synchronous flip architecture. Instead of one switch and one inductor flipping the voltage between the two piezo terminals, I will use two independent flip paths (one for the positive peak and one for the negative peak) connected to ground. This should improve the energy extraction efficiency during both half-cycles, increasing the average current and providing more headroom for the storage capacitor's value.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 6.472136738452667e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.3427636590703787e-06,
+   "phase": 0.011512502095561915,
+   "edges": "pos"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 2.184511196754034e-05
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.0669527689697248e-05,
+   "phase": -0.08922350361993303,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.658372008324002e-08
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

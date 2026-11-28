@@ -2,14 +2,14 @@
   "stop_reason": "search_spec_met",
   "met_search": true,
   "met_all": true,
-  "selected_id": "c0091",
-  "selected_name": "sshi_parallel_bridge_fixed",
+  "selected_id": "c0069",
+  "selected_name": "sshi_zener",
   "selected_origin": "size",
   "reference_id": "c0000",
   "first_met": {
-    "t": 799.33,
-    "n_sims": 621,
-    "id": "c0091"
+    "t": 817.69,
+    "n_sims": 507,
+    "id": "c0069"
   },
   "failed_checks": []
 }

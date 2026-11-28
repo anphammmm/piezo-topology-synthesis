@@ -1,42 +1,40 @@
 {
  "move": "new_topology",
- "name": "SSHI_Bridge_LCFilter_Fixed",
- "rationale": "Correcting the previous syntax errors and Zener orientation. I am using an LC filter (L2, C1) to decouple the storage time constant from the ripple requirements. This allows for a smaller C1 to satisfy the 'settled' criterion (reducing tau = RL*C1) while L2 suppresses the ripple. The Zener DZ33 is now correctly oriented (cathode to out) to clamp the voltage without draining the storage.",
+ "name": "SSHI_FBR",
+ "rationale": "To address cases where the available open-circuit voltage is barely sufficient to power the load (S5, S6), I implement Synchronous Switch Harvesting on Inductor (SSHI). An inductor-switch combination flips the voltage on the piezo capacitance at every peak, increasing extracted energy. This is paired with a diode bridge and a correctly oriented Zener clamp (cathode at 'out') to ensure voltage stability.",
  "done": false,
  "components": [
   {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "value": 0.0,
-   "ton": 4.9672941328980504e-05,
-   "phase": 0.0,
-   "edges": "both"
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0009481835538811367
   },
   {
    "id": "S1",
    "type": "S",
    "nodes": [
-    "pzp",
-    "n1"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
     "n1",
     "pzn"
    ],
-   "value": 0.01
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.340776796722384e-06,
+   "phase": 0.08915228545036803,
+   "edges": "both"
   },
   {
    "id": "D1",
    "type": "D",
    "nodes": [
     "pzp",
-    "n2"
+    "out"
    ],
    "model": "DSCH"
   },
@@ -45,7 +43,7 @@
    "type": "D",
    "nodes": [
     "pzn",
-    "n2"
+    "out"
    ],
    "model": "DSCH"
   },
@@ -68,25 +66,16 @@
    "model": "DSCH"
   },
   {
-   "id": "L2",
-   "type": "L",
-   "nodes": [
-    "n2",
-    "out"
-   ],
-   "value": 0.01
-  },
-  {
    "id": "C1",
    "type": "C",
    "nodes": [
     "out",
     "0"
    ],
-   "value": 1e-06
+   "value": 9.525624360128757e-07
   },
   {
-   "id": "Z1",
+   "id": "D5",
    "type": "D",
    "nodes": [
     "0",

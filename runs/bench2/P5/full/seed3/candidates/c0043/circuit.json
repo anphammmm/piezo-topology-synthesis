@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "Sync-Rect-SSHI",
+ "rationale": "To address the underpower issues on S4 and S5, I am replacing the diode bridge with a synchronous rectifier to eliminate diode drops. Since I am limited to 2 SYNC controllers, I will use one for the SSHI flipping (G1) and one for the rectification (G2). The rectification switch S1 will be controlled by G2 on both edges, but I will use a diode D1 to ensure current only flows from the piezo to the storage capacitor, effectively creating a synchronous-assisted half-bridge. This reduces the voltage drop and increases the power delivered to the load, while the SSHI flip (G1) continues to boost the available charge.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.96729413289805e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 4.96729413289805e-06,
+   "phase": 0.05,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

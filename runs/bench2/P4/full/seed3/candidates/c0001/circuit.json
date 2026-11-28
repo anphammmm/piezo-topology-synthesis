@@ -1,23 +1,9 @@
 {
  "move": "new_topology",
- "name": "sync_full_bridge_fixed",
- "rationale": "Correcting the Zener diode orientation: the cathode must be at 'out' and the anode at '0' so that it only conducts when V(out) exceeds the Zener breakdown voltage (~3.3V), preventing the output from exceeding the 3.6V limit (vmax) while allowing it to charge up to 1.8V for startup. The synchronous bridge eliminates the diode drops that caused failures in S4, S5, and S6 in the reference design.",
+ "name": "active_bridge_zener",
+ "rationale": "The reference FBR failed on under-voltage and startup for heavy loads (S4, S5, S6) due to diode drops. This design replaces the diode bridge with an active bridge using SYNC switches to eliminate the 0.5V drop. A DZ33 Zener is added to clamp the output at ~3.3V to prevent exceeding the 3.6V limit in S3.",
  "done": false,
  "components": [
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 0.0001,
-   "phase": 0.0,
-   "edges": "pos"
-  },
-  {
-   "id": "SYNC2",
-   "type": "SYNC",
-   "ton": 0.0001,
-   "phase": 0.0,
-   "edges": "neg"
-  },
   {
    "id": "S1",
    "type": "S",
@@ -25,7 +11,7 @@
     "pzp",
     "out"
    ],
-   "ctrl": "SYNC1"
+   "ctrl": "G1"
   },
   {
    "id": "S2",
@@ -34,7 +20,7 @@
     "pzn",
     "0"
    ],
-   "ctrl": "SYNC1"
+   "ctrl": "G1"
   },
   {
    "id": "S3",
@@ -43,7 +29,7 @@
     "pzn",
     "out"
    ],
-   "ctrl": "SYNC2"
+   "ctrl": "G2"
   },
   {
    "id": "S4",
@@ -52,7 +38,21 @@
     "pzp",
     "0"
    ],
-   "ctrl": "SYNC2"
+   "ctrl": "G2"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00028114134133153384,
+   "phase": 0.008845845059190366,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.00037572984740447807,
+   "phase": 0.020784007719238898,
+   "edges": "neg"
   },
   {
    "id": "C1",
@@ -61,10 +61,10 @@
     "out",
     "0"
    ],
-   "value": 1e-05
+   "value": 2.8999488601928166e-06
   },
   {
-   "id": "D1",
+   "id": "DZ1",
    "type": "D",
    "nodes": [
     "0",

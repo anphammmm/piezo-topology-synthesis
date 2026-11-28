@@ -1,6 +1,6 @@
 # Piezoelectric harvester topology synthesis: run report
 
-Run folder: `runs/bench2/P4/full/seed2`. Stop reason: **search_spec_met**. Selected design: **c0050** (SSHI_Bridge_LCFilter_Fixed).
+Run folder: `runs/bench2/P4/full/seed2`. Stop reason: **stagnation**. Selected design: **c0029** (SSHI_FBR).
 
 ## Specification
 
@@ -54,17 +54,27 @@ Reference: full-bridge rectifier, 4 x Schottky, 2.2 uF (candidate c0000).
 
 | round | # | name | move | topology | outcome | screen (power vs need) / detail | candidate | cond. pass | score | problems found |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | SECE_Zener |  |  | invalid | D1: value='DSCH' is not a number / D2: value='DSCH' is not a number / Z1: value='DZ33' is not a number / S1: ctrl must n | - | - | - | - |
-| 2 | 1 | SSHI_Bridge_Zener_Fixed | new_topology | c364d0f2b6ab | evaluated | S2 551 % S4 770 % S6 239 % | c0001 | 3/6 | 55.15 | not_settled |
-| 3 | 1 | SSHI_Bridge_LCFilter_Fixed | new_topology | 7a87dc7c5d58 | evaluated | S2 551 % S4 770 % S6 239 % | c0050 | 6/6 | 90.54 | - |
+| 1 | 1 | Synchronous_Full_Bridge | new_topology | b8c15461bdb9 | evaluated | S2 216 % S4 170 % S6 124 % | c0001 | 0/6 | -14.12 | underpower / ripple |
+| 1 | 2 | SSHI_FBR | new_topology | 40eae91a637a | evaluated | S2 562 % S4 791 % S6 245 % | c0002 | 1/6 | 8.44 | underpower / slow_start / not_settled / ripple |
+| 2 | 1 | SSHI_FBR_Optimized | new_topology | 40eae91a637a | duplicate | same as c0002 | - | - | - | - |
+| 2 | 2 | SFB_Pulsed | new_topology | b8c15461bdb9 | duplicate | same as c0001 | - | - | - | - |
+| 3 | 1 | Rectified_Boost_Corrected | new_topology | b96d5fdbb6bb | evaluated | S2 398 % S4 469 % S6 173 % | c0083 | 3/6 | 46.69 | slow_start / not_settled / ripple |
+| 4 | 1 | Sync_SSHI_FBR | new_topology | a8b9213046b9 | screen_failed | S2 -18 % S4 -54 % S6 -5 % | - | - | - | underpower |
+| 5 | 1 | Dual_Boost_Harvester | new_topology | 91debbbb1096 | screen_failed | S2 -38 % S4 -56 % S6 -11 % | - | - | - | underpower |
+| 6 | 1 | Dual_SECE | new_topology | 2c7f143a90f6 | screen_failed | S2 -38 % S4 -56 % S6 -11 % | - | - | - | underpower |
+| 7 | 1 | SSHI_Half_Bridge | new_topology | 40eae91a637a | duplicate | same as c0002 | - | - | - | - |
 
 Model calls per round:
 
 | round | calls | model s | completion tokens |
 |---|---|---|---|
-| 1 | 2 | 231 | 8564 |
-| 2 | 2 | 245 | 8746 |
-| 3 | 2 | 295 | 10404 |
+| 1 | 2 | 264 | 10701 |
+| 2 | 1 | 301 | 11713 |
+| 3 | 2 | 207 | 8444 |
+| 4 | 2 | 215 | 8479 |
+| 5 | 1 | 219 | 8863 |
+| 6 | 1 | 154 | 6272 |
+| 7 | 2 | 258 | 10364 |
 
 Reference on the screen (power delivered at 1.8 V vs need): S2 223 %, S4 161 %, S6 61 %.
 
@@ -72,35 +82,36 @@ Reference on the screen (power delivered at 1.8 V vs need): S2 223 %, S4 161 %, 
 
 | structure (first evaluation) | name | evaluations | start score | best score | best candidate | conditions passed |
 |---|---|---|---|---|---|---|
-| c0001 | SSHI_Bridge_Zener_Fixed | 48 | 55.15 | 79.42 | c0017 | 5/6 |
+| c0002 | SSHI_FBR | 48 | 8.44 | 76.15 | c0029 | 5/6 |
+| c0001 | Synchronous_Full_Bridge | 48 | -14.12 | 6.45 | c0146 | 0/6 |
+| c0083 | Rectified_Boost_Corrected | 48 | 46.69 | 32.92 | c0108 | 2/6 |
 
-51 designs evaluated on the search conditions, 2 distinct structures (excluding the reference).
+148 designs evaluated on the search conditions, 3 distinct structures (excluding the reference).
 
 ## Selected design
 
-**c0050**: SSHI_Bridge_LCFilter_Fixed (origin llm, topology 7a87dc7c5d58)
+**c0029**: SSHI_FBR (origin size, topology 40eae91a637a)
 
 ```
-SYNC1 SYNC ton=4.97e-05s phase=0 edges=both
-S1 S pzp n1 ctrl=SYNC1
-L1 L n1 pzn 0.01
-D1 D pzp n2 DSCH
-D2 D pzn n2 DSCH
+L1 L pzp n1 0.000419
+S1 S n1 pzn ctrl=G1
+G1 SYNC ton=2.81e-06s phase=0.161 edges=both
+D1 D pzp out DSCH
+D2 D pzn out DSCH
 D3 D 0 pzp DSCH
 D4 D 0 pzn DSCH
-L2 L n2 out 0.01
-C1 C out 0 1e-06
-Z1 D 0 out DZ33
+C1 C out 0 6.91e-07
+D5 D 0 out DZ33
 ```
 
 | cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | 3.37 | 3.39 | 36.1 | 0.0688 | 34.5 | 118 | ok | ok | ok | ok | ok |
-| S2 | 3.35 | 3.37 | 36.1 | 0.144 | 16.5 | 58.2 | ok | ok | ok | ok | ok |
-| S3 | 3.4 | 3.42 | 34.6 | 0.0317 | 2.46 | 238 | ok | ok | ok | ok | ok |
-| S4 | 3.35 | 3.37 | 38.8 | 0.144 | 11.3 | 57.5 | ok | ok | ok | ok | ok |
-| S5 | 3.39 | 3.4 | 40.8 | 0.0361 | 76.4 | 236 | ok | ok | ok | ok | ok |
-| S6 | 3.34 | 3.36 | 38.7 | 0.108 | 55.7 | 110 | ok | ok | ok | ok | ok |
+| S1 | 2.37 | 2.39 | 36.5 | 0.0889 | 17.1 | 23.2 | ok | ok | ok | ok | ok |
+| S2 | 2.36 | 2.37 | 42.5 | 0.179 | 8.16 | 11.9 | ok | ok | ok | ok | ok |
+| S3 | 3.37 | 3.39 | 36.9 | 0.0297 | 2.42 | 74.3 | ok | ok | ok | ok | ok |
+| S4 | 2 | 2.01 | 27.4 | 0.248 | 3.99 | 6.98 | ok | ok | ok | ok | ok |
+| S5 | 1.82 | 1.83 | 30.4 | 0.0973 | 22.1 | 30.8 | ok | ok | ok | ok | ok |
+| S6 | 1.52 | 1.55 | 60.5 | - | 11.6 | 27.7 | **FAIL** | ok | **FAIL** | **FAIL** | ok |
 
 ## Held-out check
 
@@ -108,10 +119,10 @@ Selected design:
 
 | cond | Vavg V | Vmax V | ripple mV | t_up s | P_load uW | P_ext uW | vout_min | vout_max | ripple | startup | settled |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| H1 | 3.37 | 3.38 | 37.2 | 0.0951 | 24.1 | 87.8 | ok | ok | ok | ok | ok |
-| H2 | 3.38 | 3.4 | 37.1 | 0.0454 | 52 | 178 | ok | ok | ok | ok | ok |
-| H3 | 3.39 | 3.4 | 35.5 | 0.029 | 1.15 | 299 | ok | ok | ok | ok | ok |
-| H4 | 3.35 | 3.37 | 40.8 | 0.146 | 23.9 | 66.4 | ok | ok | ok | ok | ok |
+| H1 | 2.17 | 2.19 | 33.3 | 0.133 | 10.1 | 14.5 | ok | ok | ok | ok | ok |
+| H2 | 2.87 | 2.89 | 41.7 | 0.0493 | 37.5 | 47.8 | ok | ok | ok | ok | ok |
+| H3 | 3.37 | 3.39 | 45.1 | 0.0267 | 1.13 | 112 | ok | ok | ok | ok | ok |
+| H4 | 1.69 | 1.71 | 49.6 | - | 6.08 | 13.6 | **FAIL** | ok | ok | **FAIL** | ok |
 
 Reference:
 
@@ -124,7 +135,7 @@ Reference:
 
 ## Robustness
 
-Monte Carlo on c0050: 16 samples, values drawn uniformly within R +/-5 %, C +/-20 %, L +/-10 %, switch on-time +/-5 %, switch timing +/-2 % of a period. **100 %** of samples meet every criterion on every condition.
+Monte Carlo on c0029: 16 samples, values drawn uniformly within R +/-5 %, C +/-20 %, L +/-10 %, switch on-time +/-5 %, switch timing +/-2 % of a period. **0 %** of samples meet every criterion on every condition.
 
 | condition | samples passing |
 |---|---|
@@ -132,41 +143,47 @@ Monte Carlo on c0050: 16 samples, values drawn uniformly within R +/-5 %, C +/-2
 | S2 | 100 % |
 | S3 | 100 % |
 | S4 | 100 % |
-| S5 | 100 % |
-| S6 | 100 % |
+| S5 | 94 % |
+| S6 | 0 % |
 | H1 | 100 % |
 | H2 | 100 % |
-| H3 | 100 % |
-| H4 | 100 % |
+| H3 | 94 % |
+| H4 | 0 % |
 
 ## Unmet requirements
 
-None: the selected design meets every criterion on every evaluated condition.
+| set | condition | criterion | measured | requirement | margin |
+|---|---|---|---|---|---|
+| search | S6 | vout_min | 1.52 | >= 1.8 | -0.15 |
+| search | S6 | ripple | 0.0605 | <= 0.05 | -0.21 |
+| search | S6 | startup | not reached | <= 0.4 | -1.00 |
+| heldout | H4 | vout_min | 1.69 | >= 1.8 | -0.06 |
+| heldout | H4 | startup | not reached | <= 0.4 | -1.00 |
 
 ## Stop reason
 
-**search_spec_met**: a design met every criterion on every search condition.
-Spec met on search conditions: **True**; on all conditions including held-out: **True**.
+**stagnation**: the best score stopped improving.
+Spec met on search conditions: **False**; on all conditions including held-out: **False**.
 
 ## Time and tokens
 
 | quantity | value |
 |---|---|
-| wall time | 1211 s |
-| model calls | 6 |
-| time in model calls | 770 s |
-| prompt tokens | 19331 |
-| completion tokens | 27714 |
+| wall time | 3552 s |
+| model calls | 11 |
+| time in model calls | 1619 s |
+| prompt tokens | 57080 |
+| completion tokens | 64836 |
 | of which reasoning tokens | not reported |
-| simulations run | 501 |
+| simulations run | 1131 |
 | cache hits (not re-simulated) | 0 |
-| simulator time (sum over parallel runs) | 5280 s |
-| simulation wall time | 715 s |
-| screening simulations | 27 |
-| screening wall time | 17 s |
-| value sizing wall time | 280 s |
-| designs proposed / invalid / duplicate | 3 / 1 / 0 |
-| structures / passed the screen | 2 / 2 |
+| simulator time (sum over parallel runs) | 23424 s |
+| simulation wall time | 3228 s |
+| screening simulations | 75 |
+| screening wall time | 57 s |
+| value sizing wall time | 2862 s |
+| designs proposed / invalid / duplicate | 9 / 0 / 3 |
+| structures / passed the screen | 6 / 3 |
 
 Value sizing runs while the model is thinking, so model and simulation times overlap.
 

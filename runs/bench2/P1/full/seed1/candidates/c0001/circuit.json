@@ -1,57 +1,44 @@
 {
  "move": "new_topology",
- "name": "FullWave_SECE_Symmetric",
- "rationale": "To meet the heavy load (S2) and weak excitation (S4) requirements, we need a highly efficient extraction circuit that captures energy from both half-cycles of the piezo transducer. This Symmetric SECE topology uses two SYNC controllers to implement an active bridge that references the piezo's alternating polarity to ground. At the positive peak, S1 and S4 are closed, transferring energy from pzp to the output via inductor L1. At the negative peak, S2 and S3 are closed, transferring energy from pzn to the output via L1. By avoiding diodes, we eliminate forward voltage drops, and by using an inductor, we extract the full available energy (1/2 Cp Vpeak^2) per half-cycle, significantly increasing the power delivered compared to a simple rectifier or half-wave SECE. A large storage capacitor Cout is used to maintain low output ripple.",
+ "name": "SSHI_FBR_Robust_Fixed",
+ "rationale": "Correcting the Zener diode orientation from the previous attempt. The Zener must be placed with the cathode at 'out' and anode at '0' to act as a voltage clamp at 3.3V, preventing the output from exceeding the 3.6V limit. The SSHI (Synchronized Switch Harvesting on Inductor) topology is maintained to address the underpower issue in S4 by flipping the piezo voltage at extrema, effectively increasing the available voltage above the diode drops of the full-bridge rectifier.",
  "done": false,
  "components": [
   {
-   "id": "S1",
-   "type": "S",
+   "id": "D1",
+   "type": "D",
    "nodes": [
     "pzp",
-    "n1"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "S4",
-   "type": "S",
-   "nodes": [
-    "pzn",
-    "0"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "S2",
-   "type": "S",
-   "nodes": [
-    "pzn",
-    "n1"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC2"
-  },
-  {
-   "id": "S3",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "0"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC2"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
-    "n1",
     "out"
    ],
-   "value": 0.0001
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
   },
   {
    "id": "Cout",
@@ -63,20 +50,38 @@
    "value": 2.2e-06
   },
   {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "value": 0.0,
-   "ton": 4.96729413289805e-06,
-   "phase": 0.0,
-   "edges": "pos"
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
   },
   {
-   "id": "SYNC2",
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
    "type": "SYNC",
-   "value": 0.0,
-   "ton": 4.96729413289805e-06,
+   "ton": 4.9672941328980504e-05,
    "phase": 0.0,
-   "edges": "neg"
+   "edges": "both"
   }
  ]
 }

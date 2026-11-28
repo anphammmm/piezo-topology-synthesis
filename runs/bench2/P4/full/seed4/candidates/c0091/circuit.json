@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_lc",
+ "rationale": "The sync_bridge_clamp was very close to passing all checks. The main failures were ripple (S2, S6) and a slight power deficit (S5). Adding a series inductor (LC filter) between the synchronous bridge and the output capacitor should suppress the current spikes caused by the synchronous switching, thereby reducing the peak-to-peak ripple. This maintains the high efficiency of the synchronous bridge while improving the output quality.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n_mid"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.3965767074451113e-05,
+   "phase": -0.15133192035020337,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.804962382552132e-05,
+   "phase": 0.08895384094906567,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 0.0031262589007873005
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.4482423706223044e-06
+  },
+  {
+   "id": "Dclamp",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "SECE_Buffered_Damped",
+ "rationale": "The best previous design (SECE_Shared_L) failed primarily due to high-frequency ringing (ripple) and voltage overshoot on the strong-excitation case (S3). The ripple in S3 (328 mV) is far too high to be the charging ripple (which should be < 5 mV for 4uF), confirming it is resonant ringing. I am adding a second-order low-pass filter (L-C-R-C) to the output to suppress this ringing. Specifically, I'm introducing an intermediate filter capacitor (C1) and a small damping resistor (R1) before the main storage capacitor (Cout). This structure should effectively isolate the storage node from the current spikes of the SECE extraction process. Additionally, I've added a second Zener diode in parallel to provide a tighter clamp on Vout for S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n_filt"
+   ],
+   "value": 0.0026125904520660726
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_filt",
+    "0"
+   ],
+   "value": 1.6744501872217423e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_filt",
+    "out"
+   ],
+   "value": 37.06198596354979
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.6164052141996527e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Z2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.3174898915406546e-05,
+   "phase": -0.013185955033556206,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 3.674930103296195e-05,
+   "phase": -0.007237631082601111,
+   "edges": "neg"
+  }
+ ]
+}

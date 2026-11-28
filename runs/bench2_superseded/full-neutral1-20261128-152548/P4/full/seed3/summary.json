@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0091",
+  "selected_topology": {
+    "name": "sshi_parallel_bridge_fixed",
+    "topo_hash": "c364d0f2b6ab"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 969.5,
+    "model_s": 691.2,
+    "model_calls": 7,
+    "model_errors": 0,
+    "prompt_tokens": 25828,
+    "completion_tokens": 20449,
+    "reasoning_tokens": 0,
+    "sim_seconds": 5667.0,
+    "sim_wall_s": 763.8,
+    "n_sims": 789,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 557.3,
+    "screen_s": 14.1,
+    "n_screen_sims": 27,
+    "n_proposals": 3,
+    "n_invalid": 1,
+    "n_duplicate": 0,
+    "n_topologies": 2,
+    "n_screen_pass": 2,
+    "rounds": 4,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

@@ -1,78 +1,58 @@
 {
  "move": "new_topology",
- "name": "SSHI_Bridge_Zener_Fixed",
- "rationale": "Correcting the previous errors: 1) Using the 'model' field instead of 'value' for diode types (DSCH, DZ33). 2) Reversing the Zener diode orientation so the cathode is at 'out' and anode at '0', allowing it to clamp the voltage at 3.3V without draining the storage capacitor. The SSHI topology (S1, L1, SYNC1) is maintained to boost energy extraction for heavy loads (S5, S6), and the bridge (D1-D4) ensures rectification. The storage capacitor C1 handles ripple.",
+ "name": "Synchronous_Full_Bridge",
+ "rationale": "The reference FBR failed due to diode voltage drops and lack of voltage regulation. I replace the diode bridge with a synchronous rectifier using four switches and two SYNC controllers to eliminate diode drops. A DZ33 Zener diode is added to clamp the output voltage at 3.3V, preventing vmax failures. The Zener is now correctly oriented with the cathode at 'out' and anode at '0' to act as a shunt regulator.",
  "done": false,
  "components": [
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 4.9672941328980504e-05,
-   "phase": 0.0,
-   "edges": "both"
-  },
   {
    "id": "S1",
    "type": "S",
    "nodes": [
     "pzp",
-    "n1"
-   ],
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
-    "n1",
-    "pzn"
-   ],
-   "value": 0.01
-  },
-  {
-   "id": "D1",
-   "type": "D",
-   "nodes": [
-    "pzp",
     "out"
    ],
-   "model": "DSCH"
+   "ctrl": "G1"
   },
   {
-   "id": "D2",
-   "type": "D",
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
    "nodes": [
     "pzn",
     "out"
    ],
-   "model": "DSCH"
+   "ctrl": "G2"
   },
   {
-   "id": "D3",
-   "type": "D",
+   "id": "S4",
+   "type": "S",
    "nodes": [
-    "0",
-    "pzp"
+    "pzn",
+    "0"
    ],
-   "model": "DSCH"
+   "ctrl": "G1"
   },
   {
-   "id": "D4",
-   "type": "D",
-   "nodes": [
-    "0",
-    "pzn"
-   ],
-   "model": "DSCH"
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.0683234259490389,
+   "edges": "pos"
   },
   {
-   "id": "Z1",
-   "type": "D",
-   "nodes": [
-    "0",
-    "out"
-   ],
-   "model": "DZ33"
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.0008587011085790776,
+   "phase": -0.021293635958925722,
+   "edges": "neg"
   },
   {
    "id": "C1",
@@ -81,7 +61,16 @@
     "out",
     "0"
    ],
-   "value": 2.2e-06
+   "value": 1.6323286679449066e-05
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
   }
  ]
 }

@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_rect",
+ "rationale": "Replacing the passive full-bridge rectifier (FBR) with a synchronous version using switches and SYNC controllers to reduce diode drops and increase efficiency. A Zener diode (DZ33) is added at the output to clamp the voltage and meet the vmax <= 3.6V requirement, particularly for the light-load S3 condition. The Zener is oriented with the cathode at 'out' to allow it to conduct in reverse breakdown when V(out) exceeds 3.3V.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.07412745642749621,
+   "edges": "pos"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.25,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.616941824450685e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

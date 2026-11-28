@@ -1,58 +1,69 @@
 {
  "move": "new_topology",
- "name": "sync_full_bridge_fixed",
- "rationale": "Correcting the Zener diode orientation: the cathode must be at 'out' and the anode at '0' so that it only conducts when V(out) exceeds the Zener breakdown voltage (~3.3V), preventing the output from exceeding the 3.6V limit (vmax) while allowing it to charge up to 1.8V for startup. The synchronous bridge eliminates the diode drops that caused failures in S4, S5, and S6 in the reference design.",
+ "name": "sshi_zener",
+ "rationale": "The previous FBR design failed on heavy loads (S5, S6) and low-voltage conditions (S4) because it couldn't extract enough power to maintain 1.8V. The SSHI (Synchronized Switch Harvesting on Inductor) topology improves energy extraction by flipping the voltage across the piezoelectric capacitance (Cp) at every peak using an inductor and a switch. This increases the voltage swing and the amount of charge transferred to the storage capacitor per cycle. By combining a low-drop full-bridge rectifier with this flipping circuit, we can significantly increase the delivered power on heavy loads and improve startup time, while the Zener diode ensures the output stays within the absolute maximum limit.",
  "done": false,
  "components": [
   {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 0.0009832592779034865,
-   "phase": -0.02991745921639647,
-   "edges": "pos"
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
   },
   {
-   "id": "SYNC2",
-   "type": "SYNC",
-   "ton": 6.574114513835956e-05,
-   "phase": -0.08866619474864744,
-   "edges": "neg"
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
   },
   {
    "id": "S1",
    "type": "S",
    "nodes": [
     "pzp",
-    "out"
+    "n_flip"
    ],
-   "ctrl": "SYNC1"
+   "ctrl": "G1"
   },
   {
-   "id": "S2",
-   "type": "S",
+   "id": "L1",
+   "type": "L",
    "nodes": [
-    "pzn",
-    "0"
+    "n_flip",
+    "pzn"
    ],
-   "ctrl": "SYNC1"
+   "value": 0.01
   },
   {
-   "id": "S3",
-   "type": "S",
-   "nodes": [
-    "pzn",
-    "out"
-   ],
-   "ctrl": "SYNC2"
-  },
-  {
-   "id": "S4",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "0"
-   ],
-   "ctrl": "SYNC2"
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
   },
   {
    "id": "C1",
@@ -61,10 +72,10 @@
     "out",
     "0"
    ],
-   "value": 3.5800338679424586e-06
+   "value": 2.2e-06
   },
   {
-   "id": "D1",
+   "id": "DZ1",
    "type": "D",
    "nodes": [
     "0",

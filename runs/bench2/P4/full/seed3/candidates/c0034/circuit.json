@@ -1,28 +1,9 @@
 {
  "move": "new_topology",
- "name": "sshi_parallel_bridge_fixed",
- "rationale": "Correcting the previous submission: the diode model is specified using the 'model' attribute (implied by the prompt's 'Model one of DSCH...') rather than 'value'. I also corrected the Zener diode orientation to ensure it clamps the output from above (cathode at 'out', anode at '0') rather than pulling it down. The topology remains a Parallel-SSHI to increase energy extraction via voltage flipping at the piezo peaks, combined with a rectifier and storage capacitor to meet the voltage and ripple requirements.",
+ "name": "fbr_zener",
+ "rationale": "A simple modification of the reference FBR adding a Zener clamp. This is intended to check if simply fixing the overvoltage issue in S3 allows the evolution strategy to find better values for the other constraints, though it is less likely to fix S4-S6 than the active designs.",
  "done": false,
  "components": [
-  {
-   "id": "S1",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "n_ind"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
-    "n_ind",
-    "pzn"
-   ],
-   "value": 0.0001
-  },
   {
    "id": "D1",
    "type": "D",
@@ -60,6 +41,15 @@
    "model": "DSCH"
   },
   {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.863213248607737e-07
+  },
+  {
    "id": "DZ1",
    "type": "D",
    "nodes": [
@@ -67,23 +57,6 @@
     "out"
    ],
    "model": "DZ33"
-  },
-  {
-   "id": "Cout",
-   "type": "C",
-   "nodes": [
-    "out",
-    "0"
-   ],
-   "value": 1e-05
-  },
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "value": 0.0,
-   "ton": 4.967294132898051e-06,
-   "phase": 0.0,
-   "edges": "both"
   }
  ]
 }

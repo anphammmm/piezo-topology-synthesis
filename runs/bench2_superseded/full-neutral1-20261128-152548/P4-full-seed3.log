@@ -1,0 +1,71 @@
+[00:00:00] [setup  ] output in runs/bench2/P4/full/seed3; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (6.4 s)
+[00:00:08] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.5 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:40] [model  ] reply after 151 s (2178 in / 5474 out)
+[00:02:40] [eval   ] round 1: no usable design (1 problems); asking for a correction
+[00:02:40] [model  ] round 1: asking the model (thinking off)
+[00:02:55] [model  ] waiting 15 s (round 1)
+[00:02:56] [model  ] reply after 17 s (2884 in / 586 out)
+[00:02:56] [eval   ] round 1 design 1: new_topology 'sync_full_bridge_fixed' (8 parts)
+[00:03:03] [screen ] r01d1: PASS, worst 140 % of the power needed (4 presets, 6.3 s)
+[00:03:03] [sim    ] r01d1: simulating 6 conditions
+[00:03:11] [eval   ] r01d1: score -11.16, 0/6 conditions, 7/30 checks pass (8.4 s)
+[00:03:11] [model  ] round 2: asking the model (thinking on)
+[00:04:02] [eval   ] new best c0002 (sync_full_bridge_fixed): score 30.22, 2/6 conditions pass
+[00:04:02] [eval   ] new best c0003 (sync_full_bridge_fixed): score 33.89, 2/6 conditions pass
+[00:04:03] [size   ] c0001 (sync_full_bridge_fixed) generation 1: best score -11.16 -> 33.89, 8/48 evaluations (52 s)
+[00:04:55] [size   ] c0001 (sync_full_bridge_fixed) generation 2: best score 33.89 -> 33.89, 16/48 evaluations (53 s)
+[00:05:43] [eval   ] new best c0018 (sync_full_bridge_fixed): score 45.34, 3/6 conditions pass
+[00:05:43] [size   ] c0001 (sync_full_bridge_fixed) generation 3: best score 33.89 -> 45.34, 24/48 evaluations (48 s)
+[00:06:24] [size   ] c0001 (sync_full_bridge_fixed) generation 4: best score 45.34 -> 45.34, 32/48 evaluations (42 s)
+[00:06:24] [model  ] reply after 164 s (4153 in / 6529 out)
+[00:06:24] [eval   ] round 2: no usable design (11 problems); asking for a correction
+[00:06:24] [model  ] round 2: asking the model (thinking off)
+[00:06:39] [model  ] waiting 15 s (round 2)
+[00:06:43] [model  ] reply after 19 s (5241 in / 673 out)
+[00:06:43] [eval   ] round 2 design 1: new_topology 'sshi_parallel_bridge_fixed' (9 parts)
+[00:06:49] [screen ] r02d1: PASS, worst 241 % of the power needed (4 presets, 5.3 s)
+[00:06:49] [sim    ] r02d1: simulating 6 conditions
+[00:06:56] [eval   ] r02d1: score 8.41, 1/6 conditions, 13/30 checks pass (7.8 s)
+[00:06:56] [model  ] round 3: asking the model (thinking on)
+[00:07:39] [size   ] c0001 (sync_full_bridge_fixed) generation 5: best score 45.34 -> 45.34, 40/48 evaluations (43 s)
+[00:08:20] [eval   ] new best c0047 (sync_full_bridge_fixed): score 47.71, 3/6 conditions pass
+[00:08:20] [size   ] c0001 (sync_full_bridge_fixed) generation 6: best score 45.34 -> 47.71, 48/48 evaluations (41 s); budget
+[00:09:08] [size   ] c0034 (sshi_parallel_bridge_fixed) generation 1: best score 8.41 -> 8.46, 8/48 evaluations (48 s)
+[00:09:59] [size   ] c0034 (sshi_parallel_bridge_fixed) generation 2: best score 8.46 -> 16.14, 16/48 evaluations (51 s)
+[00:10:43] [eval   ] new best c0067 (sshi_parallel_bridge_fixed): score 78.09, 5/6 conditions pass
+[00:10:43] [size   ] c0034 (sshi_parallel_bridge_fixed) generation 3: best score 16.14 -> 78.09, 24/48 evaluations (44 s)
+[00:10:43] [model  ] reply after 184 s (5164 in / 6540 out)
+[00:10:43] [eval   ] round 3: no usable design (13 problems); asking for a correction
+[00:10:43] [model  ] round 3: asking the model (thinking off)
+[00:10:58] [model  ] waiting 15 s (round 3)
+[00:11:01] [model  ] reply after 19 s (6208 in / 647 out)
+[00:11:01] [model  ] round 4: asking the model (thinking on)
+[00:11:47] [size   ] c0034 (sshi_parallel_bridge_fixed) generation 4: best score 78.09 -> 78.09, 32/48 evaluations (45 s)
+[00:12:36] [eval   ] new best c0090 (sshi_parallel_bridge_fixed): score 79.25, 5/6 conditions pass
+[00:12:36] [size   ] c0034 (sshi_parallel_bridge_fixed) generation 5: best score 78.09 -> 79.25, 40/48 evaluations (50 s)
+[00:13:19] [eval   ] new best c0091 (sshi_parallel_bridge_fixed): score 90.55, 6/6 conditions pass
+[00:13:19] [size   ] c0034 (sshi_parallel_bridge_fixed) generation 6: best score 79.25 -> 90.55, 48/48 evaluations (43 s); spec_met
+[00:13:19] [model  ] spec met while waiting; not waiting for the model's answer
+[00:13:19] [model  ] reply after 138 s (no token counts); ERROR spec_met_during_wait
+[00:13:19] [done   ] search stopped: search_spec_met; selected c0091 (sshi_parallel_bridge_fixed)
+[00:13:19] [heldout] checking c0091 and the reference on 4 held-out conditions
+[00:13:32] [heldout] c0091: 4/4 held-out conditions pass; reference: 1/4
+[00:13:32] [robust ] Monte Carlo: 16 samples of c0091 on all 10 conditions
+[00:16:09] [robust ] 19 % of samples meet the spec on every condition; weakest: S2
+[00:16:09] [done   ] spec met on search conditions: True; on all conditions: True
+[00:16:09] [done   ] report: runs/bench2/P4/full/seed3/report.md

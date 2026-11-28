@@ -1,9 +1,5 @@
 spec,variant,seed,run,stop_reason,met_search,met_all,rounds,n_proposals,n_invalid,n_duplicate,n_topologies,n_screen_pass,n_sims,n_screen_sims,wall_s,model_s,model_calls,prompt_tokens,completion_tokens,first_met_t,first_met_sims,heldout_pass,mc_pass_all,selected_name,selected_origin
-P1,full,1,runs/bench2/P1/full/seed1,round_budget,False,False,12,18,15,0,3,2,792,36,3126.9,2917.2,22,88592,105867,,,3,0.0,FullWave_SECE_Symmetric,size
-P1,full,2,runs/bench2/P1/full/seed2,stagnation,False,False,12,15,13,0,2,1,495,27,2970.3,2742.7,23,80446,98704,,,2,0.0,ssh_full_bridge_zener,size
-P1,full,3,runs/bench2/P1/full/seed3,stagnation,False,False,5,5,5,0,0,0,173,3,1458.1,1306.8,10,26873,46852,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P1,full,4,runs/bench2/P1/full/seed4,search_spec_met,True,False,4,4,3,0,1,1,195,15,1093.8,892.7,8,21735,32064,916.0,27,3,0.1875,SSHI_FBR_Zener_Corrected,llm
-P1,full,5,runs/bench2/P1/full/seed5,stagnation,False,False,5,7,6,0,1,0,185,15,1471.2,1315.4,10,28644,47365,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
+P1,full,1,runs/bench2/P1/full/seed1,search_spec_met,True,False,3,5,0,0,5,1,243,63,1015.7,749.5,4,12450,28029,832.17,75,3,0.3125,SSHI_FBR_Robust_Fixed,llm
 P1,hinted,1,runs/bench2/P1/hinted/seed1,search_spec_met,True,False,3,6,0,0,6,2,549,75,981.0,664.6,3,11086,23943,743.27,381,3,0.3125,Parallel-SSHI-LC,llm
 P1,hinted,2,runs/bench2/P1/hinted/seed2,search_spec_met,True,False,1,1,0,0,1,1,195,15,403.5,184.7,1,2316,6661,214.15,27,3,0.25,SSHI_FBR_Zener,llm
 P1,hinted,3,runs/bench2/P1/hinted/seed3,search_spec_met,True,True,2,1,0,0,1,1,387,15,620.4,416.5,2,2316,7152,439.51,219,4,0.5625,SSHI_FBR_Zener,size
@@ -22,11 +18,6 @@ P1,no_screen,5,runs/bench2/P1/no_screen/seed5,stagnation,False,False,5,8,8,0,0,0
 P1,random,1,runs/bench2/P1/random/seed1,sim_budget,False,False,70,207,0,0,207,5,3210,2478,2900.6,0.0,70,0,0,,,0,0.0,random-181,size
 P1,random,2,runs/bench2/P1/random/seed2,sim_budget,False,False,84,250,0,0,250,0,3173,3003,3102.3,0.0,84,0,0,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P1,random,3,runs/bench2/P1/random/seed3,sim_budget,False,False,60,178,0,0,178,3,3173,2121,3689.0,0.0,60,0,0,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P2,full,1,runs/bench2/P2/full/seed1,stagnation,False,False,5,7,4,0,3,0,200,36,1588.7,1421.0,10,30789,51074,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P2,full,2,runs/bench2/P2/full/seed2,stagnation,False,False,5,11,10,0,1,0,185,15,1563.8,1379.6,10,30697,50337,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P2,full,3,runs/bench2/P2/full/seed3,stagnation,False,False,5,6,5,0,1,0,185,15,1557.7,1391.0,10,27001,50024,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P2,full,4,runs/bench2/P2/full/seed4,stagnation,False,False,7,10,9,0,1,1,483,15,2032.8,1806.1,14,54770,64271,,,0,0.0,SSHI_FBR_fixed,size
-P2,full,5,runs/bench2/P2/full/seed5,stagnation,False,False,7,9,7,0,2,1,495,27,2123.2,1927.4,14,54617,69577,,,0,0.0,sshi_fbr,size
 P2,hinted,1,runs/bench2/P2/hinted/seed1,stagnation,False,False,9,13,0,2,11,6,2073,135,2485.4,1850.1,9,55556,72133,,,0,0.0,sshi_fbr_both,size
 P2,hinted,2,runs/bench2/P2/hinted/seed2,search_spec_met,True,False,11,14,0,2,12,8,2145,147,3079.7,2193.4,11,62518,78930,2892.74,1977,2,0.0,FBR-SSHI-PiFilter-HighClamp,size
 P2,hinted,3,runs/bench2/P2/hinted/seed3,time_budget,False,False,11,12,0,2,10,7,1107,123,5070.4,2491.9,12,66954,96441,,,1,0.0,P-SSHI-LC,llm
@@ -45,11 +36,6 @@ P2,no_screen,5,runs/bench2/P2/no_screen/seed5,stagnation,False,False,7,11,10,0,1
 P2,random,1,runs/bench2/P2/random/seed1,sim_budget,False,False,84,250,0,0,250,1,3170,2994,3499.4,0.0,84,0,0,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P2,random,2,runs/bench2/P2/random/seed2,sim_budget,False,False,83,249,0,0,249,1,3167,2991,3139.7,0.0,83,0,0,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P2,random,3,runs/bench2/P2/random/seed3,time_budget,False,False,72,216,0,0,216,0,2747,2577,3740.9,0.0,72,0,0,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P3,full,1,runs/bench2/P3/full/seed1,stagnation,False,False,7,7,6,0,1,1,474,12,1781.8,1589.2,14,52841,57102,,,0,0.0,sshi_fbr_fixed,size
-P3,full,2,runs/bench2/P3/full/seed2,stagnation,False,False,5,6,4,0,2,0,197,27,1363.3,1160.4,10,28908,42223,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P3,full,3,runs/bench2/P3/full/seed3,stagnation,False,False,5,7,5,0,2,0,197,27,1374.6,1189.6,9,26800,42574,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P3,full,4,runs/bench2/P3/full/seed4,search_spec_met,True,False,9,11,7,0,4,4,1209,51,2603.3,2148.1,16,82811,76655,2429.62,1041,3,0.375,sshi_clc_filter,size
-P3,full,5,runs/bench2/P3/full/seed5,stagnation,False,False,5,5,4,0,1,0,185,15,1493.4,1320.6,10,27280,47575,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P3,hinted,1,runs/bench2/P3/hinted/seed1,stagnation,False,False,7,9,0,1,8,2,861,99,1700.3,1397.2,7,31119,53243,,,2,0.0,parallel_sshi_full_bridge,size
 P3,hinted,2,runs/bench2/P3/hinted/seed2,stagnation,False,False,10,11,0,6,5,3,1119,63,3408.0,2041.5,10,45028,80137,,,2,0.0,Filtered_Parallel_SSHI,size
 P3,hinted,3,runs/bench2/P3/hinted/seed3,search_spec_met,True,True,7,8,1,0,7,5,867,87,2121.8,1425.4,7,29431,55040,1781.79,699,4,0.1875,LCLC_Filtered_SSHI,llm
@@ -68,11 +54,9 @@ P3,no_screen,5,runs/bench2/P3/no_screen/seed5,search_spec_met,True,False,8,10,4,
 P3,random,1,runs/bench2/P3/random/seed1,sim_budget,False,False,84,250,0,0,250,1,3170,2994,2242.1,0.0,84,0,0,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P3,random,2,runs/bench2/P3/random/seed2,sim_budget,False,False,83,249,0,0,249,1,3167,2991,2478.3,0.0,83,0,0,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P3,random,3,runs/bench2/P3/random/seed3,sim_budget,False,False,84,251,0,0,251,0,3167,2997,3173.0,0.0,84,0,0,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P4,full,1,runs/bench2/P4/full/seed1,search_spec_met,True,True,6,6,4,0,2,1,294,24,1466.8,1266.0,10,25799,40986,1291.96,126,4,0.8125,SSHI_Zener_Rectifier,size
-P4,full,2,runs/bench2/P4/full/seed2,search_spec_met,True,True,3,3,1,0,2,2,501,27,1210.6,770.1,6,19331,27714,823.53,333,4,1.0,SSHI_Bridge_LCFilter_Fixed,llm
-P4,full,3,runs/bench2/P4/full/seed3,search_spec_met,True,True,4,3,1,0,2,2,789,27,969.5,691.2,7,25828,20449,799.33,621,4,0.1875,sshi_parallel_bridge_fixed,size
-P4,full,4,runs/bench2/P4/full/seed4,stagnation,False,False,10,12,10,0,2,1,495,27,2945.4,2720.6,19,67225,97290,,,3,0.0,sshi_zener_clamp,size
-P4,full,5,runs/bench2/P4/full/seed5,stagnation,False,False,5,7,3,1,3,0,209,39,1410.0,1228.3,10,31663,44100,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
+P4,full,1,runs/bench2/P4/full/seed1,stagnation,False,False,8,10,1,1,8,5,879,99,4186.4,1361.5,8,38879,54200,,,2,0.0,sync_full_bridge_clamp,size
+P4,full,2,runs/bench2/P4/full/seed2,stagnation,False,False,7,9,0,3,6,3,1131,75,3551.9,1619.1,11,57080,64836,,,3,0.0,SSHI_FBR,size
+P4,full,3,runs/bench2/P4/full/seed3,search_spec_met,True,True,3,4,0,0,4,3,675,51,1040.5,634.0,3,14674,25025,817.69,507,4,0.5,sshi_zener,size
 P4,hinted,1,runs/bench2/P4/hinted/seed1,search_spec_met,True,True,1,1,0,0,1,1,195,15,388.1,201.9,1,2332,7126,227.16,27,4,1.0,SSHI-FBR,llm
 P4,hinted,2,runs/bench2/P4/hinted/seed2,search_spec_met,True,True,4,6,0,0,6,4,801,75,1281.2,929.6,4,19854,33992,1108.14,633,4,1.0,Symmetric_SSHI_FBR,llm
 P4,hinted,3,runs/bench2/P4/hinted/seed3,search_spec_met,True,True,4,6,1,0,5,5,1083,63,1564.5,907.6,4,20293,32288,1095.7,915,4,1.0,sshi_fbr_lc_filter,llm
@@ -91,11 +75,9 @@ P4,no_screen,5,runs/bench2/P4/no_screen/seed5,stagnation,False,False,10,16,6,0,1
 P4,random,1,runs/bench2/P4/random/seed1,sim_budget,False,False,66,196,0,0,196,5,3174,2346,2745.2,0.0,66,0,0,,,0,0.0,random-011,size
 P4,random,2,runs/bench2/P4/random/seed2,sim_budget,False,False,83,249,0,0,249,1,3167,2991,3099.6,0.0,83,0,0,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
 P4,random,3,runs/bench2/P4/random/seed3,sim_budget,False,False,60,178,0,0,178,3,3173,2121,3587.2,0.0,60,0,0,,,1,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P5,full,1,runs/bench2/P5/full/seed1,stagnation,False,False,5,7,6,0,1,0,176,12,1648.8,1501.9,9,25750,53671,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P5,full,2,runs/bench2/P5/full/seed2,stagnation,False,False,5,7,7,0,0,0,173,3,1431.7,1251.6,10,28432,45555,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P5,full,3,runs/bench2/P5/full/seed3,stagnation,False,False,5,10,7,0,3,0,209,39,1770.4,1601.5,9,28230,57748,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
-P5,full,4,runs/bench2/P5/full/seed4,stagnation,False,False,10,11,8,1,2,1,495,27,2681.7,2482.9,20,72820,88755,,,0,0.0,sshi_bridge_zener_fixed,size
-P5,full,5,runs/bench2/P5/full/seed5,stagnation,False,False,5,6,6,0,0,0,173,3,1568.2,1419.8,10,28810,51561,,,0,0.0,"FBR reference (4x Schottky, 2.2 uF)",reference
+P5,full,1,runs/bench2/P5/full/seed1,round_budget,False,False,12,14,0,2,12,5,1791,147,3600.6,2515.5,14,62793,101493,,,0,0.0,sshi_full_bridge_zener_filtered,size
+P5,full,2,runs/bench2/P5/full/seed2,stagnation,False,False,9,11,0,0,11,8,1797,135,3988.2,1697.9,9,50570,67664,,,1,0.0,SECE_Buffered_Damped,size
+P5,full,3,runs/bench2/P5/full/seed3,search_spec_met,True,False,12,18,0,4,14,10,1797,171,3352.6,2329.3,14,85750,91099,3162.02,1629,3,0.0,Two-Stage-RC-Filter-FB-SSHI,size
 P5,hinted,1,runs/bench2/P5/hinted/seed1,stagnation,False,False,8,8,0,2,6,4,1425,75,3910.9,1641.1,8,37024,60218,,,1,0.0,SSHI_FBR_LC_Filter,llm
 P5,hinted,2,runs/bench2/P5/hinted/seed2,stagnation,False,False,7,7,0,0,7,3,1047,87,3890.7,1527.1,7,26471,57610,,,1,0.0,Full-SECE,size
 P5,hinted,3,runs/bench2/P5/hinted/seed3,stagnation,False,False,7,9,0,1,8,6,1461,99,3176.7,1456.6,7,42894,55860,,,0,0.0,sshi_fbr_pi_zener,llm

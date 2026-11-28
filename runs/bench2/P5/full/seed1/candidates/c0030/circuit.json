@@ -1,7 +1,7 @@
 {
  "move": "new_topology",
- "name": "sshi_zener_fixed",
- "rationale": "Correcting the SSHI design: using 'model' for diodes, reversing the Zener, and properly defining the SYNC controller. SSHI increases power extraction to help S2 and S4 meet vavg_min by flipping the piezo voltage at extrema.",
+ "name": "sshi_full_bridge_zener_fixed",
+ "rationale": "Correcting the Zener diode orientation from the previous attempt. The Zener (DZ33) must have its cathode at 'out' and anode at '0' to act as a voltage clamp at 3.3V, preventing the output from exceeding 3.6V on S3. The SSHI mechanism (L1, S1, G1) is maintained to flip the piezo voltage at peaks, increasing energy extraction efficiency to meet the power requirements of S2 and S4, while the full-bridge rectifier (D1-D4) ensures energy is transferred to the storage capacitor C1.",
  "done": false,
  "components": [
   {
@@ -17,8 +17,8 @@
    "id": "D2",
    "type": "D",
    "nodes": [
-    "0",
-    "pzp"
+    "pzn",
+    "out"
    ],
    "model": "DSCH"
   },
@@ -26,8 +26,8 @@
    "id": "D3",
    "type": "D",
    "nodes": [
-    "pzn",
-    "out"
+    "0",
+    "pzp"
    ],
    "model": "DSCH"
   },
@@ -41,47 +41,47 @@
    "model": "DSCH"
   },
   {
-   "id": "DZ1",
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0009847511456510705
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.9715897167069867e-05,
+   "phase": 0.25,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.149382692847729e-06
+  },
+  {
+   "id": "D_zener",
    "type": "D",
    "nodes": [
     "0",
     "out"
    ],
    "model": "DZ33"
-  },
-  {
-   "id": "Cout",
-   "type": "C",
-   "nodes": [
-    "out",
-    "0"
-   ],
-   "value": 1.8338240102969397e-05
-  },
-  {
-   "id": "S1",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "n_ind"
-   ],
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
-    "n_ind",
-    "pzn"
-   ],
-   "value": 0.0013781515036409859
-  },
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 0.0005146703981305747,
-   "phase": 0.12189669279598084,
-   "edges": "both"
   }
  ]
 }

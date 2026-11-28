@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2681.7,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0027",
+  "best_name": "sshi_bridge_zener_fixed",
+  "best_scalar": 21.04,
+  "best_cond_pass": 0,
+  "n_candidates": 50,
+  "n_sims": 327,
+  "model_wait_s": 15
+}

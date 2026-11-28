@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "RCL-Filter-FB-SSHI",
+ "rationale": "Combining a resistor and an inductor in the filter path (Cpre, Rfilter, Lfilter, Cout) can provide both damping and high-impedance blocking of ripple components. This hybrid approach aims to balance the low DC loss of the inductor with the stability and damping of the resistor to minimize ripple on the heavy load condition S2.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 3.711678524869481e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.168277927309349e-06,
+   "phase": 0.14422139564858388,
+   "edges": "both"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 2.0051561577408434e-06
+  },
+  {
+   "id": "Rfilter",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 3188.356872327602
+  },
+  {
+   "id": "Lfilter",
+   "type": "L",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 0.0009031882316029293
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4168369162888905e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

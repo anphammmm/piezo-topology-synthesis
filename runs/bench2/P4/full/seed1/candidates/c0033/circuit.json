@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "sync_full_bridge_clamp",
+ "rationale": "Replacing the diode bridge with a synchronous switch bridge reduces forward voltage drops, which is critical for the low open-circuit voltage conditions (S4, S6). Adding a DZ33 Zener diode as a clamp ensures the output voltage does not exceed the absolute maximum of 3.6V, particularly in high-impedance load cases like S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.136921452642942e-05,
+   "phase": 0.0015868632540256317,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 5.268587479516413e-05,
+   "phase": 0.0885183922706167,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 7.51240245013226e-07
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

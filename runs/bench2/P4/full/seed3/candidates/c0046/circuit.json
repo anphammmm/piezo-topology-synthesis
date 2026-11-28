@@ -1,58 +1,44 @@
 {
  "move": "new_topology",
- "name": "sync_full_bridge_fixed",
- "rationale": "Correcting the Zener diode orientation: the cathode must be at 'out' and the anode at '0' so that it only conducts when V(out) exceeds the Zener breakdown voltage (~3.3V), preventing the output from exceeding the 3.6V limit (vmax) while allowing it to charge up to 1.8V for startup. The synchronous bridge eliminates the diode drops that caused failures in S4, S5, and S6 in the reference design.",
+ "name": "fbr_zener",
+ "rationale": "A simple modification of the reference FBR adding a Zener clamp. This is intended to check if simply fixing the overvoltage issue in S3 allows the evolution strategy to find better values for the other constraints, though it is less likely to fix S4-S6 than the active designs.",
  "done": false,
  "components": [
   {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 0.001,
-   "phase": -0.007731923522730298,
-   "edges": "pos"
-  },
-  {
-   "id": "SYNC2",
-   "type": "SYNC",
-   "ton": 0.00012089360933931271,
-   "phase": 0.019571729957239756,
-   "edges": "neg"
-  },
-  {
-   "id": "S1",
-   "type": "S",
+   "id": "D1",
+   "type": "D",
    "nodes": [
     "pzp",
     "out"
    ],
-   "ctrl": "SYNC1"
+   "model": "DSCH"
   },
   {
-   "id": "S2",
-   "type": "S",
-   "nodes": [
-    "pzn",
-    "0"
-   ],
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "S3",
-   "type": "S",
+   "id": "D2",
+   "type": "D",
    "nodes": [
     "pzn",
     "out"
    ],
-   "ctrl": "SYNC2"
+   "model": "DSCH"
   },
   {
-   "id": "S4",
-   "type": "S",
+   "id": "D3",
+   "type": "D",
    "nodes": [
-    "pzp",
-    "0"
+    "0",
+    "pzp"
    ],
-   "ctrl": "SYNC2"
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
   },
   {
    "id": "C1",
@@ -61,10 +47,10 @@
     "out",
     "0"
    ],
-   "value": 2.499376163710579e-06
+   "value": 1.0120680177671168e-06
   },
   {
-   "id": "D1",
+   "id": "DZ1",
    "type": "D",
    "nodes": [
     "0",

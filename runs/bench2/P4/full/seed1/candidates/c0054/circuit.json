@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "sync_bridge_lc_filter",
+ "rationale": "The best design so far (sync_full_bridge_clamp) failed only on ripple for S2 and S6. The ripple is caused by the discrete charge pulses from the synchronous bridge and the load drain. Simply increasing Cout is limited by the 'settled' (dv) constraint, as a very large capacitor increases the time constant and prevents the output from reaching a steady state within the simulation window. To reduce ripple without a massive capacitor, I am introducing an LC filter (L1 and C1). To allow the inductor current to continue flowing when the switches are open, a freewheeling diode (D1) is added from ground to the bridge output node. This smoothing filter should bring the ripple below 50 mV while keeping the time constant small enough to pass the settled check.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.8413688999643083e-05,
+   "phase": -0.10459269173859514,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 8.89509460400239e-06,
+   "phase": 0.0671694641657998,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "value": 0.0009433413168559323
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3350470231653441e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

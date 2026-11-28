@@ -1,14 +1,14 @@
 {
   "phase": "done",
-  "stop_reason": "search_spec_met",
-  "elapsed_s": 1210.6,
-  "iteration": 3,
+  "stop_reason": "stagnation",
+  "elapsed_s": 3551.9,
+  "iteration": 7,
   "max_rounds": 12,
-  "best_id": "c0050",
-  "best_name": "SSHI_Bridge_LCFilter_Fixed",
-  "best_scalar": 90.543,
-  "best_cond_pass": 6,
-  "n_candidates": 51,
-  "n_sims": 333,
+  "best_id": "c0029",
+  "best_name": "SSHI_FBR",
+  "best_scalar": 76.151,
+  "best_cond_pass": 5,
+  "n_candidates": 148,
+  "n_sims": 963,
   "model_wait_s": 15
 }

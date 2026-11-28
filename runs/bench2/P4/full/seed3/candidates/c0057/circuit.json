@@ -1,28 +1,9 @@
 {
  "move": "new_topology",
- "name": "sshi_parallel_bridge_fixed",
- "rationale": "Correcting the previous submission: the diode model is specified using the 'model' attribute (implied by the prompt's 'Model one of DSCH...') rather than 'value'. I also corrected the Zener diode orientation to ensure it clamps the output from above (cathode at 'out', anode at '0') rather than pulling it down. The topology remains a Parallel-SSHI to increase energy extraction via voltage flipping at the piezo peaks, combined with a rectifier and storage capacitor to meet the voltage and ripple requirements.",
+ "name": "sshi_zener",
+ "rationale": "The previous FBR design failed on heavy loads (S5, S6) and low-voltage conditions (S4) because it couldn't extract enough power to maintain 1.8V. The SSHI (Synchronized Switch Harvesting on Inductor) topology improves energy extraction by flipping the voltage across the piezoelectric capacitance (Cp) at every peak using an inductor and a switch. This increases the voltage swing and the amount of charge transferred to the storage capacitor per cycle. By combining a low-drop full-bridge rectifier with this flipping circuit, we can significantly increase the delivered power on heavy loads and improve startup time, while the Zener diode ensures the output stays within the absolute maximum limit.",
  "done": false,
  "components": [
-  {
-   "id": "S1",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "n_ind"
-   ],
-   "value": 0.0,
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "L1",
-   "type": "L",
-   "nodes": [
-    "n_ind",
-    "pzn"
-   ],
-   "value": 4.502407449518505e-05
-  },
   {
    "id": "D1",
    "type": "D",
@@ -60,6 +41,40 @@
    "model": "DSCH"
   },
   {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.009999384939301444
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00013384228539013214,
+   "phase": -0.07146521509630388,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.9042817983569445e-06
+  },
+  {
    "id": "DZ1",
    "type": "D",
    "nodes": [
@@ -67,23 +82,6 @@
     "out"
    ],
    "model": "DZ33"
-  },
-  {
-   "id": "Cout",
-   "type": "C",
-   "nodes": [
-    "out",
-    "0"
-   ],
-   "value": 7.427694465418251e-06
-  },
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "value": 0.0,
-   "ton": 6.101991184793379e-06,
-   "phase": -0.026199597635233125,
-   "edges": "both"
   }
  ]
 }

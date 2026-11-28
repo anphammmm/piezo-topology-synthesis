@@ -1,58 +1,58 @@
 {
  "move": "new_topology",
- "name": "SSHI_Zener_Rectifier",
- "rationale": "To address the failures of the reference FBR, I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) circuit combined with a Zener clamp. The SSHI (L1, S1, SYNC1) increases the voltage swing across the piezo capacitor at every peak, significantly improving energy extraction for heavy load or low-frequency conditions (S4, S5, S6). The Zener diode (DZ1) clamps the output voltage to approximately 3.3V, preventing the over-voltage seen in light-load conditions (S3) and keeping it below the 3.6V absolute maximum. The full-bridge rectifier (D1-D4) ensures efficient DC conversion.",
+ "name": "sync_full_bridge_clamp",
+ "rationale": "Replacing the diode bridge with a synchronous switch bridge reduces forward voltage drops, which is critical for the low open-circuit voltage conditions (S4, S6). Adding a DZ33 Zener diode as a clamp ensures the output voltage does not exceed the absolute maximum of 3.6V, particularly in high-impedance load cases like S3.",
  "done": false,
  "components": [
   {
-   "id": "D1",
-   "type": "D",
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.042701764714423635,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": -0.08849682848429868,
+   "edges": "neg"
+  },
+  {
+   "id": "S1",
+   "type": "S",
    "nodes": [
     "pzp",
     "out"
    ],
-   "value": 0.0,
-   "model": "DSCH"
+   "ctrl": "G1"
   },
   {
-   "id": "D2",
-   "type": "D",
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S3",
+   "type": "S",
    "nodes": [
     "pzn",
     "out"
    ],
-   "value": 0.0,
-   "model": "DSCH"
+   "ctrl": "G2"
   },
   {
-   "id": "D3",
-   "type": "D",
+   "id": "S4",
+   "type": "S",
    "nodes": [
-    "0",
-    "pzp"
+    "pzp",
+    "0"
    ],
-   "value": 0.0,
-   "model": "DSCH"
-  },
-  {
-   "id": "D4",
-   "type": "D",
-   "nodes": [
-    "0",
-    "pzn"
-   ],
-   "value": 0.0,
-   "model": "DSCH"
-  },
-  {
-   "id": "DZ1",
-   "type": "D",
-   "nodes": [
-    "0",
-    "out"
-   ],
-   "value": 0.0,
-   "model": "DZ33"
+   "ctrl": "G2"
   },
   {
    "id": "C1",
@@ -61,32 +61,16 @@
     "out",
     "0"
    ],
-   "value": 1.3977434292817664e-06
+   "value": 2.3010333920006154e-06
   },
   {
-   "id": "L1",
-   "type": "L",
+   "id": "D1",
+   "type": "D",
    "nodes": [
-    "n1",
-    "pzn"
+    "0",
+    "out"
    ],
-   "value": 0.01
-  },
-  {
-   "id": "S1",
-   "type": "S",
-   "nodes": [
-    "pzp",
-    "n1"
-   ],
-   "ctrl": "SYNC1"
-  },
-  {
-   "id": "SYNC1",
-   "type": "SYNC",
-   "ton": 3.2069494697657175e-05,
-   "phase": 0.00453979612056514,
-   "edges": "both"
+   "model": "DZ33"
   }
  ]
 }

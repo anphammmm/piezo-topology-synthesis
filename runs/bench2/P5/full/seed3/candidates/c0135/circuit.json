@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "Diode-Bypass-RC-SSHI",
+ "rationale": "The RC-Filtered-FB-SSHI had excellent ripple control but failed on startup and settling time because the RC filter restricts the charging current to the output capacitor, especially under weak excitation (S4). By adding a diode (D_bypass) in parallel with the Rfilter, we create a low-impedance path for the rectifier's voltage peaks to charge Cout during the initial cold-start phase. As Vout rises and approaches the rectified voltage, the bypass diode will conduct less frequently, and the RC filter will dominate the settled-state behavior, maintaining the low ripple. This combination should speed up tup and reduce the settling time dv while keeping vpp within the 20mV limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 2.7756998990401164e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.4332017033747903e-06,
+   "phase": 0.0638215006948647,
+   "edges": "both"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 1.59968064392968e-06
+  },
+  {
+   "id": "Rfilter",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 5300.821493643526
+  },
+  {
+   "id": "D_bypass",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.0722129504630276e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

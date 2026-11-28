@@ -1,0 +1,82 @@
+{
+ "move": "new_topology",
+ "name": "FullWave_SECE_Symmetric",
+ "rationale": "To meet the heavy load (S2) and weak excitation (S4) requirements, we need a highly efficient extraction circuit that captures energy from both half-cycles of the piezo transducer. This Symmetric SECE topology uses two SYNC controllers to implement an active bridge that references the piezo's alternating polarity to ground. At the positive peak, S1 and S4 are closed, transferring energy from pzp to the output via inductor L1. At the negative peak, S2 and S3 are closed, transferring energy from pzn to the output via L1. By avoiding diodes, we eliminate forward voltage drops, and by using an inductor, we extract the full available energy (1/2 Cp Vpeak^2) per half-cycle, significantly increasing the power delivered compared to a simple rectifier or half-wave SECE. A large storage capacitor Cout is used to maintain low output ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 0.0,
+   "ctrl": "SYNC2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.00013493170597521993
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0928869176354012e-06
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 5.592659476702273e-06,
+   "phase": 0.054128409716888204,
+   "edges": "pos"
+  },
+  {
+   "id": "SYNC2",
+   "type": "SYNC",
+   "value": 0.0,
+   "ton": 6.889177245998019e-06,
+   "phase": 0.000771089219939149,
+   "edges": "neg"
+  }
+ ]
+}

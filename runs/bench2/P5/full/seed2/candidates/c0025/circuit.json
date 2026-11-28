@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Clamp",
+ "rationale": "The reference FBR design failed primarily due to voltage drops (S2, S4) and lack of regulation (S3). To fix this, I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) circuit in parallel with a Full-Bridge Rectifier (FBR). The SSHI flip (L1 and S1) increases the energy harvested per cycle by flipping the piezoelectric capacitor voltage at its peaks, which should push the average output voltage above 1.8V even in weak excitation (S4) and heavy load (S2) conditions. A Zener diode (Z1) is added as a clamp to prevent the output from exceeding 3.6V during strong excitation (S3). A storage capacitor (Cout) of 4.7uF is used to balance the strict 20mV ripple requirement with the aggressive 0.15s startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 4.21664239054352e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_mid",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.107657063866931e-06,
+   "phase": 0.13365357319624283,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.079449396498471e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}
