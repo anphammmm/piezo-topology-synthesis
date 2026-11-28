@@ -84,3 +84,15 @@
 [00:14:22] [eval   ] new best c0001 (SSHI_Bridge_Harvester): score 34.07, 1/6 conditions pass
 [00:14:22] [model  ] round 4: asking the model (thinking on)
 [00:15:15] [size   ] c0001 (SSHI_Bridge_Harvester) generation 1: best score 34.07 -> 34.07, 8/48 evaluations (53 s)
+[00:16:06] [size   ] c0001 (SSHI_Bridge_Harvester) generation 2: best score 34.07 -> 34.07, 16/48 evaluations (51 s)
+[00:16:57] [eval   ] new best c0022 (SSHI_Bridge_Harvester): score 45.18, 2/6 conditions pass
+[00:16:57] [size   ] c0001 (SSHI_Bridge_Harvester) generation 3: best score 34.07 -> 45.18, 24/48 evaluations (51 s)
+[00:17:50] [size   ] c0001 (SSHI_Bridge_Harvester) generation 4: best score 45.18 -> 45.18, 32/48 evaluations (53 s)
+[00:18:43] [size   ] c0001 (SSHI_Bridge_Harvester) generation 5: best score 45.18 -> 45.18, 40/48 evaluations (54 s)
+[00:18:43] [model  ] reply after 214 s (4158 in / 8019 out)
+[00:18:43] [eval   ] round 4 design 1: new_topology 'SECE_Harvester' (8 parts)
+[00:18:50] [screen ] r04d1: fail, worst -56 % of the power needed (4 presets, 6.8 s)
+[00:18:50] [model  ] round 5: asking the model (thinking on)
+[00:19:45] [size   ] c0001 (SSHI_Bridge_Harvester) generation 6: best score 45.18 -> 45.18, 48/48 evaluations (55 s); budget
+[00:20:00] [model  ] waiting 70 s (round 5)
+[00:20:15] [model  ] waiting 85 s (round 5)

@@ -144,3 +144,16 @@
 [00:33:22] [size   ] c0197 (sync_bridge_LC_multi_zener) generation 1: best score 25.42 -> 61.79, 8/48 evaluations (51 s)
 [00:34:09] [size   ] c0197 (sync_bridge_LC_multi_zener) generation 2: best score 61.79 -> 61.79, 16/48 evaluations (47 s)
 [00:35:06] [size   ] c0197 (sync_bridge_LC_multi_zener) generation 3: best score 61.79 -> 68.01, 24/48 evaluations (57 s)
+[00:35:52] [size   ] c0197 (sync_bridge_LC_multi_zener) generation 4: best score 68.01 -> 68.01, 32/48 evaluations (46 s)
+[00:35:52] [model  ] reply after 180 s (6734 in / 6614 out)
+[00:35:52] [eval   ] round 11 design 1: new_topology 'sync_bridge_LC_clamp_bleed' (12 parts)
+[00:35:58] [screen ] r11d1: PASS, worst 1858 % of the power needed (4 presets, 6.1 s)
+[00:35:58] [sim    ] r11d1: simulating 6 conditions
+[00:36:05] [eval   ] r11d1: score 44.48, 2/6 conditions, 25/30 checks pass (7.5 s)
+[00:36:05] [size   ] finishing the sizing of c0197 (sync_bridge_LC_multi_zener)
+[00:36:56] [size   ] c0197 (sync_bridge_LC_multi_zener) generation 5: best score 68.01 -> 68.01, 40/48 evaluations (51 s)
+[00:37:43] [size   ] c0197 (sync_bridge_LC_multi_zener) generation 6: best score 68.01 -> 68.01, 48/48 evaluations (47 s); budget
+[00:37:43] [size   ] finishing the sizing of c0230 (sync_bridge_LC_clamp_bleed)
+[00:38:28] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 1: best score 44.48 -> 57.31, 8/48 evaluations (45 s)
+[00:39:10] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 2: best score 57.31 -> 57.31, 16/48 evaluations (42 s)
+[00:39:55] [size   ] c0230 (sync_bridge_LC_clamp_bleed) generation 3: best score 57.31 -> 57.31, 24/48 evaluations (45 s)

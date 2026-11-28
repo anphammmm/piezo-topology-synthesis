@@ -116,3 +116,12 @@
 [00:33:12] [size   ] c0157 (SSHI_Bridge_SwitchedZenerShunt) generation 2: best score 26.01 -> 39.03, 16/48 evaluations (58 s)
 [00:34:03] [size   ] c0157 (SSHI_Bridge_SwitchedZenerShunt) generation 3: best score 39.03 -> 39.03, 24/48 evaluations (51 s)
 [00:35:00] [size   ] c0157 (SSHI_Bridge_SwitchedZenerShunt) generation 4: best score 39.03 -> 39.03, 32/48 evaluations (57 s)
+[00:36:02] [size   ] c0157 (SSHI_Bridge_SwitchedZenerShunt) generation 5: best score 39.03 -> 39.03, 40/48 evaluations (62 s)
+[00:36:59] [size   ] c0157 (SSHI_Bridge_SwitchedZenerShunt) generation 6: best score 39.03 -> 39.05, 48/48 evaluations (57 s); budget
+[00:36:59] [done   ] search stopped: stagnation; selected c0027 (SSHI_Bridge)
+[00:36:59] [heldout] checking c0027 and the reference on 4 held-out conditions
+[00:37:11] [heldout] c0027: 1/4 held-out conditions pass; reference: 0/4
+[00:37:11] [robust ] Monte Carlo: 16 samples of c0027 on all 10 conditions
+[00:39:53] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:39:53] [done   ] spec met on search conditions: False; on all conditions: False
+[00:39:53] [done   ] report: runs/bench2/P2/full/seed1/report.md

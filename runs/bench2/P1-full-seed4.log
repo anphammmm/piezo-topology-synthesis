@@ -26,3 +26,32 @@
 [00:03:56] [eval   ] round 1 design 1: new_topology 'SSHI_with_Clamp_Fixed' (9 parts)
 [00:04:05] [screen ] r01d1: fail, worst -37 % of the power needed (4 presets, 9.0 s)
 [00:04:05] [model  ] round 2: asking the model (thinking on)
+[00:04:20] [model  ] waiting 15 s (round 2)
+[00:04:35] [model  ] waiting 30 s (round 2)
+[00:04:50] [model  ] waiting 45 s (round 2)
+[00:05:05] [model  ] waiting 60 s (round 2)
+[00:05:20] [model  ] waiting 75 s (round 2)
+[00:05:35] [model  ] waiting 90 s (round 2)
+[00:05:50] [model  ] waiting 105 s (round 2)
+[00:06:05] [model  ] waiting 120 s (round 2)
+[00:06:20] [model  ] waiting 135 s (round 2)
+[00:06:35] [model  ] waiting 150 s (round 2)
+[00:06:50] [model  ] waiting 165 s (round 2)
+[00:07:05] [model  ] waiting 180 s (round 2)
+[00:07:20] [model  ] waiting 195 s (round 2)
+[00:07:35] [model  ] waiting 210 s (round 2)
+[00:07:50] [model  ] waiting 225 s (round 2)
+[00:07:54] [model  ] reply after 229 s (2767 in / 8711 out)
+[00:07:54] [eval   ] round 2: no usable design (2 problems); asking for a correction
+[00:07:54] [model  ] round 2: asking the model (thinking off)
+[00:08:09] [model  ] waiting 15 s (round 2)
+[00:08:12] [model  ] reply after 18 s (3541 in / 644 out)
+[00:08:12] [eval   ] round 2 design 1: new_topology 'SSHI_Corrected_Bridge' (9 parts)
+[00:08:17] [screen ] r02d1: PASS, worst 254 % of the power needed (4 presets, 5.7 s)
+[00:08:17] [sim    ] r02d1: simulating 6 conditions
+[00:08:25] [eval   ] r02d1: score 90.61, 6/6 conditions, 30/30 checks pass (7.3 s)
+[00:08:25] [eval   ] new best c0001 (SSHI_Corrected_Bridge): score 90.61, 6/6 conditions pass
+[00:08:25] [done   ] search stopped: search_spec_met; selected c0001 (SSHI_Corrected_Bridge)
+[00:08:25] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:08:38] [heldout] c0001: 3/4 held-out conditions pass; reference: 1/4
+[00:08:38] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions

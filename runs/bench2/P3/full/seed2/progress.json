@@ -1,14 +1,14 @@
 {
   "phase": "model",
   "stop_reason": null,
-  "elapsed_s": 316.2,
-  "iteration": 1,
+  "elapsed_s": 606.2,
+  "iteration": 2,
   "max_rounds": 12,
   "best_id": "c0000",
   "best_name": "FBR reference (4x Schottky, 2.2 uF)",
   "best_scalar": 9.77,
   "best_cond_pass": 0,
   "n_candidates": 1,
-  "n_sims": 45,
+  "n_sims": 57,
   "model_wait_s": 15
 }

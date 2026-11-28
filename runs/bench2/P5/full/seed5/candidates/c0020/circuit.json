@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge_Harvester",
+ "rationale": "Previous designs failed the power screen because they lacked a way to efficiently extract charge from the piezo at low excitation levels. The proposed design uses a Synchronous Switch Harvesting on Inductor (SSHI) topology. An inductor L1 and a synchronous switch S1 are placed in parallel with the piezo transducer. By closing S1 at the peaks of the piezo voltage (which coincide with the zero crossings of the piezo current), the voltage across the internal capacitance Cp is flipped, significantly increasing the amount of charge that can be extracted by the full-bridge rectifier in each half-cycle. The full-bridge consists of four Schottky diodes (D1-D4) that direct current into the storage capacitor C1. A Zener diode (DZ) is used to clamp the output voltage to 3.3V, ensuring it stays within the load's absolute maximum supply (3.6V).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001146954550343028
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.0878544842520807e-05,
+   "phase": -0.018860191435202015,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.661545339967051e-06
+  },
+  {
+   "id": "DZ",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}
