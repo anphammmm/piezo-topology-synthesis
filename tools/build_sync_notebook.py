@@ -1,0 +1,217 @@
+"""Generate panda_sync.ipynb: run the repository's code on Panda and publish the results to GitHub.
+
+    python tools/build_sync_notebook.py
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+INTRO = """# Panda <-> GitHub: chạy code mới nhất, đẩy kết quả lên GitHub
+
+Notebook này chỉ có 4 ô. Code nằm trên GitHub (`anphammmm/piezo-topology-synthesis`). Ô 1 lấy bản mới
+nhất về, ô 2 chạy việc trên Panda (job LTspice, không dùng GPU), ô 3 xem tiến độ, ô 4 đẩy kết quả gọn
+(báo cáo, CSV, log, không có waveform) lên nhánh `results`. Claude trên laptop đọc kết quả từ
+nhánh đó, sửa code, push. Bạn chạy lại ô 1 là có bản sửa.
+
+**Đặt notebook này ở ngoài thư mục repo**, ví dụ `/work/hpham/panda_sync.ipynb`. Jupyter lưu output vào
+file notebook; nếu nó nằm trong repo thì `git pull` sẽ bị chặn vì file đã bị sửa.
+
+Lần đầu: tạo file token theo `docs/panda-sync.md` (bước 1-2), rồi chạy ô 1.
+"""
+
+SETUP = '''import os, sys, json, glob, time, subprocess, importlib
+from pathlib import Path
+
+ME = "ltspice/claude"                        # <-- thư mục của bạn trong /work
+GITHUB_USER = "anphammmm"
+URL = "https://github.com/anphammmm/piezo-topology-synthesis.git"
+BRANCH = "feat/v2-screen-size-paper"
+REPO = Path(f"/work/{ME}/piezo-topology-synthesis")
+SECRETS = Path(f"/work/{ME}/.secrets")
+TOKEN_FILE = SECRETS / "github_token"
+
+ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+if TOKEN_FILE.exists():                         # needed only to publish results (cell 4); the repo is public
+    ASKPASS = SECRETS / "askpass.sh"            # git gets the token from here; it is never printed
+    ASKPASS.write_text('#!/bin/sh\\ncase "$1" in Username*) echo "$GITHUB_USER" ;; *) cat "$PIEZO_TOKEN_FILE" ;; esac\\n')
+    ASKPASS.chmod(0o700)
+    ENV.update(GIT_ASKPASS=str(ASKPASS), GITHUB_USER=GITHUB_USER, PIEZO_TOKEN_FILE=str(TOKEN_FILE))
+else:
+    print(f"(chưa có token ở {TOKEN_FILE}: lấy code và chạy được, nhưng ô 4 sẽ không đẩy kết quả lên được)")
+
+def sh(*cmd, cwd=REPO, check=True, timeout=300):
+    print("$", " ".join(cmd[:3]), "...", flush=True)
+    try:
+        p = subprocess.run(cmd, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"'{' '.join(cmd[:3])}' took more than {timeout} s and was stopped "
+                           "(network to GitHub, or a git lock left by an interrupted run: see docs/panda-sync.md)")
+    out = (p.stdout + p.stderr).strip()
+    if out:
+        print(out[-3000:])
+    if check and p.returncode != 0:
+        raise RuntimeError(f"failed: {' '.join(cmd)}")
+    return p
+
+if not REPO.exists():
+    sh("git", "clone", "--quiet", URL, str(REPO), cwd=REPO.parent)
+sh("git", "config", "user.name", f"{GITHUB_USER} (Panda)")
+sh("git", "config", "user.email", f"{GITHUB_USER}@users.noreply.github.com")
+sh("git", "fetch", "--quiet", "origin")
+sh("git", "checkout", "--quiet", BRANCH)
+sh("git", "pull", "--ff-only", "--quiet", "origin", BRANCH)
+sh("git", "log", "-1", "--format=code: %h %s (%cr)")
+
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))               # the repository has no gpu.py, so nothing is shadowed
+# drop every cached module of the repository, so the code just pulled is what runs (reloading a few
+# modules kept stale ones such as piezo_synth.spec)
+for m in [m for m in sys.modules if m in ("piezo_synth", "tools") or m.startswith(("piezo_synth.", "tools."))]:
+    del sys.modules[m]
+import piezo_synth.experiments, tools.panda_submit, tools.panda_campaign
+from gpu import jobs, log, cancel
+
+def submit(name, cmd, timeout=4 * 3600):
+    tools.panda_submit.main(["--cwd", str(REPO), "--name", name, "--timeout", str(timeout), "--", cmd])
+print("ready")'''
+
+TASK_MD = """## 2. Chạy việc
+
+Đặt `TASK` rồi chạy ô. Mỗi lần chỉ nên chạy một việc có LTspice (chúng dùng chung Wine).
+- `"smoke"`: kiểm tra nhanh, khoảng 2 phút (chạy đầu tiên, và sau mỗi lần đổi mô hình linh kiện).
+- `"single"`: một lần tìm kiếm đầy đủ, khoảng 30-60 phút.
+- `"waves"`: waveform của thiết kế tốt nhất trong lần `single` gần nhất.
+- `"campaign"`: toàn bộ thí nghiệm cho paper (8 biến thể x 5 seed, vài tiếng; chạy lại thì chạy tiếp).
+- `"random_rerun"`: chạy lại baseline random với đủ ngân sách 3000 mô phỏng. Các run random cũ được chuyển
+  (không xóa) sang `runs/exp_superseded/`.
+- `"speccheck"`: kiểm tra 5 spec (P1-P5) không cần Gemma: FBR, mạch sách giáo khoa (có sizing) và witness
+  trên từng spec, khoảng 1 tiếng. Chạy cái này TRƯỚC `"bench"`.
+- `"bench2"`: benchmark cho paper (bản 2, prompt trung tính): dừng các job `piezo-bench-p1..p5` cũ, chuyển các
+  run `full` đã xong của chúng (prompt cũ) thành biến thể `hinted` trong `runs/bench2`, rồi submit 5 job
+  (mỗi spec một job): 5 spec x (full, no_screen, no_diag, hinted x 5 seed + random x 3 seed) = 115 run,
+  khoảng 18 run đã có sẵn nhờ bước chuyển. Chạy NGAY sau khi ô 1 lấy code mới, để các job cũ không chạy tiếp
+  với prompt mới. Chạy lại thì chạy tiếp.
+- `"bench2_full_rerun"`: chạy lại riêng biến thể `full` (25 run) với prompt trung tính đã sửa (neutral-2). Các run
+  `full` cũ (neutral-1: 75 % đề xuất sai cú pháp) được chuyển (không xóa) sang `runs/bench2_superseded/`.
+  5 job `piezo-bench2-p*-full`, khoảng 6-10 tiếng."""
+
+# job names of the first benchmark, the only jobs the "bench2" task stops (all submitted from this notebook)
+OLD_BENCH_JOB = r"piezo-bench-p[1-5]"
+
+TASK = '''TASK = "smoke"
+stamp = time.strftime("%Y%m%d-%H%M%S")
+if TASK == "smoke":
+    submit("piezo-smoke", "rm -rf runs/smoke && python3 -u -m piezo_synth.run --smoke --out runs/smoke", 3600)
+elif TASK == "single":
+    submit("piezo-single", f"python3 -u -m piezo_synth.run --out runs/single-{stamp}")
+elif TASK == "waves":
+    sel = sorted(REPO.glob("runs/single-*/selected/circuit.json"))
+    assert sel, "chưa có lần chạy single nào hoàn tất"
+    run_dir = sel[-1].parent.parent.relative_to(REPO).as_posix()
+    submit("piezo-waves",
+           f"python3 -u -m piezo_synth.reproduce {run_dir}/selected/circuit.json --out {run_dir}/waves-selected "
+           f"--conditions S1,S4 --waveforms && python3 -u -m piezo_synth.reproduce "
+           f"{run_dir}/candidates/c0000/circuit.json --out {run_dir}/waves-reference --conditions S1,S4 --waveforms",
+           1800)
+elif TASK == "campaign":
+    tools.panda_campaign.main(["--cwd", str(REPO)])
+elif TASK == "speccheck":
+    submit("piezo-speccheck", "python3 -u -m piezo_synth.speccheck --out runs/speccheck", 4 * 3600)
+elif TASK == "bench2" or TASK == "bench":   # "bench" kept as an alias
+    import re
+    stopped = set()
+    jl = REPO / "runs/jobs.jsonl"
+    for line in (jl.read_text().splitlines() if jl.exists() else []):
+        j = json.loads(line)
+        if re.fullmatch(r"@OLD_BENCH_JOB@", j.get("name", "")) and j["job"] not in stopped:
+            stopped.add(j["job"])
+            try:
+                cancel(j["job"])
+                print("stopped old benchmark job", j["job"])
+            except Exception as e:
+                print("could not stop", j["job"], "(probably finished already):", e)
+    if stopped:
+        time.sleep(30)                          # let the stopped pods exit before their runs are moved
+    sh(sys.executable, "tools/migrate_hinted.py", "--apply")
+    tools.panda_campaign.main(["--cwd", str(REPO), "--bench"])
+elif TASK == "bench2_full_rerun":
+    dest = f"runs/bench2_superseded/full-neutral1-{stamp}"
+    sh(sys.executable, "tools/set_aside.py", "runs/bench2", "full", dest)
+    tools.panda_campaign.main(["--cwd", str(REPO), "--bench", "--variants", "full"])
+elif TASK == "random_rerun":
+    import shutil
+    old = REPO / "runs/exp/random"
+    if old.exists():
+        dest = REPO / f"runs/exp_superseded/random-{stamp}"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(old), str(dest))
+        for f in REPO.glob("runs/exp/random-seed*.log"):
+            shutil.move(str(f), str(dest / f.name))
+        print(f"old random runs moved to {dest.relative_to(REPO)}")
+    tools.panda_campaign.main(["--cwd", str(REPO), "--variants", "random"])
+else:
+    raise ValueError(TASK)'''.replace("@OLD_BENCH_JOB@", OLD_BENCH_JOB)
+
+STATUS_MD = """## 3. Tiến độ (chạy bất cứ lúc nào)"""
+
+STATUS = '''jobs()
+for f in sorted(REPO.glob("runs/logs/*.log"), key=lambda p: p.stat().st_mtime)[-2:]:
+    print(f"\\n===== {f.relative_to(REPO)} (last lines) =====")
+    print("\\n".join(f.read_text(errors="replace").splitlines()[-15:]))
+done = len(glob.glob(str(REPO / "runs/exp/*/seed*/outcome.json")))
+if (REPO / "runs/exp").exists():
+    print(f"\\ncampaign: {done} of 40 runs finished")
+bench = len(glob.glob(str(REPO / "runs/bench2/*/*/seed*/outcome.json")))
+if (REPO / "runs/bench2").exists():
+    print(f"benchmark v2: {bench} of 115 runs finished")
+if (REPO / "runs/speccheck/speccheck.md").exists():
+    print((REPO / "runs/speccheck/speccheck.md").read_text())'''
+
+PUBLISH_MD = """## 4. Đẩy kết quả lên GitHub
+
+Chạy khi một việc đã xong (hoặc giữa chừng: kết quả dở dang cũng đẩy được). Nếu đã có campaign, ô này
+tổng hợp các bảng cho paper trước. Viết vài chữ vào `MESSAGE` để Claude biết đây là kết quả gì."""
+
+PUBLISH = '''MESSAGE = "smoke test"
+if (REPO / "runs/exp").exists():
+    sh(sys.executable, "-m", "piezo_synth.experiments", "runs/exp", "--paper", "runs/paper_generated",
+       "--smoke", "runs/smoke", check=False)
+    sh(sys.executable, "tools/paper_figures.py", "runs/exp", "runs/paper_generated", check=False)
+if (REPO / "runs/bench2").exists():
+    sh(sys.executable, "-m", "piezo_synth.experiments", "runs/bench2", "--bench", "--paper",
+       "runs/paper_generated", check=False)
+if TOKEN_FILE.exists():
+    sh(sys.executable, "tools/publish_results.py", "--message", MESSAGE, check=False, timeout=1800)
+else:
+    print(f"Chưa có token ({TOKEN_FILE}), nên không đẩy lên GitHub được.")
+    print("Cách khác: chạy ô 3 rồi dán output cho Claude. Hoặc tạo token theo docs/panda-sync.md (bước 1-2).")'''
+
+
+def _lines(text: str):
+    parts = text.split("\n")
+    return [p + "\n" for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
+
+
+def _md(t):
+    return {"cell_type": "markdown", "metadata": {}, "source": _lines(t)}
+
+
+def _code(t):
+    return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": _lines(t)}
+
+
+def build(out: Path = ROOT / "panda_sync.ipynb") -> None:
+    cells = [_md(INTRO), _md("## 1. Lấy code mới nhất"), _code(SETUP), _md(TASK_MD), _code(TASK),
+             _md(STATUS_MD), _code(STATUS), _md(PUBLISH_MD), _code(PUBLISH)]
+    nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+                                                      "name": "python3"}, "language_info": {"name": "python"}},
+          "nbformat": 4, "nbformat_minor": 5}
+    Path(out).write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    build()
+    print("wrote", ROOT / "panda_sync.ipynb")
