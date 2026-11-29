@@ -101,3 +101,15 @@ class ControllerModelTest(unittest.TestCase):
         self.assertFalse([l for l in n.splitlines() if l.startswith("B")])
         self.assertNotIn("Ictl", n)
         self.assertNotIn("Bctl", n)
+
+
+class ModelsTextTest(unittest.TestCase):
+    def test_models_text_scales_bv_and_is(self):
+        from piezo_synth.netlist import models_text
+        t = models_text({"zener_bv_scale": 1.03, "is_scale": 2.0})
+        self.assertIn("BV=3.399", t)
+        self.assertIn(".model DSCH D(Is=1e-07", t)
+
+    def test_models_text_none_is_default(self):
+        from piezo_synth.netlist import MODELS_TEXT, models_text
+        self.assertEqual(models_text(None), MODELS_TEXT)

@@ -48,6 +48,36 @@ class CLITest(unittest.TestCase):
             self.assertEqual(meta["controller"], "ideal")
 
 
+class ReproduceOptionsTest(unittest.TestCase):
+    def _circ(self, d):
+        from piezo_synth.circuit import to_dict
+        from piezo_synth.netlist import witness_circuit
+        p = Path(d) / "c.json"
+        p.write_text(json.dumps(to_dict(witness_circuit())))
+        return p
+
+    def test_reproduce_tstop_moves_windows(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = run("piezo_synth.reproduce", str(self._circ(d)), "--out", str(Path(d) / "r"), "--conditions", "S1",
+                    "--fake", "--tstop", "3", "--maxstep", "5e-6", "--spec", "P1")
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+            nets = list((Path(d) / "r").rglob("circuit.net"))
+            self.assertTrue(nets)
+            t = nets[0].read_text()
+            self.assertIn(".tran 0 3 0 5e-06", t)
+            self.assertIn("FROM=2.9 TO=3", t)
+            self.assertIn("FROM=2.8 TO=2.9", t)
+
+    def test_reproduce_mc_writes_robust_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = run("piezo_synth.reproduce", str(self._circ(d)), "--out", str(Path(d) / "r"), "--conditions", "S1",
+                    "--fake", "--mc", "4", "--spec", "P1")
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+            r = json.loads((Path(d) / "r" / "robust.json").read_text())
+            self.assertEqual(r["n"], 4)
+            self.assertEqual(len(r["pass_all_ci"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
 

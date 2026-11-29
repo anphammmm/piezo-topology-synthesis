@@ -47,11 +47,25 @@ def main(argv=None) -> int:
     ap.add_argument("--waveforms", action="store_true", help="save all signals, uncompressed .raw")
     ap.add_argument("--fake", action="store_true", help="analytic stand-in for LTspice (dry run)")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--tstop", type=float, default=None, help="transient length in s (windows follow: last 0.1 s and the 0.1 s before)")
+    ap.add_argument("--maxstep", type=float, default=None, help="maximum timestep in s")
+    ap.add_argument("--mc", type=int, default=0, help="also run N Monte Carlo samples (component, device and temperature variation) and write robust.json")
     a = ap.parse_args(argv)
     name = a.spec or _run_spec(Path(a.circuit)) or "P1"
-    with spec.using(name), spec.using_controller(a.controller):
-        print(f"spec {name}: {spec.SPECS[name].title}; controller {a.controller}", flush=True)
-        return _main(a)
+    saved = dict(spec.SIM)
+    try:
+        if a.tstop is not None:
+            T = a.tstop
+            spec.SIM.update(tstop=T, win=(T - 0.1, T), win_prev=(T - 0.2, T - 0.1))
+        if a.maxstep is not None:
+            spec.SIM["maxstep"] = a.maxstep
+        with spec.using(name), spec.using_controller(a.controller):
+            print(f"spec {name}: {spec.SPECS[name].title}; controller {a.controller}; "
+                  f"tstop {spec.SIM['tstop']:g} maxstep {spec.SIM['maxstep']:g}", flush=True)
+            return _main(a)
+    finally:
+        spec.SIM.clear()
+        spec.SIM.update(saved)
 
 
 def _run_spec(circuit_path: Path):
@@ -96,6 +110,12 @@ def _main(a) -> int:
     (Path(a.out) / "reproduce.json").write_text(json.dumps({
         "circuit": a.circuit, "conditions": [c.id for c in conds], "all_pass": ev.all_pass,
         "checks": [asdict(c) for c in ev.checks], "meas": ev.meas, "raw_files": waves}, indent=1), encoding="utf-8")
+    if a.mc > 0:
+        import random
+        from .robust import monte_carlo
+        rob = monte_carlo(circ, conds, sim, random.Random(0), a.mc, "mc")
+        (Path(a.out) / "robust.json").write_text(json.dumps(rob, indent=1), encoding="utf-8")
+        print(f"monte carlo n={rob['n']}: pass_all {rob['pass_all']:.3f}, 95% CI {rob['pass_all_ci']}", flush=True)
     print(f"all pass: {ev.all_pass}; details in {Path(a.out) / 'reproduce.json'}")
     return 0
 

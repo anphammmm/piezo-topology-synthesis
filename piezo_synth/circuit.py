@@ -56,6 +56,9 @@ class Circuit:
     move: str = "new_topology"
     rationale: str = ""
     done: bool = False
+    # Monte Carlo draw of device/temperature variation (keys zener_bv_scale, is_scale, dtemp);
+    # not part of the topology or design identity
+    variation: Optional[dict] = None
 
 
 def parse_value(v) -> Optional[float]:
@@ -284,7 +287,8 @@ def canonical(c: Circuit) -> Circuit:
             x.edges = x.edges or "both"
             x.phase = 0.0 if x.phase is None else x.phase
         out.append(x)
-    return Circuit(name=c.name, components=out, move=c.move, rationale=c.rationale, done=c.done)
+    return Circuit(name=c.name, components=out, move=c.move, rationale=c.rationale, done=c.done,
+                   variation=dict(c.variation) if c.variation else None)
 
 
 def _struct_line(x: Component) -> str:
@@ -320,7 +324,10 @@ def to_dict(c: Circuit) -> dict:
             if v is not None:
                 d[f] = v
         comps.append(d)
-    return {"move": c.move, "name": c.name, "rationale": c.rationale, "done": c.done, "components": comps}
+    d = {"move": c.move, "name": c.name, "rationale": c.rationale, "done": c.done, "components": comps}
+    if c.variation:
+        d["variation"] = dict(c.variation)
+    return d
 
 
 def numeric_params(c: Circuit) -> List[Tuple[str, str]]:

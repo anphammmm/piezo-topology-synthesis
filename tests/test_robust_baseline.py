@@ -64,3 +64,47 @@ class RandomBaselineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VariationTest(unittest.TestCase):
+    VAR = {"zener_bv_scale": 1.03, "is_scale": 2.0, "dtemp": 4.0}
+
+    def test_variation_does_not_change_hash(self):
+        from dataclasses import replace
+        from piezo_synth.circuit import topology_hash, design_hash
+        c = witness_circuit()
+        v = replace(c, variation=dict(self.VAR))
+        self.assertEqual(topology_hash(c), topology_hash(v))
+        self.assertEqual(design_hash(c), design_hash(v))
+
+    def test_to_dict_omits_none_and_canonical_carries(self):
+        from dataclasses import replace
+        from piezo_synth.circuit import canonical, to_dict
+        c = witness_circuit()
+        self.assertNotIn("variation", to_dict(c))
+        self.assertEqual(canonical(replace(c, variation=dict(self.VAR))).variation, self.VAR)
+
+    def test_perturb_sets_variation_within_tolerances(self):
+        rng = random.Random(3)
+        w = witness_circuit()
+        for _ in range(200):
+            v = perturb(w, rng).variation
+            self.assertTrue(0.97 <= v["zener_bv_scale"] <= 1.03)
+            self.assertTrue(1 / 1.5 - 1e-9 <= v["is_scale"] <= 1.5 + 1e-9)
+            self.assertTrue(-5 <= v["dtemp"] <= 5)
+
+    def test_perturbed_netlist_uses_variation(self):
+        from dataclasses import replace
+        from piezo_synth.netlist import build_netlist
+        text = build_netlist(replace(witness_circuit(), variation=dict(self.VAR)), spec.search_conditions()[0])
+        self.assertIn("BV=3.399", text)
+        self.assertIn("Is=1e-07", text)
+        cond = spec.search_conditions()[0]
+        self.assertIn(f".temp {cond.temp + 4:g}", text)
+
+    def test_monte_carlo_reports_ci(self):
+        with tempfile.TemporaryDirectory() as d:
+            sim = Simulator(FakeBackend(ton_sensitive), Path(d), workers=4)
+            r = monte_carlo(witness_circuit(), spec.search_conditions()[:2], sim, random.Random(4), 16, "ci")
+        lo, hi = r["pass_all_ci"]
+        self.assertTrue(lo <= r["pass_all"] <= hi)

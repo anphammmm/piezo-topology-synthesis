@@ -82,7 +82,8 @@ CTRL_SINK_A = 0.5e-6   # supply current charged per SYNC controller, drawn from 
 # Robustness check of the selected design (after the search): each Monte Carlo sample draws every
 # value uniformly within +/- these relative tolerances (phase: absolute, in periods, standing for
 # controller timing error), and is evaluated on all conditions.
-TOLERANCES = {"R": 0.05, "C": 0.2, "L": 0.1, "ton": 0.05, "phase": 0.02}
+TOLERANCES = {"R": 0.05, "C": 0.2, "L": 0.1, "ton": 0.05, "phase": 0.02,
+              "zener_bv": 0.03, "diode_is": 0.5, "temp": 5.0}
 
 SCREEN = {"vstore": 1.8, "rsense": 100.0, "cycles": 10, "avg_cycles": 4, "alpha": 0.5,
           "conditions": ("S2", "S4", "S6"), "presets": 4, "spread": 3.0}

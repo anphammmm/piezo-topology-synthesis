@@ -17,6 +17,15 @@ MODELS_TEXT = """.model DSCH D(Is=5e-8 Rs=1 N=1.05 Cjo=10p BV=30 IBV=1u EG=0.69 
 .model DZ33 D(Is=1e-12 Rs=5 N=1.5 BV=3.3 IBV=1u)
 .model SWI SW(Ron=2 Roff=1G Vt=0.5 Vh=0)"""
 
+def models_text(variation=None) -> str:
+    """Device models; variation scales the Is of DSCH/DSI and the BV of DZ33 (DZ33's Is is unchanged)."""
+    if not variation:
+        return MODELS_TEXT
+    bv = variation.get("zener_bv_scale", 1.0)
+    k = variation.get("is_scale", 1.0)
+    return MODELS_TEXT.replace("Is=5e-8", f"Is={fmt(5e-8 * k)}").replace("Is=2.5n", f"Is={fmt(2.5e-9 * k)}")         .replace("BV=3.3 ", f"BV={fmt(3.3 * bv)} ")
+
+
 MEAS_NAMES = ("vavg", "vavg_prev", "vpp", "vmax", "tup", "pload", "pext")
 SCREEN_MEAS_NAMES = ("isn", "vout")
 
@@ -88,8 +97,8 @@ def _bench(cc: Circuit, cond: Condition, title: str, load_lines) -> list:
     internal = ["pzp", "pzn"] + sorted({n for x in cc.components for n in x.nodes} - {"0", "pzp", "pzn", "out"})
     for n in internal:
         lines.append(f"Rbleed_{n} {n} 0 1G")
-    lines.append(MODELS_TEXT)
-    lines.append(f".temp {fmt(cond.temp)}")
+    lines.append(models_text(cc.variation))
+    lines.append(f".temp {fmt(cond.temp + (cc.variation or {}).get('dtemp', 0.0))}")
     return lines
 
 
