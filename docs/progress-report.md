@@ -1,6 +1,6 @@
 # Progress report: LLM-guided topology synthesis of piezoelectric harvesting interfaces
 
-Status on 2026-11-27. Every number below comes from runs on Panda (CAIR), published on the `results`
+Status on 2026-11-28. Every number below comes from runs on Panda (CAIR), published on the `results`
 branch of the repository, or from the logs of the first runs.
 
 ## 1. Goal
@@ -11,7 +11,7 @@ between a piezoelectric transducer and a sensor-node load. The circuit must keep
 vary load, excitation, frequency, piezo capacitance and temperature. Four further conditions are
 **held out**: the method never sees them, and they are used only to check the final design.
 
-## 2. Method (implemented, 157 unit tests)
+## 2. Method (implemented, 205 unit tests)
 
 1. **Gemma 4 31B proposes structures**, up to three per round. Each proposal is a JSON component list
    over R, C, L, diodes, switches and an ideal synchronous switch controller. Proposals are validated,
@@ -129,9 +129,8 @@ symptoms such as "the output never exceeds 0.9 V".
 - **Cost:** a full-method run takes about 11 min wall time, of which 6.4 min is the model. It uses 2 model
   calls, 8.6k completion tokens and 315 simulations; screen runs are about 8 % of the simulations.
 - **Protocol flaw found:** the random baseline stopped on "stagnation" after 5 rounds (353 simulations),
-  not at the 3000-simulation budget. It is fixed (stagnation off for random), and the random variant
-  must be re-run (`TASK = "random_rerun"` in `panda_sync.ipynb`) before the comparison claims an
-  equal budget.
+  not at the 3000-simulation budget. It is fixed (stagnation off for random); the benchmark (3.6) ran
+  random at the full budget on all five specs and it met none (0/15).
 
 ### 3.6 Benchmark of five specifications (2026-11-28, `runs/bench2`, 115 runs)
 
@@ -173,7 +172,7 @@ simulations, 1 h). Search spec met / runs (also held-out), median simulations to
 ## 5. Next steps
 
 1. ~~One single search run~~: done, see 3.4.
-2. ~~**Campaign**~~ (done, see 3.5; random baseline to be re-run at full budget): 8 variants x 5 seeds at an equal budget of 3000 simulations per run. Variants are: full
+2. ~~**Campaign**~~ (done, see 3.5; random at full budget in 3.6): 8 variants x 5 seeds at an equal budget of 3000 simulations per run. Variants are: full
    method; no screen; no diagnoses; one proposal per round; coordinate-search sizing; no model
    reasoning; a random-circuit baseline; and a screen audit.
 3. **Metrics**, chosen after a literature review (section "Literature Review" of the paper):
@@ -185,11 +184,8 @@ simulations, 1 h). Search spec met / runs (also held-out), median simulations to
    - Monte Carlo pass rate;
    - novelty of the selected structure.
 4. ~~Write the results paragraphs of the paper~~: done; only the author list is still marked `\pending`.
-5. **Benchmark of five specifications (implemented, waiting for Panda).** P2: 4.5-5.5 V rail. P3: very weak
-   excitation, where a synchronous controller costs more than the load needs. P4: 50-200 Hz and Cp +/-30 %,
-   hot and heavy load in the search set. P5: ripple <= 20 mV, start <= 0.15 s. A spec check (no model)
-   first tests the textbook circuit, sized, and a hand-made witness on each. Then 5 specs x 5 variants x
-   5 seeds.
+5. ~~Benchmark of five specifications~~: done, see 3.6 (P2 4.5-5.5 V rail; P3 very weak excitation; P4
+   50-200 Hz and Cp +/-30 %; P5 ripple <= 20 mV with start <= 0.15 s).
 6. **H4 gap**: P4 puts the hot, heavy-load corner in the search set.
 7. ~~Benchmark~~: done, see 3.6. Still to run: no_screen and no_diag with the neutral-2 prompt (50 runs),
    and more seeds for full and hinted to settle the prompt effect.
@@ -201,5 +197,8 @@ simulations, 1 h). Search spec met / runs (also held-out), median simulations to
 - SSHI-type circuits are textbook knowledge, so success on this specification shows recombination, not
   invention. A second specification whose solution is not a known circuit (for example a 5 V output
   that needs a step-up stage) would strengthen the novelty claim.
-- Target venue: an IEEE TCAD or ICCAD-style paper needs the campaign results and probably the second
-  specification. A workshop paper (e.g. MLCAD) could go with the current single specification.
+- Target venue. A workshop or mid-tier venue (e.g. MLCAD) is within reach after the neutral-2 ablations
+  and more seeds. A TCAD/ICCAD/DAC-level paper additionally needs: 10-20 seeds per spec, stronger
+  baselines (GA or Bayesian optimization over topologies, a one-shot LLM without simulator feedback, the
+  textbook circuit sized with the same budget), a second language model, a non-ideal controller model,
+  and ideally a hardware measurement of one or two selected designs.
