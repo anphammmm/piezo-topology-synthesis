@@ -109,7 +109,8 @@ class SyncBench2TaskTest(unittest.TestCase):
         from build_sync_notebook import TASK, TASK_MD
         seg = TASK[TASK.index('TASK == "bench3"'):TASK.index('TASK == "audit3"')]
         self.assertIn("jobs.jsonl", seg)
-        self.assertIn("piezo-bench3-", seg)
+        self.assertIn("bench3_names_to_cancel", seg)
+        self.assertNotIn('startswith("piezo-bench3-")', seg)
         self.assertIn("cancel(", seg)
         self.assertIn("except", seg)
         self.assertIn("time.sleep(30)", seg)

@@ -201,6 +201,20 @@ class Bench3Test(unittest.TestCase):
         self.assertEqual(names("uvlo"), ["piezo-bench3-uvlo-p1", "piezo-bench3-uvlo-p4"])
         self.assertTrue(all("abl" not in n and "uvlo" not in n for n in names("main")))
 
+    def test_bench3_names_to_cancel_only_the_chosen_part(self):
+        import json
+        from piezo_synth.experiments import bench3_jobs, bench3_names_to_cancel
+        lines = [json.dumps({"name": n, "job": "j-" + n}) for n, _ in bench3_jobs("all")]
+        lines += [json.dumps({"name": "piezo-smoke", "job": "j-smoke"}), "", "not json"]
+        abl = bench3_names_to_cancel(lines, "ablation")
+        self.assertEqual(sorted(abl), sorted(n for n, _ in bench3_jobs("ablation")))
+        self.assertNotIn("piezo-bench3-p1", abl)
+        self.assertEqual(sorted(bench3_names_to_cancel(lines, "all")), sorted(n for n, _ in bench3_jobs("all")))
+        # names that are not in jobs.jsonl are not returned
+        only_p1 = [json.dumps({"name": "piezo-bench3-p1", "job": "x"})]
+        self.assertEqual(bench3_names_to_cancel(only_p1, "main"), ["piezo-bench3-p1"])
+        self.assertEqual(bench3_names_to_cancel(only_p1, "uvlo"), [])
+
     def test_resume_guard_moves_incomplete_folder_aside_before_the_run(self):
         from piezo_synth.experiments import bench3_jobs
         cmd = dict(bench3_jobs())["piezo-bench3-p1"]

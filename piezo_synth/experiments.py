@@ -149,6 +149,21 @@ def bench3_jobs(part: str = "all") -> List[Tuple[str, str]]:
     return jobs
 
 
+def bench3_names_to_cancel(jobs_jsonl_lines, part: str = "all") -> List[str]:
+    """Job names in runs/jobs.jsonl that the wave `part` will resubmit (and only those), without repeats.
+    Other bench3 jobs, e.g. the main jobs while the ablation wave starts, are left running."""
+    wanted = {n for n, _ in bench3_jobs(part)}
+    found: List[str] = []
+    for line in jobs_jsonl_lines:
+        try:
+            name = json.loads(line).get("name", "")
+        except (ValueError, AttributeError):
+            continue
+        if name in wanted and name not in found:
+            found.append(name)
+    return found
+
+
 def _seed_of(d: Path) -> int:
     try:
         return int(d.name[4:])

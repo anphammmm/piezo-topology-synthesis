@@ -102,7 +102,7 @@ TASK_MD = """## 2. Chạy việc
   và nhánh bộ điều khiển `uvlo` (`full_uvlo`) trên P1 và P4 = 560 run trong 14 job (`piezo-bench3-*`), vào `runs/bench3`.
   Mất nhiều ngày. Chạy theo đợt (nhiều job song song làm Gemma chậm): đặt `BENCH3_PART` trong nhánh `bench3` của ô
   lệnh: `"main"` (6 job spec chính) trước, xong mới `"ablation"` (6 job), rồi `"uvlo"` (2 job); `"all"` = tất cả.
-  Mỗi lần chạy `bench3` sẽ hủy các job `piezo-bench3-*` của chính bạn đang chạy (nghỉ 30 giây), chuyển (không xóa)
+  Mỗi lần chạy `bench3` chỉ hủy các job của chính đợt đang chọn (`BENCH3_PART`) mà bạn đang chạy (các đợt khác giữ nguyên; nghỉ 30 giây), chuyển (không xóa)
   thư mục seed dở dang sang `seedN.incomplete-<thời gian>`, rồi chạy tiếp từ chỗ còn thiếu. Thứ tự khuyến nghị
   (chi tiết ở README, mục "Benchmark v3 (bench3)"): `"speccheck"` trên P6 trước, một lần chạy `single` với
   `--controller uvlo` để kiểm tra hội tụ, rồi `bench3` theo đợt.
@@ -159,11 +159,17 @@ elif TASK == "bench2_full_rerun":
     tools.panda_campaign.main(["--cwd", str(REPO), "--bench", "--variants", "full"])
 elif TASK == "bench3":
     BENCH3_PART = "main"        # wave: main | ablation | uvlo | all (many parallel jobs slow Gemma: main first)
+    from piezo_synth.experiments import bench3_names_to_cancel
     stopped = set()
     jl = REPO / "runs/jobs.jsonl"
-    for line in (jl.read_text().splitlines() if jl.exists() else []):
-        j = json.loads(line)
-        if j.get("name", "").startswith("piezo-bench3-") and j["job"] not in stopped:
+    jl_lines = jl.read_text().splitlines() if jl.exists() else []
+    own = set(bench3_names_to_cancel(jl_lines, BENCH3_PART))     # only the jobs this wave resubmits
+    for line in jl_lines:
+        try:
+            j = json.loads(line)
+        except ValueError:
+            continue
+        if j.get("name", "") in own and j["job"] not in stopped:
             stopped.add(j["job"])
             try:
                 cancel(j["job"])
