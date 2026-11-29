@@ -9,6 +9,9 @@ from typing import Callable, List, Optional
 
 URL = "http://gemma-4-31b.cpd-instance.svc:3000/v1/chat/completions"
 MODEL = "google/gemma-4-31b"
+# sampling defaults of GemmaClient.ask (think on / off)
+THINK_DEFAULTS = {"max_tokens": 16384, "temperature": 1.0}
+NO_THINK_DEFAULTS = {"max_tokens": 2048, "temperature": 0.3}
 
 
 @dataclass
@@ -50,8 +53,8 @@ class GemmaClient:
         body = {
             "model": self.model,
             "messages": messages,
-            "max_tokens": max_tokens or (16384 if think else 2048),
-            "temperature": temperature if temperature is not None else (1.0 if think else 0.3),
+            "max_tokens": max_tokens or (THINK_DEFAULTS if think else NO_THINK_DEFAULTS)["max_tokens"],
+            "temperature": temperature if temperature is not None else (THINK_DEFAULTS if think else NO_THINK_DEFAULTS)["temperature"],
             "chat_template_kwargs": {"enable_thinking": bool(think)},
         }
         t = time.time()
