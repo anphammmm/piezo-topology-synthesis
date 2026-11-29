@@ -105,6 +105,17 @@ class PandaCampaignTest(PandaSubmitTest):
         self.assertNotIn("/full/", cmd)
         self.assertTrue((self.repo / "runs" / "bench2" / "hinted.json").exists())
 
+    def test_bench3_submits_all_jobs(self):
+        from tools import panda_campaign
+        rc = panda_campaign.main(["--work-root", str(self.work), "--cwd", str(self.repo), "--image", "img", "--bench3"])
+        self.assertEqual(rc, 0)
+        names = [kw["name"] for _, kw in self.gpu.calls]
+        self.assertEqual(len(names), 11)
+        for n in ("piezo-bench3-p6", "piezo-bench3-abl-p4", "piezo-bench3-uvlo-p1"):
+            self.assertIn(n, names)
+        self.assertTrue(all(kw["timeout"] == 36 * 3600 for _, kw in self.gpu.calls))
+        self.assertTrue((self.repo / "runs" / "bench3" / "no_screen.json").exists())
+
     def test_bench_submits_one_job_per_spec(self):
         from tools import panda_campaign
         rc = panda_campaign.main(["--work-root", str(self.work), "--cwd", str(self.repo), "--image", "img",

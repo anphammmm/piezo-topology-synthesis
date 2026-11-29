@@ -152,6 +152,32 @@ class CostTableAndMacrosTest(unittest.TestCase):
                 self.assertIn("\\" + name + "}", macros)
 
 
+class Bench3Test(unittest.TestCase):
+    def test_bench3_jobs_total_560_runs_without_quotes(self):
+        from piezo_synth.experiments import BENCH3_ABLATION, BENCH3_ARMS, bench3_jobs
+        self.assertEqual(BENCH3_ARMS, {"full": 10, "hinted": 10, "oneshot": 10, "template": 10, "random": 10})
+        self.assertEqual(list(BENCH3_ABLATION["seeds"]), list(range(11, 31)))
+        jobs = bench3_jobs()
+        names = [n for n, _ in jobs]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(len(jobs), 6 + 3 + 2)
+        runs = 0
+        for n, cmd in jobs:
+            self.assertNotIn("'", cmd)
+            runs += cmd.count("piezo_synth.run ")
+        self.assertEqual(runs, 6 * 50 + 3 * 4 * 20 + 2 * 10)
+        self.assertEqual(runs, 560)
+        uvlo = [c for n, c in jobs if "uvlo" in n]
+        self.assertEqual(len(uvlo), 2)
+        for c in uvlo:
+            self.assertEqual(c.count("--controller uvlo"), 10)
+            self.assertIn("full_uvlo/seed10", c)
+        self.assertNotIn("--controller", " ".join(c for n, c in jobs if "uvlo" not in n))
+        main_p1 = dict(jobs)["piezo-bench3-p1"]
+        self.assertIn("runs/bench3/P1/random/seed10/outcome.json", main_p1)
+        self.assertIn("--baseline oneshot", main_p1)
+
+
 class BenchmarkTest(unittest.TestCase):
     def test_bench_loop_command(self):
         from piezo_synth.experiments import BENCH_ROOT, BENCH_VARIANTS, bench_loop

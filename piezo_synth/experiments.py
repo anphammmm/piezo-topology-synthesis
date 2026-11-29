@@ -92,6 +92,43 @@ def bench_loop(spec_name: str, variants, seeds, root: str = BENCH_ROOT) -> str:
     return " ; ".join(parts)
 
 
+# Benchmark 3: six specs, five main arms with 10 seeds each, ablations on three specs (seeds 11-30, which
+# are new: seeds 1-10 of full are the main arm's), and the uvlo controller model on P1 and P4.
+BENCH3_ROOT = "runs/bench3"
+BENCH3_ARMS = {"full": 10, "hinted": 10, "oneshot": 10, "template": 10, "random": 10}
+BENCH3_ABLATION = {"specs": ["P2", "P4", "P5"], "arms": ["full", "no_screen", "no_diag", "sync_sizing"],
+                   "seeds": range(11, 31)}
+BENCH3_UVLO_SPECS = ["P1", "P4"]
+
+
+def _bench3_loop(spec_name: str, arm: str, variant: str, seeds, controller: Optional[str] = None) -> str:
+    """The runs of one arm of one spec; arm names the folder and --label, variant picks the config and flags."""
+    extra = VARIANTS[variant][1] + (f" --controller {controller}" if controller else "")
+    parts = []
+    for s in seeds:
+        d = f"{BENCH3_ROOT}/{spec_name}/{arm}/seed{s}"
+        parts.append(f"( test -f {d}/outcome.json || python3 -u -m piezo_synth.run --spec {spec_name} "
+                     f"--config {BENCH3_ROOT}/{variant}.json --label {arm} --seed {s} {extra} --out {d} "
+                     f"> {BENCH3_ROOT}/{spec_name}-{arm}-seed{s}.log 2>&1 )")
+    return " ; ".join(parts)
+
+
+def bench3_jobs() -> List[Tuple[str, str]]:
+    """(job name, shell command) of the whole of benchmark 3: 560 runs in 11 jobs. No single quotes.
+    Needs write_campaign_configs(BENCH3_ROOT) first."""
+    jobs = []
+    for sp in spec.SPECS:
+        cmd = " ; ".join(_bench3_loop(sp, a, a, range(1, n + 1)) for a, n in BENCH3_ARMS.items())
+        jobs.append((f"piezo-bench3-{sp.lower()}", cmd))
+    for sp in BENCH3_ABLATION["specs"]:
+        cmd = " ; ".join(_bench3_loop(sp, a, a, BENCH3_ABLATION["seeds"]) for a in BENCH3_ABLATION["arms"])
+        jobs.append((f"piezo-bench3-abl-{sp.lower()}", cmd))
+    for sp in BENCH3_UVLO_SPECS:
+        jobs.append((f"piezo-bench3-uvlo-{sp.lower()}",
+                     _bench3_loop(sp, "full_uvlo", "full", range(1, 11), controller="uvlo")))
+    return jobs
+
+
 RUN_FIELDS = ["spec", "variant", "seed", "run", "stop_reason", "met_search", "met_all", "rounds", "n_proposals",
               "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims", "n_screen_sims", "wall_s",
               "model_s", "model_calls", "prompt_tokens", "completion_tokens", "first_met_t", "first_met_sims",

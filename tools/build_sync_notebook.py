@@ -87,7 +87,7 @@ TASK_MD = """## 2. Chạy việc
 - `"campaign"`: toàn bộ thí nghiệm cho paper (8 biến thể x 5 seed, vài tiếng; chạy lại thì chạy tiếp).
 - `"random_rerun"`: chạy lại baseline random với đủ ngân sách 3000 mô phỏng. Các run random cũ được chuyển
   (không xóa) sang `runs/exp_superseded/`.
-- `"speccheck"`: kiểm tra 5 spec (P1-P5) không cần Gemma: FBR, mạch sách giáo khoa (có sizing) và witness
+- `"speccheck"`: kiểm tra 6 spec (P1-P6) không cần Gemma: FBR, mạch sách giáo khoa (có sizing) và witness
   trên từng spec, khoảng 1 tiếng. Chạy cái này TRƯỚC `"bench"`.
 - `"bench2"`: benchmark cho paper (bản 2, prompt trung tính): dừng các job `piezo-bench-p1..p5` cũ, chuyển các
   run `full` đã xong của chúng (prompt cũ) thành biến thể `hinted` trong `runs/bench2`, rồi submit 5 job
@@ -96,7 +96,15 @@ TASK_MD = """## 2. Chạy việc
   với prompt mới. Chạy lại thì chạy tiếp.
 - `"bench2_full_rerun"`: chạy lại riêng biến thể `full` (25 run) với prompt trung tính đã sửa (neutral-2). Các run
   `full` cũ (neutral-1: 75 % đề xuất sai cú pháp) được chuyển (không xóa) sang `runs/bench2_superseded/`.
-  5 job `piezo-bench2-p*-full`, khoảng 6-10 tiếng."""
+  5 job `piezo-bench2-p*-full`, khoảng 6-10 tiếng.
+- `"bench3"`: benchmark 3 cho paper: 6 spec (P1-P6) x 5 nhánh (full, hinted, oneshot, template, random) x 10 seed,
+  ablation (full, no_screen, no_diag, sync_sizing) trên P2/P4/P5 với seed 11-30, và nhánh bộ điều khiển `uvlo` trên
+  P1 và P4 = 560 run trong 11 job (`piezo-bench3-*`), vào `runs/bench3`. Mất nhiều ngày; chạy lại thì chạy tiếp.
+- `"audit3"`: kiểm tra bộ lọc công suất (screen) trên `runs/bench2` và `runs/bench3`, 30 mẫu, khoảng 1-2 tiếng.
+- `"longH4"`: sau khi `bench3` xong: mô phỏng dài 3 s ở điều kiện H4 cho mọi thiết kế được chọn trong `runs/bench3`
+  (mỗi spec một job `piezo-longh4-p*`), khoảng 2-6 tiếng.
+- `"mc200"`: sau khi `bench3` xong: Monte Carlo 200 mẫu x 10 điều kiện cho thiết kế tốt nhất của mỗi spec (full, đạt
+  met_all, seed nhỏ nhất; mỗi spec một job `piezo-mc200-p*`), khoảng 6-12 tiếng."""
 
 # job names of the first benchmark, the only jobs the "bench2" task stops (all submitted from this notebook)
 OLD_BENCH_JOB = r"piezo-bench-p[1-5]"
@@ -141,6 +149,33 @@ elif TASK == "bench2_full_rerun":
     dest = f"runs/bench2_superseded/full-neutral1-{stamp}"
     sh(sys.executable, "tools/set_aside.py", "runs/bench2", "full", dest)
     tools.panda_campaign.main(["--cwd", str(REPO), "--bench", "--variants", "full"])
+elif TASK == "bench3":
+    tools.panda_campaign.main(["--cwd", str(REPO), "--bench3"])
+elif TASK == "audit3":
+    submit("piezo-audit3", "python3 -u -m piezo_synth.screenaudit --roots runs/bench2,runs/bench3 --n 30 --seed 1 "
+                           "--out runs/audit3", 4 * 3600)
+elif TASK == "longH4":
+    for sp in [f"P{i}" for i in range(1, 7)]:
+        sels = sorted(REPO.glob(f"runs/bench3/{sp}/*/seed*/selected/circuit.json"))
+        cmds = [f"python3 -u -m piezo_synth.reproduce {c.relative_to(REPO).as_posix()} --spec {sp} --conditions H4 "
+                f"--tstop 3 --out {c.parent.parent.relative_to(REPO).as_posix()}/longH4" for c in sels]
+        if cmds:
+            submit(f"piezo-longh4-{sp.lower()}", " ; ".join(cmds), 12 * 3600)
+elif TASK == "mc200":
+    for sp in [f"P{i}" for i in range(1, 7)]:
+        best = None
+        for oc in sorted(REPO.glob(f"runs/bench3/{sp}/full/seed*/outcome.json"), key=lambda p: int(p.parent.name[4:])):
+            o = json.loads(oc.read_text())
+            if o.get("met_all") and (oc.parent / "selected/circuit.json").exists():
+                best = oc.parent
+                break
+        if best is None:
+            print(sp, ": chưa có thiết kế full đạt met_all, bỏ qua")
+            continue
+        rel = best.relative_to(REPO).as_posix()
+        submit(f"piezo-mc200-{sp.lower()}",
+               f"python3 -u -m piezo_synth.reproduce {rel}/selected/circuit.json --spec {sp} --mc 200 "
+               f"--conditions S1,S2,S3,S4,S5,S6,H1,H2,H3,H4 --out {rel}/mc200", 12 * 3600)
 elif TASK == "random_rerun":
     import shutil
     old = REPO / "runs/exp/random"

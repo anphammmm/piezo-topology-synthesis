@@ -169,6 +169,20 @@ SPECS = {
     "P5": Spec("P5", "Fast start, low ripple, 1.8-3.6 V", "ripple <= 20 mV needs storage capacitance that a "
                "start within 0.15 s cannot charge", list(_P1_CONDITIONS),
                _criteria(1.8, 3.6, ripple=0.02, startup=0.15, settled=0.01)),
+    # Never used while developing the prompt (dev-independent): a low-frequency 2.5-3.6 V supply.
+    "P6": Spec("P6", "Low-frequency supply 2.5-3.6 V", "low frequency and a large source capacitance give a low "
+               "open-circuit voltage against a 2.5 V minimum; never used while developing the prompt", [
+        _c("S1", "nominal", 60, 60, 47, 1e6),
+        _c("S2", "heavy load", 60, 60, 47, 470e3),
+        _c("S3", "strong excitation, light load", 120, 60, 47, 4.7e6),
+        _c("S4", "weak excitation", 40, 60, 47, 2.2e6),
+        _c("S5", "low frequency", 45, 45, 47, 1e6),
+        _c("S6", "Cp +20 %, hot", 60, 60, 56.4, 1e6, 60),
+        _c("H1", "weak excitation, mid load", 50, 60, 47, 1.5e6),
+        _c("H2", "high frequency, Cp -15 %", 70, 70, 40, 680e3),
+        _c("H3", "very strong excitation, open load, cold", 140, 60, 47, 10e6, -20),
+        _c("H4", "hot, heavy load", 60, 60, 47, 680e3, 85),
+    ], _criteria(2.5, 3.6)),
 }
 
 # The one sizing cap: the most full evaluations any structure gets from any sizer, in every arm,

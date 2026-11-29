@@ -95,6 +95,16 @@ class SyncSetupTest(unittest.TestCase):
 
 
 class SyncBench2TaskTest(unittest.TestCase):
+    def test_bench3_post_hoc_tasks(self):
+        from build_sync_notebook import TASK, TASK_MD
+        for t in ("bench3", "audit3", "longH4", "mc200"):
+            self.assertIn(f'TASK == "{t}"', TASK)
+            self.assertIn(f'"{t}"', TASK_MD)
+        self.assertIn('"--bench3"', TASK)
+        self.assertIn("--conditions H4", TASK)
+        self.assertIn("--tstop 3", TASK)
+        self.assertIn("--mc 200", TASK)
+
     def test_bench2_task_stops_old_jobs_migrates_and_submits(self):
         from build_sync_notebook import PUBLISH, STATUS, TASK, TASK_MD
         for s in ('TASK == "bench2"', "migrate_hinted.py", "jobs.jsonl", "piezo-bench-p", '"--bench"'):

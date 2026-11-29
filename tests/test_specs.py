@@ -23,7 +23,7 @@ class RegistryTest(unittest.TestCase):
         spec.use("P1")
 
     def test_registry_and_default(self):
-        self.assertEqual(list(spec.SPECS), ["P1", "P2", "P3", "P4", "P5"])
+        self.assertEqual(list(spec.SPECS), ["P1", "P2", "P3", "P4", "P5", "P6"])
         self.assertEqual(spec.ACTIVE, "P1")
         self.assertEqual(spec.vmin(), 1.8)
 
@@ -102,6 +102,21 @@ class PhysicsTest(unittest.TestCase):
             lim = {c.id: c.limit for c in spec.CRITERIA}
             self.assertLessEqual(lim["ripple"], 0.02)
             self.assertLessEqual(lim["startup"], 0.15)
+
+
+class P6Test(unittest.TestCase):
+    def tearDown(self):
+        spec.use("P1")
+
+    def test_p6_is_a_valid_low_frequency_spec(self):
+        sp = spec.SPECS["P6"]
+        self.assertTrue(sp.hardness)
+        with spec.using("P6"):
+            self.assertEqual([c.id for c in spec.CONDITIONS], ["S1", "S2", "S3", "S4", "S5", "S6", "H1", "H2", "H3", "H4"])
+            self.assertEqual(spec.vmin(), 2.5)
+            self.assertEqual(spec.vmax(), 3.6)
+            self.assertEqual(spec.condition("S5").freq, 45)
+            self.assertAlmostEqual(spec.condition("S6").cp, 56.4e-9)
 
 
 class DownstreamTest(unittest.TestCase):
