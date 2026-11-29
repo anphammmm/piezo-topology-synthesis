@@ -129,6 +129,50 @@ def bench3_jobs() -> List[Tuple[str, str]]:
     return jobs
 
 
+def _seed_of(d: Path) -> int:
+    try:
+        return int(d.name[4:])
+    except ValueError:
+        return 1 << 30
+
+
+def _runs_of(root, spec_name: str, arm: str) -> List[Path]:
+    """Run folders of one arm that have outcome.json and a selected circuit, lowest seed first."""
+    base = Path(root) / spec_name / arm
+    runs = [d for d in base.glob("seed*") if (d / "outcome.json").exists() and (d / "selected" / "circuit.json").exists()]
+    return sorted(runs, key=_seed_of)
+
+
+def pick_mc_design(root, spec_name: str) -> Optional[Path]:
+    """The run whose selected design gets the 200-sample Monte Carlo (first = lowest seed): the first full-arm run
+    with met_all, else the first full-arm run with met_search, else the first run with met_search from the arms
+    hinted, oneshot, template (in that order). None if there is none."""
+    def first(arm, key):
+        for d in _runs_of(root, spec_name, arm):
+            if (_json(d / "outcome.json", {}) or {}).get(key):
+                return d
+        return None
+    for arm, key in (("full", "met_all"), ("full", "met_search"), ("hinted", "met_search"),
+                     ("oneshot", "met_search"), ("template", "met_search")):
+        d = first(arm, key)
+        if d:
+            return d
+    return None
+
+
+def longh4_commands(root, spec_name: str, rel_to) -> List[str]:
+    """One reproduce command (H4, 3 s) per selected design of a spec in root; paths relative to rel_to. Runs of the
+    uvlo controller (arm full_uvlo, or run_meta.json controller uvlo) are re-simulated with --controller uvlo."""
+    cmds = []
+    for circ in sorted(Path(root).glob(f"{spec_name}/*/seed*/selected/circuit.json")):
+        run = circ.parent.parent
+        uvlo = run.parent.name == "full_uvlo" or (_json(run / "run_meta.json", {}) or {}).get("controller") == "uvlo"
+        rel = run.relative_to(rel_to).as_posix()
+        cmds.append(f"python3 -u -m piezo_synth.reproduce {rel}/selected/circuit.json --spec {spec_name} "
+                    f"--conditions H4 --tstop 3" + (" --controller uvlo" if uvlo else "") + f" --out {rel}/longH4")
+    return cmds
+
+
 RUN_FIELDS = ["spec", "variant", "seed", "run", "stop_reason", "met_search", "met_all", "rounds", "n_proposals",
               "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims", "n_screen_sims", "wall_s",
               "model_s", "model_calls", "prompt_tokens", "completion_tokens", "first_met_t", "first_met_sims",

@@ -102,9 +102,11 @@ TASK_MD = """## 2. Chạy việc
   P1 và P4 = 560 run trong 11 job (`piezo-bench3-*`), vào `runs/bench3`. Mất nhiều ngày; chạy lại thì chạy tiếp.
 - `"audit3"`: kiểm tra bộ lọc công suất (screen) trên `runs/bench2` và `runs/bench3`, 30 mẫu, khoảng 1-2 tiếng.
 - `"longH4"`: sau khi `bench3` xong: mô phỏng dài 3 s ở điều kiện H4 cho mọi thiết kế được chọn trong `runs/bench3`
-  (mỗi spec một job `piezo-longh4-p*`), khoảng 2-6 tiếng.
-- `"mc200"`: sau khi `bench3` xong: Monte Carlo 200 mẫu x 10 điều kiện cho thiết kế tốt nhất của mỗi spec (full, đạt
-  met_all, seed nhỏ nhất; mỗi spec một job `piezo-mc200-p*`), khoảng 6-12 tiếng."""
+  (mỗi spec một job `piezo-longh4-p*`; các run `full_uvlo` được mô phỏng lại với bộ điều khiển uvlo), khoảng 2-6 tiếng.
+- `"mc200"`: sau khi `bench3` xong: Monte Carlo 200 mẫu x 10 điều kiện cho một thiết kế của mỗi spec, chọn theo thứ tự:
+  run `full` đầu tiên đạt met_all; nếu không có thì run `full` đầu tiên đạt met_search; nếu vẫn không có thì run đầu
+  tiên đạt met_search ở các nhánh hinted, oneshot, template (đầu tiên = seed nhỏ nhất); không có thì bỏ qua spec đó.
+  Mỗi spec một job `piezo-mc200-p*`, khoảng 6-12 tiếng."""
 
 # job names of the first benchmark, the only jobs the "bench2" task stops (all submitted from this notebook)
 OLD_BENCH_JOB = r"piezo-bench-p[1-5]"
@@ -155,22 +157,17 @@ elif TASK == "audit3":
     submit("piezo-audit3", "python3 -u -m piezo_synth.screenaudit --roots runs/bench2,runs/bench3 --n 30 --seed 1 "
                            "--out runs/audit3", 4 * 3600)
 elif TASK == "longH4":
+    from piezo_synth.experiments import longh4_commands
     for sp in [f"P{i}" for i in range(1, 7)]:
-        sels = sorted(REPO.glob(f"runs/bench3/{sp}/*/seed*/selected/circuit.json"))
-        cmds = [f"python3 -u -m piezo_synth.reproduce {c.relative_to(REPO).as_posix()} --spec {sp} --conditions H4 "
-                f"--tstop 3 --out {c.parent.parent.relative_to(REPO).as_posix()}/longH4" for c in sels]
+        cmds = longh4_commands(REPO / "runs/bench3", sp, REPO)
         if cmds:
             submit(f"piezo-longh4-{sp.lower()}", " ; ".join(cmds), 12 * 3600)
 elif TASK == "mc200":
+    from piezo_synth.experiments import pick_mc_design
     for sp in [f"P{i}" for i in range(1, 7)]:
-        best = None
-        for oc in sorted(REPO.glob(f"runs/bench3/{sp}/full/seed*/outcome.json"), key=lambda p: int(p.parent.name[4:])):
-            o = json.loads(oc.read_text())
-            if o.get("met_all") and (oc.parent / "selected/circuit.json").exists():
-                best = oc.parent
-                break
+        best = pick_mc_design(REPO / "runs/bench3", sp)
         if best is None:
-            print(sp, ": chưa có thiết kế full đạt met_all, bỏ qua")
+            print(sp, ": chưa có thiết kế nào đạt met_search ở các nhánh full/hinted/oneshot/template, bỏ qua")
             continue
         rel = best.relative_to(REPO).as_posix()
         submit(f"piezo-mc200-{sp.lower()}",

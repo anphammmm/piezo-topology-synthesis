@@ -178,6 +178,69 @@ class Bench3Test(unittest.TestCase):
         self.assertIn("--baseline oneshot", main_p1)
 
 
+class Bench3PostHocTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name) / "runs" / "bench3"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def mk(self, sp, arm, seed, met_all=False, met_search=False, controller=None):
+        d = self.root / sp / arm / f"seed{seed}"
+        (d / "selected").mkdir(parents=True)
+        (d / "selected" / "circuit.json").write_text("{}")
+        (d / "outcome.json").write_text(json.dumps({"met_all": met_all, "met_search": met_search}))
+        if controller:
+            (d / "run_meta.json").write_text(json.dumps({"controller": controller}))
+        return d
+
+    def test_pick_mc_design_fallback_order(self):
+        from piezo_synth.experiments import pick_mc_design
+        self.assertIsNone(pick_mc_design(self.root, "P1"))
+        self.mk("P1", "full", 1)
+        self.mk("P1", "hinted", 1, met_search=True)
+        self.mk("P1", "oneshot", 1, met_search=True)
+        self.mk("P1", "random", 1, met_search=True)               # random is never a fallback
+        self.assertEqual(pick_mc_design(self.root, "P1"), self.root / "P1" / "hinted" / "seed1")
+        self.mk("P1", "full", 3, met_search=True)
+        self.mk("P1", "full", 2, met_search=True)
+        self.assertEqual(pick_mc_design(self.root, "P1"), self.root / "P1" / "full" / "seed2")
+        self.mk("P1", "full", 5, met_all=True, met_search=True)
+        self.mk("P1", "full", 4, met_all=True, met_search=True)
+        self.assertEqual(pick_mc_design(self.root, "P1"), self.root / "P1" / "full" / "seed4")
+
+    def test_pick_mc_design_lowest_seed_numeric_and_none(self):
+        from piezo_synth.experiments import pick_mc_design
+        self.mk("P2", "full", 10, met_all=True)
+        self.mk("P2", "full", 9, met_all=True)
+        self.assertEqual(pick_mc_design(self.root, "P2").name, "seed9")
+        self.mk("P3", "random", 1, met_all=True, met_search=True)
+        self.mk("P3", "full", 1)
+        self.assertIsNone(pick_mc_design(self.root, "P3"))
+
+    def test_longh4_commands_pass_uvlo_controller(self):
+        from piezo_synth.experiments import longh4_commands
+        self.mk("P1", "full", 1)
+        self.mk("P1", "full_uvlo", 1)
+        self.mk("P1", "no_screen", 11, controller="uvlo")
+        cmds = longh4_commands(self.root, "P1", self.root.parent.parent)
+        self.assertEqual(len(cmds), 3)
+        by = {c: ("--controller uvlo" in c) for c in cmds}
+        full = [c for c in cmds if "/full/seed1/" in c][0]
+        uv = [c for c in cmds if "/full_uvlo/seed1/" in c][0]
+        meta = [c for c in cmds if "/no_screen/seed11/" in c][0]
+        self.assertNotIn("--controller", full)
+        self.assertIn("--controller uvlo", uv)
+        self.assertIn("--controller uvlo", meta)
+        for c in cmds:
+            self.assertIn("--conditions H4 --tstop 3", c)
+            self.assertIn("--spec P1", c)
+            self.assertIn("runs/bench3/P1/", c)
+            self.assertNotIn("'", c)
+
+
 class BenchmarkTest(unittest.TestCase):
     def test_bench_loop_command(self):
         from piezo_synth.experiments import BENCH_ROOT, BENCH_VARIANTS, bench_loop

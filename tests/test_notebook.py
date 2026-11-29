@@ -101,8 +101,8 @@ class SyncBench2TaskTest(unittest.TestCase):
             self.assertIn(f'TASK == "{t}"', TASK)
             self.assertIn(f'"{t}"', TASK_MD)
         self.assertIn('"--bench3"', TASK)
-        self.assertIn("--conditions H4", TASK)
-        self.assertIn("--tstop 3", TASK)
+        self.assertIn("longh4_commands", TASK)      # command text is tested in test_experiments
+        self.assertIn("pick_mc_design", TASK)
         self.assertIn("--mc 200", TASK)
 
     def test_bench2_task_stops_old_jobs_migrates_and_submits(self):
