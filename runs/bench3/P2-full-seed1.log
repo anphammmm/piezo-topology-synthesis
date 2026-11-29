@@ -1,0 +1,7 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/full/seed1; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (9.3 s)
+[00:00:11] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.1 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
