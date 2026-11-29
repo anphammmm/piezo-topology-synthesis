@@ -19,11 +19,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the repository, for piezo_synth
 
 from piezo_synth import spec  # noqa: E402
-from piezo_synth.experiments import BENCH_ROOT, BENCH_VARIANTS, VARIANTS, bench_loop, campaign_loop, write_campaign_configs  # noqa: E402
+from piezo_synth.experiments import BENCH_ONLY_VARIANTS, BENCH_ROOT, BENCH_VARIANTS, VARIANTS, bench_loop, campaign_loop, write_campaign_configs  # noqa: E402
 from tools import panda_submit  # noqa: E402
 
-# runs/exp (the P1 campaign) used the original prompt for every variant: "hinted" would only repeat full
-CAMPAIGN_VARIANTS = [v for v in VARIANTS if v != "hinted"]
+# runs/exp (the P1 campaign) leaves out the bench-only arms ("hinted" would only repeat full)
+CAMPAIGN_VARIANTS = [v for v in VARIANTS if v not in BENCH_ONLY_VARIANTS]
 
 
 def main(argv=None) -> int:

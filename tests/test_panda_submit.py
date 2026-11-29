@@ -79,7 +79,8 @@ class PandaCampaignTest(PandaSubmitTest):
         names = [kw["name"] for _, kw in self.gpu.calls]
         self.assertIn("piezo-full", names)
         self.assertNotIn("piezo-hinted", names)
-        self.assertEqual(len(names), 9)
+        self.assertNotIn("piezo-template", names)
+        self.assertEqual(len(names), 8)
 
     def test_campaign_submits_one_job_per_chosen_variant(self):
         from tools import panda_campaign

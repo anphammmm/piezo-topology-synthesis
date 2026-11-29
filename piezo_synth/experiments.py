@@ -38,6 +38,8 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)
     "hinted": ({"hinted_prompt": True}, ""),
 }
+# arms that exist only for the benchmark runs: the default P1 campaign (runs/exp) leaves them out
+BENCH_ONLY_VARIANTS = {"hinted", "template", "oneshot", "sync_sizing"}
 CAMPAIGN_BASE = {"max_sims": 3000, "wall_clock_s": 3600, "mc_samples": 16,
                  "size_budget": SIZE_CAP}
 

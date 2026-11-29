@@ -140,9 +140,9 @@ class TemplateProposer:
             timeout: Optional[float] = None) -> LLMReply:
         props = []
         if self.pos >= len(self.queue):
-            c = self.queue[0]
-            c.done = True
-            props.append(to_dict(c))
+            d = to_dict(self.queue[0])
+            d["done"] = True
+            props.append(d)
         else:
             for c in self.queue[self.pos:self.pos + self.per_round]:
                 props.append(to_dict(c))
