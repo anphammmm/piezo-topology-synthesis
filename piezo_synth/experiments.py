@@ -33,6 +33,8 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     "random": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline random"),
     # known interface families (with and without a zener clamp), same screen, sizing cap and budget
     "template": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4, "drain_top": 12}, "--baseline template"),
+    # one model call, no feedback: its proposals get the same screen and sizing budget
+    "oneshot": ({"drain_top": 3, "stagnation": 10 ** 6}, "--baseline oneshot"),
     "audit": ({"screen_audit": True}, ""),
     # prompt-leakage control: the original prompt, whose JSON example is the SSHI branch and which gives
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)

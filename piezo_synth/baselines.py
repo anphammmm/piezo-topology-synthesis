@@ -8,7 +8,7 @@ import random
 from typing import List, Optional
 
 from .circuit import DIODE_MODELS, EDGES, Circuit, Component, to_dict, validate
-from .llm import LLMReply
+from .llm import LLMReply, proposals_from
 from .spec import LIMITS
 
 TYPE_WEIGHTS = {"D": 0.35, "C": 0.2, "L": 0.15, "S": 0.15, "R": 0.15}
@@ -147,5 +147,37 @@ class TemplateProposer:
             for c in self.queue[self.pos:self.pos + self.per_round]:
                 props.append(to_dict(c))
             self.pos += len(props)
+        return LLMReply(answer=json.dumps({"proposals": props}), seconds=0.0, prompt_tokens=0,
+                        completion_tokens=0, reasoning_tokens=0, finish="stop")
+
+
+# ---------------------------------------------------------------- one-shot LLM baseline
+
+class OneShotLLM:
+    """One model call, no simulator feedback: the first ask() goes to `inner`; every later ask() answers
+    with the first reply's proposals marked done=true (so they are duplicates, nothing new is simulated,
+    the search ends and the remaining budget sizes what the first call proposed). Later calls never reach
+    `inner` and record no tokens. If the first reply has an error or no parseable proposals, it is
+    returned again unchanged (the model is not retried)."""
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.first: Optional[LLMReply] = None
+        self.props: Optional[list] = None
+
+    def ask(self, messages, think: bool, max_tokens: Optional[int] = None, temperature: Optional[float] = None,
+            timeout: Optional[float] = None) -> LLMReply:
+        if self.first is None:
+            self.first = self.inner.ask(messages, think, max_tokens=max_tokens, temperature=temperature,
+                                        timeout=timeout)
+            self.props = None if self.first.error else proposals_from(self.first.answer)
+            return self.first
+        if not self.props:
+            return self.first
+        props = []
+        for p in self.props:
+            d = dict(p)
+            d["done"] = True
+            props.append(d)
         return LLMReply(answer=json.dumps({"proposals": props}), seconds=0.0, prompt_tokens=0,
                         completion_tokens=0, reasoning_tokens=0, finish="stop")

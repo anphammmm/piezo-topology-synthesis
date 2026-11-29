@@ -20,7 +20,7 @@ from pathlib import Path
 from . import spec
 from .circuit import design_hash, to_dict, topology_hash
 from .evaluate import Evaluation
-from .baselines import RandomProposer, TemplateProposer
+from .baselines import OneShotLLM, RandomProposer, TemplateProposer
 from .llm import GemmaClient, ScriptedLLM
 from .netlist import reference_circuit, spec_witness, witness_circuit
 from .prompts import PROMPT_VERSION
@@ -162,7 +162,7 @@ def main(argv=None) -> int:
     ap.add_argument("--config")
     ap.add_argument("--smoke", action="store_true", help="reference and witness only, no model")
     ap.add_argument("--fake", action="store_true", help="scripted model + analytic stand-in for LTspice")
-    ap.add_argument("--baseline", choices=["random", "template"], help="replace the model by a model-free proposer")
+    ap.add_argument("--baseline", choices=["random", "template", "oneshot"], help="replace the model by a model-free proposer")
     ap.add_argument("--label", default="", help="variant name recorded in run_meta.json (for experiments.py)")
     ap.add_argument("--seed", type=int, help="overrides the config's seed")
     ap.add_argument("--spec", default="P1", choices=list(spec.SPECS), help="which specification (spec.SPECS)")
@@ -204,6 +204,8 @@ def _main(a, argv) -> int:
                 llm = TemplateProposer(seed=cfg.seed, per_round=cfg.proposals_per_round)
             else:
                 llm = ScriptedLLM(_fake_replies()) if a.fake else GemmaClient()
+                if a.baseline == "oneshot":
+                    llm = OneShotLLM(llm)
             run_search(cfg, llm, sim, rec)
     finally:
         build_report(out)
