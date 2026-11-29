@@ -39,6 +39,8 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     # prompt-leakage control: the original prompt, whose JSON example is the SSHI branch and which gives
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)
     "hinted": ({"hinted_prompt": True}, ""),
+    # latency-hiding control: no sizing while the model thinks; every live structure is sized after the round
+    "sync_sizing": ({"async_sizing": False}, ""),
 }
 # arms that exist only for the benchmark runs: the default P1 campaign (runs/exp) leaves them out
 BENCH_ONLY_VARIANTS = {"hinted", "template", "oneshot", "sync_sizing"}

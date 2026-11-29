@@ -54,6 +54,7 @@ class SearchConfig:
     size_budget: int = spec.SIZE_CAP  # full evaluations per structure, on every sizing path
     size_lambda: int = 8              # designs per sizing generation (simulated in parallel)
     size_min_gens: int = 1            # generations per model wait even if the model answers first
+    async_sizing: bool = True         # False: no sizing while the model thinks; size all live structures after the round
     drain_top: int = 2                # after the last round, finish sizing this many best structures
     diagnostics: bool = True
     hinted_prompt: bool = False       # True: the original prompt with fragments of the textbook answer (prompts.py)
@@ -245,6 +246,7 @@ class _Search:
             self._new_candidate(c, ev, origin, topo.root.id, topo)
         before = sz.best_ev.scalar
         sz.tell(batch, evs)
+        self.rec.event("size_generation", topo=topo.root.id, generation=sz.generations, n=len(batch), origin=origin)
         self.t["size_s"] += time.time() - t
         self.rec.log("size", f"{topo.root.id} ({topo.name}) generation {sz.generations}: best score "
                              f"{before:.2f} -> {sz.best_ev.scalar:.2f}, {sz.n_evals}/{sz.budget} evaluations "
@@ -303,8 +305,9 @@ class _Search:
         t0 = time.time()
         self.rec.progress(phase="model", model_wait_s=0)
         self.rec.log("model", f"round {self.iteration}: asking the model (thinking {'on' if think else 'off'})")
+        self.rec.event("model_call", phase="start", iteration=self.iteration, attempt=attempt)
         th.start()
-        if attempt == 1:
+        if attempt == 1 and self.cfg.async_sizing:
             self._size_while(lambda: th.is_alive() and self.rec.elapsed() < deadline)
         last_beat = time.time()
         while th.is_alive():
@@ -325,6 +328,7 @@ class _Search:
                 self.rec.progress(phase="model", model_wait_s=round(waited))
                 self.rec.log("model", f"waiting {waited:.0f} s (round {self.iteration})")
         reply = holder.get("r") or LLMReply(error="model call abandoned: wall-clock budget exceeded")
+        self.rec.event("model_call", phase="end", iteration=self.iteration, attempt=attempt)
         self._account(reply)
         self.rec.llm_exchange(self.iteration, attempt, messages, reply)
         tok = (f"{reply.prompt_tokens} in / {reply.completion_tokens} out" if reply.completion_tokens is not None
@@ -492,6 +496,8 @@ class _Search:
                         last.append(self._process(k, obj, circuit, probs))
                         if self.best_found is not None and self.best_found.evaluation.all_pass:
                             break
+            if not cfg.async_sizing and not reply.error:
+                self._size_while(lambda: True)       # same sizing work as the async arm, not overlapped with the model
             after = self.best_found.evaluation.scalar if self.best_found else None
             improved = after is not None and (before is None or after >= before + 0.01)
             no_improve = 0 if improved else no_improve + 1

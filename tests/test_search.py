@@ -314,6 +314,41 @@ class SearchTest(unittest.TestCase):
             self.assertIn(k, t)
 
 
+class _SleepyLLM(FakeLLM):
+    def ask(self, *a, **kw):
+        import time as _t
+        _t.sleep(0.3)
+        return super().ask(*a, **kw)
+
+
+class SyncSizingTest(unittest.TestCase):
+    setUp, tearDown, cfg, events = (SearchTest.setUp, SearchTest.tearDown, SearchTest.cfg, SearchTest.events)
+
+    def _sizes_inside_model_calls(self, **kw):
+        run_search(self.cfg(screen=False, **kw), _SleepyLLM([multi(SSHI_NO_CLAMP), multi(WITNESS)]),
+                   self.sim, self.rec)
+        ev = self.events()
+        inside_call, n_inside, total = False, 0, 0
+        for e in ev:                              # file order, not the rounded timestamps
+            if e["kind"] == "model_call":
+                inside_call = e["phase"] == "start"
+            elif e["kind"] == "size_generation":
+                total += 1
+                n_inside += inside_call
+        self.assertGreaterEqual(sum(1 for e in ev if e["kind"] == "model_call" and e["phase"] == "start"), 2)
+        self.assertTrue(total)
+        return n_inside, total
+
+    def test_sync_sizing_never_sizes_during_model_wait(self):
+        inside, total = self._sizes_inside_model_calls(async_sizing=False)
+        self.assertEqual(inside, 0)
+        self.assertGreater(total, 0)
+
+    def test_async_sizing_sizes_during_model_wait(self):
+        inside, _ = self._sizes_inside_model_calls(async_sizing=True)
+        self.assertGreaterEqual(inside, 1)
+
+
 class RunMetaCapTest(unittest.TestCase):
     def test_run_meta_records_size_cap(self):
         from piezo_synth import run
