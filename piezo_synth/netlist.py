@@ -6,7 +6,7 @@ models, the 0.8 s cold-start transient and the measurements.
 """
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 from .circuit import Circuit, Component, canonical
 from . import spec
@@ -102,10 +102,10 @@ def _bench(cc: Circuit, cond: Condition, title: str, load_lines) -> list:
     return lines
 
 
-def build_screen_netlist(c: Circuit, cond: Condition, title: str = "") -> str:
+def build_screen_netlist(c: Circuit, cond: Condition, title: str = "", vstore: Optional[float] = None) -> str:
     """Short run with out held at SCREEN['vstore'] behind a sense resistor (see spec.SCREEN)."""
     cc = canonical(c)
-    vst, rs = SCREEN["vstore"], SCREEN["rsense"]
+    vst, rs = (SCREEN["vstore"] if vstore is None else vstore), SCREEN["rsense"]
     tstop = SCREEN["cycles"] / cond.freq
     w0 = tstop - SCREEN["avg_cycles"] / cond.freq
     lines = _bench(cc, cond, title, [f"Rsense out vsn {fmt(rs)}", f"Vst vsn 0 {fmt(vst)}"])

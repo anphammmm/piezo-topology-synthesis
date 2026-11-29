@@ -21,8 +21,9 @@ def p_fbr_ideal(cond: spec.Condition) -> float:
     return cond.ip ** 2 / (4 * math.pi ** 2 * cond.freq * cond.cp)
 
 
-def p_required(cond: spec.Condition) -> float:
-    return spec.SCREEN["vstore"] ** 2 / cond.rl
+def p_required(cond: spec.Condition, vstore: Optional[float] = None) -> float:
+    v = spec.SCREEN["vstore"] if vstore is None else vstore
+    return v ** 2 / cond.rl
 
 
 @dataclass
@@ -94,11 +95,12 @@ def presets(c: Circuit, n: int, rng: random.Random, spread: float) -> List[Circu
 
 
 def screen(c: Circuit, sim, rng: random.Random, label: str, conditions=None, n_presets: Optional[int] = None,
-           alpha: Optional[float] = None) -> ScreenResult:
+           alpha: Optional[float] = None, vstore: Optional[float] = None) -> ScreenResult:
+    vst = spec.SCREEN["vstore"] if vstore is None else vstore
     conds = [spec.condition(cid) for cid in (conditions or spec.SCREEN["conditions"])]
     alpha = spec.SCREEN["alpha"] if alpha is None else alpha
     ps = presets(c, n_presets or spec.SCREEN["presets"], rng, spec.SCREEN["spread"])
-    jobs = [(f"{label}-screen{k}/{cond.id}", build_screen_netlist(p, cond, title=f"{label}-screen{k}"))
+    jobs = [(f"{label}-screen{k}/{cond.id}", build_screen_netlist(p, cond, title=f"{label}-screen{k}", vstore=vstore))
             for k, p in enumerate(ps) for cond in conds]
     results = sim.run(jobs)
     k_res = len(conds)
@@ -109,7 +111,7 @@ def screen(c: Circuit, sim, rng: random.Random, label: str, conditions=None, n_p
         ratio, p_net, p_req, gain = {}, {}, {}, {}
         for j, cond in enumerate(conds):
             r = results[k * k_res + j]
-            p_req[cond.id] = p_required(cond)
+            p_req[cond.id] = p_required(cond, vstore)
             isn = r.meas.get("isn") if r.ok else None
             try:
                 isn = float(isn)
@@ -120,7 +122,7 @@ def screen(c: Circuit, sim, rng: random.Random, label: str, conditions=None, n_p
                 p_net[cond.id], gain[cond.id], ratio[cond.id] = None, None, -math.inf
                 continue
             any_ok = True
-            pn = spec.SCREEN["vstore"] * isn / spec.SCREEN["rsense"]
+            pn = vst * isn / spec.SCREEN["rsense"]
             p_net[cond.id] = pn
             gain[cond.id] = pn / p_fbr_ideal(cond)
             ratio[cond.id] = pn / p_req[cond.id]
