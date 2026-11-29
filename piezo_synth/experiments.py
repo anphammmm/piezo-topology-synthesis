@@ -477,31 +477,31 @@ def _stats_table(variants: Dict[str, dict], comps: List[dict]) -> str:
     rows = [[tex(c["a"]), tex(c["b"]), f"{c['a_successes']}/{c['a_runs']}", f"{c['b_successes']}/{c['b_runs']}",
              "%.3f" % c["p_stratified"], "%.3f" % c["p_holm"],
              "--" if c["p_logrank"] is None else "%.3f" % c["p_logrank"]] for c in comps]
-    head = ["A", "B", "A met", "B met", "stratified $p$", "Holm-adjusted $p$", "log-rank $p$"]
+    head = ["A", "B", "A met", "B met", "stratified $p$", "Holm-adjusted $p$", "log-rank $p$ (stratified)"]
     t = _tabular("llrrrrr", head, rows, 7)
     ci = [[tex(v), f"{d['successes']}/{d['runs']}", "[%.2f, %.2f]" % tuple(d["ci95"])] for v, d in sorted(variants.items())]
     return t + "\n" + _tabular("lrr", ["variant", "met", r"95\% Clopper--Pearson"], ci, 3) \
         + "% Holm: adjustment over all comparisons of this table\n"
 
 
-def _heldout_criteria_table(by_variant: Dict[str, Dict[Tuple[str, str], int]], nruns: Dict[str, int]) -> str:
+def _heldout_criteria_table(fails: Dict[Tuple[str, str, str, str], int], met_runs: Dict[Tuple[str, str], int]) -> str:
     rows = []
-    for v in sorted(by_variant):
-        for (cond, crit), n in sorted(by_variant[v].items()):
-            rows.append([tex(v), tex(cond), tex(crit), f"{n}/{nruns[v]}"])
-    return _tabular("lllr", ["variant", "condition", "criterion", "runs failing"], rows, 4)
+    for (v, sp, cond, crit), n in sorted(fails.items()):
+        rows.append([tex(v), tex(sp), tex(cond), tex(crit), f"{n}/{met_runs[(v, sp)]}"])
+    return _tabular("lllll", ["variant", "spec", "condition", "criterion", "failing / runs that met search"], rows, 5)
 
 
 def write_stats(gen_dir, root, comparisons) -> dict:
-    """Review statistics: Clopper-Pearson CIs, stratified exact tests (strata = specs) with Holm
-    adjustment, log-rank on time to success, and held-out failures by condition and criterion.
-    `comparisons` is a list of "A:B" strings (or pairs); `root` one folder or a list of folders."""
+    """Review statistics: Clopper-Pearson CIs, stratified exact tests and stratified log-rank (strata =
+    specs both arms ran) with Holm adjustment, and held-out failures by spec, condition and criterion
+    among runs that met the search spec. `comparisons` is a list of "A:B" strings (or pairs); `root`
+    one folder or a list of folders."""
     gen = Path(gen_dir)
     gen.mkdir(parents=True, exist_ok=True)
     runs: List[dict] = []
     for r in _roots(root):
         runs += aggregate(r)[0]
-    pairs = [tuple(c.split(":", 1)) if isinstance(c, str) else tuple(c) for c in comparisons]
+    pairs = list(dict.fromkeys(tuple(c.split(":", 1)) if isinstance(c, str) else tuple(c) for c in comparisons))
     names = sorted({v for p in pairs for v in p} | {r["variant"] for r in runs})
 
     def sel(v, sp=None):
@@ -513,38 +513,61 @@ def write_stats(gen_dir, root, comparisons) -> dict:
         k = sum(r["met_search"] for r in rs)
         variants[v] = {"runs": len(rs), "successes": k, "ci95": list(_stats.clopper_pearson(k, len(rs)))}
     specs = sorted({r["spec"] for r in runs})
+
+    def surv(rs):
+        """(times, events, skipped): success time = first_met_sims, censored at n_sims; a run with no
+        usable time is skipped."""
+        t, e, skipped = [], [], 0
+        for r in rs:
+            if r["met_search"]:
+                ok, time = bool(r["first_met_sims"]), r["first_met_sims"]
+            else:
+                ok, time = r["n_sims"] is not None, r["n_sims"]
+            if ok:
+                t.append(float(time))
+                e.append(bool(r["met_search"]))
+            else:
+                skipped += 1
+        return t, e, skipped
+
     comps = []
     for a, b in pairs:
-        strata = []
+        strata, lr, skipped = [], [], 0
         for sp in specs:
             ra, rb = sel(a, sp), sel(b, sp)
             if ra and rb:
                 strata.append((sum(r["met_search"] for r in ra), len(ra), sum(r["met_search"] for r in rb), len(rb)))
-
-        def surv(rs):
-            return ([float(r["first_met_sims"] if r["met_search"] and r["first_met_sims"] else r["n_sims"] or 0)
-                     for r in rs], [bool(r["met_search"] and r["first_met_sims"]) for r in rs])
-        (t1, e1), (t2, e2) = surv(sel(a)), surv(sel(b))
+                (t1, e1, s1), (t2, e2, s2) = surv(ra), surv(rb)
+                skipped += s1 + s2
+                if t1 and t2:
+                    lr.append((t1, e1, t2, e2))
         comps.append({"a": a, "b": b, "a_successes": sum(x[0] for x in strata), "a_runs": sum(x[1] for x in strata),
                       "b_successes": sum(x[2] for x in strata), "b_runs": sum(x[3] for x in strata),
-                      "strata": [list(x) for x in strata],
+                      "strata": [list(x) for x in strata], "survival_skipped": skipped,
                       "p_stratified": _stats.exact_stratified_test(strata) if strata else 1.0,
-                      "p_logrank": _stats.logrank(t1, e1, t2, e2) if t1 and t2 else None})
+                      "p_logrank": _stats.logrank_stratified(lr) if lr else None})
     adj = _stats.holm({f"{c['a']}:{c['b']}": c["p_stratified"] for c in comps})
     for c in comps:
         c["p_holm"] = adj[f"{c['a']}:{c['b']}"]
-    by_variant: Dict[str, Dict[Tuple[str, str], int]] = {}
+    fails: Dict[Tuple[str, str, str, str], int] = {}
+    met_runs: Dict[Tuple[str, str], int] = {}
     for r in runs:
-        seen = {(c.get("condition"), c.get("criterion")) for c in _failed_heldout(r)}
-        for key in seen:
-            d = by_variant.setdefault(r["variant"], {})
-            d[key] = d.get(key, 0) + 1
-    result = {"variants": variants, "comparisons": comps,
-              "heldout_failures": {v: {f"{c}/{k}": n for (c, k), n in d.items()} for v, d in by_variant.items()}}
+        if not r["met_search"]:
+            continue
+        met_runs[(r["variant"], r["spec"])] = met_runs.get((r["variant"], r["spec"]), 0) + 1
+        for cond, crit in {(c.get("condition"), c.get("criterion")) for c in _failed_heldout(r)}:
+            k = (r["variant"], r["spec"], cond, crit)
+            fails[k] = fails.get(k, 0) + 1
+    hm: Dict[str, Dict[str, int]] = {}
+    for (v, sp), n in met_runs.items():
+        hm.setdefault(v, {})[sp] = n
+    hf: Dict[str, Dict[str, int]] = {}
+    for (v, sp, cond, crit), n in fails.items():
+        hf.setdefault(v, {})[f"{sp}/{cond}/{crit}"] = n
+    result = {"variants": variants, "comparisons": comps, "heldout_failures": hf, "heldout_met_runs": hm}
     (gen / "stats.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     (gen / "tab_stats.tex").write_text(_stats_table(variants, comps), encoding="utf-8")
-    (gen / "tab_heldout_criteria.tex").write_text(
-        _heldout_criteria_table(by_variant, {v: variants[v]["runs"] for v in variants}), encoding="utf-8")
+    (gen / "tab_heldout_criteria.tex").write_text(_heldout_criteria_table(fails, met_runs), encoding="utf-8")
     return result
 
 

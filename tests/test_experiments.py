@@ -248,17 +248,22 @@ class StatsTablesTest(unittest.TestCase):
             for i, sp in enumerate(("P1", "P2")):
                 o = {}
                 for seed in range(1, 5):
-                    o[(sp, "full", seed)] = (seed <= 3, 40 * seed if seed <= 3 else None, hf if seed == 1 else [])
+                    o[(sp, "full", seed)] = (seed <= 3, 40 * seed if seed <= 3 else None, hf if seed in (1, 4) else [])
                     o[(sp, "hinted", seed)] = (seed == 1, 90 if seed == 1 else None, [])
                 roots.append(self._root(d, f"r{i}", o))
             gen = Path(d) / "gen"
-            res = write_stats(gen, roots, ["full:hinted"])
+            from piezo_synth.stats import exact_stratified_test
+            res = write_stats(gen, roots, ["full:hinted", "full:hinted"])
+            self.assertEqual(len(res["comparisons"]), 1)
             t = (gen / "tab_stats.tex").read_text()
             self.assertIn("full", t)
             self.assertIn("hinted", t)
             self.assertIn("Holm", t)
             c = res["comparisons"][0]
             self.assertEqual((c["a"], c["b"]), ("full", "hinted"))
+            self.assertEqual(c["strata"], [[3, 4, 1, 4], [3, 4, 1, 4]])
+            self.assertEqual(c["p_stratified"], exact_stratified_test([tuple(x) for x in c["strata"]]))
+            self.assertEqual(c["survival_skipped"], 0)
             self.assertIn("p_stratified", c)
             self.assertIn("p_holm", c)
             self.assertIn("p_logrank", c)
@@ -266,11 +271,25 @@ class StatsTablesTest(unittest.TestCase):
             self.assertIn("%.3f" % c["p_stratified"], t)
             h = (gen / "tab_heldout_criteria.tex").read_text()
             self.assertIn("H1", h)
+            self.assertIn("P2", h)
+            self.assertIn("1/3", h)
+            self.assertIn("met search", h)
             self.assertIn(r"p\_out", h)
             self.assertNotIn("S1", h)
             js = json.loads((gen / "stats.json").read_text())
             self.assertEqual(js["variants"]["full"]["successes"], 6)
             self.assertEqual(js["variants"]["full"]["runs"], 8)
+            self.assertEqual(js["heldout_failures"]["full"], {"P1/H1/p_out": 1, "P2/H1/p_out": 1})
+            self.assertEqual(js["heldout_met_runs"]["full"], {"P1": 3, "P2": 3})
+
+    def test_survival_skips_runs_without_time(self):
+        from piezo_synth.experiments import write_stats
+        with tempfile.TemporaryDirectory() as d:
+            o = {("P1", "full", 1): (True, 50, []), ("P1", "full", 2): (True, None, []),
+                 ("P1", "hinted", 1): (False, None, []), ("P1", "hinted", 2): (False, None, [])}
+            root = self._root(d, "r", o)
+            res = write_stats(Path(d) / "gen", root, ["full:hinted"])
+            self.assertEqual(res["comparisons"][0]["survival_skipped"], 1)
 
 
 class BenchPaperTablesTest(unittest.TestCase):

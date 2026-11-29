@@ -94,19 +94,33 @@ def kaplan_meier(times: List[float], events: List[bool]) -> List[Tuple[float, fl
     return out
 
 
-def logrank(t1: List[float], e1: List[bool], t2: List[float], e2: List[bool]) -> float:
-    """Two-sample log-rank test p-value (chi-square, 1 degree of freedom)."""
+def _logrank_terms(t1, e1, t2, e2) -> Tuple[float, float]:
+    """(sum of observed-minus-expected events of group 1, hypergeometric variance) of one stratum."""
     data = [(t, bool(e), 0) for t, e in zip(t1, e1)] + [(t, bool(e), 1) for t, e in zip(t2, e2)]
-    obs_minus_exp = var = 0.0
+    oe = var = 0.0
     for t in sorted({t for t, e, _ in data if e}):
         at_risk = [g for tt, _, g in data if tt >= t]
         n, n1 = len(at_risk), at_risk.count(0)
         d = sum(1 for tt, e, _ in data if tt == t and e)
         d1 = sum(1 for tt, e, g in data if tt == t and e and g == 0)
-        obs_minus_exp += d1 - d * n1 / n
+        oe += d1 - d * n1 / n
         if n > 1:
             var += d * (n1 / n) * (1 - n1 / n) * (n - d) / (n - 1)
+    return oe, var
+
+
+def logrank_stratified(strata: Sequence[Tuple[List[float], List[bool], List[float], List[bool]]]) -> float:
+    """Stratified log-rank p-value: chi2 = (sum O-E)^2 / sum V over strata (t1, e1, t2, e2), 1 d.o.f."""
+    oe = var = 0.0
+    for t1, e1, t2, e2 in strata:
+        o, v = _logrank_terms(t1, e1, t2, e2)
+        oe += o
+        var += v
     if var <= 0:
         return 1.0
-    chi2 = obs_minus_exp ** 2 / var
-    return math.erfc(math.sqrt(chi2 / 2))
+    return math.erfc(math.sqrt(oe ** 2 / var / 2))
+
+
+def logrank(t1: List[float], e1: List[bool], t2: List[float], e2: List[bool]) -> float:
+    """Two-sample log-rank test p-value (chi-square, 1 degree of freedom)."""
+    return logrank_stratified([(t1, e1, t2, e2)])
