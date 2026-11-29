@@ -186,7 +186,10 @@ def _main(a, argv) -> int:
     rec = RunRecorder(out)
     rec.write_json("run_meta.json", {"label": a.label, "baseline": a.baseline, "fake": a.fake, "smoke": a.smoke,
                                      "seed": cfg.seed, "spec": a.spec, "controller": a.controller, "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
-                                     "prompt": "hinted" if cfg.hinted_prompt else PROMPT_VERSION, "argv": argv})
+                                     "prompt": ("hinted" if cfg.hinted_prompt else PROMPT_VERSION)
+                                     + ("+uvlo" if a.controller == "uvlo" else ""),
+                                     # template and random never call the model: their "prompt" is unused
+                                     "uses_model": a.baseline not in ("template", "random"), "argv": argv})
     rec.log("setup", f"output in {out}; mode {'smoke' if a.smoke else 'search'}{' (fake)' if a.fake else ''}; spec {a.spec} ({spec.SPECS[a.spec].title})"
                      f"{' (baseline ' + a.baseline + ')' if a.baseline else ''}; "
                      f"{a.workers} parallel simulations")

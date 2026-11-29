@@ -47,6 +47,19 @@ class CLITest(unittest.TestCase):
             meta = json.loads((Path(d) / "i" / "run_meta.json").read_text())
             self.assertEqual(meta["controller"], "ideal")
 
+    def test_run_meta_prompt_and_uses_model(self):
+        from piezo_synth.prompts import PROMPT_VERSION
+        with tempfile.TemporaryDirectory() as d:
+            m = lambda n: json.loads((Path(d) / n / "run_meta.json").read_text())
+            run("piezo_synth.run", "--fake", "--smoke", "--out", str(Path(d) / "i"))
+            run("piezo_synth.run", "--fake", "--smoke", "--controller", "uvlo", "--out", str(Path(d) / "u"))
+            run("piezo_synth.run", "--fake", "--smoke", "--baseline", "template", "--out", str(Path(d) / "t"))
+            self.assertEqual(m("i")["prompt"], PROMPT_VERSION)
+            self.assertEqual(m("u")["prompt"], PROMPT_VERSION + "+uvlo")
+            self.assertIs(m("i")["uses_model"], True)
+            self.assertIs(m("u")["uses_model"], True)
+            self.assertIs(m("t")["uses_model"], False)
+
 
 class ReproduceOptionsTest(unittest.TestCase):
     def _circ(self, d):

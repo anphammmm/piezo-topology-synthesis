@@ -110,11 +110,22 @@ class PandaCampaignTest(PandaSubmitTest):
         rc = panda_campaign.main(["--work-root", str(self.work), "--cwd", str(self.repo), "--image", "img", "--bench3"])
         self.assertEqual(rc, 0)
         names = [kw["name"] for _, kw in self.gpu.calls]
-        self.assertEqual(len(names), 11)
-        for n in ("piezo-bench3-p6", "piezo-bench3-abl-p4", "piezo-bench3-uvlo-p1"):
+        self.assertEqual(len(names), 14)
+        for n in ("piezo-bench3-p6", "piezo-bench3-abl-p4-a", "piezo-bench3-abl-p4-b", "piezo-bench3-uvlo-p1"):
             self.assertIn(n, names)
         self.assertTrue(all(kw["timeout"] == 36 * 3600 for _, kw in self.gpu.calls))
         self.assertTrue((self.repo / "runs" / "bench3" / "no_screen.json").exists())
+
+    def test_bench3_part_waves(self):
+        from tools import panda_campaign
+        for part, n in (("main", 6), ("ablation", 6), ("uvlo", 2)):
+            self.gpu.calls.clear()
+            rc = panda_campaign.main(["--work-root", str(self.work), "--cwd", str(self.repo), "--image", "img",
+                                      "--bench3", "--bench3-part", part])
+            self.assertEqual(rc, 0)
+            names = [kw["name"] for _, kw in self.gpu.calls]
+            self.assertEqual(len(names), n, part)
+            self.assertTrue(all(kw["timeout"] == 36 * 3600 for _, kw in self.gpu.calls))
 
     def test_bench_submits_one_job_per_spec(self):
         from tools import panda_campaign

@@ -99,33 +99,53 @@ BENCH3_ARMS = {"full": 10, "hinted": 10, "oneshot": 10, "template": 10, "random"
 BENCH3_ABLATION = {"specs": ["P2", "P4", "P5"], "arms": ["full", "no_screen", "no_diag", "sync_sizing"],
                    "seeds": range(11, 31)}
 BENCH3_UVLO_SPECS = ["P1", "P4"]
+# each ablation spec is two jobs (seed blocks), so one job is 40 serial runs and fits the 36 h timeout
+BENCH3_ABLATION_BLOCKS = {"a": range(11, 21), "b": range(21, 31)}
+BENCH3_PARTS = ("all", "main", "ablation", "uvlo")
+INCOMPLETE = ".incomplete-"      # marker of a seed folder moved aside by the resume guard
+
+
+def _bench3_run(spec_name: str, arm: str, variant: str, s: int, controller: Optional[str] = None) -> str:
+    """One run. Skipped if it has outcome.json; a seed folder without one (a killed run) is moved aside, never
+    deleted, before the rerun. No ' ; ' inside, so a job command splits cleanly into runs."""
+    extra = VARIANTS[variant][1] + (f" --controller {controller}" if controller else "")
+    d = f"{BENCH3_ROOT}/{spec_name}/{arm}/seed{s}"
+    return (f"( test -f {d}/outcome.json || ( ( test ! -d {d} || mv {d} {d}{INCOMPLETE}$(date +%Y%m%d%H%M%S) ) && "
+            f"python3 -u -m piezo_synth.run --spec {spec_name} "
+            f"--config {BENCH3_ROOT}/{variant}.json --label {arm} --seed {s} {extra} --out {d} "
+            f"> {BENCH3_ROOT}/{spec_name}-{arm}-seed{s}.log 2>&1 ) )")
 
 
 def _bench3_loop(spec_name: str, arm: str, variant: str, seeds, controller: Optional[str] = None) -> str:
     """The runs of one arm of one spec; arm names the folder and --label, variant picks the config and flags."""
-    extra = VARIANTS[variant][1] + (f" --controller {controller}" if controller else "")
-    parts = []
-    for s in seeds:
-        d = f"{BENCH3_ROOT}/{spec_name}/{arm}/seed{s}"
-        parts.append(f"( test -f {d}/outcome.json || python3 -u -m piezo_synth.run --spec {spec_name} "
-                     f"--config {BENCH3_ROOT}/{variant}.json --label {arm} --seed {s} {extra} --out {d} "
-                     f"> {BENCH3_ROOT}/{spec_name}-{arm}-seed{s}.log 2>&1 )")
-    return " ; ".join(parts)
+    return " ; ".join(_bench3_run(spec_name, arm, variant, s, controller) for s in seeds)
 
 
-def bench3_jobs() -> List[Tuple[str, str]]:
-    """(job name, shell command) of the whole of benchmark 3: 560 runs in 11 jobs. No single quotes.
-    Needs write_campaign_configs(BENCH3_ROOT) first."""
+def _bench3_seed_major(spec_name: str, arms: List[str], seeds) -> str:
+    """For each seed, every arm in turn, so the arms of a job see the same model load over time."""
+    return " ; ".join(_bench3_run(spec_name, a, a, s) for s in seeds for a in arms)
+
+
+def bench3_jobs(part: str = "all") -> List[Tuple[str, str]]:
+    """(job name, shell command) of benchmark 3: 560 runs in 14 jobs (6 main, 6 ablation seed blocks, 2 uvlo).
+    part selects a wave: all, main, ablation or uvlo. No single quotes. Needs write_campaign_configs first."""
+    if part not in BENCH3_PARTS:
+        raise ValueError(f"part must be one of {BENCH3_PARTS}")
     jobs = []
-    for sp in spec.SPECS:
-        cmd = " ; ".join(_bench3_loop(sp, a, a, range(1, n + 1)) for a, n in BENCH3_ARMS.items())
-        jobs.append((f"piezo-bench3-{sp.lower()}", cmd))
-    for sp in BENCH3_ABLATION["specs"]:
-        cmd = " ; ".join(_bench3_loop(sp, a, a, BENCH3_ABLATION["seeds"]) for a in BENCH3_ABLATION["arms"])
-        jobs.append((f"piezo-bench3-abl-{sp.lower()}", cmd))
-    for sp in BENCH3_UVLO_SPECS:
-        jobs.append((f"piezo-bench3-uvlo-{sp.lower()}",
-                     _bench3_loop(sp, "full_uvlo", "full", range(1, 11), controller="uvlo")))
+    if part in ("all", "main"):
+        n = max(BENCH3_ARMS.values())
+        assert all(v == n for v in BENCH3_ARMS.values())     # seed-major order needs equal seed counts
+        for sp in spec.SPECS:
+            jobs.append((f"piezo-bench3-{sp.lower()}", _bench3_seed_major(sp, list(BENCH3_ARMS), range(1, n + 1))))
+    if part in ("all", "ablation"):
+        for sp in BENCH3_ABLATION["specs"]:
+            for blk, seeds in BENCH3_ABLATION_BLOCKS.items():
+                jobs.append((f"piezo-bench3-abl-{sp.lower()}-{blk}",
+                             _bench3_seed_major(sp, list(BENCH3_ABLATION["arms"]), seeds)))
+    if part in ("all", "uvlo"):
+        for sp in BENCH3_UVLO_SPECS:
+            jobs.append((f"piezo-bench3-uvlo-{sp.lower()}",
+                         _bench3_loop(sp, "full_uvlo", "full", range(1, 11), controller="uvlo")))
     return jobs
 
 
@@ -139,7 +159,8 @@ def _seed_of(d: Path) -> int:
 def _runs_of(root, spec_name: str, arm: str) -> List[Path]:
     """Run folders of one arm that have outcome.json and a selected circuit, lowest seed first."""
     base = Path(root) / spec_name / arm
-    runs = [d for d in base.glob("seed*") if (d / "outcome.json").exists() and (d / "selected" / "circuit.json").exists()]
+    runs = [d for d in base.glob("seed*") if INCOMPLETE not in d.name
+            and (d / "outcome.json").exists() and (d / "selected" / "circuit.json").exists()]
     return sorted(runs, key=_seed_of)
 
 
@@ -166,10 +187,13 @@ def longh4_commands(root, spec_name: str, rel_to) -> List[str]:
     cmds = []
     for circ in sorted(Path(root).glob(f"{spec_name}/*/seed*/selected/circuit.json")):
         run = circ.parent.parent
+        if INCOMPLETE in run.name:
+            continue
         uvlo = run.parent.name == "full_uvlo" or (_json(run / "run_meta.json", {}) or {}).get("controller") == "uvlo"
         rel = run.relative_to(rel_to).as_posix()
-        cmds.append(f"python3 -u -m piezo_synth.reproduce {rel}/selected/circuit.json --spec {spec_name} "
-                    f"--conditions H4 --tstop 3" + (" --controller uvlo" if uvlo else "") + f" --out {rel}/longH4")
+        cmds.append(f"test -f {rel}/longH4/reproduce.json || python3 -u -m piezo_synth.reproduce "
+                    f"{rel}/selected/circuit.json --spec {spec_name} --conditions H4 --tstop 3"
+                    + (" --controller uvlo" if uvlo else "") + f" --out {rel}/longH4")
     return cmds
 
 
@@ -270,7 +294,8 @@ def _audits(runs: List[Path]) -> Tuple[int, int]:
 
 def aggregate(root) -> Tuple[List[dict], List[dict]]:
     root = Path(root)
-    run_dirs = sorted(p.parent for p in root.rglob("outcome.json")) if root.exists() else []
+    run_dirs = sorted(p.parent for p in root.rglob("outcome.json")
+                      if INCOMPLETE not in str(p.relative_to(root))) if root.exists() else []
     runs = [r for r in (_run_row(d) for d in run_dirs) if r]
     by: Dict[str, List[dict]] = {}
     for r in runs:
@@ -472,7 +497,8 @@ def write_paper_tables(gen_dir, root, smoke=None) -> None:
     runs, summary = aggregate(root)
     runs = [r for r in runs if r["spec"] == "P1"]
     summary = [s for s in summary if s["spec"] == "P1"]
-    run_dirs = sorted(p.parent for p in root.rglob("outcome.json")) if root.exists() else []
+    run_dirs = sorted(p.parent for p in root.rglob("outcome.json")
+                      if INCOMPLETE not in str(p.relative_to(root))) if root.exists() else []
     audit = _audits(run_dirs)
     files = {"tab_conditions.tex": _conditions_table(), "tab_criteria.tex": _criteria_table(),
              "tab_variants.tex": _variants_table(summary), "tab_screen_audit.tex": _audit_table(*audit),
@@ -554,12 +580,14 @@ def _failed_heldout(run: dict) -> List[dict]:
     return [c for c in oc.get("failed_checks") or [] if c.get("split") == "heldout"]
 
 
-def _stats_table(variants: Dict[str, dict], comps: List[dict]) -> str:
+def _stats_table(variants: Dict[str, dict], comps: List[dict], seeds_note: str = "all seeds") -> str:
     rows = [[tex(c["a"]), tex(c["b"]), f"{c['a_successes']}/{c['a_runs']}", f"{c['b_successes']}/{c['b_runs']}",
              "%.3f" % c["p_stratified"], "%.3f" % c["p_holm"],
              "--" if c["p_logrank"] is None else "%.3f" % c["p_logrank"]] for c in comps]
     head = ["A", "B", "A met", "B met", "stratified $p$", "Holm-adjusted $p$", "log-rank $p$ (stratified)"]
-    t = _tabular("llrrrrr", head, rows, 7)
+    note = ("\\noindent{\\small Counts and $p$-values are pooled over specs (strata = the specs both arms ran); "
+            f"{tex(seeds_note)}; Holm adjustment over all comparisons of this table.}}\\par\\smallskip\n")
+    t = note + _tabular("llrrrrr", head, rows, 7)
     ci = [[tex(v), f"{d['successes']}/{d['runs']}", "[%.2f, %.2f]" % tuple(d["ci95"])] for v, d in sorted(variants.items())]
     return t + "\n" + _tabular("lrr", ["variant", "met", r"95\% Clopper--Pearson"], ci, 3) \
         + "% Holm: adjustment over all comparisons of this table\n"
@@ -572,16 +600,39 @@ def _heldout_criteria_table(fails: Dict[Tuple[str, str, str, str], int], met_run
     return _tabular("lllll", ["variant", "spec", "condition", "criterion", "failing / runs that met search"], rows, 5)
 
 
-def write_stats(gen_dir, root, comparisons) -> dict:
+def _seed_range_text(seeds: List[int]) -> str:
+    if seeds and seeds == list(range(seeds[0], seeds[-1] + 1)):
+        return f"{seeds[0]}-{seeds[-1]}" if len(seeds) > 1 else str(seeds[0])
+    return ",".join(map(str, seeds))
+
+
+def parse_seeds(text: str) -> List[int]:
+    """"1-10" or "1,2,5-7" -> sorted list of seeds."""
+    out = set()
+    for part in text.split(","):
+        part = part.strip()
+        if "-" in part:
+            lo, hi = part.split("-", 1)
+            out.update(range(int(lo), int(hi) + 1))
+        elif part:
+            out.add(int(part))
+    return sorted(out)
+
+
+def write_stats(gen_dir, root, comparisons, seeds=None) -> dict:
     """Review statistics: Clopper-Pearson CIs, stratified exact tests and stratified log-rank (strata =
     specs both arms ran) with Holm adjustment, and held-out failures by spec, condition and criterion
     among runs that met the search spec. `comparisons` is a list of "A:B" strings (or pairs); `root`
-    one folder or a list of folders."""
+    one folder or a list of folders. `seeds` (e.g. range(1, 11)) keeps only runs with those seeds, so arms with
+    unbalanced seed counts compare on equal footing; None keeps all."""
     gen = Path(gen_dir)
     gen.mkdir(parents=True, exist_ok=True)
     runs: List[dict] = []
     for r in _roots(root):
         runs += aggregate(r)[0]
+    if seeds is not None:
+        keep = {int(s) for s in seeds}
+        runs = [r for r in runs if r["seed"] in keep]
     pairs = list(dict.fromkeys(tuple(c.split(":", 1)) if isinstance(c, str) else tuple(c) for c in comparisons))
     names = sorted({v for p in pairs for v in p} | {r["variant"] for r in runs})
 
@@ -647,7 +698,8 @@ def write_stats(gen_dir, root, comparisons) -> dict:
         hf.setdefault(v, {})[f"{sp}/{cond}/{crit}"] = n
     result = {"variants": variants, "comparisons": comps, "heldout_failures": hf, "heldout_met_runs": hm}
     (gen / "stats.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    (gen / "tab_stats.tex").write_text(_stats_table(variants, comps), encoding="utf-8")
+    seeds_note = "all seeds" if seeds is None else f"seeds {_seed_range_text(sorted({int(s) for s in seeds}))}"
+    (gen / "tab_stats.tex").write_text(_stats_table(variants, comps, seeds_note), encoding="utf-8")
     (gen / "tab_heldout_criteria.tex").write_text(_heldout_criteria_table(fails, met_runs), encoding="utf-8")
     return result
 
@@ -660,6 +712,7 @@ def main(argv=None) -> int:
     ap.add_argument("--bench", action="store_true", help="root is a benchmark (runs/bench): write tab_bench.tex")
     ap.add_argument("--bench-variants", help="with --bench: comma list of variants for the paper's table")
     ap.add_argument("--stats", help="with --paper: comma list of A:B variant pairs for the review's statistics")
+    ap.add_argument("--stats-seeds", help="with --stats: only runs with these seeds (e.g. 1-10); default all")
     a = ap.parse_args(argv)
     runs, summary = aggregate(a.root)
     print(f"{len(runs)} runs, {len(summary)} variants")
@@ -676,7 +729,8 @@ def main(argv=None) -> int:
         write_paper_tables(a.paper, a.root, a.smoke)
         print(f"tables written to {a.paper}")
     if a.paper and a.stats:
-        write_stats(a.paper, a.root, [c.strip() for c in a.stats.split(",") if c.strip()])
+        write_stats(a.paper, a.root, [c.strip() for c in a.stats.split(",") if c.strip()],
+                    seeds=parse_seeds(a.stats_seeds) if a.stats_seeds else None)
         print(f"statistics written to {a.paper}")
     return 0
 

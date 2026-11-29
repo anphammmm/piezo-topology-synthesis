@@ -105,6 +105,19 @@ class SyncBench2TaskTest(unittest.TestCase):
         self.assertIn("pick_mc_design", TASK)
         self.assertIn("--mc 200", TASK)
 
+    def test_bench3_task_cancels_own_bench3_jobs_then_submits_in_waves(self):
+        from build_sync_notebook import TASK, TASK_MD
+        seg = TASK[TASK.index('TASK == "bench3"'):TASK.index('TASK == "audit3"')]
+        self.assertIn("jobs.jsonl", seg)
+        self.assertIn("piezo-bench3-", seg)
+        self.assertIn("cancel(", seg)
+        self.assertIn("except", seg)
+        self.assertIn("time.sleep(30)", seg)
+        self.assertLess(seg.index("cancel("), seg.index("--bench3"))
+        self.assertIn("--bench3-part", seg)
+        for s in ("main", "ablation", "P6", "uvlo", "README"):
+            self.assertIn(s, TASK_MD)
+
     def test_bench2_task_stops_old_jobs_migrates_and_submits(self):
         from build_sync_notebook import PUBLISH, STATUS, TASK, TASK_MD
         for s in ('TASK == "bench2"', "migrate_hinted.py", "jobs.jsonl", "piezo-bench-p", '"--bench"'):

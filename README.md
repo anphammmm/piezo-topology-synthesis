@@ -119,6 +119,35 @@ example and states the fields per type. `experiments.py` prints a WARNING for an
 than 20 % invalid proposals. Notebook task `"bench2_full_rerun"` moves the neutral-1 `full` runs to
 `runs/bench2_superseded/` (`tools/set_aside.py`) and re-runs `full` on the five specs (25 runs).
 
+## Benchmark v3 (bench3)
+
+`runs/bench3` holds 560 runs in 14 jobs (`piezo-bench3-*`), submitted by the notebook task `"bench3"` or
+`python3 tools/panda_campaign.py --bench3 [--bench3-part main|ablation|uvlo]`.
+
+- **Specs:** P1-P6 (P6 is new). Run the `"speccheck"` task on P6 first and relax it if it is unproven.
+- **Arms** (10 seeds each, seeds 1-10, in the 6 main jobs): `full`, `hinted`, `oneshot`, `template`, `random`.
+  Inside a job the arms are interleaved by seed (seed 1 of every arm, then seed 2, ...), so they see the same
+  Gemma load over time.
+- **Ablation** on P2, P4, P5, seeds 11-30: `full`, `no_screen`, `no_diag`, `sync_sizing`; each spec is two jobs
+  (`-a` seeds 11-20, `-b` seeds 21-30) so one job fits the 36 h timeout. Seeds 1-10 of `full` are the main arm's.
+- **uvlo arm** `full_uvlo` on P1 and P4 (10 seeds): `--controller uvlo` models a synchronous controller that
+  switches only above an under-voltage threshold; `run_meta.json` records `"controller"` and the prompt as
+  `neutral-2+uvlo`. Baseline runs (template, random) record `"uses_model": false`.
+- **One sizing cap** per structure for every arm: `spec.SIZE_CAP` (48), recorded as `"size_cap"`.
+- **Waves:** many parallel jobs slow Gemma, so submit `main` first, then `ablation`, then `uvlo`. Re-running a
+  task resumes: finished runs are skipped and a seed folder without `outcome.json` is moved aside to
+  `seedN.incomplete-<time>` (never deleted; aggregation ignores it).
+- **Post-hoc notebook tasks:** `"audit3"` (`piezo_synth.screenaudit`, false rejections of the power screen,
+  resumable through `runs/audit3/audit.json`), `"longH4"` (3 s simulation at H4 of every selected design,
+  skipped where `longH4/reproduce.json` exists), `"mc200"` (200-sample Monte Carlo of one design per spec).
+- **Statistics:** `python3 -m piezo_synth.experiments runs/bench3 --paper paper/generated --stats full:hinted,full:oneshot
+  --stats-seeds 1-10` (counts and p-values pooled over specs, Holm-adjusted over the table's comparisons;
+  `--stats-seeds` keeps arms with unequal seed counts comparable). `python3 tools/dump_repro.py` writes the
+  supplement of every run's prompt and design.
+
+Recommended order: (1) `"speccheck"` on P6; (2) one `single` run with `--controller uvlo` to check that the
+sizing converges; (3) `bench3` in waves (main, ablation, uvlo); (4) `audit3`, `longH4`, `mc200`; (5) statistics.
+
 ## Design choices
 
 - **Circuits as structured data.** The model returns `{"proposals": [...]}`, each design a JSON list of

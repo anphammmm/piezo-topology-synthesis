@@ -118,6 +118,41 @@ class ScreenAuditTest(unittest.TestCase):
         self.assertEqual((res[0]["vstore_low"], res[0]["vstore_high"]), (4.5, 5.1))
         self.assertNotIn("worst_ratio_2v4", res[0])
 
+    def test_audit_checkpoints_each_item_and_skips_done_ones(self):
+        c1 = to_dict(reference_circuit())
+        c2 = BRIDGE_CLAMP
+        items = [{"run": "r", "spec": "P1", "name": "a", "circuit": c1, "worst_ratio": 0.1},
+                 {"run": "r", "spec": "P1", "name": "b", "circuit": c2, "worst_ratio": 0.2}]
+        sim = Simulator(FakeBackend(lambda text: screen_meas_any(text)), self.dir / "ck", workers=1)
+        calls = []
+        orig = screenaudit._size
+        screenaudit._size = lambda *a, **k: (calls.append(1), (None, _StubSized()))[1]
+        try:
+            seen = []
+            res = screenaudit.audit(items, sim, seed=1, checkpoint=lambda es: seen.append(len(es)))
+            self.assertEqual(seen, [1, 2])
+            self.assertEqual(len(calls), 2)
+            again = screenaudit.audit(items, sim, seed=1, done=res[:1])
+            self.assertEqual(len(calls), 3)               # only the second item was sized again
+            self.assertEqual([e["name"] for e in again], ["a", "b"])
+        finally:
+            screenaudit._size = orig
+
+    def test_main_resumes_from_audit_json(self):
+        a = hand_run(self.dir / "rs", "rs", {"ref": to_dict(reference_circuit()), "clamp": BRIDGE_CLAMP})
+        out = self.dir / "res"
+        args = ["--roots", str(a), "--n", "2", "--seed", "1", "--out", str(out), "--fake"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            screenaudit.main(args)
+            data = json.loads((out / "audit.json").read_text())
+            data["items"][0]["marker"] = "kept"
+            del data["items"][1]
+            (out / "audit.json").write_text(json.dumps(data))
+            screenaudit.main(args)
+        data = json.loads((out / "audit.json").read_text())
+        self.assertEqual(len(data["items"]), 2)
+        self.assertEqual(sum(1 for e in data["items"] if e.get("marker") == "kept"), 1)
+
     def test_bad_inputs_are_skipped_with_a_message(self):
         good = hand_run(self.dir / "g", "g", {"ref": to_dict(reference_circuit())})
         # a row with no proposal event, a truncated events line and a circuit that does not parse

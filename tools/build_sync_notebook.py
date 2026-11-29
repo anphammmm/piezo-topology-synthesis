@@ -98,8 +98,14 @@ TASK_MD = """## 2. Chạy việc
   `full` cũ (neutral-1: 75 % đề xuất sai cú pháp) được chuyển (không xóa) sang `runs/bench2_superseded/`.
   5 job `piezo-bench2-p*-full`, khoảng 6-10 tiếng.
 - `"bench3"`: benchmark 3 cho paper: 6 spec (P1-P6) x 5 nhánh (full, hinted, oneshot, template, random) x 10 seed,
-  ablation (full, no_screen, no_diag, sync_sizing) trên P2/P4/P5 với seed 11-30, và nhánh bộ điều khiển `uvlo` trên
-  P1 và P4 = 560 run trong 11 job (`piezo-bench3-*`), vào `runs/bench3`. Mất nhiều ngày; chạy lại thì chạy tiếp.
+  ablation (full, no_screen, no_diag, sync_sizing) trên P2/P4/P5 với seed 11-30 (mỗi spec 2 job: seed 11-20 và 21-30),
+  và nhánh bộ điều khiển `uvlo` (`full_uvlo`) trên P1 và P4 = 560 run trong 14 job (`piezo-bench3-*`), vào `runs/bench3`.
+  Mất nhiều ngày. Chạy theo đợt (nhiều job song song làm Gemma chậm): đặt `BENCH3_PART` trong nhánh `bench3` của ô
+  lệnh: `"main"` (6 job spec chính) trước, xong mới `"ablation"` (6 job), rồi `"uvlo"` (2 job); `"all"` = tất cả.
+  Mỗi lần chạy `bench3` sẽ hủy các job `piezo-bench3-*` của chính bạn đang chạy (nghỉ 30 giây), chuyển (không xóa)
+  thư mục seed dở dang sang `seedN.incomplete-<thời gian>`, rồi chạy tiếp từ chỗ còn thiếu. Thứ tự khuyến nghị
+  (chi tiết ở README, mục "Benchmark v3 (bench3)"): `"speccheck"` trên P6 trước, một lần chạy `single` với
+  `--controller uvlo` để kiểm tra hội tụ, rồi `bench3` theo đợt.
 - `"audit3"`: kiểm tra bộ lọc công suất (screen) trên `runs/bench2` và `runs/bench3`, 30 mẫu, khoảng 1-2 tiếng.
 - `"longH4"`: sau khi `bench3` xong: mô phỏng dài 3 s ở điều kiện H4 cho mọi thiết kế được chọn trong `runs/bench3`
   (mỗi spec một job `piezo-longh4-p*`; các run `full_uvlo` được mô phỏng lại với bộ điều khiển uvlo), khoảng 2-6 tiếng.
@@ -152,7 +158,21 @@ elif TASK == "bench2_full_rerun":
     sh(sys.executable, "tools/set_aside.py", "runs/bench2", "full", dest)
     tools.panda_campaign.main(["--cwd", str(REPO), "--bench", "--variants", "full"])
 elif TASK == "bench3":
-    tools.panda_campaign.main(["--cwd", str(REPO), "--bench3"])
+    BENCH3_PART = "main"        # wave: main | ablation | uvlo | all (many parallel jobs slow Gemma: main first)
+    stopped = set()
+    jl = REPO / "runs/jobs.jsonl"
+    for line in (jl.read_text().splitlines() if jl.exists() else []):
+        j = json.loads(line)
+        if j.get("name", "").startswith("piezo-bench3-") and j["job"] not in stopped:
+            stopped.add(j["job"])
+            try:
+                cancel(j["job"])
+                print("stopped bench3 job", j["job"])
+            except Exception as e:
+                print("could not stop", j["job"], "(probably finished already):", e)
+    if stopped:
+        time.sleep(30)                          # let the stopped pods exit; unfinished seed folders are moved aside
+    tools.panda_campaign.main(["--cwd", str(REPO), "--bench3", "--bench3-part", BENCH3_PART])
 elif TASK == "audit3":
     submit("piezo-audit3", "python3 -u -m piezo_synth.screenaudit --roots runs/bench2,runs/bench3 --n 30 --seed 1 "
                            "--out runs/audit3", 4 * 3600)

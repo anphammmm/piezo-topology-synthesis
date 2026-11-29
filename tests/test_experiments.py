@@ -160,7 +160,7 @@ class Bench3Test(unittest.TestCase):
         jobs = bench3_jobs()
         names = [n for n, _ in jobs]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(jobs), 6 + 3 + 2)
+        self.assertEqual(len(jobs), 6 + 6 + 2)
         runs = 0
         for n, cmd in jobs:
             self.assertNotIn("'", cmd)
@@ -177,6 +177,53 @@ class Bench3Test(unittest.TestCase):
         self.assertIn("runs/bench3/P1/random/seed10/outcome.json", main_p1)
         self.assertIn("--baseline oneshot", main_p1)
 
+    def test_ablation_split_into_two_seed_block_jobs(self):
+        from piezo_synth.experiments import bench3_jobs
+        d = dict(bench3_jobs())
+        for sp in ("p2", "p4", "p5"):
+            self.assertNotIn(f"piezo-bench3-abl-{sp}", d)
+            a, b = d[f"piezo-bench3-abl-{sp}-a"], d[f"piezo-bench3-abl-{sp}-b"]
+            self.assertEqual(a.count("piezo_synth.run "), 4 * 10)
+            self.assertEqual(b.count("piezo_synth.run "), 4 * 10)
+            self.assertIn("seed11", a)
+            self.assertIn("seed20", a)
+            self.assertNotIn("seed21", a)
+            self.assertIn("seed21", b)
+            self.assertIn("seed30", b)
+            self.assertNotIn("seed20", b)
+
+    def test_bench3_jobs_part_filter(self):
+        from piezo_synth.experiments import bench3_jobs
+        names = lambda p: [n for n, _ in bench3_jobs(p)]
+        self.assertEqual(len(names("all")), 14)
+        self.assertEqual(len(names("main")), 6)
+        self.assertEqual(len(names("ablation")), 6)
+        self.assertEqual(names("uvlo"), ["piezo-bench3-uvlo-p1", "piezo-bench3-uvlo-p4"])
+        self.assertTrue(all("abl" not in n and "uvlo" not in n for n in names("main")))
+
+    def test_resume_guard_moves_incomplete_folder_aside_before_the_run(self):
+        from piezo_synth.experiments import bench3_jobs
+        cmd = dict(bench3_jobs())["piezo-bench3-p1"]
+        first = cmd.split(" ; ")[0]
+        self.assertNotIn("'", cmd)
+        d = "runs/bench3/P1/full/seed1"
+        i_skip = first.index(f"test -f {d}/outcome.json")
+        i_mv = first.index(f"mv {d} {d}.incomplete-$(date +%Y%m%d%H%M%S)")
+        i_run = first.index("piezo_synth.run ")
+        self.assertTrue(i_skip < i_mv < i_run)
+        self.assertNotIn("rm ", cmd)
+
+    def test_seed_major_interleaving_of_arms(self):
+        from piezo_synth.experiments import bench3_jobs
+        parts = dict(bench3_jobs())["piezo-bench3-p1"].split(" ; ")
+        self.assertEqual(len(parts), 50)
+        arms = ["full", "hinted", "oneshot", "template", "random"]
+        for k, arm in enumerate(arms):
+            self.assertIn(f"runs/bench3/P1/{arm}/seed1/outcome.json", parts[k])
+        pos = lambda arm, s: next(i for i, p in enumerate(parts) if f"/{arm}/seed{s}/outcome.json" in p)
+        self.assertGreater(pos("random", 10), pos("full", 10))
+        self.assertGreater(pos("full", 2), pos("random", 1))
+
 
 class Bench3PostHocTest(unittest.TestCase):
     def setUp(self):
@@ -191,7 +238,8 @@ class Bench3PostHocTest(unittest.TestCase):
         d = self.root / sp / arm / f"seed{seed}"
         (d / "selected").mkdir(parents=True)
         (d / "selected" / "circuit.json").write_text("{}")
-        (d / "outcome.json").write_text(json.dumps({"met_all": met_all, "met_search": met_search}))
+        (d / "outcome.json").write_text(json.dumps({"met_all": met_all, "met_search": met_search,
+                                                    "stop_reason": "sim_budget", "selected_id": "c1"}))
         if controller:
             (d / "run_meta.json").write_text(json.dumps({"controller": controller}))
         return d
@@ -239,6 +287,29 @@ class Bench3PostHocTest(unittest.TestCase):
             self.assertIn("--spec P1", c)
             self.assertIn("runs/bench3/P1/", c)
             self.assertNotIn("'", c)
+
+
+    def test_incomplete_folders_are_ignored(self):
+        from piezo_synth.experiments import aggregate, longh4_commands, write_stats
+        self.mk("P1", "full", 1, met_search=True)
+        bad = self.mk("P1", "full", 2, met_search=True)
+        bad.rename(bad.parent / "seed2.incomplete-20261129120000")
+        runs, _ = aggregate(self.root)
+        self.assertEqual(len(runs), 1)
+        # an incomplete folder that still holds an outcome.json (copied by hand) is not counted either
+        odd = self.mk("P1", "hinted", 1, met_search=True)
+        odd.rename(odd.parent / "seed1.incomplete-20261129120000")
+        runs, _ = aggregate(self.root)
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(len(longh4_commands(self.root, "P1", self.root.parent.parent)), 1)
+
+    def test_longh4_skips_runs_already_done(self):
+        from piezo_synth.experiments import longh4_commands
+        self.mk("P1", "full", 1)
+        c = longh4_commands(self.root, "P1", self.root.parent.parent)[0]
+        out = "runs/bench3/P1/full/seed1/longH4"
+        self.assertIn(f"test -f {out}/reproduce.json || python3 -u -m piezo_synth.reproduce", c)
+        self.assertNotIn("'", c)
 
 
 class BenchmarkTest(unittest.TestCase):
@@ -370,6 +441,34 @@ class StatsTablesTest(unittest.TestCase):
             self.assertEqual(js["variants"]["full"]["runs"], 8)
             self.assertEqual(js["heldout_failures"]["full"], {"P1/H1/p_out": 1, "P2/H1/p_out": 1})
             self.assertEqual(js["heldout_met_runs"]["full"], {"P1": 3, "P2": 3})
+
+    def test_stats_seeds_filter_and_visible_note(self):
+        from piezo_synth.experiments import write_stats
+        with tempfile.TemporaryDirectory() as d:
+            o = {}
+            for seed in range(1, 31):
+                o[("P1", "full", seed)] = (seed % 2 == 0, 50 if seed % 2 == 0 else None, [])
+            for seed in range(1, 11):
+                o[("P1", "hinted", seed)] = (seed == 1, 90 if seed == 1 else None, [])
+            root = self._root(d, "r", o)
+            allr = write_stats(Path(d) / "g0", root, ["full:hinted"])
+            self.assertEqual(allr["variants"]["full"]["runs"], 30)
+            res = write_stats(Path(d) / "g1", root, ["full:hinted"], seeds=range(1, 11))
+            self.assertEqual(res["variants"]["full"]["runs"], 10)
+            self.assertEqual(res["variants"]["hinted"]["runs"], 10)
+            c = res["comparisons"][0]
+            self.assertEqual((c["a_runs"], c["b_runs"]), (10, 10))
+            self.assertEqual(c["strata"], [[5, 10, 1, 10]])
+            t = (Path(d) / "g1" / "tab_stats.tex").read_text()
+            vis = chr(10).join(l for l in t.splitlines() if not l.lstrip().startswith("%"))
+            self.assertIn("pooled over specs", vis)
+            self.assertIn("Holm", vis)
+            self.assertIn("seeds 1-10", vis)
+            from piezo_synth import experiments
+            rc = experiments.main([root.as_posix(), "--paper", str(Path(d) / "g2"), "--stats", "full:hinted",
+                                   "--stats-seeds", "1-10"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(json.loads((Path(d) / "g2" / "stats.json").read_text())["variants"]["full"]["runs"], 10)
 
     def test_survival_skips_runs_without_time(self):
         from piezo_synth.experiments import write_stats

@@ -111,14 +111,24 @@ def _monotone(i_low: dict, i_high: dict, tol: float = MONOTONE_TOL) -> Optional[
     return all(hi <= lo + tol * abs(lo) for lo, hi in pairs)
 
 
-def audit(items: List[dict], sim, budget: Optional[int] = None, seed: int = 1) -> List[dict]:
+def audit(items: List[dict], sim, budget: Optional[int] = None, seed: int = 1, done: Optional[List[dict]] = None,
+          checkpoint=None) -> List[dict]:
     """Screen at the active spec's screen voltage (the search screen itself) and MONOTONE_DV above it, size
-    in full (cap spec.SIZE_CAP unless budget is given), record `met`."""
+    in full (cap spec.SIZE_CAP unless budget is given), record `met`. `done` are entries of an earlier,
+    interrupted audit: an item whose (run, topology hash) is among them is not audited again. `checkpoint`
+    is called with the entries so far after every item."""
     budget = spec.SIZE_CAP if budget is None else budget
+    prev = {(e["run"], e["topo_hash"]): e for e in (done or [])}
     out = []
     for n, it in enumerate(items):
         with spec.using(it["spec"]):
             c = parse_circuit(it["circuit"])
+            old = prev.get((it["run"], topology_hash(c)))
+            if old is not None:
+                out.append(old)
+                if checkpoint:
+                    checkpoint(list(out))
+                continue
             label = f"audit{n:03d}"
             v_low = spec.SCREEN["vstore"]
             v_high = v_low + MONOTONE_DV
@@ -133,7 +143,20 @@ def audit(items: List[dict], sim, budget: Optional[int] = None, seed: int = 1) -
                         "i_low": i_lo, "i_high": i_hi, "monotone": _monotone(i_lo, i_hi),
                         "met": bool(sz.best_ev.all_pass), "sized_search_pass": sz.best_ev.cond_pass,
                         "sized_evals": sz.n_evals, "recorded_worst_ratio": it["worst_ratio"]})
+            if checkpoint:
+                checkpoint(list(out))
     return out
+
+
+def _write_audit(out: Path, n_found: int, entries: List[dict], complete: bool) -> None:
+    """audit.json for the entries so far (also the resume file)."""
+    sweep = alpha_sweep(entries)
+    k = sum(1 for e in entries if e["met"])
+    lo, hi = clopper_pearson(k, len(entries))
+    (out / "audit.json").write_text(json.dumps(
+        {"n_rejected_found": n_found, "n_audited": len(entries), "false_rejections": k, "complete": complete,
+         "rate": (k / len(entries)) if entries else None, "ci": [lo, hi], "alpha_sweep": sweep, "items": entries},
+        indent=1), encoding="utf-8")
 
 
 def alpha_sweep(items: List[dict], alphas=(0.25, 0.5, 0.75, 1.0)) -> List[dict]:
@@ -210,17 +233,16 @@ def main(argv=None) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     sim = Simulator(backend, out, workers=a.workers)
-    entries = audit(chosen, sim, a.budget, a.seed)
+    previous = (_read_json(out / "audit.json", {}) or {}).get("items") or []
+    if previous:
+        print(f"[resume] {len(previous)} audited items found in {out / 'audit.json'}", flush=True)
+    entries = audit(chosen, sim, a.budget, a.seed, done=previous,
+                    checkpoint=lambda es: _write_audit(out, len(items), es, False))
     if not entries:
         print("nothing to audit (--n 0)", flush=True)
         return 0
     sweep = alpha_sweep(entries)
-    k = sum(1 for e in entries if e["met"])
-    lo, hi = clopper_pearson(k, len(entries))
-    (out / "audit.json").write_text(json.dumps(
-        {"n_rejected_found": len(items), "n_audited": len(entries), "false_rejections": k,
-         "rate": k / len(entries), "ci": [lo, hi], "alpha_sweep": sweep, "items": entries}, indent=1),
-        encoding="utf-8")
+    _write_audit(out, len(items), entries, True)
     text = report(entries, sweep)
     (out / "audit.md").write_text(text, encoding="utf-8")
     print(text, flush=True)
