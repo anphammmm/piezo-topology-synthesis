@@ -71,3 +71,81 @@ class RandomProposer:
             props.append(to_dict(c))
         return LLMReply(answer=json.dumps({"proposals": props}), seconds=0.0, prompt_tokens=0,
                         completion_tokens=0, reasoning_tokens=0, finish="stop")
+
+
+# ---------------------------------------------------------------- template-library baseline
+
+def _bridge(top: str = "out", pzp: str = "pzp", store: bool = True) -> List[Component]:
+    comps = [Component("D1", "D", (pzp, top), model="DSCH"),
+             Component("D2", "D", ("pzn", top), model="DSCH"),
+             Component("D3", "D", ("0", pzp), model="DSCH"),
+             Component("D4", "D", ("0", "pzn"), model="DSCH")]
+    if store:
+        comps.append(Component("C1", "C", ("out", "0"), value=2.2e-6))
+    return comps
+
+
+def _sync(ton: float) -> Component:
+    return Component("G1", "SYNC", (), ton=ton, phase=0.0, edges="both")
+
+
+def _families() -> List[Circuit]:
+    fams = []
+    fams.append(("FBR", _bridge()))
+    fams.append(("doubler", [Component("D1", "D", ("0", "pzp"), model="DSCH"),
+                             Component("D2", "D", ("pzp", "out"), model="DSCH"),
+                             Component("C1", "C", ("pzn", "0"), value=1e-6),
+                             Component("C2", "C", ("out", "0"), value=2.2e-6)]))
+    fams.append(("P-SSHI", _bridge() + [Component("L1", "L", ("pzp", "n1"), value=4.7e-3),
+                                        Component("S1", "S", ("n1", "pzn"), ctrl="G1"), _sync(34e-6)]))
+    fams.append(("S-SSHI", [Component("L1", "L", ("pzp", "n1"), value=4.7e-3),
+                            Component("S1", "S", ("n1", "n2"), ctrl="G1")]
+                 + _bridge(pzp="n2") + [_sync(34e-6)]))
+    fams.append(("SECE", _bridge(top="nr", store=False) + [
+        Component("C2", "C", ("nr", "0"), value=10e-9),
+        Component("S1", "S", ("nr", "n1"), ctrl="G1"),
+        Component("L1", "L", ("n1", "out"), value=4.7e-3),
+        Component("D5", "D", ("0", "n1"), model="DSCH"),
+        Component("C1", "C", ("out", "0"), value=2.2e-6), _sync(50e-6)]))
+    fams.append(("SSHC", _bridge() + [Component("S1", "S", ("pzp", "n1"), ctrl="G1"),
+                                      Component("C2", "C", ("n1", "pzn"), value=25e-9), _sync(34e-6)]))
+    out = []
+    for name, comps in fams:
+        out.append(Circuit(name=name, components=comps, move="new_topology",
+                           rationale=f"template: known {name} interface family"))
+        zed = [Component(c.id, c.type, c.nodes, c.value, c.model, c.ctrl, c.ton, c.phase, c.edges) for c in comps]
+        zed.append(Component("DZ", "D", ("0", "out"), model="DZ33"))
+        out.append(Circuit(name=f"{name}+Z", components=zed, move="new_topology",
+                           rationale=f"template: {name} with a 3.3 V zener clamp on out"))
+    return out
+
+
+def template_circuits() -> List[Circuit]:
+    """Twelve known interface families (six, each with and without a 3.3 V zener clamp on out)."""
+    return _families()
+
+
+class TemplateProposer:
+    """Stands in for the model with a fixed library of known interfaces, sent in a seed-dependent
+    order; once it is exhausted it repeats the first one with done=true, so the search ends and the
+    remaining budget sizes the structures."""
+
+    def __init__(self, seed: int = 1, per_round: int = 3):
+        self.queue = template_circuits()
+        random.Random(seed).shuffle(self.queue)
+        self.per_round = per_round
+        self.pos = 0
+
+    def ask(self, messages, think: bool, max_tokens: Optional[int] = None, temperature: Optional[float] = None,
+            timeout: Optional[float] = None) -> LLMReply:
+        props = []
+        if self.pos >= len(self.queue):
+            c = self.queue[0]
+            c.done = True
+            props.append(to_dict(c))
+        else:
+            for c in self.queue[self.pos:self.pos + self.per_round]:
+                props.append(to_dict(c))
+            self.pos += len(props)
+        return LLMReply(answer=json.dumps({"proposals": props}), seconds=0.0, prompt_tokens=0,
+                        completion_tokens=0, reasoning_tokens=0, finish="stop")

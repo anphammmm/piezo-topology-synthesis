@@ -9,6 +9,17 @@ from piezo_synth.experiments import aggregate, write_paper_tables
 
 
 class ExperimentsTest(unittest.TestCase):
+    def test_fake_template_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "c.json"
+            cfg.write_text(json.dumps({"max_rounds": 10000, "stagnation": 1000000, "drain_top": 12, "max_sims": 400, "continue_after_met": True,
+                                       "mc_samples": 0, "size_budget": 4, "size_lambda": 2}))
+            out = Path(d) / "t"
+            run_mod.main(["--fake", "--baseline", "template", "--config", str(cfg), "--out", str(out)])
+            self.assertEqual(json.loads((out / "run_meta.json").read_text())["baseline"], "template")
+            oc = json.loads((out / "outcome.json").read_text())
+            self.assertIn(oc["stop_reason"], ("sim_budget", "model_done", "time_budget"))
+
     def test_aggregate_fake_runs_and_tables(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "exp"

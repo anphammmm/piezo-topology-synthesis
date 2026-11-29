@@ -31,6 +31,8 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     "no_think": ({"think": False}, ""),
     # stopped only by the simulation budget or the wall clock, like a model run that never succeeds
     "random": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline random"),
+    # known interface families (with and without a zener clamp), same screen, sizing cap and budget
+    "template": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4, "drain_top": 12}, "--baseline template"),
     "audit": ({"screen_audit": True}, ""),
     # prompt-leakage control: the original prompt, whose JSON example is the SSHI branch and which gives
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)
