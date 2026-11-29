@@ -224,6 +224,55 @@ class InvalidRateTest(unittest.TestCase):
             self.assertEqual(PROMPT_VERSION, "neutral-2")
 
 
+class StatsTablesTest(unittest.TestCase):
+    def _root(self, d, name, outcomes):
+        """outcomes: {(spec, variant, seed): (met_search, first_met_sims or None, failed_checks)}"""
+        root = Path(d) / name
+        for (sp, v, seed), (met, first, failed) in outcomes.items():
+            run = root / sp / v / f"seed{seed}"
+            run.mkdir(parents=True)
+            (run / "outcome.json").write_text(json.dumps({
+                "stop_reason": "sim_budget", "met_search": met, "met_all": False, "selected_id": "c1",
+                "first_met": {"n_sims": first, "t": 1.0} if first else None, "failed_checks": failed}))
+            (run / "run_meta.json").write_text(json.dumps({"spec": sp, "label": v, "seed": seed}))
+            (run / "timing.json").write_text(json.dumps({"n_sims": 100}))
+        return root
+
+    def test_write_stats_tables(self):
+        from piezo_synth.experiments import write_stats
+        hf = [{"split": "heldout", "condition": "H1", "criterion": "p_out"},
+              {"split": "heldout", "condition": "H1", "criterion": "p_out"},
+              {"split": "search", "condition": "S1", "criterion": "vo"}]
+        with tempfile.TemporaryDirectory() as d:
+            roots = []
+            for i, sp in enumerate(("P1", "P2")):
+                o = {}
+                for seed in range(1, 5):
+                    o[(sp, "full", seed)] = (seed <= 3, 40 * seed if seed <= 3 else None, hf if seed == 1 else [])
+                    o[(sp, "hinted", seed)] = (seed == 1, 90 if seed == 1 else None, [])
+                roots.append(self._root(d, f"r{i}", o))
+            gen = Path(d) / "gen"
+            res = write_stats(gen, roots, ["full:hinted"])
+            t = (gen / "tab_stats.tex").read_text()
+            self.assertIn("full", t)
+            self.assertIn("hinted", t)
+            self.assertIn("Holm", t)
+            c = res["comparisons"][0]
+            self.assertEqual((c["a"], c["b"]), ("full", "hinted"))
+            self.assertIn("p_stratified", c)
+            self.assertIn("p_holm", c)
+            self.assertIn("p_logrank", c)
+            self.assertIn("%.3f" % c["p_holm"], t)
+            self.assertIn("%.3f" % c["p_stratified"], t)
+            h = (gen / "tab_heldout_criteria.tex").read_text()
+            self.assertIn("H1", h)
+            self.assertIn(r"p\_out", h)
+            self.assertNotIn("S1", h)
+            js = json.loads((gen / "stats.json").read_text())
+            self.assertEqual(js["variants"]["full"]["successes"], 6)
+            self.assertEqual(js["variants"]["full"]["runs"], 8)
+
+
 class BenchPaperTablesTest(unittest.TestCase):
     def _summary(self):
         def s(sp, v, k, n, a):
