@@ -33,6 +33,17 @@ def hand_run(root: Path, name: str, designs: dict) -> Path:
     return root
 
 
+def screen_meas_any(text):
+    return {"isn": 1e-6, "vout": 1.8}
+
+
+class _StubSized:
+    class best_ev:
+        all_pass = False
+        cond_pass = 0
+    n_evals = 0
+
+
 class ScreenAuditTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -89,6 +100,50 @@ class ScreenAuditTest(unittest.TestCase):
         self.assertEqual(len(data["items"]), 2)
         self.assertTrue((out / "audit.md").exists())
         self.assertIn("monotone", data["items"][0])
+
+    def test_audit_screens_at_the_active_spec_vstore_and_06_above(self):
+        item = {"run": "r", "spec": "P2", "name": "ref", "circuit": to_dict(reference_circuit()),
+                "worst_ratio": 0.1}
+        backend = FakeBackend(lambda text: screen_meas_any(text))
+        sim = Simulator(backend, self.dir / "p2", workers=1)
+        orig = screenaudit._size
+        screenaudit._size = lambda *a, **k: (None, _StubSized())
+        try:
+            res = screenaudit.audit([item], sim, seed=1)
+        finally:
+            screenaudit._size = orig
+        self.assertTrue(any("Vst vsn 0 4.5" in t for t in backend.calls))
+        self.assertTrue(any("Vst vsn 0 5.1" in t for t in backend.calls))
+        self.assertFalse(any("Vst vsn 0 1.8" in t for t in backend.calls))
+        self.assertEqual((res[0]["vstore_low"], res[0]["vstore_high"]), (4.5, 5.1))
+        self.assertNotIn("worst_ratio_2v4", res[0])
+
+    def test_bad_inputs_are_skipped_with_a_message(self):
+        good = hand_run(self.dir / "g", "g", {"ref": to_dict(reference_circuit())})
+        # a row with no proposal event, a truncated events line and a circuit that does not parse
+        with (good / "proposals.csv").open("a", newline="") as f:
+            w = csv.DictWriter(f, PROPOSAL_FIELDS)
+            w.writerow({"round": 9, "k": 9, "name": "orphan", "status": "screen_failed", "worst_ratio": 0.2})
+            w.writerow({"round": 1, "k": 5, "name": "bad", "status": "screen_failed", "worst_ratio": 0.2})
+        with (good / "events.jsonl").open("a") as f:
+            f.write(json.dumps({"kind": "proposal", "iteration": 1, "k": 5, "name": "bad",
+                                "circuit": {"components": "nonsense"}}) + chr(10))
+            f.write('{"kind": "proposal", "iterat')
+        noevents = hand_run(self.dir / "n", "n", {"x": to_dict(reference_circuit())})
+        (noevents / "events.jsonl").unlink()
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            items = screenaudit.rejected_structures([good, noevents])
+        self.assertEqual([i["name"] for i in items], ["ref"])
+        out = buf.getvalue()
+        for word in ("orphan", "bad", "events.jsonl"):
+            self.assertIn(word, out)
+
+    def test_n_zero_is_not_an_error(self):
+        a = hand_run(self.dir / "z", "z", {"ref": to_dict(reference_circuit())})
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = screenaudit.main(["--roots", str(a), "--n", "0", "--out", str(self.dir / "o0"), "--fake"])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

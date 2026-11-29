@@ -4,11 +4,13 @@
     python3 -m piezo_synth.screenaudit --fake --roots runs/x --n 2 --out /tmp/audit     wiring check
 
 Every structure with status "screen_failed" in the given run folders is collected (distinct topologies
-only), a random sample is screened again at 1.8 V and at 2.4 V and sized in full on the search
-conditions with the per-structure cap spec.SIZE_CAP. A false rejection is a rejected structure whose
+only), a random sample is screened again at the active spec's screen voltage (exactly the search
+screen: spec.SCREEN["vstore"], 1.8 V for P1, 4.5 V for P2) and MONOTONE_DV above it, and sized in full
+on the search conditions with the per-structure cap spec.SIZE_CAP. A false rejection is a rejected structure whose
 sizing meets the spec. The alpha sweep shows how the rate depends on the screen's threshold; the two
 screen voltages test the screen's assumption that the output current does not increase with the
-storage voltage (the sensed current is p_net / vstore).
+storage voltage (the sensed current is p_net / vstore). Unreadable or unmatched inputs are skipped
+with a one-line message.
 """
 from __future__ import annotations
 
@@ -26,8 +28,8 @@ from .sim import Simulator, ltspice_backend
 from .speccheck import _size
 from .stats import clopper_pearson
 
-V_LOW, V_HIGH = 1.8, 2.4
-MONOTONE_TOL = 0.02          # relative slack on the current at 2.4 V versus 1.8 V (simulation noise)
+MONOTONE_DV = 0.6           # the high screen runs this many volts above the active spec's screen voltage
+MONOTONE_TOL = 0.02          # relative slack on the current at the high screen versus the low one (simulation noise)
 
 
 def _read_json(p: Path, default):
@@ -46,32 +48,51 @@ def _run_folders(roots: List[Path]) -> List[Path]:
 
 def rejected_structures(roots: List[Path]) -> List[dict]:
     """Screen-failed proposals of every run folder under roots (a root is a run folder or a folder of
-    run folders at any depth), joined to their proposal events by (round, k)."""
+    run folders at any depth), joined to their proposal events by (round, k). Anything unusable is
+    skipped with a one-line message."""
     items = []
     for run in _run_folders(roots):
         try:
             with (run / "proposals.csv").open(newline="", encoding="utf-8") as f:
                 rows = [r for r in csv.DictReader(f) if r.get("status") == "screen_failed"]
-        except OSError:
+        except (OSError, ValueError, csv.Error) as e:
+            print(f"[skip] {run}: proposals.csv unreadable ({e})", flush=True)
             continue
         if not rows:
             continue
-        events = {}
         try:
-            for line in (run / "events.jsonl").read_text(encoding="utf-8").splitlines():
+            lines = (run / "events.jsonl").read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError) as e:
+            print(f"[skip] {run}: events.jsonl missing or unreadable ({e})", flush=True)
+            continue
+        events = {}
+        for n, line in enumerate(lines, 1):
+            try:
                 e = json.loads(line)
                 if e.get("kind") == "proposal":
                     events[(int(e["iteration"]), int(e["k"]))] = e
-        except (OSError, ValueError):
-            continue
+            except (ValueError, KeyError, TypeError, AttributeError):
+                print(f"[skip] {run}: events.jsonl line {n} is not a valid proposal event", flush=True)
         sp = (_read_json(run / "run_meta.json", {}) or {}).get("spec") or "P1"
         for r in rows:
-            e = events.get((int(r["round"]), int(r["k"])))
+            try:
+                key = (int(r["round"]), int(r["k"]))
+            except (KeyError, TypeError, ValueError):
+                print(f"[skip] {run}: screen_failed row without round/k ({r.get('name', '')})", flush=True)
+                continue
+            e = events.get(key)
             if e is None or not e.get("circuit"):
+                print(f"[skip] {run}: no proposal event for round {key[0]} k {key[1]} ({r.get('name', '')})",
+                      flush=True)
+                continue
+            try:
+                parse_circuit(e["circuit"])
+            except Exception as ex:  # noqa: BLE001 - one bad stored circuit must not stop the audit
+                print(f"[skip] {run}: circuit of '{r.get('name', '')}' does not parse ({str(ex)[:80]})", flush=True)
                 continue
             try:
                 wr = float(r["worst_ratio"])
-            except (TypeError, ValueError):
+            except (KeyError, TypeError, ValueError):
                 wr = float("nan")
             items.append({"run": str(run), "spec": sp, "name": r.get("name", ""), "circuit": e["circuit"],
                           "worst_ratio": wr})
@@ -91,21 +112,25 @@ def _monotone(i_low: dict, i_high: dict, tol: float = MONOTONE_TOL) -> Optional[
 
 
 def audit(items: List[dict], sim, budget: Optional[int] = None, seed: int = 1) -> List[dict]:
-    """Screen at 1.8 V and 2.4 V, size in full (cap spec.SIZE_CAP unless budget is given), record `met`."""
+    """Screen at the active spec's screen voltage (the search screen itself) and MONOTONE_DV above it, size
+    in full (cap spec.SIZE_CAP unless budget is given), record `met`."""
     budget = spec.SIZE_CAP if budget is None else budget
     out = []
     for n, it in enumerate(items):
         with spec.using(it["spec"]):
             c = parse_circuit(it["circuit"])
             label = f"audit{n:03d}"
-            lo = screen(c, sim, random.Random(seed), f"{label}-v18", vstore=V_LOW)
-            hi = screen(c, sim, random.Random(seed), f"{label}-v24", vstore=V_HIGH)
+            v_low = spec.SCREEN["vstore"]
+            v_high = v_low + MONOTONE_DV
+            lo = screen(c, sim, random.Random(seed), f"{label}-low", vstore=None)
+            hi = screen(c, sim, random.Random(seed), f"{label}-high", vstore=v_high)
             _, sz = _size(c, sim, budget, seed, label)
-            i_lo, i_hi = _current(lo, V_LOW), _current(hi, V_HIGH)
+            i_lo, i_hi = _current(lo, v_low), _current(hi, v_high)
             out.append({"run": it["run"], "spec": it["spec"], "name": it["name"],
-                        "topo_hash": topology_hash(c), "worst_ratio": lo.worst_ratio,
-                        "worst_ratio_2v4": hi.worst_ratio, "screen_passed_now": lo.passed,
-                        "i_1v8": i_lo, "i_2v4": i_hi, "monotone": _monotone(i_lo, i_hi),
+                        "topo_hash": topology_hash(c), "vstore_low": v_low, "vstore_high": v_high,
+                        "worst_ratio": lo.worst_ratio, "worst_ratio_high": hi.worst_ratio,
+                        "screen_passed_now": lo.passed,
+                        "i_low": i_lo, "i_high": i_hi, "monotone": _monotone(i_lo, i_hi),
                         "met": bool(sz.best_ev.all_pass), "sized_search_pass": sz.best_ev.cond_pass,
                         "sized_evals": sz.n_evals, "recorded_worst_ratio": it["worst_ratio"]})
     return out
@@ -143,16 +168,17 @@ def report(entries: List[dict], sweep: List[dict]) -> str:
     lines = ["# Screen audit", "",
              f"Audited {n} screen-rejected structures (sizing cap {spec.SIZE_CAP}). Sizing met the spec for {k}: "
              f"false-rejection rate {_pct(k / n if n else None)} (95 % CI {100 * lo:.0f}-{100 * hi:.0f} %).", "",
-             f"Monotonicity (current at {V_HIGH} V not above current at {V_LOW} V, tolerance "
-             f"{MONOTONE_TOL * 100:.0f} %): holds for {sum(mono)} of {len(mono)} structures.", "",
+             f"Monotonicity (current at the screen voltage + {MONOTONE_DV:g} V not above the current at "
+             f"the screen voltage, tolerance {MONOTONE_TOL * 100:.0f} %): holds for {sum(mono)} of {len(mono)} structures.", "",
              "| alpha | rejected | false rejections | rate | 95 % CI |", "|---|---|---|---|---|"]
     for r in sweep:
         ci = "n/a" if r["ci"] is None else f"{100 * r['ci'][0]:.0f}-{100 * r['ci'][1]:.0f} %"
         lines.append(f"| {r['alpha']:g} | {r['rejected']} | {r['false_rejections']} | {_pct(r['rate'])} | {ci} |")
-    lines += ["", "| run | spec | name | ratio 1.8 V | ratio 2.4 V | monotone | met |", "|---|---|---|---|---|---|---|"]
+    lines += ["", "| run | spec | name | V low | V high | ratio low | ratio high | monotone | met |", "|---|---|---|---|---|---|---|---|---|"]
     for e in entries:
-        lines.append(f"| {e['run']} | {e['spec']} | {e['name']} | {e['worst_ratio']:.2f} | "
-                     f"{e['worst_ratio_2v4']:.2f} | {e['monotone']} | {e['met']} |")
+        lines.append(f"| {e['run']} | {e['spec']} | {e['name']} | {e['vstore_low']:g} | "
+                     f"{e['vstore_high']:g} | {e['worst_ratio']:.2f} | {e['worst_ratio_high']:.2f} | "
+                     f"{e['monotone']} | {e['met']} |")
     return "\n".join(lines) + "\n"
 
 
@@ -175,7 +201,7 @@ def main(argv=None) -> int:
     if not items:
         print("no screen-rejected structures in", ", ".join(map(str, roots)), flush=True)
         return 0
-    chosen = sample_items(items, a.n, a.seed)
+    chosen = sample_items(items, max(0, a.n), a.seed)
     if a.fake:
         from .run import analytic_backend
         backend = analytic_backend
@@ -185,6 +211,9 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     sim = Simulator(backend, out, workers=a.workers)
     entries = audit(chosen, sim, a.budget, a.seed)
+    if not entries:
+        print("nothing to audit (--n 0)", flush=True)
+        return 0
     sweep = alpha_sweep(entries)
     k = sum(1 for e in entries if e["met"])
     lo, hi = clopper_pearson(k, len(entries))
