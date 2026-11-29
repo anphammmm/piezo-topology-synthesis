@@ -251,6 +251,49 @@ class SearchTest(unittest.TestCase):
                         counts[r["topo_hash"]] = counts.get(r["topo_hash"], 0) + 1
                 self.assertTrue(counts, sizer)
                 self.assertLessEqual(max(counts.values()), 4, (sizer, counts))
+                self.assertEqual(max(counts.values()), 4, (sizer, counts))    # the cap is actually reached
+
+    def _topo_for_sizing(self, sizer="es", size_budget=4):
+        from random import Random
+        from piezo_synth.circuit import parse_circuit, topology_hash
+        from piezo_synth.bench import evaluate_circuit
+        from piezo_synth.search import _Search, _Topo
+        from piezo_synth.sizer import Sizer
+        s = _Search(self.cfg(sizer=sizer, size_budget=size_budget, size_lambda=4), FakeLLM([multi(WITNESS)]),
+                    self.sim, self.rec)
+        c = parse_circuit(copy.deepcopy(SSHI_NO_CLAMP))
+        ev = evaluate_circuit(c, s.conds, self.sim, "root")
+        root = s._new_candidate(c, ev, "reference", None)
+        self.assertFalse(ev.all_pass)
+        topo = _Topo(topology_hash(c), "t", root=root, sizer=Sizer(c, ev, size_budget, Random(1), lam=4))
+        return s, topo
+
+    def _n_sized(self, s):
+        return sum(1 for c in s.candidates if c.origin in ("size", "refine"))
+
+    def test_size_generation_is_cut_to_the_remaining_room(self):
+        s, topo = self._topo_for_sizing()
+        topo.n_size_evals = 3
+        self.assertTrue(s._size_generation(topo))
+        self.assertEqual(self._n_sized(s), 1)                 # lambda is 4, room was 1
+        self.assertEqual(topo.n_size_evals, 4)
+        self.assertFalse(s._size_generation(topo))            # room 0: nothing is evaluated
+        self.assertEqual(topo.sizer.n_evals, 4)               # sizer and structure counters agree
+        self.assertEqual(self._n_sized(s), 1)
+        self.assertTrue(topo.sizer.done)
+        self.assertIn("4/4 evaluations", topo.sizing_status())
+
+    def test_coord_respects_the_remaining_room(self):
+        s, topo = self._topo_for_sizing(sizer="coord")
+        topo.n_size_evals = 2
+        s._coord(topo, lambda: True)
+        self.assertLessEqual(self._n_sized(s), 2)
+        self.assertLessEqual(topo.n_size_evals, 4)
+        self.assertIn(f"{topo.n_size_evals}/4 evaluations", topo.sizing_status())
+        before = self._n_sized(s)
+        topo.n_size_evals = 4
+        s._coord(topo, lambda: True)
+        self.assertEqual(self._n_sized(s), before)            # room 0: no evaluation
 
     def test_random_baseline_runs(self):
         never = FakeBackend(lambda t: None if uses(t, "DSI") else
@@ -279,6 +322,7 @@ class RunMetaCapTest(unittest.TestCase):
             meta = json.loads((Path(d) / "run_meta.json").read_text())
             self.assertEqual(meta["size_cap"], 48)
             self.assertEqual(meta["size_cap"], spec.SIZE_CAP)
+            self.assertEqual(meta["size_budget"], 48)
 
 
 class SlowLLM:

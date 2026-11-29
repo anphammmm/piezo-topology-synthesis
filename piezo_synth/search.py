@@ -95,7 +95,7 @@ class _Topo:
         state = "running" if not s.done else {"spec_met": "finished: spec met", "budget": "finished: budget used",
                                                "converged": "finished: converged",
                                                "no_parameters": "nothing to tune"}.get(s.reason, s.reason)
-        return f"{s.n_evals}/{s.budget} evaluations ({state})"
+        return f"{self.n_size_evals}/{s.budget} evaluations ({state})"
 
 
 class _Search:
@@ -230,6 +230,7 @@ class _Search:
         room = self._size_room(topo)
         if room <= 0:
             if not sz.done:
+                sz.n_evals = topo.n_size_evals
                 sz.done, sz.reason = True, "budget"
             return False
         batch = sz.ask()[:room]
@@ -263,6 +264,7 @@ class _Search:
         t = time.time()
         refine(topo.root.circuit, topo.root.evaluation, ev_fn, self._size_room(topo), self.rng,
                should_stop=lambda: not keep_going() or not self._budget_left() or self._size_room(topo) <= 0)
+        topo.sizer.n_evals = topo.n_size_evals
         topo.sizer.done, topo.sizer.reason = True, "budget"
         self.t["size_s"] += time.time() - t
 
