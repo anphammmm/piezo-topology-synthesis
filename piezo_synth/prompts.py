@@ -107,6 +107,12 @@ def system_prompt(reference_eval: Evaluation, per_round: int = 3, screen: bool =
     full-bridge and zener-clamp wiring examples."""
     conds = spec.search_conditions()
     sc = spec.SCREEN
+    ctl = spec.CONTROLLER
+    uvlo_line = ""
+    if ctl["name"] == "uvlo":
+        uvlo_line = (f"\n- every SYNC controller switches only while V(out) > {ctl['uvlo_v']:g} V, draws a supply current "
+                     f"that scales with V(out) up to {ctl['iq_a'] * 1e6:g} uA at {spec.vmin():g} V, and fires "
+                     f"{ctl['delay_frac'] * 100:g} % of a period late.")
     screen_text = (f"""- Each proposal is first SCREENED: with out fixed at {sc['vstore']:g} V, the net power it delivers is
   measured on {', '.join(sc['conditions'])} for its proposed values and a few automatic value presets.
   If the best preset delivers less than {sc['alpha'] * 100:.0f} % of the load's need (V^2/RL) on any of them,
@@ -147,7 +153,7 @@ output window and the diode drops.
 TEST BENCH (fixed, added automatically - do not include these)
 - the piezo model between pzp and pzn; the load RL from out to 0;
 - for every SYNC controller you use, a 0.5 uA supply current drawn from out (its power cost);
-- a 1 GOhm resistor to 0 from pzp, pzn and every internal node (prevents floating nodes).
+- a 1 GOhm resistor to 0 from pzp, pzn and every internal node (prevents floating nodes).{uvlo_line}
 
 COMPONENTS YOU MAY USE (at most {L['max_components']} components)
 - R  resistor, value {L['R'][0]:g}..{L['R'][1]:g} Ohm, nodes [a, b]

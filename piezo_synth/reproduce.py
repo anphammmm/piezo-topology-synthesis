@@ -43,13 +43,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--conditions", default="all", help="search | heldout | all | comma list such as S1,H2")
     ap.add_argument("--spec", default=None, help="specification (default: the run's spec.json, else P1)")
+    ap.add_argument("--controller", default="ideal", choices=list(spec.CONTROLLERS), help="synchronous-controller model")
     ap.add_argument("--waveforms", action="store_true", help="save all signals, uncompressed .raw")
     ap.add_argument("--fake", action="store_true", help="analytic stand-in for LTspice (dry run)")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args(argv)
     name = a.spec or _run_spec(Path(a.circuit)) or "P1"
-    with spec.using(name):
-        print(f"spec {name}: {spec.SPECS[name].title}", flush=True)
+    with spec.using(name), spec.using_controller(a.controller):
+        print(f"spec {name}: {spec.SPECS[name].title}; controller {a.controller}", flush=True)
         return _main(a)
 
 

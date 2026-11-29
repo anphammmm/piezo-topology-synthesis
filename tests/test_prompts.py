@@ -151,5 +151,15 @@ class PromptTest(unittest.TestCase):
         self.assertIn("C1: value 1 outside", m[-1]["content"])
 
 
+
+class ControllerPromptTest(unittest.TestCase):
+    def test_prompt_mentions_uvlo_only_when_active(self):
+        base = system_prompt(REF_EV)
+        self.assertNotIn("switches only while", base)
+        with spec.using_controller("uvlo"):
+            u = system_prompt(REF_EV)
+        self.assertIn("switches only while V(out) > 1 V", u)
+        self.assertEqual(system_prompt(REF_EV), base)
+
 if __name__ == "__main__":
     unittest.main()

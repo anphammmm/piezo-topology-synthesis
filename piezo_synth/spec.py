@@ -174,6 +174,30 @@ SPECS = {
 # in speccheck and in the screen audit.
 SIZE_CAP = 48
 
+# Synchronous-controller models. "ideal": pulses from t = 0, fixed CTRL_SINK_A supply current.
+# "uvlo": switches only while V(out) > uvlo_v, supply current iq_a*clamp(V(out)/vmin, 0, 1), and the
+# pulses start late by delay_frac of a period (systematic; the Monte Carlo timing tolerance is extra).
+CONTROLLERS = {"ideal": {}, "uvlo": {"uvlo_v": 1.0, "iq_a": 0.5e-6, "delay_frac": 0.02}}
+CONTROLLER = {"name": "ideal"}
+
+
+def use_controller(name: str) -> None:
+    """Make `name` the active controller model (CONTROLLER is changed in place)."""
+    p = CONTROLLERS[name]
+    CONTROLLER.clear()
+    CONTROLLER.update(p, name=name)
+
+
+@contextmanager
+def using_controller(name: str):
+    prev = CONTROLLER["name"]
+    use_controller(name)
+    try:
+        yield CONTROLLER
+    finally:
+        use_controller(prev)
+
+
 ACTIVE = "P1"
 CONDITIONS: List[Condition] = list(_P1_CONDITIONS)
 CRITERIA: List[Criterion] = list(_P1_CRITERIA)

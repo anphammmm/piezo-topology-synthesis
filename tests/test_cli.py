@@ -37,6 +37,16 @@ class CLITest(unittest.TestCase):
             rep = json.loads((Path(d) / "rep" / "reproduce.json").read_text())
             self.assertEqual(sorted(rep["conditions"]), ["H2", "S1"])
 
+    def test_run_meta_records_controller(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = run("piezo_synth.run", "--fake", "--smoke", "--controller", "uvlo", "--out", str(Path(d) / "u"))
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+            meta = json.loads((Path(d) / "u" / "run_meta.json").read_text())
+            self.assertEqual(meta["controller"], "uvlo")
+            p = run("piezo_synth.run", "--fake", "--smoke", "--out", str(Path(d) / "i"))
+            meta = json.loads((Path(d) / "i" / "run_meta.json").read_text())
+            self.assertEqual(meta["controller"], "ideal")
+
 
 if __name__ == "__main__":
     unittest.main()

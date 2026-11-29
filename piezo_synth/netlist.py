@@ -66,14 +66,24 @@ def _bench(cc: Circuit, cond: Condition, title: str, load_lines) -> list:
              f"Rpz pzp pzn {fmt(cond.rp)}",
              *load_lines]
     syncs = [x for x in cc.components if x.type == "SYNC"]
+    ctl = spec.CONTROLLER
+    uvlo = ctl["name"] == "uvlo"
     for k, _ in enumerate(syncs, 1):
-        lines.append(f"Ictl{k} out 0 {fmt(CTRL_SINK_A)}")
+        if uvlo:
+            lines.append(f"Bctl{k} out 0 I={fmt(ctl['iq_a'])}*min(1,max(V(out),0)/{fmt(spec.vmin())})")
+        else:
+            lines.append(f"Ictl{k} out 0 {fmt(CTRL_SINK_A)}")
     for x in cc.components:
         if x.type != "SYNC":
             lines.append(_component_line(x))
     for x in syncs:
         t0, period = sync_timing(x.ton, x.phase, x.edges or "both", cond.freq)
-        lines.append(f"V{x.id} {x.id}_g 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
+        if uvlo:
+            t0 += ctl["delay_frac"] / cond.freq
+            lines.append(f"V{x.id} {x.id}_p 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
+            lines.append(f"B{x.id} {x.id}_g 0 V=V({x.id}_p)*(V(out)>{fmt(ctl['uvlo_v'])})")
+        else:
+            lines.append(f"V{x.id} {x.id}_g 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
     # bleed resistors: internal nodes, and the piezo terminals (a design may couple them only through capacitors)
     internal = ["pzp", "pzn"] + sorted({n for x in cc.components for n in x.nodes} - {"0", "pzp", "pzn", "out"})
     for n in internal:

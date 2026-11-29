@@ -166,10 +166,11 @@ def main(argv=None) -> int:
     ap.add_argument("--label", default="", help="variant name recorded in run_meta.json (for experiments.py)")
     ap.add_argument("--seed", type=int, help="overrides the config's seed")
     ap.add_argument("--spec", default="P1", choices=list(spec.SPECS), help="which specification (spec.SPECS)")
+    ap.add_argument("--controller", default="ideal", choices=list(spec.CONTROLLERS), help="synchronous-controller model")
     ap.add_argument("--workers", type=int, default=8, help="parallel LTspice simulations")
     ap.add_argument("--sim-timeout", type=float, default=120.0, help="seconds per simulation")
     a = ap.parse_args(argv)
-    with spec.using(a.spec):
+    with spec.using(a.spec), spec.using_controller(a.controller):
         return _main(a, argv)
 
 
@@ -184,7 +185,7 @@ def _main(a, argv) -> int:
     sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout)
     rec = RunRecorder(out)
     rec.write_json("run_meta.json", {"label": a.label, "baseline": a.baseline, "fake": a.fake, "smoke": a.smoke,
-                                     "seed": cfg.seed, "spec": a.spec, "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
+                                     "seed": cfg.seed, "spec": a.spec, "controller": a.controller, "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
                                      "prompt": "hinted" if cfg.hinted_prompt else PROMPT_VERSION, "argv": argv})
     rec.log("setup", f"output in {out}; mode {'smoke' if a.smoke else 'search'}{' (fake)' if a.fake else ''}; spec {a.spec} ({spec.SPECS[a.spec].title})"
                      f"{' (baseline ' + a.baseline + ')' if a.baseline else ''}; "
