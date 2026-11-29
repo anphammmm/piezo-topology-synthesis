@@ -149,3 +149,12 @@ class SyncFullRerunTaskTest(unittest.TestCase):
         self.assertIn("runs/bench2_superseded", TASK)
         self.assertIn('"--bench", "--variants", "full"', TASK)
         self.assertIn('"bench2_full_rerun"', TASK_MD)
+
+
+class SyncStatusCellTest(unittest.TestCase):
+    def test_status_reports_bench3_waves_spechecks_and_recent_runs(self):
+        from build_sync_notebook import STATUS
+        for s in ("runs/bench3", ".incomplete-", "main", "ablation", "uvlo", "300", "240", "20",
+                  "speccheck*/speccheck.md", "progress.json", "runs/audit3", "longH4", "mc200"):
+            self.assertIn(s, STATUS, s)
+        compile(STATUS, "status", "exec")

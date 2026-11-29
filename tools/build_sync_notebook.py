@@ -225,8 +225,35 @@ if (REPO / "runs/exp").exists():
 bench = len(glob.glob(str(REPO / "runs/bench2/*/*/seed*/outcome.json")))
 if (REPO / "runs/bench2").exists():
     print(f"benchmark v2: {bench} of 115 runs finished")
-if (REPO / "runs/speccheck/speccheck.md").exists():
-    print((REPO / "runs/speccheck/speccheck.md").read_text())'''
+b3 = REPO / "runs/bench3"
+if b3.exists():
+    # finished runs per wave; folders moved aside as *.incomplete-* are not counted
+    done3 = [p.parent for p in b3.glob("*/*/seed*/outcome.json") if ".incomplete-" not in p.parent.name]
+    abl_arms = ("no_screen", "no_diag", "sync_sizing")
+    def _seed(p):
+        return int(p.name[4:]) if p.name[4:].isdigit() else 0
+    main3 = sum(1 for p in done3 if p.parent.name in ("full", "hinted", "oneshot", "template", "random")
+                and _seed(p) <= 10)
+    abl3 = sum(1 for p in done3 if p.parent.name in abl_arms or (p.parent.name == "full" and _seed(p) > 10))
+    uvlo3 = sum(1 for p in done3 if p.parent.name == "full_uvlo")
+    print(f"benchmark v3: main {main3} of 300, ablation {abl3} of 240, uvlo {uvlo3} of 20")
+    print(f"  post-hoc: runs/audit3 {'done' if (REPO / 'runs/audit3/audit.md').exists() else '-'}; "
+          f"longH4 {len(list(b3.glob('*/*/seed*/longH4/reproduce.json')))}; "
+          f"mc200 {len(list(b3.glob('*/*/seed*/mc200/robust.json')))}")
+for md in sorted(REPO.glob("runs/speccheck*/speccheck.md")):
+    print(f"\\n===== {md.relative_to(REPO)} =====")
+    print(md.read_text())
+# runs still in progress (single runs, tests and benchmark seeds): phase, round, best so far
+recent = sorted([p for pat in ("runs/*/progress.json", "runs/*/*/*/seed*/progress.json")
+                 for p in REPO.glob(pat)], key=lambda p: p.stat().st_mtime)[-5:]   # no walk through sims/
+for pj in recent:
+    try:
+        pr = json.loads(pj.read_text())
+    except (OSError, ValueError):
+        continue
+    if pr.get("phase") != "done":
+        print(f"running: {pj.parent.relative_to(REPO)}: phase {pr.get('phase')}, round {pr.get('round')}, "
+              f"best {pr.get('best_cond_pass')}/6 {pr.get('best_name', '')}")'''
 
 PUBLISH_MD = """## 4. Đẩy kết quả lên GitHub
 
