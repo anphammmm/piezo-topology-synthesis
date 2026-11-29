@@ -34,6 +34,40 @@
 
 ---
 
+### Task 0: One sizing cap per structure, the same everywhere
+
+Requested by the user on 2026-11-29: "một giới hạn sizing cho tất cả mạch". Every structure, in every arm
+(full, hinted, oneshot, template, random, ablations), in `speccheck`, and in the screen audit, is sized by at
+most the same number of full evaluations. No arm may spend more sizing on one structure than another arm can.
+Today `SearchConfig.size_budget` is 48, while `speccheck` uses 96 and the `coord` sizer and the drain phase
+are not checked against the cap.
+
+**Files:**
+- Modify: `piezo_synth/spec.py`: add `SIZE_CAP = 48`, the single definition.
+- Modify: `piezo_synth/search.py`:
+  - `SearchConfig.size_budget` defaults to `spec.SIZE_CAP`;
+  - every path that sizes (ES generations, `_coord`, the drain phase, `screen_audit`) stops a structure at `size_budget` full evaluations.
+- Modify: `piezo_synth/speccheck.py`: the `--budget` default is `spec.SIZE_CAP` (was 96).
+- Modify: `piezo_synth/run.py`: `run_meta.json` records `"size_cap"`.
+- Modify: `piezo_synth/experiments.py`: `CAMPAIGN_BASE` gains `"size_budget": SIZE_CAP`, so every variant config states it explicitly.
+- Test: `tests/test_search.py`, `tests/test_speccheck.py`, `tests/test_experiments.py`
+
+**Interfaces:**
+- Produces: `spec.SIZE_CAP: int = 48`. Tasks 1, 2 and 7 use it as their sizing budget and never pass their own.
+
+- [ ] **Step 1: Failing tests.**
+  - `test_no_structure_exceeds_the_size_cap` (`test_search.py`):
+    - run fake searches with `sizer="es"` and with `sizer="coord"`, `size_budget=4`, `drain_top=3`, and a budget large enough to drain;
+    - from `candidates.csv` (or the `size` events), count full evaluations per topology hash;
+    - assert every count ≤ 4.
+  - `test_speccheck_default_budget_is_the_cap`: `speccheck`'s argparse default for `--budget` equals `spec.SIZE_CAP`.
+  - `test_campaign_configs_state_the_cap`: every `runs/bench2/<variant>.json` written by `write_campaign_configs` has `size_budget == spec.SIZE_CAP`.
+  - `test_run_meta_records_size_cap`: a fake run's `run_meta["size_cap"] == 48`.
+- [ ] **Step 2: Run and confirm they fail.**
+- [ ] **Step 3: Implement.** Count evaluations per topology in one place: `_Topo` holds `n_size_evals`. Refuse further sizing of a topology once the count reaches `cfg.size_budget`, whichever path asks.
+- [ ] **Step 4: Tests pass; full suite; `python3 tools/build_notebook.py`.**
+- [ ] **Step 5: Commit:** `feat: one sizing cap per structure (spec.SIZE_CAP), enforced on every sizing path`.
+
 ### Task 1: Template-library baseline (`--baseline template`)
 
 The review's "single most valuable experiment" (M2b). Known interface families, each with and without a 3.3 V zener clamp on `out`, go through the same screen, ES sizing and budget as the model.
