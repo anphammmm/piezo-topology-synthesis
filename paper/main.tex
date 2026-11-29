@@ -214,6 +214,7 @@ measures all of these quantities.
 \caption{Closest related approaches. ``Training'': needs a dataset of simulated circuits of the target class.
 ``Unseen conditions'': the synthesised design is evaluated under operating conditions not used in the search.}
 \label{tab:related}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lllccc}
 \toprule
 Work & Domain & Proposer & Training & Simulator in loop & Unseen conditions \\
@@ -228,7 +229,7 @@ AnalogCoder, AnalogXpert~\cite{lai2025analogcoder,zhang2024analogxpert} & analog
 Nau \emph{et al.}~\cite{nau2025smps} & switched-mode supplies & LLM workflow & no & yes & no \\
 This work & piezo harvesting interfaces & prompted LLM + screen + ES & no & yes & yes (+ Monte Carlo) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 \section{Problem Formulation}\label{sec:problem}
