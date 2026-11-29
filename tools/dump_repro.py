@@ -5,11 +5,13 @@ every setting.
 
 Writes <out>/prompts/<spec>-<prompt>.txt (first system message of llm/iter-01-1.json of a run with that
 spec and prompt version), models.lib, settings.json and README.md. Runs without llm/ (baselines) are
-skipped; a run whose run_meta.json has no "prompt" counts as prompt "unknown".
+skipped; a run whose run_meta.json has no "prompt" is labelled from config.json (hinted_prompt
+true or absent: "hinted"; false: "neutral-1"). Distinct texts under one key get a -<sha8> suffix.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -33,10 +35,24 @@ def _system_prompt(run: Path):
     return None
 
 
+def _label(meta: dict, run: Path) -> str:
+    """Prompt version of a run; runs without "prompt" are labelled from config.json's hinted_prompt."""
+    if meta.get("prompt"):
+        return str(meta["prompt"])
+    try:
+        cfg = json.loads((run / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+    # code that wrote hinted_prompt=false but no "prompt" had the first neutral prompt; code before
+    # the neutral prompt (key absent) always used the original, hinted one
+    return "neutral-1" if cfg.get("hinted_prompt") is False else "hinted"
+
+
 def dump(roots: List[Path], out: Path) -> List[Path]:
     out = Path(out)
     (out / "prompts").mkdir(parents=True, exist_ok=True)
-    written, seen = [], set()
+    written = []
+    found: dict = {}  # (spec, label) -> {text: first run}
     for root in map(Path, roots):
         for meta_path in sorted(root.glob("**/run_meta.json")):
             run = meta_path.parent
@@ -44,14 +60,17 @@ def dump(roots: List[Path], out: Path) -> List[Path]:
                 meta = json.loads(meta_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
-            key = (meta.get("spec", "unknown"), meta.get("prompt", "unknown"))
-            if key in seen:
-                continue
             text = _system_prompt(run)
             if text is None:
                 continue
-            seen.add(key)
-            p = out / "prompts" / f"{key[0]}-{key[1]}.txt"
+            found.setdefault((meta.get("spec", "unknown"), _label(meta, run)), {}).setdefault(text, run)
+    for (sp, label), texts in found.items():
+        if len(texts) > 1:
+            print(f"warning: {sp}-{label}: {len(texts)} different system prompts: "
+                  + ", ".join(str(r) for r in texts.values()), file=sys.stderr)
+        for text in texts:
+            suffix = f"-{hashlib.sha256(text.encode('utf-8')).hexdigest()[:8]}" if len(texts) > 1 else ""
+            p = out / "prompts" / f"{sp}-{label}{suffix}.txt"
             p.write_text(text, encoding="utf-8")
             written.append(p)
     p = out / "models.lib"
