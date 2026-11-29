@@ -170,6 +170,10 @@ SPECS = {
                _criteria(1.8, 3.6, ripple=0.02, startup=0.15, settled=0.01)),
 }
 
+# The one sizing cap: the most full evaluations any structure gets from any sizer, in every arm,
+# in speccheck and in the screen audit.
+SIZE_CAP = 48
+
 ACTIVE = "P1"
 CONDITIONS: List[Condition] = list(_P1_CONDITIONS)
 CRITERIA: List[Criterion] = list(_P1_CRITERIA)

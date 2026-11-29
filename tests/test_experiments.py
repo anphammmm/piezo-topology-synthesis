@@ -58,6 +58,14 @@ class TexEscapeTest(unittest.TestCase):
 
 
 class CampaignTest(unittest.TestCase):
+    def test_campaign_configs_state_the_cap(self):
+        from piezo_synth import spec
+        from piezo_synth.experiments import VARIANTS, write_campaign_configs
+        with tempfile.TemporaryDirectory() as d:
+            paths = write_campaign_configs(Path(d) / "bench2")
+            for name in VARIANTS:
+                self.assertEqual(json.loads(paths[name].read_text())["size_budget"], spec.SIZE_CAP, name)
+
     def test_configs_and_loop(self):
         from piezo_synth.experiments import VARIANTS, campaign_loop, write_campaign_configs
         self.assertIn("full", VARIANTS)

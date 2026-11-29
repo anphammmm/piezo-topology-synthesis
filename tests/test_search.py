@@ -234,6 +234,24 @@ class SearchTest(unittest.TestCase):
         self.assertNotEqual(out.selected.origin, "audit")
         self.assertIn("audit", [e["kind"] for e in self.events()])
 
+    def test_no_structure_exceeds_the_size_cap(self):
+        for sizer in ("es", "coord"):
+            with self.subTest(sizer=sizer):
+                out = self.out / sizer
+                sim = Simulator(FakeBackend(physics), out, workers=4)
+                rec = RunRecorder(out, quiet=True)
+                run_search(self.cfg(sizer=sizer, size_budget=4, drain_top=3, screen_audit=True, max_rounds=3,
+                                    max_sims=4000, continue_after_met=True),
+                           FakeLLM([multi(SSHI_NO_CLAMP, BRIDGE_CLAMP)]), sim, rec)
+                with (out / "candidates.csv").open() as f:
+                    rows = list(csv.DictReader(f))
+                counts = {}
+                for r in rows:
+                    if r["origin"] in ("size", "refine", "audit") and r["parent"]:   # not the root evaluation
+                        counts[r["topo_hash"]] = counts.get(r["topo_hash"], 0) + 1
+                self.assertTrue(counts, sizer)
+                self.assertLessEqual(max(counts.values()), 4, (sizer, counts))
+
     def test_random_baseline_runs(self):
         never = FakeBackend(lambda t: None if uses(t, "DSI") else
                             screen_meas(t, 2.0) if "Vst vsn" in t else dict(GOOD, vmax=4.0))
@@ -251,6 +269,16 @@ class SearchTest(unittest.TestCase):
         for k in ("wall_s", "model_s", "sim_seconds", "sim_wall_s", "n_sims", "cache_hits", "size_s", "screen_s",
                   "n_screen_sims"):
             self.assertIn(k, t)
+
+
+class RunMetaCapTest(unittest.TestCase):
+    def test_run_meta_records_size_cap(self):
+        from piezo_synth import run
+        with tempfile.TemporaryDirectory() as d:
+            run.main(["--fake", "--out", d])
+            meta = json.loads((Path(d) / "run_meta.json").read_text())
+            self.assertEqual(meta["size_cap"], 48)
+            self.assertEqual(meta["size_cap"], spec.SIZE_CAP)
 
 
 class SlowLLM:

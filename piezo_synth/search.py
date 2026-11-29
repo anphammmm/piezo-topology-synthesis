@@ -51,7 +51,7 @@ class SearchConfig:
     screen_alpha: float = 0.5
     screen_audit: bool = False        # also evaluate and size screen-rejected designs (filter calibration)
     sizer: str = "es"                 # es | coord | none
-    size_budget: int = 48             # full evaluations per structure
+    size_budget: int = spec.SIZE_CAP  # full evaluations per structure, on every sizing path
     size_lambda: int = 8              # designs per sizing generation (simulated in parallel)
     size_min_gens: int = 1            # generations per model wait even if the model answers first
     drain_top: int = 2                # after the last round, finish sizing this many best structures
@@ -86,6 +86,7 @@ class _Topo:
     best: Optional[Candidate] = None
     order: int = 0
     notes: List[str] = field(default_factory=list)
+    n_size_evals: int = 0                     # sizing evaluations spent on this structure, all paths together
 
     def sizing_status(self) -> str:
         s = self.sizer
@@ -220,11 +221,21 @@ class _Search:
             return None
         return max(live, key=lambda t: (t.sizer.best_ev.scalar, t.order))
 
+    def _size_room(self, topo: _Topo) -> int:
+        """Sizing evaluations this structure may still get: the cap is per structure, whichever path asks."""
+        return max(0, self.cfg.size_budget - topo.n_size_evals)
+
     def _size_generation(self, topo: _Topo, origin: str = "size") -> bool:
         sz = topo.sizer
-        batch = sz.ask()
+        room = self._size_room(topo)
+        if room <= 0:
+            if not sz.done:
+                sz.done, sz.reason = True, "budget"
+            return False
+        batch = sz.ask()[:room]
         if not batch:
             return False
+        topo.n_size_evals += len(batch)
         self.rec.progress(phase="size")
         t = time.time()
         evs = evaluate_many(batch, self.conds, self.sim,
@@ -245,12 +256,13 @@ class _Search:
             dh = design_hash(c)
             if dh in self.by_design:
                 return self.by_design[dh].evaluation
+            topo.n_size_evals += 1
             ev = evaluate_circuit(c, self.conds, self.sim, f"{topo.root.id}-coord")
             self._new_candidate(c, ev, "refine", topo.root.id, topo)
             return ev
         t = time.time()
-        refine(topo.root.circuit, topo.root.evaluation, ev_fn, self.cfg.size_budget, self.rng,
-               should_stop=lambda: not keep_going() or not self._budget_left())
+        refine(topo.root.circuit, topo.root.evaluation, ev_fn, self._size_room(topo), self.rng,
+               should_stop=lambda: not keep_going() or not self._budget_left() or self._size_room(topo) <= 0)
         topo.sizer.done, topo.sizer.reason = True, "budget"
         self.t["size_s"] += time.time() - t
 

@@ -24,6 +24,10 @@ class SpecCheckTest(unittest.TestCase):
             self.assertIn("| P2 |", (out / "speccheck.md").read_text())
         self.assertEqual(spec.ACTIVE, "P1")
 
+    def test_speccheck_default_budget_is_the_cap(self):
+        from piezo_synth import speccheck
+        self.assertEqual(speccheck.build_parser().parse_args([]).budget, spec.SIZE_CAP)
+
     def test_verdict(self):
         from piezo_synth.speccheck import verdict
         self.assertEqual(verdict(True, True), "textbook_solves")

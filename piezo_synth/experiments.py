@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import spec
+from .spec import SIZE_CAP
 
 PENDING = r"\textit{pending: no runs yet}"
 
@@ -35,7 +36,8 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)
     "hinted": ({"hinted_prompt": True}, ""),
 }
-CAMPAIGN_BASE = {"max_sims": 3000, "wall_clock_s": 3600, "mc_samples": 16}
+CAMPAIGN_BASE = {"max_sims": 3000, "wall_clock_s": 3600, "mc_samples": 16,
+                 "size_budget": SIZE_CAP}
 
 
 def write_campaign_configs(root, base: Optional[dict] = None) -> Dict[str, Path]:

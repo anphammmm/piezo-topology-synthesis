@@ -1,7 +1,7 @@
 """Difficulty and feasibility check of every specification, without the language model.
 
     python3 -u -m piezo_synth.speccheck --out runs/speccheck            all specs (a cluster job)
-    python3 -u -m piezo_synth.speccheck --specs P2,P3 --budget 96 --out runs/speccheck
+    python3 -u -m piezo_synth.speccheck --specs P2,P3 --budget 48 --out runs/speccheck
     python3 -m piezo_synth.speccheck --fake --out /tmp/sc                 wiring check
 
 For each spec it simulates, on the search and held-out conditions:
@@ -114,15 +114,19 @@ def _table(rows: List[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="runs/speccheck")
     ap.add_argument("--specs", default=",".join(spec.SPECS))
-    ap.add_argument("--budget", type=int, default=96, help="sizing evaluations per circuit")
+    ap.add_argument("--budget", type=int, default=spec.SIZE_CAP, help="sizing evaluations per circuit")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--fake", action="store_true", help="analytic stand-in for LTspice (NOT a simulation)")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None) -> int:
+    a = build_parser().parse_args(argv)
     root = Path(a.out)
     if a.fake:
         from .run import analytic_backend
