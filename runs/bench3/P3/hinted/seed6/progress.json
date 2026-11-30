@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1930.8,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0069",
+  "best_name": "buffered_psshi",
+  "best_scalar": 90.598,
+  "best_cond_pass": 6,
+  "n_candidates": 75,
+  "n_sims": 525,
+  "model_wait_s": 0
+}

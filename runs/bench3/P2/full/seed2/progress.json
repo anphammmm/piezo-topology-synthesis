@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 4250.4,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0027",
+  "best_name": "greinacher_doubler",
+  "best_scalar": 12.21,
+  "best_cond_pass": 0,
+  "n_candidates": 85,
+  "n_sims": 645,
+  "model_wait_s": 0
+}

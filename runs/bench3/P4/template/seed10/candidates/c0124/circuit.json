@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "S-SSHI+Z",
+ "rationale": "template: S-SSHI with a 3.3 V zener clamp on out",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.002066246423605338
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.330304939343176e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00021979388900968203,
+   "phase": -0.054360120530926065,
+   "edges": "both"
+  },
+  {
+   "id": "DZ",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

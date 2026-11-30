@@ -1,0 +1,55 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/oneshot/seed7; mode search; spec P2 (High-voltage rail 4.5-5.5 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 38.2 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (8.2 s)
+[00:00:12] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 4.4 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:03:12] [model  ] waiting 180 s (round 1)
+[00:03:27] [model  ] waiting 195 s (round 1)
+[00:03:42] [model  ] waiting 210 s (round 1)
+[00:03:47] [model  ] reply after 214 s (2414 in / 8158 out)
+[00:03:47] [eval   ] round 1 design 1: new_topology 'SSHI_FBR' (8 parts)
+[00:03:54] [screen ] r01d1: PASS, worst 775 % of the power needed (4 presets, 7.9 s)
+[00:03:54] [sim    ] r01d1: simulating 6 conditions
+[00:04:02] [eval   ] r01d1: score -5.78, 0/6 conditions, 11/30 checks pass (7.5 s)
+[00:04:02] [eval   ] round 1 design 2: new_topology 'Greinacher_Doubler' (7 parts)
+[00:04:10] [screen ] r01d2: fail, worst -1 % of the power needed (4 presets, 7.8 s)
+[00:04:10] [model  ] round 2: asking the model (thinking on)
+[00:04:52] [eval   ] new best c0007 (SSHI_FBR): score 0.32, 0/6 conditions pass
+[00:04:52] [size   ] c0001 (SSHI_FBR) generation 1: best score -5.78 -> 0.32, 8/48 evaluations (42 s)
+[00:04:52] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:52] [eval   ] round 2 design 1 'SSHI_FBR' repeats structure c0001; not simulated
+[00:04:52] [eval   ] round 2 design 2 'Greinacher_Doubler' repeats structure Greinacher_Doubler; not simulated
+[00:04:52] [model  ] round 3: asking the model (thinking on)
+[00:05:39] [eval   ] new best c0010 (SSHI_FBR): score 12.66, 0/6 conditions pass
+[00:05:39] [size   ] c0001 (SSHI_FBR) generation 2: best score 0.32 -> 12.66, 16/48 evaluations (47 s)
+[00:05:39] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:39] [eval   ] round 3 design 1 'SSHI_FBR' repeats structure c0001; not simulated
+[00:05:39] [eval   ] round 3 design 2 'Greinacher_Doubler' repeats structure Greinacher_Doubler; not simulated
+[00:05:39] [size   ] finishing the sizing of c0001 (SSHI_FBR)
+[00:06:24] [eval   ] new best c0022 (SSHI_FBR): score 28.06, 1/6 conditions pass
+[00:06:24] [size   ] c0001 (SSHI_FBR) generation 3: best score 12.66 -> 28.06, 24/48 evaluations (44 s)
+[00:07:10] [eval   ] new best c0027 (SSHI_FBR): score 30.39, 1/6 conditions pass
+[00:07:10] [size   ] c0001 (SSHI_FBR) generation 4: best score 28.06 -> 30.39, 32/48 evaluations (47 s)
+[00:07:55] [eval   ] new best c0041 (SSHI_FBR): score 30.85, 1/6 conditions pass
+[00:07:55] [size   ] c0001 (SSHI_FBR) generation 5: best score 30.39 -> 30.85, 40/48 evaluations (45 s)
+[00:08:50] [size   ] c0001 (SSHI_FBR) generation 6: best score 30.85 -> 30.85, 48/48 evaluations (55 s); budget
+[00:08:50] [done   ] search stopped: model_done; selected c0041 (SSHI_FBR)
+[00:08:50] [heldout] checking c0041 and the reference on 4 held-out conditions
+[00:09:01] [heldout] c0041: 1/4 held-out conditions pass; reference: 0/4
+[00:09:01] [robust ] Monte Carlo: 16 samples of c0041 on all 10 conditions
+[00:11:46] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[00:11:46] [done   ] spec met on search conditions: False; on all conditions: False
+[00:11:46] [done   ] report: runs/bench3/P2/oneshot/seed7/report.md

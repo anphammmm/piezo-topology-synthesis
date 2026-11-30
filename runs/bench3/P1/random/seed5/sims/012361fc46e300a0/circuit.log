@@ -1,0 +1,27 @@
+LTspice 26.1.1 for Windows
+Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P1\random\seed5\sims\012361fc46e300a0\circuit.net
+Start Time: Sun Nov 29 11:46:03 2026
+solver = Normal
+Maximum thread count: 64
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Warning: Simulation tolerance relaxed to achieve convergence from 8.8686932899999966e-03 to 8.8686932900000071e-03 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 1.8868693289999933e-02 to 1.8868693290000033e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 2.8868693289999917e-02 to 2.8868693290000018e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.8868693289999909e-02 to 3.8868693290000006e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 4.8868693289999952e-02 to 4.8868693290000050e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.8868693289999989e-02 to 5.8868693290000086e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 6.8868693289999991e-02 to 6.8868693290000088e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.8868693289999986e-02 to 7.8868693290000083e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 8.8868693289999912e-02 to 8.8868693290000009e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 9.8868693289999934e-02 to 9.8868693290000031e-02 seconds.
+Total elapsed time: 1.398 seconds.
+Total iterations: 282846
+
+Files loaded:
+Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P1\random\seed5\sims\012361fc46e300a0\circuit.net
+
+isn: AVG(V(out,vsn))=-5.01323653505e-05 FROM 0.06 TO 0.1
+vout: AVG(V(out))=1.79994981996 FROM 0.06 TO 0.1

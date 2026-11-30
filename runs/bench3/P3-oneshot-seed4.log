@@ -1,0 +1,38 @@
+[00:00:00] [setup  ] output in runs/bench3/P3/oneshot/seed4; mode search; spec P3 (Very weak excitation, 1.8-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (8.6 s)
+[00:00:11] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 2.5 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:56] [model  ] waiting 225 s (round 1)
+[00:04:04] [model  ] reply after 234 s (2444 in / 9504 out)
+[00:04:04] [eval   ] round 1 design 1: new_topology 'inductive_boost_dual_sync' (8 parts)
+[00:04:12] [screen ] r01d1: fail, worst -1282 % of the power needed (4 presets, 7.6 s)
+[00:04:12] [model  ] round 2: asking the model (thinking on)
+[00:04:12] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:12] [eval   ] round 2 design 1 'inductive_boost_dual_sync' repeats structure inductive_boost_dual_sync; not simulated
+[00:04:12] [model  ] round 3: asking the model (thinking on)
+[00:04:12] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:12] [eval   ] round 3 design 1 'inductive_boost_dual_sync' repeats structure inductive_boost_dual_sync; not simulated
+[00:04:12] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:04:12] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:04:20] [heldout] c0000: 0/4 held-out conditions pass; reference: 0/4
+[00:04:20] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:07:12] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:07:12] [done   ] spec met on search conditions: False; on all conditions: False
+[00:07:12] [done   ] report: runs/bench3/P3/oneshot/seed4/report.md

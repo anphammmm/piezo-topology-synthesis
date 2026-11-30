@@ -1,0 +1,65 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/full/seed9; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (8.8 s)
+[00:00:12] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.7 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:03:12] [model  ] waiting 180 s (round 1)
+[00:03:27] [model  ] waiting 195 s (round 1)
+[00:03:42] [model  ] waiting 210 s (round 1)
+[00:03:57] [model  ] waiting 225 s (round 1)
+[00:04:12] [model  ] waiting 240 s (round 1)
+[00:04:27] [model  ] waiting 255 s (round 1)
+[00:04:42] [model  ] waiting 270 s (round 1)
+[00:04:57] [model  ] reply after 285 s (2427 in / 10829 out)
+[00:04:57] [eval   ] round 1 design 2: new_topology 'sshi_fbr' (9 parts)
+[00:05:02] [screen ] r01d2: fail, worst -26 % of the power needed (4 presets, 5.2 s)
+[00:05:02] [eval   ] round 1 design 3: new_topology 'sshi_doubler' (8 parts)
+[00:05:08] [screen ] r01d3: fail, worst -30 % of the power needed (4 presets, 5.6 s)
+[00:05:08] [model  ] round 2: asking the model (thinking on)
+[00:05:23] [model  ] waiting 15 s (round 2)
+[00:05:38] [model  ] waiting 30 s (round 2)
+[00:05:53] [model  ] waiting 45 s (round 2)
+[00:06:08] [model  ] waiting 60 s (round 2)
+[00:06:23] [model  ] waiting 75 s (round 2)
+[00:06:38] [model  ] waiting 90 s (round 2)
+[00:06:53] [model  ] waiting 105 s (round 2)
+[00:07:08] [model  ] waiting 120 s (round 2)
+[00:07:23] [model  ] waiting 135 s (round 2)
+[00:07:38] [model  ] waiting 150 s (round 2)
+[00:07:53] [model  ] waiting 165 s (round 2)
+[00:08:08] [model  ] waiting 180 s (round 2)
+[00:08:23] [model  ] waiting 195 s (round 2)
+[00:08:31] [model  ] reply after 204 s (3105 in / 7653 out)
+[00:08:31] [eval   ] round 2 design 1: new_topology 'sshi_correct_bridge' (9 parts)
+[00:08:37] [screen ] r02d1: PASS, worst 249 % of the power needed (4 presets, 5.8 s)
+[00:08:37] [sim    ] r02d1: simulating 6 conditions
+[00:08:46] [eval   ] r02d1: score 20.98, 1/6 conditions, 20/30 checks pass (8.6 s)
+[00:08:46] [model  ] round 3: asking the model (thinking on)
+[00:09:40] [eval   ] new best c0005 (sshi_correct_bridge): score 65.03, 4/6 conditions pass
+[00:09:40] [eval   ] new best c0007 (sshi_correct_bridge): score 66.53, 4/6 conditions pass
+[00:09:40] [size   ] c0001 (sshi_correct_bridge) generation 1: best score 20.98 -> 66.53, 8/48 evaluations (55 s)
+[00:10:33] [eval   ] new best c0012 (sshi_correct_bridge): score 79.46, 5/6 conditions pass
+[00:10:33] [eval   ] new best c0014 (sshi_correct_bridge): score 90.61, 6/6 conditions pass
+[00:10:33] [size   ] c0001 (sshi_correct_bridge) generation 2: best score 66.53 -> 90.61, 16/48 evaluations (52 s); spec_met
+[00:10:33] [model  ] spec met while waiting; not waiting for the model's answer
+[00:10:33] [model  ] reply after 107 s (no token counts); ERROR spec_met_during_wait
+[00:10:33] [done   ] search stopped: search_spec_met; selected c0014 (sshi_correct_bridge)
+[00:10:33] [heldout] checking c0014 and the reference on 4 held-out conditions
+[00:10:45] [heldout] c0014: 4/4 held-out conditions pass; reference: 1/4
+[00:10:45] [robust ] Monte Carlo: 16 samples of c0014 on all 10 conditions
+[00:13:29] [robust ] 50 % of samples meet the spec on every condition; weakest: H4
+[00:13:29] [done   ] spec met on search conditions: True; on all conditions: True
+[00:13:29] [done   ] report: runs/bench3/P1/full/seed9/report.md

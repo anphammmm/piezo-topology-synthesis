@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-CRC",
+ "rationale": "The previous 'SSHI-FBR-Filtered' (R-C filter) was extremely close to passing all conditions, failing slightly on startup time (S2, S4, S5) and ripple (S3, S6). This creates a tension where reducing C_out for faster startup increases ripple. By transforming the R-C filter into a C-R-C (Pi) filter\u2014adding a pre-filter capacitor C_pre\u2014we can significantly increase ripple suppression. This should allow for a smaller C_out to satisfy the startup time requirement and a lower R_filter to reduce voltage drop and further accelerate the initial charging phase, while still maintaining the 20mV ripple limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 6e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.847649490485592e-06,
+   "phase": -0.01,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_pre",
+   "type": "C",
+   "nodes": [
+    "n_bridge",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "R_filter",
+   "type": "R",
+   "nodes": [
+    "n_bridge",
+    "out"
+   ],
+   "value": 100.0
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

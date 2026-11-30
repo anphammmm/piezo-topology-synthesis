@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI-shunt",
+ "rationale": "Scenario S3 has a very light load (10 MOhm) and strong excitation, which likely leads to overvoltage (Vmax > 5.5V) even with an efficient converter. I am adding a high-value shunt resistor (1 MOhm) in parallel with the output. This resistor provides a path to bleed excess energy in S3 while remaining large enough not to prevent the output from reaching 4.5V in the weakest scenario (S4).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.7837085755591287e-07
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1024226.0040559017
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008692873582332634
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0906539079963383e-05,
+   "phase": -0.0526221314335063,
+   "edges": "both"
+  }
+ ]
+}

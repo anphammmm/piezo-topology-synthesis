@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0008",
+  "selected_topology": {
+    "name": "SSHI_Bridge_Zener",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 423.7,
+    "model_s": 211.4,
+    "model_calls": 2,
+    "model_errors": 0,
+    "prompt_tokens": 2313,
+    "completion_tokens": 6021,
+    "reasoning_tokens": 0,
+    "sim_seconds": 1991.4,
+    "sim_wall_s": 269.9,
+    "n_sims": 243,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 57.7,
+    "screen_s": 12.0,
+    "n_screen_sims": 15,
+    "n_proposals": 1,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 1,
+    "n_screen_pass": 1,
+    "rounds": 2,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

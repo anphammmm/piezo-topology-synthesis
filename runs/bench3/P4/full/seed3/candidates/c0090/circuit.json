@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_HalfBridge_Zener",
+ "rationale": "A variation utilizing a half-bridge rectifier where pzn is tied to ground. This reduces the forward voltage drop from two diodes to one, potentially increasing Vavg for the most critical heavy-load scenarios (S5, S6). Zener is correctly oriented.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.925717743519197e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R_tie",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.413345094107506
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.001231091379910657
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.689503649106658e-05,
+   "phase": -0.0013120934687436275,
+   "edges": "both"
+  }
+ ]
+}

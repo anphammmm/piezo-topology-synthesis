@@ -1,0 +1,82 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0164",
+  "selected_topology": {
+    "name": "SSHI_FBR_Filtered_Clamped",
+    "topo_hash": "54e5ac0e7f06"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": "0.508425939383",
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -0.27106484845749984,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": "0.446955318147",
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -0.11738829536749998,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "5.74270248413",
+      "op": "<=",
+      "limit": 5.5,
+      "margin": -0.04412772438727266,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "4.42177329771",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.01738371162000006,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 4720.6,
+    "model_s": 2192.9,
+    "model_calls": 12,
+    "model_errors": 0,
+    "prompt_tokens": 64108,
+    "completion_tokens": 87154,
+    "reasoning_tokens": 0,
+    "sim_seconds": 33153.8,
+    "sim_wall_s": 4520.1,
+    "n_sims": 1545,
+    "cache_hits": 0,
+    "sim_failures": 57,
+    "size_s": 3322.7,
+    "screen_s": 107.2,
+    "n_screen_sims": 171,
+    "n_proposals": 15,
+    "n_invalid": 1,
+    "n_duplicate": 0,
+    "n_topologies": 14,
+    "n_screen_pass": 8,
+    "rounds": 12,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

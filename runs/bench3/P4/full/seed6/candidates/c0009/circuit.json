@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "fbr_sshi_zener",
+ "rationale": "The previous SSHI designs failed because the rectification was either missing or incorrect. This design uses a proper full-bridge rectifier (FBR) to maximize energy extraction from both halves of the piezo cycle. To address the over-voltage on light loads (S3), a Zener diode (DZ33) is added as a clamp. The SSHI mechanism (L1 and S1) flips the voltage across the piezo capacitance at every peak, boosting the voltage available for rectification, which is critical for heavy load conditions like S6. The components are selected to be efficient (DSCH) and the structure allows the optimizer to tune the L and C values for stability and ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "value": 0.0009379590921046427
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0893894269549002e-05,
+   "phase": 0.03318789362899549,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.0044354363264158e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

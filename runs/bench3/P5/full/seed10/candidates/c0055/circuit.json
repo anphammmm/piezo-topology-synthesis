@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "sshi_half_bridge",
+ "rationale": "The previous sshi_fbr_clamp met all requirements except ripple, which was too high. Increasing Cout to reduce ripple would likely violate the strict startup time (tup <= 0.15s). This design switches from a full-bridge to a half-bridge rectifier by grounding pzn (via a low-value resistor). By using a single Schottky diode (D1) instead of two, the voltage drop is reduced, potentially increasing the charging current and allowing a larger Cout for the same startup time. The SSHI flip (L1, S1) continues to ensure that energy from both half-cycles is delivered to the output.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "value": 3.3618531351705205e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.704429636018764e-07,
+   "phase": 0.054868628796850144,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4082495342973656e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R_gnd",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.1190630946973275
+  }
+ ]
+}

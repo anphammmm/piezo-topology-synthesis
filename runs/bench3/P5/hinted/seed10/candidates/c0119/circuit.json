@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Half_Zener",
+ "rationale": "Similar to the SSHI-FBR, but using a half-wave rectifier to reduce the total diode voltage drop from 2*Vf to 1*Vf. This may further improve vavg for the weakest excitations (S4). I connect pzn to ground to provide the return path for the half-wave rectification. This structure remains highly efficient due to the SSHI flipping mechanism.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0013949632463190831
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.630174057624379e-05,
+   "phase": 0.06153258088514274,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.661958102439218e-06
+  },
+  {
+   "id": "Rground",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 396.81052898726074
+  }
+ ]
+}

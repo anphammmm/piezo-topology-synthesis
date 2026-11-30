@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_HalfWave_Zener",
+ "rationale": "Using a half-wave rectifier instead of a full bridge reduces the total diode voltage drop in the path (though it captures energy from only half the cycles). In some piezo configurations, the increased efficiency of a simpler path can offset the loss of the other half-cycle, especially if the SSHI is aggressive. This is a structural alternative to P1.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.4829629300432045e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.009567053025183193
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0001000930138020787,
+   "phase": -0.10814055212410867,
+   "edges": "both"
+  }
+ ]
+}

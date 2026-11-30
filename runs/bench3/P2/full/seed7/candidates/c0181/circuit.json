@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "sshi_dual_inductor_shunt",
+ "rationale": "To further improve energy extraction for the weak excitation conditions (S4, S6), I am implementing a full-bridge SSHI with two inductors and two switches\u2014one for the positive peak and one for the negative peak. This symmetry generally maximizes the energy flipped per cycle. Like the previous proposal, a shunt resistor is added to prevent the output from exceeding 5.5 V on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.005263040197924252
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "value": 0.0015368373496530933
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.2596822780342662e-05,
+   "phase": -0.10493472310245065,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 4.987289240058362e-06,
+   "phase": 0.04284756444903351,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.420955724474275e-07
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1017623.6558838062
+  }
+ ]
+}

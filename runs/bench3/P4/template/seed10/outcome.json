@@ -1,0 +1,32 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0268",
+  "selected_name": "SECE",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": 4.06763267517,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.12989796532499986,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 4.82167959213,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.33935544225833325,
+      "passed": false
+    }
+  ]
+}

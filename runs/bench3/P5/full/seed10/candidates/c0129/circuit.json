@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_pi_filter",
+ "rationale": "The previous designs had high voltage ripple (26-69 mV) despite an LC filter, failing the strict 20 mV requirement. To further suppress the switching noise from the SSHI pulses, I am replacing the simple L-C filter with a pi-filter (C-L-C). This topology uses a capacitor (C_raw) to absorb the initial charge pulses from the rectifier, an inductor (L_filter) to limit the current ripple, and a storage capacitor (C_out) to maintain a steady DC voltage. This should significantly reduce vpp while remaining within the 16-component limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.3938776391084958e-06,
+   "phase": -0.06542309539762702,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_raw",
+   "type": "C",
+   "nodes": [
+    "n_raw",
+    "0"
+   ],
+   "value": 3.947738796279957e-07
+  },
+  {
+   "id": "L_filter",
+   "type": "L",
+   "nodes": [
+    "n_raw",
+    "out"
+   ],
+   "value": 0.00010805678143586676
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.298016189651965e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

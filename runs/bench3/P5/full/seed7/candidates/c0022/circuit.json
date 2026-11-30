@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "boost_rectifier_clamped_fixed",
+ "rationale": "Correcting the Zener diode orientation: the cathode must be at 'out' and the anode at '0' to clamp the voltage to 3.3V without draining the output. The topology uses a full-bridge rectifier to convert the piezo AC to DC, followed by a synchronous boost stage (L1, S1, D5) to lift the voltage above 1.8V even in weak excitation (S4), and a storage capacitor (C1) to minimize ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "v_rect",
+    "n_sw"
+   ],
+   "value": 0.0002997231189273367
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sw",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_sw",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.627453649417399e-07
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0107694325770664e-05,
+   "phase": -0.17563952445699899,
+   "edges": "both"
+  }
+ ]
+}

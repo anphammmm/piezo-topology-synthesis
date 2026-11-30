@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_ZenerBleed",
+ "rationale": "The SSHI_FBR structure provides sufficient power for most conditions but lacks regulation, leading to Vout > 5.5V in S3. A constant bleed resistor (as in SSHI_FBR_Bleed) prevents the output from reaching 4.5V in weak conditions (S4). By using a Zener-based bleed (R_bleed in series with a DZ33), the current is only shunted when Vout exceeds ~3.3V. This provides the necessary clamping for S3 while remaining largely inactive or low-current in S4/S6, allowing the output to reach the 4.5V threshold.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_mid",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.8296830701802357e-05,
+   "phase": 0.10361206773076513,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.145495449002946e-06
+  },
+  {
+   "id": "Rbleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "nz"
+   ],
+   "value": 662782.3051532718
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nz"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

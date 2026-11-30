@@ -1,0 +1,10 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,sync_bridge,new_topology,b8c15461bdb9,screen_failed,,,-0.038478007913055556,1.0372075860083334,-0.038478007913055556,1.6280479482758332,0.8844619872134405,-0.013671457784778395,0.757249934449164,4,underpower,
+1,2,fbr_zener,new_topology,ba973e766678,screen_failed,,,-0.027518551619944442,0.9610191183333333,-0.027518551619944442,1.4078886843688334,0.81949350411363,-0.009777499854473102,0.6548477979896635,4,underpower,
+1,3,half_sync,new_topology,1e7417e2529a,screen_failed,,,-0.2728888498827778,-0.03627421696875,-0.2728888498827778,-0.08396935072459999,-0.030932251612489033,-0.09695897977720597,-0.039056457396897955,4,underpower,
+2,1,sync_bridge,new_topology,b8c15461bdb9,duplicate,,sync_bridge,,,,,,,,,,
+2,2,fbr_zener,new_topology,ba973e766678,duplicate,,fbr_zener,,,,,,,,,,
+2,3,half_sync,new_topology,1e7417e2529a,duplicate,,half_sync,,,,,,,,,,
+3,1,sync_bridge,new_topology,b8c15461bdb9,duplicate,,sync_bridge,,,,,,,,,,
+3,2,fbr_zener,new_topology,ba973e766678,duplicate,,fbr_zener,,,,,,,,,,
+3,3,half_sync,new_topology,1e7417e2529a,duplicate,,half_sync,,,,,,,,,,

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3872.5,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0211",
+  "best_name": "pi_filter_no_fast_path",
+  "best_scalar": 45.394,
+  "best_cond_pass": 2,
+  "n_candidates": 237,
+  "n_sims": 1581,
+  "model_wait_s": 0
+}

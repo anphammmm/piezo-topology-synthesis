@@ -1,0 +1,130 @@
+{
+ "move": "modify_topology",
+ "name": "Symmetric SSHI Pi-Filter",
+ "rationale": "The previous best design (Zener-Pre-Filter) failed only on the ripple check for S3 (strong excitation). This indicates that the energy pulses are too large for the simple LC filter to smooth. By adding a pre-filter capacitor (C_pre) at the rectified node 'n_rect' where the Zener is located, I create a Pi-filter (C-L-C). This reservoir capacitor will absorb the sharp charge pulses from the SSHI circuit, converting them into a smoother current for the inductor L_filt to pass to the output capacitor C_out, thereby significantly reducing peak-to-peak ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0015
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 0.0015
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2e-05,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_rect"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C_pre",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.008
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2e-07
+  }
+ ]
+}

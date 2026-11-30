@@ -1,0 +1,48 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/hinted/seed2; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (7.5 s)
+[00:00:09] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.5 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:37] [model  ] reply after 207 s (2332 in / 8137 out)
+[00:03:37] [eval   ] round 1 design 1: new_topology 'HalfBridgeZener' (4 parts)
+[00:03:46] [screen ] r01d1: fail, worst 0 % of the power needed (4 presets, 9.2 s)
+[00:03:46] [eval   ] round 1 design 2: new_topology 'SSHIZener' (6 parts)
+[00:03:56] [screen ] r01d2: fail, worst -28 % of the power needed (4 presets, 9.9 s)
+[00:03:56] [eval   ] round 1 design 3: new_topology 'FBRZener' (6 parts)
+[00:04:05] [screen ] r01d3: PASS, worst 61 % of the power needed (4 presets, 8.7 s)
+[00:04:05] [sim    ] r01d3: simulating 6 conditions
+[00:04:15] [eval   ] r01d3: score 64.32, 4/6 conditions, 26/30 checks pass (10.1 s)
+[00:04:15] [eval   ] new best c0001 (FBRZener): score 64.32, 4/6 conditions pass
+[00:04:15] [model  ] round 2: asking the model (thinking on)
+[00:05:11] [eval   ] new best c0004 (FBRZener): score 64.35, 4/6 conditions pass
+[00:05:11] [size   ] c0001 (FBRZener) generation 1: best score 64.32 -> 64.35, 8/48 evaluations (56 s)
+[00:06:03] [size   ] c0001 (FBRZener) generation 2: best score 64.35 -> 64.35, 16/48 evaluations (52 s)
+[00:07:04] [size   ] c0001 (FBRZener) generation 3: best score 64.35 -> 64.35, 24/48 evaluations (61 s)
+[00:07:04] [model  ] reply after 140 s (4313 in / 5486 out)
+[00:07:04] [eval   ] round 2 design 1: new_topology 'SSHIFullBridge' (9 parts)
+[00:07:12] [screen ] r02d1: PASS, worst 239 % of the power needed (4 presets, 8.6 s)
+[00:07:12] [sim    ] r02d1: simulating 6 conditions
+[00:07:21] [eval   ] r02d1: score 90.54, 6/6 conditions, 30/30 checks pass (8.9 s)
+[00:07:21] [eval   ] new best c0026 (SSHIFullBridge): score 90.54, 6/6 conditions pass
+[00:07:21] [done   ] search stopped: search_spec_met; selected c0026 (SSHIFullBridge)
+[00:07:21] [heldout] checking c0026 and the reference on 4 held-out conditions
+[00:07:35] [heldout] c0026: 4/4 held-out conditions pass; reference: 1/4
+[00:07:35] [robust ] Monte Carlo: 16 samples of c0026 on all 10 conditions
+[00:10:39] [robust ] 94 % of samples meet the spec on every condition; weakest: S6
+[00:10:40] [done   ] spec met on search conditions: True; on all conditions: True
+[00:10:40] [done   ] report: runs/bench3/P4/hinted/seed2/report.md

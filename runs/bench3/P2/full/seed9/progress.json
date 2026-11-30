@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 2049.6,
+  "iteration": 9,
+  "max_rounds": 12,
+  "best_id": "c0076",
+  "best_name": "Parallel-SSHI-Clamp",
+  "best_scalar": 90.435,
+  "best_cond_pass": 6,
+  "n_candidates": 84,
+  "n_sims": 615,
+  "model_wait_s": 0
+}

@@ -1,0 +1,57 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/hinted/seed2; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (8.8 s)
+[00:00:12] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.5 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:46] [model  ] reply after 155 s (2316 in / 6362 out)
+[00:02:46] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener' (9 parts)
+[00:02:52] [screen ] r01d1: PASS, worst 249 % of the power needed (4 presets, 5.6 s)
+[00:02:52] [sim    ] r01d1: simulating 6 conditions
+[00:03:01] [eval   ] r01d1: score 20.98, 1/6 conditions, 20/30 checks pass (8.6 s)
+[00:03:01] [eval   ] round 1 design 2: new_topology 'SECE_Zener' (10 parts)
+[00:03:07] [screen ] r01d2: fail, worst -inf % of the power needed (4 presets, 6.5 s)
+[00:03:07] [model  ] round 2: asking the model (thinking on)
+[00:04:04] [eval   ] new best c0005 (SSHI_FBR_Zener): score 62.47, 4/6 conditions pass
+[00:04:04] [eval   ] new best c0008 (SSHI_FBR_Zener): score 66.04, 4/6 conditions pass
+[00:04:04] [size   ] c0001 (SSHI_FBR_Zener) generation 1: best score 20.98 -> 66.04, 8/48 evaluations (56 s)
+[00:05:03] [eval   ] new best c0014 (SSHI_FBR_Zener): score 77.69, 5/6 conditions pass
+[00:05:03] [eval   ] new best c0015 (SSHI_FBR_Zener): score 79.39, 5/6 conditions pass
+[00:05:03] [size   ] c0001 (SSHI_FBR_Zener) generation 2: best score 66.04 -> 79.39, 16/48 evaluations (60 s)
+[00:05:58] [size   ] c0001 (SSHI_FBR_Zener) generation 3: best score 79.39 -> 79.39, 24/48 evaluations (55 s)
+[00:05:58] [model  ] reply after 158 s (4577 in / 6217 out)
+[00:05:58] [eval   ] round 2 design 1: new_topology 'SSHI_FBR_Filter' (11 parts)
+[00:06:05] [screen ] r02d1: fail, worst -31 % of the power needed (4 presets, 6.4 s)
+[00:06:05] [model  ] round 3: asking the model (thinking on)
+[00:07:09] [size   ] c0001 (SSHI_FBR_Zener) generation 4: best score 79.39 -> 79.39, 32/48 evaluations (64 s)
+[00:08:12] [size   ] c0001 (SSHI_FBR_Zener) generation 5: best score 79.39 -> 79.39, 40/48 evaluations (63 s)
+[00:09:14] [size   ] c0001 (SSHI_FBR_Zener) generation 6: best score 79.39 -> 79.39, 48/48 evaluations (61 s); budget
+[00:09:14] [model  ] reply after 172 s (3346 in / 6865 out)
+[00:09:14] [eval   ] round 3 design 1: new_topology 'SSHI_FBR_PiFilter' (11 parts)
+[00:09:20] [screen ] r03d1: PASS, worst 249 % of the power needed (4 presets, 6.4 s)
+[00:09:20] [sim    ] r03d1: simulating 6 conditions
+[00:09:30] [eval   ] r03d1: score 35.10, 2/6 conditions, 22/30 checks pass (10.0 s)
+[00:09:30] [model  ] round 4: asking the model (thinking on)
+[00:10:28] [size   ] c0050 (SSHI_FBR_PiFilter) generation 1: best score 35.10 -> 35.10, 8/48 evaluations (58 s)
+[00:11:24] [size   ] c0050 (SSHI_FBR_PiFilter) generation 2: best score 35.10 -> 65.05, 16/48 evaluations (56 s)
+[00:12:23] [eval   ] new best c0068 (SSHI_FBR_PiFilter): score 90.60, 6/6 conditions pass
+[00:12:23] [size   ] c0050 (SSHI_FBR_PiFilter) generation 3: best score 65.05 -> 90.60, 24/48 evaluations (58 s); spec_met
+[00:12:23] [model  ] reply after 142 s (4957 in / 5668 out)
+[00:12:23] [done   ] search stopped: search_spec_met; selected c0068 (SSHI_FBR_PiFilter)
+[00:12:23] [heldout] checking c0068 and the reference on 4 held-out conditions
+[00:12:35] [heldout] c0068: 3/4 held-out conditions pass; reference: 1/4
+[00:12:35] [robust ] Monte Carlo: 16 samples of c0068 on all 10 conditions
+[00:15:29] [robust ] 12 % of samples meet the spec on every condition; weakest: H4
+[00:15:29] [done   ] spec met on search conditions: True; on all conditions: False
+[00:15:29] [done   ] report: runs/bench3/P1/hinted/seed2/report.md

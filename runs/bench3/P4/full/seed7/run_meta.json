@@ -1,0 +1,14 @@
+{
+  "label": "full",
+  "baseline": null,
+  "fake": false,
+  "smoke": false,
+  "seed": 7,
+  "spec": "P4",
+  "controller": "ideal",
+  "size_cap": 48,
+  "size_budget": 48,
+  "prompt": "neutral-2",
+  "uses_model": true,
+  "argv": null
+}

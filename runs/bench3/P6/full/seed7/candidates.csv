@@ -1,0 +1,21 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.0108,0,16,False
+c0001,3,llm,,new_topology,sshi_fbr_zener,c364d0f2b6ab,413532453b57,9,search,5.7783,1,11,False
+c0002,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,41f23ccc2afc,9,search,-12.7474,0,7,False
+c0003,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,e5186e1e404f,9,search,-15.0986,0,6,False
+c0004,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,861532dadeb9,9,search,-13.1031,0,6,False
+c0005,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,b022e896bcfd,9,search,-9.9395,0,8,False
+c0006,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,315524607873,9,search,-10.1183,0,8,False
+c0007,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,092048f273af,9,search,9.6544,1,13,False
+c0008,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,37e4f159ac65,9,search,-10.187,0,8,False
+c0009,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,cac3461c3d05,9,search,8.3983,1,13,False
+c0010,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,a4f66d66b6de,9,search,12.3844,1,14,False
+c0011,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,f782aa0201e6,9,search,34.7782,1,25,False
+c0012,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,84e94d84017b,9,search,9.2302,1,13,False
+c0013,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,28e066dc3713,9,search,90.4787,6,30,True
+c0014,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,6a14a02a21ee,9,search,-9.5361,0,8,False
+c0015,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,031e75ec201c,9,search,3.4,1,10,False
+c0016,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,8fa0c3cc7fb0,9,search,7.3449,1,12,False
+c0017,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,6a9938a8c3c3,9,search,-14.9177,0,6,False
+c0013,4,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,28e066dc3713,9,heldout,60.3299,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,3.886,0,10,False

@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR",
+ "rationale": "The open-circuit voltage of the piezo (3.8V) is below the required minimum output voltage (4.5V), meaning a passive rectifier like the reference FBR will fail. To boost the voltage, I'm implementing Synchronous Switch Harvesting on Inductor (SSHI). This uses an inductor and a switch to flip the voltage across the piezo capacitance at the current zero-crossings (voltage peaks), effectively increasing the voltage swing seen by the rectifier. The full-bridge rectifier (FBR) then converts this boosted AC voltage to a DC voltage at the storage capacitor. The combination of a flip-circuit and an FBR should allow the output to reach 4.5-5.5V across all operating conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "value": 0.004819187120404697
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.241325509178038e-05,
+   "phase": 0.09811466916048389,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.489433169940951e-07
+  }
+ ]
+}

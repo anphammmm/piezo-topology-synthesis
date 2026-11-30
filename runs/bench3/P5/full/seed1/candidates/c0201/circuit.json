@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-Pi",
+ "rationale": "The previous SSHI-FBR suffered from a conflict between startup time (tup) and ripple (vpp). A larger storage capacitor improves ripple but slows startup. To decouple these, I am introducing a pi-filter (C-L-C) at the output of the rectifier. The bridge charges a preliminary capacitor C_pre, and an LC filter (L_filt and C_out) provides a smoothed DC voltage to the load. This should allow for a smaller C_out to speed up startup while maintaining a very low ripple through the second-order filtering effect.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 4.690667114643981e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.6370820478359471e-06,
+   "phase": -0.04776064894585885,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_pre",
+   "type": "C",
+   "nodes": [
+    "n_bridge",
+    "0"
+   ],
+   "value": 5.168723034952137e-07
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_bridge",
+    "out"
+   ],
+   "value": 0.0010826233298598502
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.452550998924742e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

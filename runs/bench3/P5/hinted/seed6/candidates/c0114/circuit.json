@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FullBridge_LCL_Filter",
+ "rationale": "The previous designs suffered from a conflict between ripple and startup time: larger output capacitance reduced ripple but increased cold-start time. By implementing an LCL filter (L2-C1-L3), I can significantly increase the total series inductance and the filtering order. This allows for a smaller Cout (to meet the startup time < 0.15s) while achieving much lower ripple (< 20mV) due to the higher attenuation of the charging pulses from the SSHI circuit. The Zener is placed at the rectifier output to clamp voltage before it enters the filter, reducing the energy that the filter must handle.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00501389263291657
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.3310802673670596e-05,
+   "phase": 0.01151241380495504,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_rect"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_mid"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 4.2350648479962225e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 0.0038365535119442877
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0439549323914949e-06
+  }
+ ]
+}

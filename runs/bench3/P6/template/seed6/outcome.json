@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0001",
+  "selected_name": "P-SSHI+Z",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 36.62,
+    "n_sims": 39,
+    "id": "c0001"
+  },
+  "failed_checks": []
+}

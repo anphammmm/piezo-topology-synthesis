@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SECE+Z",
+ "rationale": "template: SECE with a 3.3 V zener clamp on out",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "nr"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "nr"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "nr",
+    "0"
+   ],
+   "value": 3.6904656371019347e-09
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nr",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.006203933163841342
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3580092173532642e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.395200548526319e-05,
+   "phase": -0.0057519827770013965,
+   "edges": "both"
+  },
+  {
+   "id": "DZ",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

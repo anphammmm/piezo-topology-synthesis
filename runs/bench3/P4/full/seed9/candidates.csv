@@ -1,0 +1,15 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,1,llm,,new_topology,sshi_fbr_zener,c364d0f2b6ab,23adef9ab1d7,9,search,67.1135,4,28,False
+c0002,1,llm,,new_topology,fbr_zener,ba973e766678,2225c50e72aa,6,search,64.3465,4,26,False
+c0003,1,llm,,new_topology,sshi_fbr_no_zener,f62104c5fd6f,f8d590063282,8,search,-1.5632,0,13,False
+c0004,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,1d54934f7332,9,search,46.1775,3,22,False
+c0005,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,9067b9af0c70,9,search,76.513,5,28,False
+c0006,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,422e12671396,9,search,25.2265,2,16,False
+c0007,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,a01d08430fcb,9,search,12.7409,1,14,False
+c0008,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,eff88dc2101b,9,search,32.8187,2,20,False
+c0009,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,5113f8aad45f,9,search,90.5604,6,30,True
+c0010,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,93a409cce4f1,9,search,76.9368,5,28,False
+c0011,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,107c00f4b743,9,search,79.393,5,29,False
+c0009,2,size,c0001,size,sshi_fbr_zener,c364d0f2b6ab,5113f8aad45f,9,heldout,60.3585,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

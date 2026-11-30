@@ -1,0 +1,121 @@
+{
+ "move": "new_topology",
+ "name": "S-SSHI_Floating_LC",
+ "rationale": "Using a floating Symmetric SSHI (S-SSHI) to increase energy extraction efficiency compared to P-SSHI. The symmetric flipping of charge on both positive and negative peaks, combined with an LC filter at the output, should provide enough power for cold start (tup < 0.15s) while maintaining low ripple (vpp < 0.02V) and stable voltage (dv < 0.01V).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001933711658553307
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.616467612922792e-05,
+   "phase": 0.010636169925736945,
+   "edges": "pos"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 0.001195656993968872
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.0737351370028336e-05,
+   "phase": 0.06852641169075178,
+   "edges": "neg"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.003542350244019241
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.299685295062088e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

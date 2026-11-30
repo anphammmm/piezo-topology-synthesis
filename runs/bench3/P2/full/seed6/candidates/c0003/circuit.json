@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "Flyback_Inductive_Boost",
+ "rationale": "The open-circuit voltage of the piezo is too low (~3.8V) for a standard rectifier to reach 4.5V. I am proposing a flyback-style boost converter. By using a switch (S1) to charge an inductor (L1) from the piezo and then opening the switch, the inductor will create a high-voltage spike that can charge the storage capacitor (Cout) well above the piezo's open-circuit voltage. I've added a return path capacitor (C_pzn) to ensure the current source has a complete circuit.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "0"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n_ind",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "C_pzn",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

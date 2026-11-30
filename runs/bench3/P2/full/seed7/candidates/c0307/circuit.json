@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge_zener_shunt",
+ "rationale": "The sshi_full_bridge is efficient but suffers from overvoltage on S3 (strong excitation) and slightly insufficient voltage on S4/S6. A linear shunt resistor (sshi_full_bridge_shunt) improved S4/S6 but caused excessive overvoltage and ripple. I am replacing the linear shunt with a non-linear Zener-based shunt clamp (R_clamp in series with DZ33 to ground). This clamp will be nearly invisible at Vout = 4.5V (low leakage, helping S4/S6) but will aggressively pull down the voltage if Vout exceeds 5.5V (preventing S3 failure). The bridge and flip-inductor provide the core energy harvesting.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "value": 0.0004960878753516178
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.0913926025676814e-05,
+   "phase": -0.2388481017840288,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.268667663542393e-07
+  },
+  {
+   "id": "R_clamp",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_z"
+   ],
+   "value": 1126244.9358026313
+  },
+  {
+   "id": "DZ_clamp",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_z"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

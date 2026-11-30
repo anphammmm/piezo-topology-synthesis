@@ -1,0 +1,100 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0211",
+  "selected_topology": {
+    "name": "pi_filter_no_fast_path",
+    "topo_hash": "776baece5b04"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": "0.153361800526",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.02241200350666661,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": "0.0273659229279",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -0.368296146395,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": "0.222836896872",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.4855793124800001,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": "0.167941772205",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.11961181470000008,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": "0.197441408699",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.31627605799333347,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "0.0277683734894",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -0.3884186744699999,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": "0.208223047644",
+      "op": "<=",
+      "limit": 0.15,
+      "margin": -0.38815365096,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 3872.5,
+    "model_s": 2450.9,
+    "model_calls": 12,
+    "model_errors": 0,
+    "prompt_tokens": 73395,
+    "completion_tokens": 94654,
+    "reasoning_tokens": 0,
+    "sim_seconds": 26462.6,
+    "sim_wall_s": 3696.6,
+    "n_sims": 1749,
+    "cache_hits": 0,
+    "sim_failures": 9,
+    "size_s": 3207.7,
+    "screen_s": 149.4,
+    "n_screen_sims": 159,
+    "n_proposals": 16,
+    "n_invalid": 0,
+    "n_duplicate": 3,
+    "n_topologies": 13,
+    "n_screen_pass": 12,
+    "rounds": 12,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

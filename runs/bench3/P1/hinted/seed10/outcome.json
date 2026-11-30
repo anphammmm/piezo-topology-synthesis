@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0134",
+  "selected_name": "SSHI_FBR_PiFilter",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1632.82,
+    "n_sims": 897,
+    "id": "c0134"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.141553878784,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.8310775756799997,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.14255062522999973,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -6.127531261499986,
+      "passed": false
+    }
+  ]
+}

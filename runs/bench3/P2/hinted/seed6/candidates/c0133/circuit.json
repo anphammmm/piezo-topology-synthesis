@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi_zener",
+ "rationale": "The 'parallel_sshi' provided strong power delivery (sufficient for S4, S6) but lacked voltage regulation, leading to vout_max violations on S3. To fix this, I am adding a Zener-based shunt regulator. By placing a DZ33 Zener (3.3V) in series with a resistor RZ1 to ground, the output voltage is clamped at Vout = 3.3V + I_zener*RZ1. This allows us to cap the maximum voltage at 5.5V while keeping the power loss low enough in weak-excitation conditions (S4) to maintain vout_min >= 4.5V. The parallel SSHI architecture (full bridge + inductor inversion) is chosen as the power base because it significantly outperforms the half-bridge SSHI in the most demanding conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.4333561798053476e-05,
+   "phase": -0.02743186419457141,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.728329560797516e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "nz",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "RZ1",
+   "type": "R",
+   "nodes": [
+    "nz",
+    "0"
+   ],
+   "value": 1983115.6639546896
+  }
+ ]
+}

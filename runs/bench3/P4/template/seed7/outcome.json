@@ -1,0 +1,32 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0046",
+  "selected_name": "S-SSHI+Z",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.420644101165,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.05161025291249996,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0577275753021,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.15455150604199996,
+      "passed": false
+    }
+  ]
+}

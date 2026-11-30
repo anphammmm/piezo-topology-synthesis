@@ -1,0 +1,37 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,1,llm,,new_topology,SSHI_FBR,c364d0f2b6ab,7a6874c80736,9,search,78.8434,5,29,False
+c0002,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,ede6e288fc52,9,search,20.2849,1,19,False
+c0003,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,d162fa04a726,9,search,49.2344,3,24,False
+c0004,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,25ee7b45d333,9,search,30.3697,2,19,False
+c0005,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,3434ccaa2e68,9,search,78.9758,5,29,False
+c0006,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,60d91886ca65,9,search,10.2177,1,13,False
+c0007,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,22d5d6b2860d,9,search,64.5116,4,27,False
+c0008,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,bda18cf5728d,9,search,76.2612,5,27,False
+c0009,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,591c812bd029,9,search,64.9118,4,27,False
+c0010,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,28294efa748a,9,search,51.1379,3,25,False
+c0011,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,fa7fab03ed97,9,search,50.1805,3,24,False
+c0012,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,2449452bb986,9,search,15.7632,0,20,False
+c0013,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,f14bac4a4ec7,9,search,64.906,4,26,False
+c0014,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,c4f4be843ad7,9,search,50.7748,3,24,False
+c0015,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,b63d70f0ec34,9,search,79.4756,5,29,False
+c0016,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,4d47132c6bdb,9,search,36.1412,2,21,False
+c0017,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,5cd06e7fed91,9,search,34.9474,1,25,False
+c0018,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,ef5da5a08055,9,search,65.0795,4,26,False
+c0019,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,ca700a9911fb,9,search,32.9588,1,25,False
+c0020,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,0cce34fed127,9,search,19.9603,0,24,False
+c0021,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,c8bde382dfcb,9,search,79.4619,5,29,False
+c0022,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,e95fce841d57,9,search,19.9084,1,18,False
+c0023,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,39c2a0ffe166,9,search,77.3535,5,28,False
+c0024,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,915997fcad0c,9,search,48.9554,3,24,False
+c0025,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,40b99269ecf7,9,search,-9.0096,0,8,False
+c0026,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,88b4cbddfc4f,9,search,41.9981,2,24,False
+c0027,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,c82d4218bf7a,9,search,90.493,6,30,True
+c0028,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,23b3230df9f3,9,search,21.5149,0,24,False
+c0029,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,fc36a6d0d613,9,search,63.9951,4,25,False
+c0030,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,6047c066e007,9,search,10.643,1,13,False
+c0031,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,9fe54cdd881f,9,search,28.5674,2,18,False
+c0032,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,538a0b6afa9a,9,search,29.2344,2,18,False
+c0033,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,d2d867e51f51,9,search,64.9717,4,26,False
+c0027,2,size,c0001,size,SSHI_FBR,c364d0f2b6ab,c82d4218bf7a,9,heldout,60.3271,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

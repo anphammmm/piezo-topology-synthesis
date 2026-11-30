@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Full_Bridge",
+ "rationale": "The previous designs failed because the open-circuit voltage of the piezo (3.8V) is lower than the required minimum output (4.5V). To overcome this, I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) topology. By using an inductor and a switch to flip the voltage across the piezo capacitance at its extrema, the peak voltage is boosted (theoretically up to 2 * Voc), allowing energy to be pushed into a storage capacitor at 4.5-5.5V. I use a full-bridge rectifier to harvest the boosted AC energy and a leak resistor to prevent overvoltage under light load conditions (S3).",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.0002936373101758345
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.530524121976072e-07
+  },
+  {
+   "id": "R_leak",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9050701.950850405
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.0654998012958194e-06,
+   "phase": 0.04227615358978612,
+   "edges": "both"
+  }
+ ]
+}

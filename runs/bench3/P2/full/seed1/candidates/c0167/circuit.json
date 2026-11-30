@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Full_Bridge_Clamped",
+ "rationale": "The previous SSHI_Full_Bridge was very efficient but lacked output voltage regulation, leading to failures on Vout_max (up to 13.9V on S3). To limit Vout to <= 5.5V without impacting the low-excitation case (S4), I am adding a shunt clamp consisting of a DZ33 zener diode in series with four DSI silicon diodes. This creates a reverse-bias clamp at approximately 3.3V + 4 * 0.5V = 5.3V, which is within the 4.5V-5.5V window. A larger C_out is used to further stabilize the output, reduce ripple, and improve the settled check. The core SSHI structure remains a full-bridge rectifier with a synchronous inductor flip to maintain high efficiency for the weak excitation S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.004046876281947296
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 7.418198685083186e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.5471391055102695e-06,
+   "phase": 0.0787633943430123,
+   "edges": "both"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "n_z",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "n_z",
+    "n_c1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "n_c1",
+    "n_c2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "n_c2",
+    "n_c3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc4",
+   "type": "D",
+   "nodes": [
+    "n_c3",
+    "0"
+   ],
+   "model": "DSI"
+  }
+ ]
+}

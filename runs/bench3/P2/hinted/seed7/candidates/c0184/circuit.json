@@ -1,0 +1,141 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_PiFilter_Clamped",
+ "rationale": "The best design so far (SSHI_FBR_Filtered_Clamped) failed only on the S4 startup time because the L-C filter (L2, C1) slows the initial charging of the storage capacitor. By replacing the L-C filter with a Pi-filter (C_mid, L2, C1), we can potentially achieve the same ripple reduction on S3 while allowing the optimizer to find a smaller C1 or L2 to speed up startup, as C_mid handles the initial high-frequency charge pulses more effectively.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.003
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.7206990463513266e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_bridge",
+    "n_filt"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_filt",
+    "out"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "nc1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "nc1",
+    "nc2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "nc2",
+    "nc3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc4",
+   "type": "D",
+   "nodes": [
+    "nc3",
+    "nc4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nc4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

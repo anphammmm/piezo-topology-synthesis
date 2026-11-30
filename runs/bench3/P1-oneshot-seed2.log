@@ -1,0 +1,91 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/oneshot/seed2; mode search; spec P1 (Sensor supply 1.8-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (8.0 s)
+[00:00:10] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.6 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] waiting 225 s (round 1)
+[00:04:10] [model  ] waiting 240 s (round 1)
+[00:04:25] [model  ] waiting 255 s (round 1)
+[00:04:40] [model  ] waiting 270 s (round 1)
+[00:04:54] [model  ] reply after 284 s (2427 in / 11300 out)
+[00:04:54] [eval   ] round 1: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 1: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 2: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 2: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 2: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 3: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 3: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 3: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 4: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 4: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 4: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 5: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 5: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 5: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 6: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 6: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 6: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 7: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 7: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 7: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 8: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 8: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 8: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 9: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 9: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 9: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 10: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 10: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 10: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 11: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 11: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 11: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [model  ] round 12: asking the model (thinking on)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 12: no usable design (1 problems); asking for a correction
+[00:04:54] [model  ] round 12: asking the model (thinking off)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [done   ] search stopped: round_budget; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:04:54] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:05:01] [heldout] c0000: 1/4 held-out conditions pass; reference: 1/4
+[00:05:01] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:08:00] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[00:08:00] [done   ] spec met on search conditions: False; on all conditions: False
+[00:08:00] [done   ] report: runs/bench3/P1/oneshot/seed2/report.md

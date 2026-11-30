@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3301.4,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0335",
+  "best_name": "parallel_sshi_zener_clamp",
+  "best_scalar": 90.417,
+  "best_cond_pass": 6,
+  "n_candidates": 337,
+  "n_sims": 2181,
+  "model_wait_s": 0
+}

@@ -1,14 +1,14 @@
 {
-  "phase": "model",
-  "stop_reason": null,
-  "elapsed_s": 24.4,
-  "iteration": 0,
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1662.6,
+  "iteration": 5,
   "max_rounds": 12,
-  "best_id": "c0000",
-  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
-  "best_scalar": 24.608,
-  "best_cond_pass": 1,
-  "n_candidates": 1,
-  "n_sims": 6,
-  "model_wait_s": 15
+  "best_id": "c0100",
+  "best_name": "Pi_Filtered_SSHI_Refined",
+  "best_scalar": 90.571,
+  "best_cond_pass": 6,
+  "n_candidates": 101,
+  "n_sims": 669,
+  "model_wait_s": 0
 }

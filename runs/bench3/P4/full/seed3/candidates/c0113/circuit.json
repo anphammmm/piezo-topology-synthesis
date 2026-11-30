@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_HalfBridge_CapTie_Fixed",
+ "rationale": "Correcting the Zener diode orientation from the previous attempt. The Zener (DZ33) must be placed with the cathode at 'out' and anode at '0' to act as a voltage clamp at 3.3V without draining the storage capacitor. The topology uses a half-bridge approach with a tie capacitor (Ctie) at pzn to reduce the diode drop in the charging path to a single DSCH diode (D1), which should provide the necessary power boost for S5 and S6 compared to the full-bridge rectifier, while the SSHI flip (S1, L1) optimizes energy extraction.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.17179991505892e-07
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.00030916502970269096
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.3402175506357246e-05,
+   "phase": -0.03798592614293474,
+   "edges": "both"
+  },
+  {
+   "id": "Ctie",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 4.7e-05
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0026",
+  "selected_name": "SSHIFullBridge",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 441.9,
+    "n_sims": 213,
+    "id": "c0026"
+  },
+  "failed_checks": []
+}

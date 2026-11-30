@@ -6,3 +6,87 @@
 [00:00:09] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.2 s)
 [00:00:09] [model  ] round 1: asking the model (thinking on)
 [00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:38] [model  ] reply after 209 s (2427 in / 7848 out)
+[00:03:38] [eval   ] round 1 design 1: new_topology 'SSHI_Bridge' (9 parts)
+[00:03:44] [screen ] r01d1: PASS, worst 249 % of the power needed (4 presets, 5.3 s)
+[00:03:44] [sim    ] r01d1: simulating 6 conditions
+[00:03:52] [eval   ] r01d1: score -12.89, 0/6 conditions, 7/30 checks pass (8.3 s)
+[00:03:52] [model  ] round 2: asking the model (thinking on)
+[00:04:38] [size   ] c0001 (SSHI_Bridge) generation 1: best score -12.89 -> -9.68, 8/48 evaluations (46 s)
+[00:05:28] [size   ] c0001 (SSHI_Bridge) generation 2: best score -9.68 -> 10.93, 16/48 evaluations (50 s)
+[00:06:19] [size   ] c0001 (SSHI_Bridge) generation 3: best score 10.93 -> 13.43, 24/48 evaluations (51 s)
+[00:07:12] [size   ] c0001 (SSHI_Bridge) generation 4: best score 13.43 -> 20.54, 32/48 evaluations (53 s)
+[00:08:01] [eval   ] new best c0037 (SSHI_Bridge): score 67.43, 4/6 conditions pass
+[00:08:01] [size   ] c0001 (SSHI_Bridge) generation 5: best score 20.54 -> 67.43, 40/48 evaluations (49 s)
+[00:08:59] [size   ] c0001 (SSHI_Bridge) generation 6: best score 67.43 -> 67.43, 48/48 evaluations (58 s); budget
+[00:08:59] [model  ] reply after 279 s (4394 in / 9764 out)
+[00:08:59] [eval   ] round 2 design 1: new_topology 'Boost_Converter' (7 parts)
+[00:09:30] [screen ] r02d1: fail, worst -31 % of the power needed (4 presets, 31.3 s)
+[00:09:30] [model  ] round 3: asking the model (thinking on)
+[00:09:45] [model  ] waiting 15 s (round 3)
+[00:10:00] [model  ] waiting 30 s (round 3)
+[00:10:15] [model  ] waiting 45 s (round 3)
+[00:10:30] [model  ] waiting 60 s (round 3)
+[00:10:45] [model  ] waiting 75 s (round 3)
+[00:11:00] [model  ] waiting 90 s (round 3)
+[00:11:15] [model  ] waiting 105 s (round 3)
+[00:11:30] [model  ] waiting 120 s (round 3)
+[00:11:45] [model  ] waiting 135 s (round 3)
+[00:12:00] [model  ] waiting 150 s (round 3)
+[00:12:15] [model  ] waiting 165 s (round 3)
+[00:12:30] [model  ] waiting 180 s (round 3)
+[00:12:45] [model  ] waiting 195 s (round 3)
+[00:13:00] [model  ] waiting 210 s (round 3)
+[00:13:06] [model  ] reply after 216 s (3440 in / 7651 out)
+[00:13:06] [eval   ] round 3: no usable design (1 problems); asking for a correction
+[00:13:06] [model  ] round 3: asking the model (thinking off)
+[00:13:21] [model  ] waiting 15 s (round 3)
+[00:13:27] [model  ] reply after 22 s (4265 in / 734 out)
+[00:13:27] [eval   ] round 3 design 1: new_topology 'LC_Filtered_SSHI' (10 parts)
+[00:13:36] [screen ] r03d1: PASS, worst 207 % of the power needed (4 presets, 8.2 s)
+[00:13:36] [sim    ] r03d1: simulating 6 conditions
+[00:13:46] [eval   ] r03d1: score 18.98, 0/6 conditions, 24/30 checks pass (10.0 s)
+[00:13:46] [model  ] round 4: asking the model (thinking on)
+[00:16:42] [size   ] c0050 (LC_Filtered_SSHI) generation 1: best score 18.98 -> 33.02, 8/48 evaluations (177 s)
+[00:19:18] [size   ] c0050 (LC_Filtered_SSHI) generation 2: best score 33.02 -> 55.08, 16/48 evaluations (156 s)
+[00:19:18] [model  ] reply after 198 s (4782 in / 7242 out)
+[00:19:18] [eval   ] round 4: no usable design (1 problems); asking for a correction
+[00:19:18] [model  ] round 4: asking the model (thinking off)
+[00:19:33] [model  ] waiting 15 s (round 4)
+[00:19:41] [model  ] reply after 23 s (5609 in / 765 out)
+[00:19:41] [eval   ] round 4 design 1: new_topology 'Pi_Filtered_SSHI' (11 parts)
+[00:19:47] [screen ] r04d1: PASS, worst 207 % of the power needed (4 presets, 6.0 s)
+[00:19:47] [sim    ] r04d1: simulating 6 conditions
+[00:19:56] [eval   ] r04d1: score 77.05, 5/6 conditions, 28/30 checks pass (8.7 s)
+[00:19:56] [eval   ] new best c0067 (Pi_Filtered_SSHI): score 77.05, 5/6 conditions pass
+[00:19:56] [model  ] round 5: asking the model (thinking on)
+[00:20:50] [size   ] c0067 (Pi_Filtered_SSHI) generation 1: best score 77.05 -> 77.05, 8/48 evaluations (54 s)
+[00:21:49] [size   ] c0067 (Pi_Filtered_SSHI) generation 2: best score 77.05 -> 77.05, 16/48 evaluations (59 s)
+[00:22:44] [size   ] c0067 (Pi_Filtered_SSHI) generation 3: best score 77.05 -> 77.05, 24/48 evaluations (55 s)
+[00:23:48] [eval   ] new best c0093 (Pi_Filtered_SSHI): score 77.19, 5/6 conditions pass
+[00:23:48] [size   ] c0067 (Pi_Filtered_SSHI) generation 4: best score 77.05 -> 77.19, 32/48 evaluations (64 s)
+[00:23:48] [model  ] reply after 203 s (5369 in / 7153 out)
+[00:23:48] [eval   ] round 5 design 1: modify_topology 'Pi_Filtered_SSHI_Refined' (11 parts)
+[00:23:55] [screen ] r05d1: PASS, worst 226 % of the power needed (4 presets, 6.8 s)
+[00:23:55] [sim    ] r05d1: simulating 6 conditions
+[00:24:04] [eval   ] r05d1: score 90.57, 6/6 conditions, 30/30 checks pass (9.1 s)
+[00:24:04] [eval   ] new best c0100 (Pi_Filtered_SSHI_Refined): score 90.57, 6/6 conditions pass
+[00:24:04] [done   ] search stopped: search_spec_met; selected c0100 (Pi_Filtered_SSHI_Refined)
+[00:24:04] [heldout] checking c0100 and the reference on 4 held-out conditions
+[00:24:17] [heldout] c0100: 3/4 held-out conditions pass; reference: 1/4
+[00:24:17] [robust ] Monte Carlo: 16 samples of c0100 on all 10 conditions
+[00:27:42] [robust ] 38 % of samples meet the spec on every condition; weakest: H4
+[00:27:42] [done   ] spec met on search conditions: True; on all conditions: False
+[00:27:42] [done   ] report: runs/bench3/P1/full/seed1/report.md

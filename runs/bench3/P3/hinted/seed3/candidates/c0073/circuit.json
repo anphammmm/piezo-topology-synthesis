@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "sshi_single",
+ "rationale": "A simplified SSHI variation using a single-ended configuration. By tying pzn to ground, the circuit reduces the diode count. The inversion still occurs across the piezo capacitance, and a single diode transfers the energy to the output capacitor.",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.6614888703768822
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0012937214242515643
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00013932817738472456,
+   "phase": 0.038256114581131505,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8090584593064791e-06
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

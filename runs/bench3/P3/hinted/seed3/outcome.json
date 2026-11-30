@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0151",
+  "selected_name": "sshi_bridge_ladder_filter",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 2166.81,
+    "n_sims": 1011,
+    "id": "c0151"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.198699474335,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -2.9739894866999994,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.27455025055999993,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -12.727512527999995,
+      "passed": false
+    }
+  ]
+}

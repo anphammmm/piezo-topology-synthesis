@@ -1,0 +1,2 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SSHI_Bridge_Corrected,new_topology,40eae91a637a,evaluated,c0001,,21.963640304833334,22.217766273884443,40.85326975546666,21.963640304833334,7.25560689041155,9.278310934424152,5.85285590744622,4,underpower | slow_start | not_settled | ripple,

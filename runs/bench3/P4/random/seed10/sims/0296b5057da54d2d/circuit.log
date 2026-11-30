@@ -1,0 +1,57 @@
+LTspice 26.1.1 for Windows
+Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P4\random\seed10\sims\0296b5057da54d2d\circuit.net
+Start Time: Mon Nov 30 01:32:01 2026
+solver = Normal
+Maximum thread count: 64
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Warning: Simulation tolerance relaxed to achieve convergence from 1.5112553999999999e-02 to 1.5112554000000099e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.5112553999999976e-02 to 3.5112554000000074e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.5112553999999953e-02 to 5.5112554000000050e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.5112553999999984e-02 to 7.5112554000000081e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 9.5112553999999988e-02 to 9.5112554000000085e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 1.1511255399999999e-01 to 1.1511255400000099e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 2.3511255399999997e-01 to 2.3511255400000097e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 2.5511255399999999e-01 to 2.5511255400000099e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 2.7511255400000001e-01 to 2.7511255400000101e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 2.9511255400000003e-01 to 2.9511255400000103e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.1511255399999999e-01 to 3.1511255400000099e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.3511255400000001e-01 to 3.3511255400000101e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.5511255400000002e-01 to 3.5511255400000102e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.7511255399999999e-01 to 3.7511255400000099e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 3.9511255400000000e-01 to 3.9511255400000100e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 4.1511255400000002e-01 to 4.1511255400000102e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 4.3511255399999998e-01 to 4.3511255400000098e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 4.5511255400000000e-01 to 4.5511255400000100e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 4.7511255400000002e-01 to 4.7511255400000102e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 4.9511255399999998e-01 to 4.9511255400000098e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.1511255400000000e-01 to 5.1511255400000100e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.3511255400000002e-01 to 5.3511255400000102e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.5511255400000004e-01 to 5.5511255400000103e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.7511255400000005e-01 to 5.7511255400000105e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 5.9511255399999996e-01 to 5.9511255400000096e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 6.1511255399999998e-01 to 6.1511255400000098e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 6.3511255400000000e-01 to 6.3511255400000100e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 6.5511255400000001e-01 to 6.5511255400000101e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 6.7511255400000003e-01 to 6.7511255400000103e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 6.9511255400000005e-01 to 6.9511255400000105e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.1511255400000007e-01 to 7.1511255400000107e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.3511255399999997e-01 to 7.3511255400000097e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.5511255399999999e-01 to 7.5511255400000099e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.7511255400000001e-01 to 7.7511255400000101e-01 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 7.9511255400000003e-01 to 7.9511255400000103e-01 seconds.
+Total elapsed time: 4.943 seconds.
+Total iterations: 987085
+
+Files loaded:
+Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P4\random\seed10\sims\0296b5057da54d2d\circuit.net
+
+vavg: AVG(V(out))=1.28828913841 FROM 0.7 TO 0.8
+vavg_prev: AVG(V(out))=1.28828914315 FROM 0.6 TO 0.7
+vpp: PP(V(out))=3.63357315958 FROM 0.7 TO 0.8
+vmax: MAX(V(out))=3.42254114151 FROM 0 TO 0.8
+tup: time=0.0150000929469 at 0.0150000929469
+pload: AVG(V(out)*V(out)/1e+06)=3.60890084467e-06 FROM 0.7 TO 0.8
+pext: AVG(V(pzp,pzn)*I(Ipz))=6.22142037693e-06 FROM 0.7 TO 0.8

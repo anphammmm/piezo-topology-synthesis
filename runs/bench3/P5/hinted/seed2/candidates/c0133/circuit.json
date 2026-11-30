@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "Symmetric-SSHI",
+ "rationale": "The previous P-SSHI design was very close to meeting all goals but struggled with startup time (tup) on weak excitation (S4) and ripple (vpp) on light load (S3). Since tup and vpp have opposite dependencies on the output capacitor Cout, we need to increase the net energy harvested per cycle to allow for a larger Cout. I am proposing a Symmetric-SSHI topology that uses two separate flip circuits (one for each half-cycle) instead of one. This should increase the energy efficiency and the amount of charge delivered per cycle, thereby reducing tup and providing more headroom to increase Cout for ripple reduction.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001006831349465573
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.1211098195289103e-05,
+   "phase": 0.04024871873656083,
+   "edges": "pos"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 0.0014037948852259133
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.61319765676334e-05,
+   "phase": -0.003035965229158072,
+   "edges": "neg"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.3793393116530605e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

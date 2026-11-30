@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_DoubleLC",
+ "rationale": "The previous SSHI_FBR_PiFilter was very close to meeting all targets, failing only on the ripple requirement (21-41 mV vs 20 mV). To further suppress the ripple caused by the SSHI charge pulses, I am increasing the order of the output filter. By adding an additional LC stage (L3 and C_mid), we create a more robust low-pass filter (C_rect -> L2 -> C_mid -> L3 -> C1). Given that the startup time (tup) and settled voltage (dv) were already well within margins, the added capacitance and inductance should not violate those constraints, while significantly reducing the peak-to-peak ripple at the 'out' node.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.00015772763821086748
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.4918634907254653e-05,
+   "phase": -0.0098562672408265,
+   "edges": "both"
+  },
+  {
+   "id": "C_rect",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 1.464891266753232e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_mid"
+   ],
+   "value": 0.001154855541647929
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 9.500320757879346e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 0.0008308023859540141
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.738228279826878e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

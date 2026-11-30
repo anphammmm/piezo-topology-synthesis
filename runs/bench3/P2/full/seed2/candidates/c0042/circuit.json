@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "sync_boost",
+ "rationale": "The previous passive doubler (Greinacher) failed because the open-circuit voltage of the piezo (~3.8V) is too low to efficiently reach the 4.5V target after diode drops and load losses. I am replacing it with a synchronous boost converter. By using a SYNC controller to close a switch in series with an inductor at the piezo voltage extrema, we can actively 'pump' charge into the storage capacitor. This topology is much more efficient than passive rectification and can provide the necessary voltage boost to satisfy the vout_min and startup requirements across all conditions, including weak excitation (S4) and heavy load (S2).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 2.2e-05
+  },
+  {
+   "id": "R_gnd",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.0
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "Pi_Filtered_SSHI_Refined",
+ "rationale": "The previous Pi_Filtered_SSHI failed on S2 due to slow settling (dv = 0.09V) and ripple (vpp = 74mV). The slow settling is caused by a large total capacitance (C1 + C2) relative to the load charging current. The ripple indicates that while the L-C filter is present, the balance between C1 (source stabilization) and C2 (load buffering) is not optimal for the heavy load in S2. To fix this, I am maintaining the Pi-filter structure but removing the Zener clamp from the output node 'out' and placing it at the 'n_storage' node. By clamping the bulk reservoir instead of the filtered output, we allow the L-C filter to operate more linearly without the Zener fighting the charging transients, which should improve settling time and ripple performance on S2, while still protecting the system from overvoltage on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 3.8513238402254076e-05,
+   "phase": 0.03331987942612267,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_storage"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_storage"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_storage",
+    "0"
+   ],
+   "value": 8.427142265031711e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_storage"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_storage",
+    "out"
+   ],
+   "value": 0.00035529631182455994
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.425332468428573e-07
+  }
+ ]
+}

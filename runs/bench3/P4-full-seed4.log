@@ -1,0 +1,100 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/full/seed4; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:15] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (15.0 s)
+[00:00:18] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 3.4 s)
+[00:00:18] [model  ] round 1: asking the model (thinking on)
+[00:00:33] [model  ] waiting 15 s (round 1)
+[00:00:48] [model  ] waiting 30 s (round 1)
+[00:01:03] [model  ] waiting 45 s (round 1)
+[00:01:18] [model  ] waiting 60 s (round 1)
+[00:01:33] [model  ] waiting 75 s (round 1)
+[00:01:48] [model  ] waiting 90 s (round 1)
+[00:02:03] [model  ] waiting 105 s (round 1)
+[00:02:18] [model  ] waiting 120 s (round 1)
+[00:02:33] [model  ] waiting 135 s (round 1)
+[00:02:48] [model  ] waiting 150 s (round 1)
+[00:03:03] [model  ] waiting 165 s (round 1)
+[00:03:18] [model  ] waiting 180 s (round 1)
+[00:03:33] [model  ] waiting 195 s (round 1)
+[00:03:35] [model  ] reply after 197 s (2443 in / 7890 out)
+[00:03:35] [eval   ] round 1 design 1: new_topology 'synch_bridge' (8 parts)
+[00:03:44] [screen ] r01d1: PASS, worst 131 % of the power needed (4 presets, 8.7 s)
+[00:03:44] [sim    ] r01d1: simulating 6 conditions
+[00:03:52] [eval   ] r01d1: score 66.29, 4/6 conditions, 27/30 checks pass (8.1 s)
+[00:03:52] [eval   ] new best c0001 (synch_bridge): score 66.29, 4/6 conditions pass
+[00:03:52] [eval   ] round 1 design 2: new_topology 'fbr_zener' (6 parts)
+[00:04:02] [screen ] r01d2: PASS, worst 61 % of the power needed (4 presets, 10.6 s)
+[00:04:02] [sim    ] r01d2: simulating 6 conditions
+[00:04:10] [eval   ] r01d2: score 22.10, 1/6 conditions, 18/30 checks pass (7.5 s)
+[00:04:10] [eval   ] round 1 design 3: new_topology 'synch_half_bridge' (8 parts)
+[00:04:17] [screen ] r01d3: PASS, worst 108 % of the power needed (4 presets, 7.1 s)
+[00:04:17] [sim    ] r01d3: simulating 6 conditions
+[00:04:25] [eval   ] r01d3: score 12.23, 1/6 conditions, 14/30 checks pass (8.0 s)
+[00:04:25] [model  ] round 2: asking the model (thinking on)
+[00:05:14] [size   ] c0001 (synch_bridge) generation 1: best score 66.29 -> 66.29, 8/48 evaluations (50 s)
+[00:05:58] [size   ] c0001 (synch_bridge) generation 2: best score 66.29 -> 66.29, 16/48 evaluations (44 s)
+[00:06:48] [size   ] c0001 (synch_bridge) generation 3: best score 66.29 -> 66.29, 24/48 evaluations (50 s)
+[00:06:48] [model  ] reply after 117 s (7787 in / 4515 out)
+[00:06:48] [eval   ] round 2: no usable design (1 problems); asking for a correction
+[00:06:48] [model  ] round 2: asking the model (thinking off)
+[00:07:03] [model  ] waiting 15 s (round 2)
+[00:07:08] [model  ] reply after 20 s (8535 in / 698 out)
+[00:07:08] [eval   ] round 2 design 1: new_topology 'synch_lc_bridge' (9 parts)
+[00:07:14] [screen ] r02d1: PASS, worst 1809 % of the power needed (4 presets, 6.4 s)
+[00:07:14] [sim    ] r02d1: simulating 6 conditions
+[00:07:22] [eval   ] r02d1: score 20.11, 1/6 conditions, 17/30 checks pass (7.4 s)
+[00:07:22] [model  ] round 3: asking the model (thinking on)
+[00:08:06] [eval   ] new best c0029 (synch_bridge): score 68.04, 4/6 conditions pass
+[00:08:06] [size   ] c0001 (synch_bridge) generation 4: best score 66.29 -> 68.04, 32/48 evaluations (44 s)
+[00:08:57] [size   ] c0001 (synch_bridge) generation 5: best score 68.04 -> 68.04, 40/48 evaluations (51 s)
+[00:09:47] [size   ] c0001 (synch_bridge) generation 6: best score 68.04 -> 68.04, 48/48 evaluations (50 s); budget
+[00:10:41] [size   ] c0002 (fbr_zener) generation 1: best score 22.10 -> 38.49, 8/48 evaluations (54 s)
+[00:10:41] [model  ] reply after 163 s (7352 in / 6292 out)
+[00:10:41] [eval   ] round 3 design 1: new_topology 'sece_inductor' (8 parts)
+[00:10:50] [screen ] r03d1: PASS, worst 287 % of the power needed (4 presets, 8.5 s)
+[00:10:50] [sim    ] r03d1: simulating 6 conditions
+[00:10:58] [eval   ] r03d1: score 12.44, 0/6 conditions, 20/30 checks pass (8.7 s)
+[00:10:58] [model  ] round 4: asking the model (thinking on)
+[00:11:50] [size   ] c0002 (fbr_zener) generation 2: best score 38.49 -> 63.17, 16/48 evaluations (52 s)
+[00:12:38] [size   ] c0002 (fbr_zener) generation 3: best score 63.17 -> 64.34, 24/48 evaluations (48 s)
+[00:13:26] [size   ] c0002 (fbr_zener) generation 4: best score 64.34 -> 64.34, 32/48 evaluations (48 s)
+[00:13:26] [model  ] reply after 118 s (7064 in / 4353 out)
+[00:13:26] [eval   ] round 4 design 1: new_topology 'pi_filtered_bridge' (10 parts)
+[00:13:33] [screen ] r04d1: PASS, worst 135 % of the power needed (4 presets, 6.6 s)
+[00:13:33] [sim    ] r04d1: simulating 6 conditions
+[00:13:44] [eval   ] r04d1: score 36.33, 2/6 conditions, 21/30 checks pass (10.8 s)
+[00:13:44] [model  ] round 5: asking the model (thinking on)
+[00:14:30] [size   ] c0002 (fbr_zener) generation 5: best score 64.34 -> 64.35, 40/48 evaluations (46 s)
+[00:15:17] [size   ] c0002 (fbr_zener) generation 6: best score 64.35 -> 64.35, 48/48 evaluations (47 s); budget
+[00:16:05] [size   ] c0086 (pi_filtered_bridge) generation 1: best score 36.33 -> 38.06, 8/48 evaluations (48 s)
+[00:16:57] [size   ] c0086 (pi_filtered_bridge) generation 2: best score 38.06 -> 38.06, 16/48 evaluations (52 s)
+[00:17:46] [size   ] c0086 (pi_filtered_bridge) generation 3: best score 38.06 -> 48.91, 24/48 evaluations (49 s)
+[00:17:46] [model  ] reply after 226 s (6915 in / 8426 out)
+[00:17:46] [eval   ] round 5 design 1: new_topology 'damped_lc_synch_bridge' (10 parts)
+[00:17:53] [screen ] r05d1: PASS, worst 1319 % of the power needed (4 presets, 6.2 s)
+[00:17:53] [sim    ] r05d1: simulating 6 conditions
+[00:18:00] [eval   ] r05d1: score 13.06, 1/6 conditions, 14/30 checks pass (7.5 s)
+[00:18:00] [model  ] round 6: asking the model (thinking on)
+[00:18:49] [size   ] c0086 (pi_filtered_bridge) generation 4: best score 48.91 -> 48.91, 32/48 evaluations (49 s)
+[00:19:31] [size   ] c0086 (pi_filtered_bridge) generation 5: best score 48.91 -> 48.91, 40/48 evaluations (43 s)
+[00:20:22] [size   ] c0086 (pi_filtered_bridge) generation 6: best score 48.91 -> 48.91, 48/48 evaluations (51 s); budget
+[00:21:12] [size   ] c0028 (synch_lc_bridge) generation 1: best score 20.11 -> 59.24, 8/48 evaluations (50 s)
+[00:21:12] [model  ] reply after 175 s (7071 in / 6529 out)
+[00:21:12] [eval   ] round 6 design 1 'filtered_synch_bridge' repeats structure c0086; not simulated
+[00:21:12] [model  ] round 7: asking the model (thinking on)
+[00:22:04] [size   ] c0028 (synch_lc_bridge) generation 2: best score 59.24 -> 59.24, 16/48 evaluations (52 s)
+[00:23:02] [eval   ] new best c0173 (synch_lc_bridge): score 79.05, 5/6 conditions pass
+[00:23:02] [size   ] c0028 (synch_lc_bridge) generation 3: best score 59.24 -> 79.05, 24/48 evaluations (58 s)
+[00:23:59] [eval   ] new best c0181 (synch_lc_bridge): score 90.61, 6/6 conditions pass
+[00:23:59] [size   ] c0028 (synch_lc_bridge) generation 4: best score 79.05 -> 90.61, 32/48 evaluations (57 s); spec_met
+[00:23:59] [model  ] spec met while waiting; not waiting for the model's answer
+[00:23:59] [model  ] reply after 167 s (no token counts); ERROR spec_met_during_wait
+[00:23:59] [done   ] search stopped: search_spec_met; selected c0181 (synch_lc_bridge)
+[00:23:59] [heldout] checking c0181 and the reference on 4 held-out conditions
+[00:24:13] [heldout] c0181: 2/4 held-out conditions pass; reference: 1/4
+[00:24:13] [robust ] Monte Carlo: 16 samples of c0181 on all 10 conditions
+[00:26:29] [robust ] 0 % of samples meet the spec on every condition; weakest: H3
+[00:26:29] [done   ] spec met on search conditions: True; on all conditions: False
+[00:26:29] [done   ] report: runs/bench3/P4/full/seed4/report.md

@@ -1,0 +1,114 @@
+{
+ "move": "modify_topology",
+ "name": "double_l_no_diode",
+ "rationale": "The previous 'double_l_filter_sshi' was very close, but struggled with startup time on S4 (0.229s) and ripple on S3 (28mV). Removing the diode D5 from the output path saves approximately 0.25V, which increases the charging voltage and should speed up the cold start (tup). The double-L filter structure (L2-C2-L3-C1) is retained as it provides the strongest ripple rejection for the light-load case (S3). The optimizer can now balance the total capacitance between C1 and C2 to meet both the startup and ripple requirements without the overhead of the diode drop.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00072635956532839
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.4892576008864746e-05,
+   "phase": -0.00964598221664311,
+   "edges": "both"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "v_rect",
+    "n_f1"
+   ],
+   "value": 0.004539706744903707
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_f1",
+    "0"
+   ],
+   "value": 9.903626104643235e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_f1",
+    "out"
+   ],
+   "value": 0.003820417607606465
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4323911386285525e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

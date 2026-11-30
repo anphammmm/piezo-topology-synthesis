@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR",
+ "rationale": "The reference FBR failed because the piezo's open-circuit voltage (Voc \u2248 3.8V) is lower than the required load voltage (4.5V), and it was too high for S3. To boost the voltage for S1, S2, S4, S5, and S6, I am implementing Synchronous Switch Harvesting on Inductor (SSHI). By using an inductor and a switch to flip the piezo capacitance voltage at its peaks, the effective voltage swing is increased, allowing the full-bridge rectifier to charge the output capacitor to the required 4.5V-5.5V range. The full-bridge is constructed using 4 diodes to ensure efficient energy capture from both halves of the piezo cycle. A storage capacitor Cout provides voltage stability.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 0.0023178923357823344
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_mid",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.708526109458836e-06,
+   "phase": -0.03334694081010135,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.133352835859638e-07
+  }
+ ]
+}

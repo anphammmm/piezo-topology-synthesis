@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_fbr_smooth",
+ "rationale": "The 'sshi_fbr_zener' demonstrated high efficiency. If the ripple measured is due to high-frequency charging spikes rather than the charging slope, adding a series resistor (R_smooth) between the rectifier and the storage capacitor can dampen these transients. Reducing the value of Cout in conjunction with this resistor should help fix startup and settling times without compromising the ripple requirement.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0027948683356212225
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.374879128286992e-05,
+   "phase": -0.09245912740328428,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R_smooth",
+   "type": "R",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 58.35747023632697
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4655846695747048e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

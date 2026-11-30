@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "SSHI_FullBridge_ShuntReg",
+ "rationale": "The SSHI_FullBridge topology is powerful enough to meet the power requirements (screening showed 155uW available for S2), but it lacks voltage regulation, leading to over-voltage on S3 and under-voltage on S4/S6 due to suboptimal tuning. To limit the maximum voltage on S3 without using a hard Zener clamp that is too low (3.3V) or too high (6.6V), I am adding a shunt regulator consisting of a Zener diode (DZ33) and a series resistor. This creates a soft clamp: once Vout exceeds 3.3V, the shunt draws current, limiting the voltage based on the resistor value. The tuner can optimize the resistor value to keep Vout between 4.5V and 5.5V while ensuring that the power drawn by the shunt doesn't starve the load under weak excitation (S4).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00050880729936648
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.688509120199756e-06,
+   "phase": 0.19351913131135218,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.1778308280123246e-07
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_zener"
+   ],
+   "value": 670391.1025310506
+  },
+  {
+   "id": "DZ_shunt",
+   "type": "D",
+   "nodes": [
+    "n_zener",
+    "0"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

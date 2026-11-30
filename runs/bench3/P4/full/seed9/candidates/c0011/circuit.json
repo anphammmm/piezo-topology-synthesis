@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_zener",
+ "rationale": "The reference FBR failed S6 and S5 because the available power from the piezo was slightly below the load requirement at those conditions. SSHI (Synchronous Switch Harvesting on Inductor) increases the energy extracted from the piezo by flipping the voltage across Cp at the peaks. A full-bridge rectifier (FBR) is used to harvest this energy, and a DZ33 Zener diode clamps the output voltage to prevent exceeding the 3.6V maximum in S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.490233112946932e-06,
+   "phase": 0.018208860555803123,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "lx"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "lx",
+    "pzn"
+   ],
+   "value": 0.000110734150093207
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.97013799778411e-07
+  }
+ ]
+}

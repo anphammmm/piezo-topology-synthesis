@@ -1,0 +1,56 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/hinted/seed4; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (7.5 s)
+[00:00:10] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 2.9 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:43] [model  ] reply after 153 s (2313 in / 5658 out)
+[00:02:43] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener' (9 parts)
+[00:02:50] [screen ] r01d1: PASS, worst 655 % of the power needed (4 presets, 7.1 s)
+[00:02:50] [sim    ] r01d1: simulating 6 conditions
+[00:03:01] [eval   ] r01d1: score 5.78, 1/6 conditions, 11/30 checks pass (10.4 s)
+[00:03:01] [model  ] round 2: asking the model (thinking on)
+[00:04:09] [eval   ] new best c0002 (SSHI_FBR_Zener): score 9.06, 1/6 conditions pass
+[00:04:09] [eval   ] new best c0009 (SSHI_FBR_Zener): score 17.42, 1/6 conditions pass
+[00:04:09] [size   ] c0001 (SSHI_FBR_Zener) generation 1: best score 5.78 -> 17.42, 8/48 evaluations (68 s)
+[00:05:11] [eval   ] new best c0011 (SSHI_FBR_Zener): score 46.54, 3/6 conditions pass
+[00:05:11] [eval   ] new best c0015 (SSHI_FBR_Zener): score 50.92, 3/6 conditions pass
+[00:05:11] [eval   ] new best c0016 (SSHI_FBR_Zener): score 79.45, 5/6 conditions pass
+[00:05:11] [size   ] c0001 (SSHI_FBR_Zener) generation 2: best score 17.42 -> 79.45, 16/48 evaluations (63 s)
+[00:06:07] [size   ] c0001 (SSHI_FBR_Zener) generation 3: best score 79.45 -> 79.45, 24/48 evaluations (56 s)
+[00:07:06] [size   ] c0001 (SSHI_FBR_Zener) generation 4: best score 79.45 -> 79.45, 32/48 evaluations (60 s)
+[00:07:06] [model  ] reply after 201 s (4297 in / 7539 out)
+[00:07:06] [eval   ] round 2 design 1: new_topology 'Dual_Boost_Converter' (10 parts)
+[00:07:22] [screen ] r02d1: fail, worst -84 % of the power needed (4 presets, 15.9 s)
+[00:07:22] [model  ] round 3: asking the model (thinking on)
+[00:08:16] [size   ] c0001 (SSHI_FBR_Zener) generation 5: best score 79.45 -> 79.45, 40/48 evaluations (54 s)
+[00:09:07] [size   ] c0001 (SSHI_FBR_Zener) generation 6: best score 79.45 -> 79.45, 48/48 evaluations (51 s); budget
+[00:09:22] [model  ] waiting 120 s (round 3)
+[00:09:37] [model  ] waiting 135 s (round 3)
+[00:09:52] [model  ] waiting 150 s (round 3)
+[00:10:07] [model  ] waiting 165 s (round 3)
+[00:10:22] [model  ] waiting 180 s (round 3)
+[00:10:28] [model  ] reply after 186 s (3314 in / 6796 out)
+[00:10:28] [eval   ] round 3 design 1: new_topology 'SSHI_FBR_LC_Zener' (10 parts)
+[00:10:37] [screen ] r03d1: PASS, worst 655 % of the power needed (4 presets, 8.3 s)
+[00:10:37] [sim    ] r03d1: simulating 6 conditions
+[00:10:48] [eval   ] r03d1: score 90.51, 6/6 conditions, 30/30 checks pass (11.5 s)
+[00:10:48] [eval   ] new best c0050 (SSHI_FBR_LC_Zener): score 90.51, 6/6 conditions pass
+[00:10:48] [done   ] search stopped: search_spec_met; selected c0050 (SSHI_FBR_LC_Zener)
+[00:10:48] [heldout] checking c0050 and the reference on 4 held-out conditions
+[00:11:02] [heldout] c0050: 4/4 held-out conditions pass; reference: 0/4
+[00:11:02] [robust ] Monte Carlo: 16 samples of c0050 on all 10 conditions
+[00:16:12] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:16:12] [done   ] spec met on search conditions: True; on all conditions: True
+[00:16:12] [done   ] report: runs/bench3/P6/hinted/seed4/report.md

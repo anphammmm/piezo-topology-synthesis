@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0100",
+  "selected_name": "Pi_Filtered_SSHI_Refined",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1444.24,
+    "n_sims": 669,
+    "id": "c0100"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.073493719101,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.4698743820199999,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.05512329421999995,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.7561647109999974,
+      "passed": false
+    }
+  ]
+}

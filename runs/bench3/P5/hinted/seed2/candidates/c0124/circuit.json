@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "Robust-HalfBridge-SSHI",
+ "rationale": "The P-SSHI (c364d0f2b6ab) is very close to passing, but fails on startup time (S4) and ripple (S3). A half-bridge rectifier reduces the voltage drop from two diodes to one, significantly increasing the power delivered to the output during the cold-start phase (0V to 1.8V), which should resolve the startup failures. By using a larger storage capacitor (C1), we can reduce the ripple in S3, while the increased efficiency of the half-bridge compensates for the longer charging time of a larger capacitor. The addition of a mid-point capacitor (C2) ensures a low-impedance return path and stabilizes the piezo reference, preventing the floating-node issues that may have caused previous half-bridge attempts to fail.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.7e-05,
+   "phase": 0.01,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-06
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 4.7e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

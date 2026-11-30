@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0069",
+  "selected_topology": {
+    "name": "buffered_psshi",
+    "topo_hash": "f836b6159309"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 1930.8,
+    "model_s": 1539.9,
+    "model_calls": 7,
+    "model_errors": 0,
+    "prompt_tokens": 25349,
+    "completion_tokens": 52296,
+    "reasoning_tokens": 0,
+    "sim_seconds": 6219.4,
+    "sim_wall_s": 842.0,
+    "n_sims": 693,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 552.5,
+    "screen_s": 40.9,
+    "n_screen_sims": 75,
+    "n_proposals": 7,
+    "n_invalid": 0,
+    "n_duplicate": 1,
+    "n_topologies": 6,
+    "n_screen_pass": 2,
+    "rounds": 7,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

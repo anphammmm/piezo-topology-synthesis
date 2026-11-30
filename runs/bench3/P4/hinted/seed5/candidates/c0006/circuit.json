@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_parallel",
+ "rationale": "Parallel SSHI (Synchronized Switch Harvesting on Inductor) significantly improves power extraction efficiency compared to a passive FBR by inverting the piezo capacitance voltage at the peaks. This should resolve the vavg and tup failures in S4, S5, and S6. A Zener clamp (DZ33) is added to prevent vout from exceeding 3.6V in S3, and a storage capacitor C1 is used to minimize ripple and ensure stability (dv).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0007231207145626743
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.833376792730948e-06,
+   "phase": -0.01618090228046531,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.7752753357411715e-06
+  }
+ ]
+}

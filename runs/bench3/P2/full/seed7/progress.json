@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3274.6,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0320",
+  "best_name": "sshi_full_bridge_zener_shunt",
+  "best_scalar": 52.082,
+  "best_cond_pass": 3,
+  "n_candidates": 346,
+  "n_sims": 2235,
+  "model_wait_s": 0
+}

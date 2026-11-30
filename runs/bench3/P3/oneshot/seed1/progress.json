@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "model_done",
+  "elapsed_s": 737.9,
+  "iteration": 3,
+  "max_rounds": 12,
+  "best_id": "c0028",
+  "best_name": "SSHI_Bridge",
+  "best_scalar": 90.58,
+  "best_cond_pass": 6,
+  "n_candidates": 34,
+  "n_sims": 231,
+  "model_wait_s": 0
+}

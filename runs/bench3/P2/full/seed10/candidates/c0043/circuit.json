@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "BridgeBoost",
+ "rationale": "The open-circuit voltage of the piezo (3.8 V) is below the required output minimum (4.5 V). A passive rectifier cannot meet this. I am implementing a full-wave bridge rectifier followed by a synchronous boost converter. The SYNC controller, which triggers at piezo voltage extrema, acts as the boost switch driver. By storing energy in an inductor and releasing it into the storage capacitor, the output voltage can be stepped up. The evolution strategy will optimize the inductor value and switch on-time to balance the power delivery and stay within the 4.5-5.5 V window.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_pos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_pos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_pos",
+    "n_boost"
+   ],
+   "value": 0.007843794912657872
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_boost",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_boost",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.6478162433701176e-07
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.7874609887980272e-05,
+   "phase": 0.25,
+   "edges": "both"
+  }
+ ]
+}

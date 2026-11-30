@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0270",
+  "selected_name": "SSHI_FullBridge_Filtered",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 2188.59,
+    "n_sims": 1809,
+    "id": "c0270"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.59890222549,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.017982222816363604,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.35646029507,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.03189771220666672,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

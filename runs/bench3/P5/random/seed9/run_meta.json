@@ -1,0 +1,14 @@
+{
+  "label": "random",
+  "baseline": "random",
+  "fake": false,
+  "smoke": false,
+  "seed": 9,
+  "spec": "P5",
+  "controller": "ideal",
+  "size_cap": 48,
+  "size_budget": 48,
+  "prompt": "neutral-2",
+  "uses_model": false,
+  "argv": null
+}

@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_LC_Filter",
+ "rationale": "The previous SSHI_FullBridge design provided ample power but suffered from excessive output voltage (Vmax > 5.5V) and massive ripple. This is due to the high-energy charge pulses delivered by the inductor into a small storage capacitor. To fix this, I am introducing an LC filter (L2, C1) between the rectifier and the output node. The inductor L2 will smooth the current pulses, significantly reducing vpp and helping with the 'settled' drift. I have kept the full-bridge rectifier for efficiency, but the filter should buffer the storage. To avoid Vmax violations, the LC filter and the load should naturally balance the harvested energy, and the inductor L2 will introduce a slight impedance that may help moderate the peak voltages.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008540373229712182
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.2402343984811646e-05,
+   "phase": -0.0867168532531006,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.009348987205699886
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.094168131592651e-06
+  }
+ ]
+}

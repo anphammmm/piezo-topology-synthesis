@@ -1,0 +1,87 @@
+{
+ "move": "modify_topology",
+ "name": "parallel_sshi_bleed_cap",
+ "rationale": "The 'parallel_sshi' topology (c0095) demonstrates high power delivery (up to 2260% of need on S4), but it lacks voltage regulation and suffers from ripple. I will add a bleeder resistor on the 'out' node to limit the peak voltage (Vmax) during strong excitation (S3) and increase the output capacitance to reduce the ripple (Vpp). Despite the power loss from the bleeder, the high efficiency of the Parallel SSHI should still allow S4 to reach the 4.5V threshold.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.4428829381583664e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "Rbleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2000000.0
+  }
+ ]
+}

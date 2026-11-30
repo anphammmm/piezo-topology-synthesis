@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0025",
+  "selected_name": "SSHI_FBR",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 405.63,
+    "n_sims": 183,
+    "id": "c0025"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "settled",
+      "measured": 0.023053858970000007,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.15269294850000034,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.0523722171783,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.047444343565999914,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.022049352789999865,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.10246763949999324,
+      "passed": false
+    }
+  ]
+}

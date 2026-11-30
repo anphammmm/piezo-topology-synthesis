@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "filtered_sshi",
+ "rationale": "The previous best design (sshi_correct) met all requirements except for the ripple voltage (vpp), which was 35-129 mV against a target of 20 mV. Increasing the output capacitor (C1) further to reduce ripple would increase the startup time (tup) beyond the 0.15s limit. To solve this, I am adding a second-order LC filter at the output. By placing an inductor (L2) between the rectifier output and the storage capacitor (C1), we can significantly attenuate the high-frequency charge pulses from the SSHI bridge without needing a massive capacitor that would slow down the cold start. The load RL is large enough that the series resistance and voltage drop of L2 are negligible.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0401078206179182e-05,
+   "phase": -0.02481875893705826,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.007401667775557e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

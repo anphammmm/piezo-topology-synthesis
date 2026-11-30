@@ -1,0 +1,55 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/full/seed1; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (6.1 s)
+[00:00:09] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 3.6 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:14] [model  ] reply after 185 s (2443 in / 6601 out)
+[00:03:14] [eval   ] round 1 design 3: new_topology 'sshi_fbr_high_cap' (8 parts)
+[00:03:19] [screen ] r01d3: PASS, worst 245 % of the power needed (4 presets, 5.5 s)
+[00:03:19] [sim    ] r01d3: simulating 6 conditions
+[00:03:27] [eval   ] r01d3: score -6.89, 0/6 conditions, 10/30 checks pass (7.7 s)
+[00:03:27] [model  ] round 2: asking the model (thinking on)
+[00:04:13] [size   ] c0001 (sshi_fbr_high_cap) generation 1: best score -6.89 -> -5.50, 8/48 evaluations (46 s)
+[00:05:04] [eval   ] new best c0011 (sshi_fbr_high_cap): score 17.80, 1/6 conditions pass
+[00:05:04] [size   ] c0001 (sshi_fbr_high_cap) generation 2: best score -5.50 -> 17.80, 16/48 evaluations (51 s)
+[00:05:52] [eval   ] new best c0020 (sshi_fbr_high_cap): score 40.69, 2/6 conditions pass
+[00:05:52] [eval   ] new best c0025 (sshi_fbr_high_cap): score 48.49, 3/6 conditions pass
+[00:05:52] [size   ] c0001 (sshi_fbr_high_cap) generation 3: best score 17.80 -> 48.49, 24/48 evaluations (48 s)
+[00:06:44] [size   ] c0001 (sshi_fbr_high_cap) generation 4: best score 48.49 -> 48.49, 32/48 evaluations (51 s)
+[00:07:44] [eval   ] new best c0036 (sshi_fbr_high_cap): score 52.05, 3/6 conditions pass
+[00:07:44] [size   ] c0001 (sshi_fbr_high_cap) generation 5: best score 48.49 -> 52.05, 40/48 evaluations (60 s)
+[00:07:44] [model  ] reply after 244 s (4665 in / 8618 out)
+[00:07:44] [eval   ] round 2 design 1: new_topology 'sshi_fbr_zener' (9 parts)
+[00:07:49] [screen ] r02d1: PASS, worst 245 % of the power needed (4 presets, 5.5 s)
+[00:07:49] [sim    ] r02d1: simulating 6 conditions
+[00:07:57] [eval   ] r02d1: score 78.84, 5/6 conditions, 29/30 checks pass (7.7 s)
+[00:07:57] [eval   ] new best c0042 (sshi_fbr_zener): score 78.84, 5/6 conditions pass
+[00:07:57] [model  ] round 3: asking the model (thinking on)
+[00:08:47] [size   ] c0042 (sshi_fbr_zener) generation 1: best score 78.84 -> 78.84, 8/48 evaluations (50 s)
+[00:09:42] [size   ] c0042 (sshi_fbr_zener) generation 2: best score 78.84 -> 78.84, 16/48 evaluations (55 s)
+[00:10:30] [size   ] c0042 (sshi_fbr_zener) generation 3: best score 78.84 -> 78.84, 24/48 evaluations (48 s)
+[00:11:28] [eval   ] new best c0070 (sshi_fbr_zener): score 90.60, 6/6 conditions pass
+[00:11:28] [size   ] c0042 (sshi_fbr_zener) generation 4: best score 78.84 -> 90.60, 32/48 evaluations (58 s); spec_met
+[00:11:28] [model  ] spec met while waiting; not waiting for the model's answer
+[00:11:28] [model  ] reply after 211 s (no token counts); ERROR spec_met_during_wait
+[00:11:28] [done   ] search stopped: search_spec_met; selected c0070 (sshi_fbr_zener)
+[00:11:28] [heldout] checking c0070 and the reference on 4 held-out conditions
+[00:11:42] [heldout] c0070: 4/4 held-out conditions pass; reference: 1/4
+[00:11:42] [robust ] Monte Carlo: 16 samples of c0070 on all 10 conditions
+[00:14:59] [robust ] 56 % of samples meet the spec on every condition; weakest: H4
+[00:14:59] [done   ] spec met on search conditions: True; on all conditions: True
+[00:14:59] [done   ] report: runs/bench3/P4/full/seed1/report.md

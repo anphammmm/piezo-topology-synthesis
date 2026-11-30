@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_bridge_lc",
+ "rationale": "The 'sshi_bridge' topology passed all conditions except for ripple on S3 (strong excitation, light load), which was 58mV vs the 50mV limit. Increasing the storage capacitor C1 would reduce ripple but likely violate the 'settled' (dv) or 'startup' (tup) constraints due to the increased time constant. To address this without increasing C1, I am introducing a second-stage LC filter (L2 and C1) between the rectifier bridge and the load. This will smooth the charge pulses from the SSHI-rectifier stage more effectively, reducing peak-to-peak ripple while allowing a smaller C1 to be used, thereby maintaining fast startup and settling times.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0057385204795177966
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.655449262979766e-05,
+   "phase": 0.0036574141753481096,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.0009613661913787535
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.959362764754182e-07
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

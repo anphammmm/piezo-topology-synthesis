@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0010",
+  "selected_name": "SSHI_Bridge_Corrected",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 428.48,
+    "n_sims": 123,
+    "id": "c0010"
+  },
+  "failed_checks": []
+}

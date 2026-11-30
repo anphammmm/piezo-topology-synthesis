@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_HalfBridge",
+ "rationale": "The Reference Design (FBR) was close but failed on vout_min for heavy/weak loads (S2, S4) and vout_max for strong excitation (S3). To improve power extraction and meet the minimum voltage, I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) topology with a half-bridge rectifier. Unlike the previous SSHI_FBR, which used a full bridge that likely clamped the piezo voltage and reduced efficiency, this half-bridge configuration (D1, D2) only conducts during the positive half-cycle (or after the flip). At the voltage extrema, the inductor L1 and switch S1 flip the voltage across the piezo capacitance Cp, allowing the energy from both half-cycles to be delivered through the same diode path. A Zener diode (DZ33) is added to clamp the output voltage to 3.3V, ensuring vout_max <= 3.6V for condition S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.578406412555639e-05,
+   "phase": -0.008215173873310803,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8470910084556398e-06
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

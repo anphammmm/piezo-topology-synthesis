@@ -2,3 +2,106 @@
 [00:00:00] [setup  ] free disk where results go: 47.8 GiB
 [00:00:00] [setup  ] reference circuit on 6 search conditions
 [00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:11] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (11.9 s)
+[00:00:16] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 4.3 s)
+[00:00:16] [model  ] round 1: asking the model (thinking on)
+[00:00:31] [model  ] waiting 15 s (round 1)
+[00:00:46] [model  ] waiting 30 s (round 1)
+[00:01:01] [model  ] waiting 45 s (round 1)
+[00:01:16] [model  ] waiting 60 s (round 1)
+[00:01:31] [model  ] waiting 75 s (round 1)
+[00:01:46] [model  ] waiting 90 s (round 1)
+[00:02:01] [model  ] waiting 105 s (round 1)
+[00:02:16] [model  ] waiting 120 s (round 1)
+[00:02:31] [model  ] waiting 135 s (round 1)
+[00:02:46] [model  ] waiting 150 s (round 1)
+[00:03:01] [model  ] waiting 165 s (round 1)
+[00:03:16] [model  ] waiting 180 s (round 1)
+[00:03:31] [model  ] waiting 195 s (round 1)
+[00:03:46] [model  ] waiting 210 s (round 1)
+[00:04:01] [model  ] waiting 225 s (round 1)
+[00:04:16] [model  ] waiting 240 s (round 1)
+[00:04:31] [model  ] waiting 255 s (round 1)
+[00:04:46] [model  ] waiting 270 s (round 1)
+[00:04:49] [model  ] reply after 274 s (2444 in / 9813 out)
+[00:04:49] [eval   ] round 1: no usable design (3 problems); asking for a correction
+[00:04:49] [model  ] round 1: asking the model (thinking off)
+[00:05:04] [model  ] waiting 15 s (round 1)
+[00:05:19] [model  ] waiting 30 s (round 1)
+[00:05:34] [model  ] waiting 45 s (round 1)
+[00:05:40] [model  ] reply after 51 s (4240 in / 1752 out)
+[00:05:40] [eval   ] round 1 design 1: new_topology 'rectifier_boost' (10 parts)
+[00:05:48] [screen ] r01d1: fail, worst -628 % of the power needed (4 presets, 7.7 s)
+[00:05:48] [eval   ] round 1 design 2: new_topology 'sshi_rectifier' (9 parts)
+[00:05:53] [screen ] r01d2: fail, worst -601 % of the power needed (4 presets, 5.2 s)
+[00:05:53] [model  ] round 2: asking the model (thinking on)
+[00:06:08] [model  ] waiting 15 s (round 2)
+[00:06:23] [model  ] waiting 30 s (round 2)
+[00:06:38] [model  ] waiting 45 s (round 2)
+[00:06:53] [model  ] waiting 60 s (round 2)
+[00:07:08] [model  ] waiting 75 s (round 2)
+[00:07:23] [model  ] waiting 90 s (round 2)
+[00:07:38] [model  ] waiting 105 s (round 2)
+[00:07:53] [model  ] waiting 120 s (round 2)
+[00:08:08] [model  ] waiting 135 s (round 2)
+[00:08:23] [model  ] waiting 150 s (round 2)
+[00:08:38] [model  ] waiting 165 s (round 2)
+[00:08:53] [model  ] waiting 180 s (round 2)
+[00:09:08] [model  ] waiting 195 s (round 2)
+[00:09:23] [model  ] waiting 210 s (round 2)
+[00:09:38] [model  ] waiting 225 s (round 2)
+[00:09:53] [model  ] waiting 240 s (round 2)
+[00:10:07] [model  ] reply after 254 s (3178 in / 9111 out)
+[00:10:07] [eval   ] round 2 design 1: new_topology 'sshi_bridge' (9 parts)
+[00:10:13] [screen ] r02d1: PASS, worst 2364 % of the power needed (4 presets, 5.3 s)
+[00:10:13] [sim    ] r02d1: simulating 6 conditions
+[00:10:20] [eval   ] r02d1: score 7.58, 1/6 conditions, 12/30 checks pass (7.5 s)
+[00:10:20] [model  ] round 3: asking the model (thinking on)
+[00:11:09] [eval   ] new best c0007 (sshi_bridge): score 16.49, 1/6 conditions pass
+[00:11:09] [size   ] c0001 (sshi_bridge) generation 1: best score 7.58 -> 16.49, 8/48 evaluations (49 s)
+[00:12:00] [eval   ] new best c0012 (sshi_bridge): score 21.46, 1/6 conditions pass
+[00:12:00] [eval   ] new best c0013 (sshi_bridge): score 22.00, 1/6 conditions pass
+[00:12:00] [size   ] c0001 (sshi_bridge) generation 2: best score 16.49 -> 22.00, 16/48 evaluations (51 s)
+[00:12:54] [eval   ] new best c0021 (sshi_bridge): score 22.08, 1/6 conditions pass
+[00:12:54] [size   ] c0001 (sshi_bridge) generation 3: best score 22.00 -> 22.08, 24/48 evaluations (54 s)
+[00:13:49] [size   ] c0001 (sshi_bridge) generation 4: best score 22.08 -> 22.08, 32/48 evaluations (56 s)
+[00:14:53] [eval   ] new best c0040 (sshi_bridge): score 79.02, 5/6 conditions pass
+[00:14:53] [size   ] c0001 (sshi_bridge) generation 5: best score 22.08 -> 79.02, 40/48 evaluations (64 s)
+[00:14:53] [model  ] reply after 239 s (4565 in / 8476 out)
+[00:14:53] [eval   ] round 3 design 1: new_topology 'dual_boost_converter' (10 parts)
+[00:15:12] [screen ] r03d1: fail, worst -1239 % of the power needed (4 presets, 19.2 s)
+[00:15:12] [model  ] round 4: asking the model (thinking on)
+[00:16:21] [size   ] c0001 (sshi_bridge) generation 6: best score 79.02 -> 79.02, 48/48 evaluations (68 s); budget
+[00:16:36] [model  ] waiting 83 s (round 4)
+[00:16:51] [model  ] waiting 98 s (round 4)
+[00:17:06] [model  ] waiting 113 s (round 4)
+[00:17:21] [model  ] waiting 128 s (round 4)
+[00:17:36] [model  ] waiting 143 s (round 4)
+[00:17:51] [model  ] waiting 158 s (round 4)
+[00:18:06] [model  ] waiting 173 s (round 4)
+[00:18:21] [model  ] waiting 188 s (round 4)
+[00:18:36] [model  ] waiting 203 s (round 4)
+[00:18:51] [model  ] waiting 218 s (round 4)
+[00:19:06] [model  ] waiting 233 s (round 4)
+[00:19:21] [model  ] waiting 248 s (round 4)
+[00:19:36] [model  ] waiting 263 s (round 4)
+[00:19:46] [model  ] reply after 273 s (3552 in / 9933 out)
+[00:19:46] [eval   ] round 4 design 1: new_topology 'sshi_filtered' (11 parts)
+[00:19:51] [screen ] r04d1: PASS, worst 2362 % of the power needed (4 presets, 5.8 s)
+[00:19:51] [sim    ] r04d1: simulating 6 conditions
+[00:19:59] [eval   ] r04d1: score 79.47, 5/6 conditions, 29/30 checks pass (7.9 s)
+[00:19:59] [eval   ] new best c0050 (sshi_filtered): score 79.47, 5/6 conditions pass
+[00:19:59] [model  ] round 5: asking the model (thinking on)
+[00:20:55] [size   ] c0050 (sshi_filtered) generation 1: best score 79.47 -> 79.47, 8/48 evaluations (56 s)
+[00:21:55] [size   ] c0050 (sshi_filtered) generation 2: best score 79.47 -> 79.47, 16/48 evaluations (60 s)
+[00:23:04] [eval   ] new best c0070 (sshi_filtered): score 90.59, 6/6 conditions pass
+[00:23:04] [size   ] c0050 (sshi_filtered) generation 3: best score 79.47 -> 90.59, 24/48 evaluations (69 s); spec_met
+[00:23:04] [model  ] spec met while waiting; not waiting for the model's answer
+[00:23:04] [model  ] reply after 185 s (no token counts); ERROR spec_met_during_wait
+[00:23:04] [done   ] search stopped: search_spec_met; selected c0070 (sshi_filtered)
+[00:23:04] [heldout] checking c0070 and the reference on 4 held-out conditions
+[00:23:15] [heldout] c0070: 4/4 held-out conditions pass; reference: 0/4
+[00:23:15] [robust ] Monte Carlo: 16 samples of c0070 on all 10 conditions
+[00:27:19] [robust ] 62 % of samples meet the spec on every condition; weakest: H4
+[00:27:19] [done   ] spec met on search conditions: True; on all conditions: True
+[00:27:19] [done   ] report: runs/bench3/P3/full/seed1/report.md

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "model_done",
+  "elapsed_s": 3478.6,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0315",
+  "best_name": "SSHI_FBR_RC_ZenerMid",
+  "best_scalar": 90.596,
+  "best_cond_pass": 6,
+  "n_candidates": 320,
+  "n_sims": 2067,
+  "model_wait_s": 0
+}

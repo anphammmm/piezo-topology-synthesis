@@ -1,0 +1,132 @@
+{
+ "move": "modify_topology",
+ "name": "Parallel-SSHI-LC-Clamp",
+ "rationale": "The previous design 'Parallel-SSHI-Clamp' only failed the ripple constraint on S3 (strong excitation, light load). In S3, the charge packets delivered by the SSHI stage are larger, causing larger voltage jumps on the storage capacitor Cout. To reduce this ripple without increasing Cout (which would risk failing the 'settled' and 'startup' constraints due to the extremely high load resistance RL), I am introducing an LC filter. By placing a filter inductor Lfilt between the rectifier output node (vrect) and the storage node (out), the sharp current pulses are smoothed, significantly reducing the peak-to-peak ripple on Cout.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "vrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "vrect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.57e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "Lfilt",
+   "type": "L",
+   "nodes": [
+    "vrect",
+    "out"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "n_c1",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D_c1",
+   "type": "D",
+   "nodes": [
+    "n_c1",
+    "n_c2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D_c2",
+   "type": "D",
+   "nodes": [
+    "n_c2",
+    "n_c3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D_c3",
+   "type": "D",
+   "nodes": [
+    "n_c3",
+    "n_c4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D_c4",
+   "type": "D",
+   "nodes": [
+    "n_c4",
+    "0"
+   ],
+   "model": "DSI"
+  }
+ ]
+}

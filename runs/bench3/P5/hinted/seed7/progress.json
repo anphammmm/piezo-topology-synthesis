@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 4091.1,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0036",
+  "best_name": "P-SSHI_LC_Filter",
+  "best_scalar": 23.691,
+  "best_cond_pass": 1,
+  "n_candidates": 167,
+  "n_sims": 1101,
+  "model_wait_s": 0
+}

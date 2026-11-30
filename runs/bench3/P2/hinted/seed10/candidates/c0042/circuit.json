@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "psshi_sync_rect",
+ "rationale": "The previous psshi_fbr failed primarily due to high ripple, slow startup, and exceeding Vmax on light loads (S3). To fix the ripple, I am increasing the output storage capacitance to the maximum allowed (47uF). To counteract the resulting slow startup and improve the average voltage on weak excitations (S4), I am replacing one of the bridge diodes (D1) with a synchronous switch (S2) controlled by a second SYNC. This reduces the voltage drop during the positive half-cycle, increasing the energy delivered to the storage capacitor. The P-SSHI inductor-switch combo (L1, S1) continues to provide the necessary voltage boost to reach the 4.5V minimum output.",
+ "done": false,
+ "components": [
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-05
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr",
+ "rationale": "The previous designs failed due to underpower, likely because the rectification stage was inefficient or the voltage boost from the SSHI flipping mechanism was insufficient. This design implements a clean SSHI (Synchronous Switch Harvesting on Inductor) topology with a proper full-bridge rectifier. By flipping the piezo voltage at the peaks using an inductor and a synchronous switch, the effective open-circuit voltage is increased, allowing the circuit to overcome the diode drops and reach the 1.8-3.6V target range even for the weakest excitation conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.00043807432818499995
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.2238163658054495e-05,
+   "phase": -0.1339188706183574,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1845378870999666e-07
+  }
+ ]
+}

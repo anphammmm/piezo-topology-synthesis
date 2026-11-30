@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "SyncRect_SSHI_Hybrid",
+ "rationale": "The previous SSHI_FullBridge_Corrected was very close to passing but failed on startup time (especially in weak excitation S4) and ripple in light load S3. The startup delay is caused by the double diode drop (0.5V) of the full-bridge rectifier, which reduces the charging current when Vout is low. This new topology replaces the output diodes with synchronous switches (S1, S2), eliminating that drop and accelerating startup. It uses two SYNC controllers to handle the positive and negative half-cycles independently. At each peak, the circuit simultaneously performs rectification (pzp/pzn to out) and the SSHI voltage flip (via S3/S4 and L1). By speeding up startup, we can allow the optimizer to use a larger storage capacitor to resolve the ripple issue in S3 without violating the startup constraint in S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.0009802026819574925
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.777252279865366e-06,
+   "phase": -0.005938186504429066,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.00018834138466736113,
+   "phase": -0.25,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.825270115219029e-07
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

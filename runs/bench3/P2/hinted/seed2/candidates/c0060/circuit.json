@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "boost_with_bleeder",
+ "rationale": "The 'bridge_boost_fixed' topology successfully produced the required voltage but lacked regulation, leading to excessive Vmax on S1, S2, S3 and slightly insufficient Vavg on S4. By adding a Zener-based bleeder circuit (DZ33 in series with a resistor) at the output, we can shunt excess current when Vout exceeds 3.3V, effectively capping the maximum voltage. To compensate for the bleeder's power draw and ensure S4 reaches 4.5V, the inductor and switch timing (ton) will be tuned for higher power delivery. A larger output capacitor (2.2uF) is used to suppress the peak-to-peak ripple and stabilize the output, while the boost's higher efficiency ensures the startup time remains within 0.4s.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.004759680454426266
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.266753270646415e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.8628088621253506e-05,
+   "phase": 0.06623879437846142,
+   "edges": "both"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "n3"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n3",
+    "0"
+   ],
+   "value": 921956.0950447508
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "boost_converter",
+ "rationale": "The open-circuit voltage of the piezo (~3.8 V) is lower than the required output (4.5 V), making a passive rectifier insufficient. A boost converter is used to step up the voltage. The piezo current charges the inductor L1 when the switch S1 is closed, and the energy is transferred to the storage capacitor Cout through diode D1 when S1 is open. Node pzn is tied to ground to establish a reference for the boost stage.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "sw"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "sw",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "sw",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "R_pzn",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.0
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.1,
+   "edges": "both"
+  }
+ ]
+}

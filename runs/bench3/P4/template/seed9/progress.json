@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "model_done",
+  "elapsed_s": 1446.6,
+  "iteration": 5,
+  "max_rounds": 10000,
+  "best_id": "c0124",
+  "best_name": "P-SSHI+Z",
+  "best_scalar": 90.602,
+  "best_cond_pass": 6,
+  "n_candidates": 125,
+  "n_sims": 897,
+  "model_wait_s": 0
+}

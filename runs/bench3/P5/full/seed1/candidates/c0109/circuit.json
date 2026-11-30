@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-Hybrid",
+ "rationale": "The previous best design (SSHI-FBR) was extremely close to passing all conditions, failing only on startup time for weak excitation (S4) and ripple for strong excitation (S3, S6). The fundamental trade-off is the output capacitor C1: increasing it reduces ripple but slows startup. To break this trade-off, I am introducing a synchronous bypass for one of the rectifier diodes. By adding a switch (S1) in parallel with the positive-peak diode (D1), I reduce the voltage drop during the positive half-cycle, increasing the charging current during startup. This added efficiency should allow the optimizer to increase C1 to meet the ripple requirements without exceeding the startup time limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G_rect"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G_flip"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 5e-05
+  },
+  {
+   "id": "G_flip",
+   "type": "SYNC",
+   "ton": 3.512407365520363e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "G_rect",
+   "type": "SYNC",
+   "ton": 3.512407365520363e-06,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

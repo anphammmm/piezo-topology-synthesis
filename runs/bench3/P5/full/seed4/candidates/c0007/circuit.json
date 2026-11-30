@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_HalfBridge",
+ "rationale": "A simplified SSHI variant using a half-bridge rectifier. This reduces diode drops for the positive half-cycle. The Zener clamp D2 is correctly oriented (cathode at 'out') to protect the load from overvoltage in light-load conditions. The L-S flip circuit improves extraction efficiency to meet startup and v_min requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.0009928752529688397
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.908566823875165e-05,
+   "phase": -0.02980213265506489,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.338140808164289e-05
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 46873.46950060589
+  }
+ ]
+}

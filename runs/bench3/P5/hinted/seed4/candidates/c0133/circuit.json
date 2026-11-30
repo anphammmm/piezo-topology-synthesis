@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "double_l_filter_sshi",
+ "rationale": "The previous best design, 'parallel_sshi_pi_filt', suffered from a conflict between ripple and startup time: increasing storage capacitance to reduce ripple (especially for S3) slowed down the cold start (S2, S4, S5). To break this trade-off, I am replacing the pi-filter (C-L-C) with a more aggressive double-L filter (L-C-L-C). By using two inductors in series with a capacitor between them, the pulse ripple from the rectifier is suppressed more effectively per unit of capacitance. This should allow the use of smaller capacitors to meet the 0.15s startup requirement while still keeping the output ripple below 20mV.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0015380875925985811
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.7160937324520627e-05,
+   "phase": -0.0825536800075676,
+   "edges": "both"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "v_rect",
+    "n_f1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_f1",
+    "n_f2"
+   ],
+   "value": 0.0031234653798158365
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_f2",
+    "0"
+   ],
+   "value": 1.2455061115551952e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_f2",
+    "out"
+   ],
+   "value": 0.006761165668630764
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.568829085254003e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/hinted/seed3; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (7.4 s)
+[00:00:10] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.0 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:44] [model  ] reply after 154 s (2313 in / 6298 out)
+[00:02:44] [eval   ] round 1 design 1: new_topology 'fbr_zener' (6 parts)
+[00:02:51] [screen ] r01d1: fail, worst -8 % of the power needed (4 presets, 6.7 s)
+[00:02:51] [eval   ] round 1 design 2: new_topology 'sshi_fbr' (9 parts)
+[00:02:59] [screen ] r01d2: PASS, worst 667 % of the power needed (4 presets, 7.9 s)
+[00:02:59] [sim    ] r01d2: simulating 6 conditions
+[00:03:06] [eval   ] r01d2: score 90.52, 6/6 conditions, 30/30 checks pass (7.4 s)
+[00:03:06] [eval   ] new best c0001 (sshi_fbr): score 90.52, 6/6 conditions pass
+[00:03:06] [done   ] search stopped: search_spec_met; selected c0001 (sshi_fbr)
+[00:03:06] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:03:18] [heldout] c0001: 4/4 held-out conditions pass; reference: 0/4
+[00:03:18] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:06:11] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:06:11] [done   ] spec met on search conditions: True; on all conditions: True
+[00:06:11] [done   ] report: runs/bench3/P6/hinted/seed3/report.md

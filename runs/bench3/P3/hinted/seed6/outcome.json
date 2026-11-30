@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0069",
+  "selected_name": "buffered_psshi",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1706.62,
+    "n_sims": 525,
+    "id": "c0069"
+  },
+  "failed_checks": []
+}

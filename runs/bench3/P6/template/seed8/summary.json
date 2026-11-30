@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0029",
+  "selected_topology": {
+    "name": "P-SSHI+Z",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 577.8,
+    "model_s": 0.0,
+    "model_calls": 4,
+    "model_errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "sim_seconds": 3810.7,
+    "sim_wall_s": 577.6,
+    "n_sims": 483,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 162.1,
+    "screen_s": 173.0,
+    "n_screen_sims": 135,
+    "n_proposals": 11,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 11,
+    "n_screen_pass": 5,
+    "rounds": 4,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "sshi_half_bridge",
+ "rationale": "The previous full-bridge SSHI struggled to reach 4.5V because the piezo was floating, effectively halving the available voltage swing relative to the output. By grounding pzn, we implement a classic half-bridge SSHI. In this configuration, the inductor flip (S1, L1) inverts the voltage across the piezo capacitor Cp relative to ground. This allows V(pzp) to reach peaks significantly higher than the open-circuit voltage (roughly 2 * Voc), providing sufficient headroom to drive current through the Schottky diode D1 into the 4.5V storage capacitor, even under heavy loads.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "value": 0.0015263554804037524
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.1655712555533474e-05,
+   "phase": 0.025144726425811864,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.307576218880665e-07
+  },
+  {
+   "id": "R_gnd",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 49.88353645215827
+  }
+ ]
+}

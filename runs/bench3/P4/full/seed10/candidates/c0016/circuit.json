@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR",
+ "rationale": "The previous FBR design failed due to output voltage being too high in some cases (S3) and too low in others (S4, S5, S6). To fix this, I am adding a Zener diode (DZ33) to cap the maximum voltage and incorporating a Synchronized Switch Harvesting on Inductor (SSHI) circuit. The SSHI uses an inductor and switches to flip the voltage across the piezo capacitor at its peaks, which significantly increases the amount of energy extracted by the Full Bridge Rectifier (FBR), pushing the output voltage in S4, S5, and S6 above the 1.8V minimum.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.608741803485403e-06
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 0.001188119151023825
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0005487491893055585,
+   "phase": 0.056245656434684314,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.0004384132151552665,
+   "phase": 0.0018131131646461991,
+   "edges": "neg"
+  }
+ ]
+}

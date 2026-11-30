@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_fixed",
+ "rationale": "Correcting the Zener diode orientation. The Zener (DZ33) must be placed with the cathode at 'out' and anode at '0' to act as a voltage clamp at 3.3V, preventing the output from exceeding the absolute maximum (3.6V) under strong excitation (S3). The SSHI topology (inductor flip-switch + FBR) is used to boost the voltage swing of the piezo, ensuring that even under weak excitation (S4), the voltage delivered to the storage capacitor exceeds the 1.8V threshold.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "nl",
+    "0"
+   ],
+   "value": 0.009695863004453966
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00047247343944721793,
+   "phase": -0.01275621445242404,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.6037613369532643e-05
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

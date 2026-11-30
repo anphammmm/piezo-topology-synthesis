@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge",
+ "rationale": "The reference FBR failed because it cannot boost the voltage for heavy loads or low-frequency conditions (S4-S6) and lacks clamping for high-voltage conditions (S3). I am implementing a Parallel Synchronous Switch Harvesting on Inductor (SSHI) circuit. By placing an inductor and a switch in parallel with the piezo and triggering the switch at the voltage extrema, the charge on the piezo capacitor is inverted, effectively increasing the voltage delivered to the rectifier. A Zener diode is added to clamp the output at 3.3V, and a large output capacitor is used to minimize ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.800693352780424e-05,
+   "phase": -0.13428327814845145,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-05
+  }
+ ]
+}

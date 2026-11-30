@@ -1,0 +1,53 @@
+{
+ "move": "new_topology",
+ "name": "greinacher_doubler",
+ "rationale": "The piezo's open-circuit voltage (Voc \u2248 3.8V) is lower than the target output (4.5V-5.5V), meaning simple rectification cannot reach the goal. An inductor-based SECE failed in previous attempts due to diode placement. I am now proposing a Greinacher voltage doubler, a passive charge pump that can double the piezo's peak voltage (reaching ~7.6V), which allows the output to settle within the 4.5-5.5V range. A large output capacitor will minimize ripple, and the optimizer will tune the series capacitor to balance the boost against the absolute maximum voltage limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 6.5137113448860795
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 6.452658311521787e-08
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.9990017000496505e-07
+  }
+ ]
+}

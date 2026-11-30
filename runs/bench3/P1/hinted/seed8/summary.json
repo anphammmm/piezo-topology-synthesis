@@ -1,0 +1,55 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0012",
+  "selected_topology": {
+    "name": "P-SSHI",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": "0.0588517189026",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.17703437805199992,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.09724714656",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -3.8623573279999994,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 516.4,
+    "model_s": 269.2,
+    "model_calls": 2,
+    "model_errors": 0,
+    "prompt_tokens": 2316,
+    "completion_tokens": 6548,
+    "reasoning_tokens": 0,
+    "sim_seconds": 2637.0,
+    "sim_wall_s": 359.5,
+    "n_sims": 315,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 112.5,
+    "screen_s": 28.7,
+    "n_screen_sims": 39,
+    "n_proposals": 3,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 3,
+    "n_screen_pass": 1,
+    "rounds": 2,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

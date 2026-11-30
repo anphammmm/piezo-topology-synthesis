@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_clamp",
+ "rationale": "The 'sshi_fbr' design delivered sufficient power (passing vout_min) but failed vout_max, ripple, and settled checks. The high ripple and drift are likely because the output voltage was still climbing toward a steady state far above 3.6V. Adding a DZ33 Zener diode as a clamp from 'out' to ground will limit the output voltage to approximately 3.3V. This should satisfy vout_max and, by stopping the drift, also fix the settled and ripple measurements.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.401313292462936e-05,
+   "phase": -0.016387272053568873,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.0015207448076367748
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.918081667603679e-07
+  }
+ ]
+}

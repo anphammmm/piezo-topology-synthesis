@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI",
+ "rationale": "The piezo's open-circuit voltage (~3.8V) is lower than the required output (4.5-5.5V). A standard rectifier (FBR) cannot boost the voltage. I am proposing a Parallel Synchronized Switch Harvesting on Inductor (P-SSHI) circuit. By using an inductor and a switch to invert the voltage across the piezo capacitance at each peak, the effective voltage delivered to the rectifier is increased, allowing the output to reach and settle within the 4.5-5.5V range. The full-bridge rectifier ensures all energy is captured regardless of polarity.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.5375881168104664e-08
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0005752898500815991
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0003961624248437,
+   "phase": 0.18350709971367146,
+   "edges": "both"
+  }
+ ]
+}

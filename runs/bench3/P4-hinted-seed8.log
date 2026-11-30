@@ -1,0 +1,47 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/hinted/seed8; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 40.7 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (8.9 s)
+[00:00:13] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 4.2 s)
+[00:00:13] [model  ] round 1: asking the model (thinking on)
+[00:00:28] [model  ] waiting 15 s (round 1)
+[00:00:43] [model  ] waiting 30 s (round 1)
+[00:00:58] [model  ] waiting 45 s (round 1)
+[00:01:13] [model  ] waiting 60 s (round 1)
+[00:01:28] [model  ] waiting 75 s (round 1)
+[00:01:43] [model  ] waiting 90 s (round 1)
+[00:01:58] [model  ] waiting 105 s (round 1)
+[00:02:13] [model  ] waiting 120 s (round 1)
+[00:02:28] [model  ] waiting 135 s (round 1)
+[00:02:43] [model  ] waiting 150 s (round 1)
+[00:02:58] [model  ] waiting 165 s (round 1)
+[00:03:13] [model  ] waiting 180 s (round 1)
+[00:03:28] [model  ] waiting 195 s (round 1)
+[00:03:29] [model  ] reply after 197 s (2332 in / 7333 out)
+[00:03:29] [eval   ] round 1 design 1: new_topology 'SSHI_Full' (9 parts)
+[00:03:37] [screen ] r01d1: PASS, worst 245 % of the power needed (4 presets, 7.3 s)
+[00:03:37] [sim    ] r01d1: simulating 6 conditions
+[00:03:47] [eval   ] r01d1: score 78.84, 5/6 conditions, 29/30 checks pass (10.0 s)
+[00:03:47] [eval   ] new best c0001 (SSHI_Full): score 78.84, 5/6 conditions pass
+[00:03:47] [eval   ] round 1 design 2: new_topology 'SSHI_Half' (8 parts)
+[00:03:54] [screen ] r01d2: PASS, worst 74 % of the power needed (4 presets, 7.5 s)
+[00:03:54] [sim    ] r01d2: simulating 6 conditions
+[00:04:03] [eval   ] r01d2: score 13.06, 1/6 conditions, 14/30 checks pass (8.9 s)
+[00:04:03] [eval   ] round 1 design 3: new_topology 'FBR_Zener' (6 parts)
+[00:04:14] [screen ] r01d3: PASS, worst 61 % of the power needed (4 presets, 10.9 s)
+[00:04:14] [sim    ] r01d3: simulating 6 conditions
+[00:04:21] [eval   ] r01d3: score 53.10, 3/6 conditions, 25/30 checks pass (6.8 s)
+[00:04:21] [model  ] round 2: asking the model (thinking on)
+[00:05:12] [size   ] c0001 (SSHI_Full) generation 1: best score 78.84 -> 78.84, 8/48 evaluations (51 s)
+[00:06:04] [eval   ] new best c0014 (SSHI_Full): score 90.61, 6/6 conditions pass
+[00:06:04] [size   ] c0001 (SSHI_Full) generation 2: best score 78.84 -> 90.61, 16/48 evaluations (52 s); spec_met
+[00:06:04] [model  ] spec met while waiting; not waiting for the model's answer
+[00:06:04] [model  ] reply after 103 s (no token counts); ERROR spec_met_during_wait
+[00:06:04] [done   ] search stopped: search_spec_met; selected c0014 (SSHI_Full)
+[00:06:04] [heldout] checking c0014 and the reference on 4 held-out conditions
+[00:06:18] [heldout] c0014: 4/4 held-out conditions pass; reference: 1/4
+[00:06:18] [robust ] Monte Carlo: 16 samples of c0014 on all 10 conditions
+[00:09:07] [robust ] 88 % of samples meet the spec on every condition; weakest: S6
+[00:09:07] [done   ] spec met on search conditions: True; on all conditions: True
+[00:09:07] [done   ] report: runs/bench3/P4/hinted/seed8/report.md

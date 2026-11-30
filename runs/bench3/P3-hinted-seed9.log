@@ -1,0 +1,156 @@
+[00:00:00] [setup  ] output in runs/bench3/P3/hinted/seed9; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 38.2 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:10] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (10.2 s)
+[00:00:13] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 3.1 s)
+[00:00:13] [model  ] round 1: asking the model (thinking on)
+[00:00:28] [model  ] waiting 15 s (round 1)
+[00:00:43] [model  ] waiting 30 s (round 1)
+[00:00:58] [model  ] waiting 45 s (round 1)
+[00:01:13] [model  ] waiting 60 s (round 1)
+[00:01:28] [model  ] waiting 75 s (round 1)
+[00:01:43] [model  ] waiting 90 s (round 1)
+[00:01:58] [model  ] waiting 105 s (round 1)
+[00:02:13] [model  ] waiting 120 s (round 1)
+[00:02:28] [model  ] waiting 135 s (round 1)
+[00:02:43] [model  ] waiting 150 s (round 1)
+[00:02:58] [model  ] waiting 165 s (round 1)
+[00:03:13] [model  ] waiting 180 s (round 1)
+[00:03:28] [model  ] waiting 195 s (round 1)
+[00:03:43] [model  ] waiting 210 s (round 1)
+[00:03:58] [model  ] waiting 225 s (round 1)
+[00:04:12] [model  ] reply after 240 s (2333 in / 9468 out)
+[00:04:12] [eval   ] round 1 design 1: new_topology 'SSHI_FBR' (9 parts)
+[00:04:18] [screen ] r01d1: PASS, worst 2012 % of the power needed (4 presets, 6.0 s)
+[00:04:18] [sim    ] r01d1: simulating 6 conditions
+[00:04:27] [eval   ] r01d1: score 7.25, 1/6 conditions, 12/30 checks pass (8.5 s)
+[00:04:27] [eval   ] round 1 design 2: new_topology 'SSHI_HalfBridge' (7 parts)
+[00:04:32] [screen ] r01d2: fail, worst -612 % of the power needed (4 presets, 5.0 s)
+[00:04:32] [eval   ] round 1 design 3: new_topology 'Inductive_Boost' (6 parts)
+[00:04:38] [screen ] r01d3: fail, worst -617 % of the power needed (4 presets, 5.7 s)
+[00:04:38] [model  ] round 2: asking the model (thinking on)
+[00:05:28] [eval   ] new best c0003 (SSHI_FBR): score 21.76, 1/6 conditions pass
+[00:05:29] [size   ] c0001 (SSHI_FBR) generation 1: best score 7.25 -> 21.76, 8/48 evaluations (51 s)
+[00:06:20] [size   ] c0001 (SSHI_FBR) generation 2: best score 21.76 -> 21.76, 16/48 evaluations (51 s)
+[00:07:14] [size   ] c0001 (SSHI_FBR) generation 3: best score 21.76 -> 21.76, 24/48 evaluations (54 s)
+[00:08:01] [eval   ] new best c0033 (SSHI_FBR): score 22.99, 1/6 conditions pass
+[00:08:01] [size   ] c0001 (SSHI_FBR) generation 4: best score 21.76 -> 22.99, 32/48 evaluations (47 s)
+[00:08:52] [size   ] c0001 (SSHI_FBR) generation 5: best score 22.99 -> 22.99, 40/48 evaluations (51 s)
+[00:08:52] [model  ] reply after 226 s (5049 in / 8819 out)
+[00:08:52] [eval   ] round 2 design 1: new_topology 'Bridge_Boost' (10 parts)
+[00:09:01] [screen ] r02d1: fail, worst -655 % of the power needed (4 presets, 9.0 s)
+[00:09:01] [model  ] round 3: asking the model (thinking on)
+[00:09:50] [size   ] c0001 (SSHI_FBR) generation 6: best score 22.99 -> 22.99, 48/48 evaluations (49 s); budget
+[00:10:05] [model  ] waiting 64 s (round 3)
+[00:10:20] [model  ] waiting 79 s (round 3)
+[00:10:35] [model  ] waiting 94 s (round 3)
+[00:10:50] [model  ] waiting 109 s (round 3)
+[00:11:05] [model  ] waiting 124 s (round 3)
+[00:11:20] [model  ] waiting 139 s (round 3)
+[00:11:35] [model  ] waiting 154 s (round 3)
+[00:11:50] [model  ] waiting 169 s (round 3)
+[00:12:05] [model  ] waiting 184 s (round 3)
+[00:12:20] [model  ] waiting 199 s (round 3)
+[00:12:35] [model  ] waiting 214 s (round 3)
+[00:12:37] [model  ] reply after 216 s (3744 in / 8373 out)
+[00:12:37] [eval   ] round 3 design 1: new_topology 'SSHI_FBR_LC_Filter' (10 parts)
+[00:12:47] [screen ] r03d1: PASS, worst 2039 % of the power needed (4 presets, 9.6 s)
+[00:12:47] [sim    ] r03d1: simulating 6 conditions
+[00:12:55] [eval   ] r03d1: score 22.31, 1/6 conditions, 20/30 checks pass (8.3 s)
+[00:12:55] [model  ] round 4: asking the model (thinking on)
+[00:14:42] [eval   ] new best c0052 (SSHI_FBR_LC_Filter): score 46.05, 3/6 conditions pass
+[00:14:42] [size   ] c0050 (SSHI_FBR_LC_Filter) generation 1: best score 22.31 -> 46.05, 8/48 evaluations (106 s)
+[00:16:45] [size   ] c0050 (SSHI_FBR_LC_Filter) generation 2: best score 46.05 -> 46.05, 16/48 evaluations (124 s)
+[00:18:55] [eval   ] new best c0067 (SSHI_FBR_LC_Filter): score 61.45, 4/6 conditions pass
+[00:18:55] [size   ] c0050 (SSHI_FBR_LC_Filter) generation 3: best score 46.05 -> 61.45, 24/48 evaluations (130 s)
+[00:18:55] [model  ] reply after 292 s (5331 in / 10886 out)
+[00:18:55] [eval   ] round 4 design 1: new_topology 'HalfWave_Sync_SSHI' (8 parts)
+[00:19:01] [screen ] r04d1: fail, worst -1223 % of the power needed (4 presets, 5.6 s)
+[00:19:01] [model  ] round 5: asking the model (thinking on)
+[00:21:12] [size   ] c0050 (SSHI_FBR_LC_Filter) generation 4: best score 61.45 -> 61.45, 32/48 evaluations (131 s)
+[00:23:25] [size   ] c0050 (SSHI_FBR_LC_Filter) generation 5: best score 61.45 -> 61.45, 40/48 evaluations (134 s)
+[00:23:25] [model  ] reply after 146 s (4588 in / 5659 out)
+[00:23:25] [eval   ] round 5 design 1: modify_topology 'SSHI_FBR_PiFilter' (11 parts)
+[00:23:30] [screen ] r05d1: PASS, worst 2039 % of the power needed (4 presets, 5.1 s)
+[00:23:30] [sim    ] r05d1: simulating 6 conditions
+[00:23:43] [eval   ] r05d1: score 7.88, 1/6 conditions, 12/30 checks pass (12.3 s)
+[00:23:43] [model  ] round 6: asking the model (thinking on)
+[00:25:34] [eval   ] new best c0096 (SSHI_FBR_LC_Filter): score 62.61, 4/6 conditions pass
+[00:25:34] [size   ] c0050 (SSHI_FBR_LC_Filter) generation 6: best score 61.45 -> 62.61, 48/48 evaluations (112 s); budget
+[00:26:28] [size   ] c0091 (SSHI_FBR_PiFilter) generation 1: best score 7.88 -> 21.86, 8/48 evaluations (53 s)
+[00:27:20] [size   ] c0091 (SSHI_FBR_PiFilter) generation 2: best score 21.86 -> 22.67, 16/48 evaluations (53 s)
+[00:28:08] [size   ] c0091 (SSHI_FBR_PiFilter) generation 3: best score 22.67 -> 22.67, 24/48 evaluations (48 s)
+[00:28:08] [model  ] reply after 223 s (6333 in / 8742 out)
+[00:28:08] [eval   ] round 6 design 1: new_topology 'SSHI_FBR_RC_Filter' (11 parts)
+[00:28:13] [screen ] r06d1: PASS, worst 2035 % of the power needed (4 presets, 5.2 s)
+[00:28:13] [sim    ] r06d1: simulating 6 conditions
+[00:28:22] [eval   ] r06d1: score 7.88, 1/6 conditions, 12/30 checks pass (8.5 s)
+[00:28:22] [model  ] round 7: asking the model (thinking on)
+[00:29:14] [size   ] c0091 (SSHI_FBR_PiFilter) generation 4: best score 22.67 -> 22.76, 32/48 evaluations (53 s)
+[00:30:07] [size   ] c0091 (SSHI_FBR_PiFilter) generation 5: best score 22.76 -> 22.91, 40/48 evaluations (53 s)
+[00:31:02] [size   ] c0091 (SSHI_FBR_PiFilter) generation 6: best score 22.91 -> 22.92, 48/48 evaluations (55 s); budget
+[00:32:00] [size   ] c0124 (SSHI_FBR_RC_Filter) generation 1: best score 7.88 -> 10.68, 8/48 evaluations (58 s)
+[00:32:00] [model  ] reply after 185 s (7232 in / 7395 out)
+[00:32:00] [eval   ] round 7 design 1: new_topology 'Symmetric_Boost_LC' (11 parts)
+[00:32:10] [screen ] r07d1: fail, worst -1241 % of the power needed (4 presets, 9.9 s)
+[00:32:10] [model  ] round 8: asking the model (thinking on)
+[00:33:02] [size   ] c0124 (SSHI_FBR_RC_Filter) generation 2: best score 10.68 -> 49.31, 16/48 evaluations (52 s)
+[00:33:53] [size   ] c0124 (SSHI_FBR_RC_Filter) generation 3: best score 49.31 -> 49.31, 24/48 evaluations (51 s)
+[00:34:50] [eval   ] new best c0173 (SSHI_FBR_RC_Filter): score 78.69, 5/6 conditions pass
+[00:34:50] [size   ] c0124 (SSHI_FBR_RC_Filter) generation 4: best score 49.31 -> 78.69, 32/48 evaluations (58 s)
+[00:34:50] [model  ] reply after 159 s (6460 in / 6406 out)
+[00:34:50] [eval   ] round 8 design 1: new_topology 'Symmetric_SSHI_FBR_LC' (13 parts)
+[00:34:57] [screen ] r08d1: PASS, worst 1732 % of the power needed (4 presets, 6.8 s)
+[00:34:57] [sim    ] r08d1: simulating 6 conditions
+[00:35:07] [eval   ] r08d1: score 7.15, 1/6 conditions, 12/30 checks pass (9.6 s)
+[00:35:07] [model  ] round 9: asking the model (thinking on)
+[00:36:01] [size   ] c0124 (SSHI_FBR_RC_Filter) generation 5: best score 78.69 -> 78.69, 40/48 evaluations (54 s)
+[00:36:55] [size   ] c0124 (SSHI_FBR_RC_Filter) generation 6: best score 78.69 -> 78.69, 48/48 evaluations (54 s); budget
+[00:38:27] [size   ] c0181 (Symmetric_SSHI_FBR_LC) generation 1: best score 7.15 -> 11.38, 8/48 evaluations (92 s)
+[00:38:27] [model  ] reply after 193 s (6944 in / 7565 out)
+[00:38:27] [eval   ] round 9 design 1 'SSHI_FBR_PiFilter_LC' repeats structure c0091; not simulated
+[00:38:27] [model  ] round 10: asking the model (thinking on)
+[00:40:13] [size   ] c0181 (Symmetric_SSHI_FBR_LC) generation 2: best score 11.38 -> 17.82, 16/48 evaluations (106 s)
+[00:42:36] [size   ] c0181 (Symmetric_SSHI_FBR_LC) generation 3: best score 17.82 -> 21.41, 24/48 evaluations (143 s)
+[00:42:36] [model  ] reply after 231 s (5924 in / 9071 out)
+[00:42:36] [eval   ] round 10 design 1 'SSHI_FBR_HighR_Filter' repeats structure c0124; not simulated
+[00:42:36] [model  ] round 11: asking the model (thinking on)
+[00:43:58] [size   ] c0181 (Symmetric_SSHI_FBR_LC) generation 4: best score 21.41 -> 21.56, 32/48 evaluations (82 s)
+[00:45:07] [size   ] c0181 (Symmetric_SSHI_FBR_LC) generation 5: best score 21.56 -> 21.61, 40/48 evaluations (69 s)
+[00:46:28] [size   ] c0181 (Symmetric_SSHI_FBR_LC) generation 6: best score 21.61 -> 21.61, 48/48 evaluations (80 s); budget
+[00:46:43] [model  ] waiting 247 s (round 11)
+[00:46:50] [model  ] reply after 254 s (5924 in / 9959 out)
+[00:46:50] [eval   ] round 11 design 1: modify_topology 'SSHI_FBR_RC_Simple' (10 parts)
+[00:46:55] [screen ] r11d1: PASS, worst 2059 % of the power needed (4 presets, 5.4 s)
+[00:46:55] [sim    ] r11d1: simulating 6 conditions
+[00:47:01] [eval   ] r11d1: score 79.22, 5/6 conditions, 29/30 checks pass (6.1 s)
+[00:47:01] [eval   ] new best c0246 (SSHI_FBR_RC_Simple): score 79.22, 5/6 conditions pass
+[00:47:01] [eval   ] round 11 design 2: modify_topology 'SSHI_FBR_RC_ZenerMid' (11 parts)
+[00:47:07] [screen ] r11d2: PASS, worst 2059 % of the power needed (4 presets, 5.5 s)
+[00:47:07] [sim    ] r11d2: simulating 6 conditions
+[00:47:15] [eval   ] r11d2: score 78.56, 5/6 conditions, 29/30 checks pass (8.3 s)
+[00:47:15] [model  ] round 12: asking the model (thinking on)
+[00:48:10] [eval   ] new best c0253 (SSHI_FBR_RC_Simple): score 79.33, 5/6 conditions pass
+[00:48:10] [size   ] c0246 (SSHI_FBR_RC_Simple) generation 1: best score 79.22 -> 79.33, 8/48 evaluations (55 s)
+[00:49:12] [size   ] c0246 (SSHI_FBR_RC_Simple) generation 2: best score 79.33 -> 79.33, 16/48 evaluations (62 s)
+[00:49:59] [size   ] c0246 (SSHI_FBR_RC_Simple) generation 3: best score 79.33 -> 79.33, 24/48 evaluations (47 s)
+[00:50:52] [size   ] c0246 (SSHI_FBR_RC_Simple) generation 4: best score 79.33 -> 79.33, 32/48 evaluations (52 s)
+[00:50:52] [model  ] reply after 166 s (6678 in / 6552 out)
+[00:50:52] [eval   ] round 12 design 1 'SSHI_FBR_RC_Balanced' repeats structure c0246; not simulated
+[00:50:52] [size   ] finishing the sizing of c0246 (SSHI_FBR_RC_Simple)
+[00:51:41] [size   ] c0246 (SSHI_FBR_RC_Simple) generation 5: best score 79.33 -> 79.33, 40/48 evaluations (49 s)
+[00:52:29] [eval   ] new best c0288 (SSHI_FBR_RC_Simple): score 79.51, 5/6 conditions pass
+[00:52:29] [size   ] c0246 (SSHI_FBR_RC_Simple) generation 6: best score 79.33 -> 79.51, 48/48 evaluations (48 s); budget
+[00:52:29] [size   ] finishing the sizing of c0247 (SSHI_FBR_RC_ZenerMid)
+[00:53:21] [size   ] c0247 (SSHI_FBR_RC_ZenerMid) generation 1: best score 78.56 -> 78.56, 8/48 evaluations (52 s)
+[00:54:14] [size   ] c0247 (SSHI_FBR_RC_ZenerMid) generation 2: best score 78.56 -> 78.56, 16/48 evaluations (53 s)
+[00:55:04] [eval   ] new best c0315 (SSHI_FBR_RC_ZenerMid): score 90.60, 6/6 conditions pass
+[00:55:04] [size   ] c0247 (SSHI_FBR_RC_ZenerMid) generation 3: best score 78.56 -> 90.60, 24/48 evaluations (50 s); spec_met
+[00:55:04] [done   ] search stopped: model_done; selected c0315 (SSHI_FBR_RC_ZenerMid)
+[00:55:04] [heldout] checking c0315 and the reference on 4 held-out conditions
+[00:55:16] [heldout] c0315: 4/4 held-out conditions pass; reference: 0/4
+[00:55:16] [robust ] Monte Carlo: 16 samples of c0315 on all 10 conditions
+[00:57:58] [robust ] 38 % of samples meet the spec on every condition; weakest: S6
+[00:57:58] [done   ] spec met on search conditions: True; on all conditions: True
+[00:57:58] [done   ] report: runs/bench3/P3/hinted/seed9/report.md

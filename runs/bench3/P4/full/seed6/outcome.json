@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0006",
+  "selected_name": "fbr_sshi_zener",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 460.33,
+    "n_sims": 105,
+    "id": "c0006"
+  },
+  "failed_checks": []
+}

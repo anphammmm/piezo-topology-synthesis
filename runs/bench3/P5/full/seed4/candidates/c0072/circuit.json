@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FullBridge_Corrected",
+ "rationale": "The previous 'SSHI_FullBridge' failed because the bridge diodes were improperly connected as clamps to ground rather than a rectifier. This design implements a proper full-bridge rectifier (4 x DSCH) to harvest energy from both half-cycles of the piezo current, combined with a synchronous flipping switch (S1) and inductor (L1) to implement SSHI. This should significantly increase the extracted power compared to the half-bridge design, allowing it to meet the 1.8 V minimum output requirement under heavy load (S2) and weak excitation (S4). A zener diode (DZ33) is included to clamp the output voltage below the absolute maximum of 3.6 V for strong excitation (S3).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.00102957519283513
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.740525628129186e-05,
+   "phase": 0.05943584972142157,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.5913569290778383e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

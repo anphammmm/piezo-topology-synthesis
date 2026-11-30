@@ -1,0 +1,104 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/hinted/seed4; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (7.4 s)
+[00:00:09] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.1 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:39] [model  ] waiting 210 s (round 1)
+[00:03:52] [model  ] reply after 223 s (2303 in / 8661 out)
+[00:03:52] [eval   ] round 1 design 1: new_topology 'P-SSHI' (8 parts)
+[00:03:58] [screen ] r01d1: PASS, worst 764 % of the power needed (4 presets, 6.5 s)
+[00:03:58] [sim    ] r01d1: simulating 6 conditions
+[00:04:06] [eval   ] r01d1: score -5.66, 0/6 conditions, 11/30 checks pass (7.5 s)
+[00:04:06] [eval   ] round 1 design 2: new_topology 'P-SSHI-shunt' (9 parts)
+[00:04:12] [screen ] r01d2: PASS, worst 664 % of the power needed (4 presets, 6.0 s)
+[00:04:12] [sim    ] r01d2: simulating 6 conditions
+[00:04:21] [eval   ] r01d2: score -4.52, 0/6 conditions, 11/30 checks pass (8.6 s)
+[00:04:21] [eval   ] round 1 design 3 'P-SSHI-largeC' repeats structure c0001; not simulated
+[00:04:21] [model  ] round 2: asking the model (thinking on)
+[00:05:18] [eval   ] new best c0006 (P-SSHI-shunt): score -2.23, 0/6 conditions pass
+[00:05:18] [size   ] c0002 (P-SSHI-shunt) generation 1: best score -4.52 -> -2.23, 8/48 evaluations (58 s)
+[00:06:13] [eval   ] new best c0013 (P-SSHI-shunt): score 12.77, 0/6 conditions pass
+[00:06:13] [eval   ] new best c0015 (P-SSHI-shunt): score 15.25, 0/6 conditions pass
+[00:06:13] [size   ] c0002 (P-SSHI-shunt) generation 2: best score -2.23 -> 15.25, 16/48 evaluations (55 s)
+[00:07:24] [size   ] c0002 (P-SSHI-shunt) generation 3: best score 15.25 -> 15.25, 24/48 evaluations (71 s)
+[00:07:24] [model  ] reply after 146 s (6495 in / 5553 out)
+[00:07:24] [eval   ] round 2 design 1: new_topology 'P-SSHI-clamp' (13 parts)
+[00:07:32] [screen ] r02d1: fail, worst -869303 % of the power needed (4 presets, 7.7 s)
+[00:07:32] [model  ] round 3: asking the model (thinking on)
+[00:08:39] [size   ] c0002 (P-SSHI-shunt) generation 4: best score 15.25 -> 15.25, 32/48 evaluations (67 s)
+[00:09:40] [size   ] c0002 (P-SSHI-shunt) generation 5: best score 15.25 -> 15.25, 40/48 evaluations (61 s)
+[00:10:37] [size   ] c0002 (P-SSHI-shunt) generation 6: best score 15.25 -> 15.25, 48/48 evaluations (57 s); budget
+[00:11:36] [size   ] c0001 (P-SSHI) generation 1: best score -5.66 -> 12.90, 8/48 evaluations (59 s)
+[00:11:36] [model  ] reply after 188 s (4722 in / 7441 out)
+[00:11:36] [eval   ] round 3 design 1: new_topology 'P-SSHI-ZClamp' (13 parts)
+[00:11:43] [screen ] r03d1: PASS, worst 724 % of the power needed (4 presets, 6.7 s)
+[00:11:43] [sim    ] r03d1: simulating 6 conditions
+[00:11:55] [eval   ] r03d1: score 10.19, 1/6 conditions, 14/30 checks pass (11.4 s)
+[00:11:55] [model  ] round 4: asking the model (thinking on)
+[00:12:59] [eval   ] new best c0062 (P-SSHI): score 24.25, 1/6 conditions pass
+[00:12:59] [eval   ] new best c0063 (P-SSHI): score 26.12, 1/6 conditions pass
+[00:12:59] [size   ] c0001 (P-SSHI) generation 2: best score 12.90 -> 26.12, 16/48 evaluations (64 s)
+[00:13:55] [eval   ] new best c0072 (P-SSHI): score 37.98, 2/6 conditions pass
+[00:13:55] [size   ] c0001 (P-SSHI) generation 3: best score 26.12 -> 37.98, 24/48 evaluations (56 s)
+[00:14:48] [size   ] c0001 (P-SSHI) generation 4: best score 37.98 -> 37.98, 32/48 evaluations (53 s)
+[00:15:41] [eval   ] new best c0089 (P-SSHI): score 41.17, 2/6 conditions pass
+[00:15:41] [size   ] c0001 (P-SSHI) generation 5: best score 37.98 -> 41.17, 40/48 evaluations (53 s)
+[00:15:41] [model  ] reply after 188 s (6269 in / 7274 out)
+[00:15:41] [eval   ] round 4 design 1 'P-SSHI-ZClamp-Refined' repeats structure c0059; not simulated
+[00:15:41] [model  ] round 5: asking the model (thinking on)
+[00:16:45] [size   ] c0001 (P-SSHI) generation 6: best score 41.17 -> 41.17, 48/48 evaluations (64 s); budget
+[00:17:42] [size   ] c0059 (P-SSHI-ZClamp) generation 1: best score 10.19 -> 17.23, 8/48 evaluations (57 s)
+[00:18:42] [eval   ] new best c0108 (P-SSHI-ZClamp): score 53.64, 3/6 conditions pass
+[00:18:42] [eval   ] new best c0115 (P-SSHI-ZClamp): score 78.79, 5/6 conditions pass
+[00:18:42] [size   ] c0059 (P-SSHI-ZClamp) generation 2: best score 17.23 -> 78.79, 16/48 evaluations (60 s)
+[00:18:42] [model  ] reply after 169 s (5234 in / 6626 out)
+[00:18:42] [eval   ] round 5 design 1 'P-SSHI-ZClamp-SmallCap' repeats structure c0059; not simulated
+[00:18:42] [model  ] round 6: asking the model (thinking on)
+[00:19:52] [size   ] c0059 (P-SSHI-ZClamp) generation 3: best score 78.79 -> 78.79, 24/48 evaluations (70 s)
+[00:20:54] [size   ] c0059 (P-SSHI-ZClamp) generation 4: best score 78.79 -> 78.79, 32/48 evaluations (62 s)
+[00:22:08] [size   ] c0059 (P-SSHI-ZClamp) generation 5: best score 78.79 -> 78.79, 40/48 evaluations (74 s)
+[00:22:08] [model  ] reply after 174 s (4862 in / 7074 out)
+[00:22:08] [eval   ] round 6 design 1: new_topology 'P-SSHI-ZClamp-Filter' (15 parts)
+[00:22:20] [screen ] r06d1: PASS, worst 658 % of the power needed (4 presets, 11.4 s)
+[00:22:20] [sim    ] r06d1: simulating 6 conditions
+[00:22:32] [eval   ] r06d1: score 68.17, 4/6 conditions, 28/30 checks pass (11.7 s)
+[00:22:32] [model  ] round 7: asking the model (thinking on)
+[00:23:33] [eval   ] new best c0146 (P-SSHI-ZClamp): score 79.25, 5/6 conditions pass
+[00:23:33] [size   ] c0059 (P-SSHI-ZClamp) generation 6: best score 78.79 -> 79.25, 48/48 evaluations (62 s); budget
+[00:24:29] [size   ] c0140 (P-SSHI-ZClamp-Filter) generation 1: best score 68.17 -> 68.33, 8/48 evaluations (56 s)
+[00:25:37] [size   ] c0140 (P-SSHI-ZClamp-Filter) generation 2: best score 68.33 -> 78.99, 16/48 evaluations (68 s)
+[00:26:52] [size   ] c0140 (P-SSHI-ZClamp-Filter) generation 3: best score 78.99 -> 78.99, 24/48 evaluations (74 s)
+[00:26:52] [model  ] reply after 189 s (6328 in / 7429 out)
+[00:26:52] [eval   ] round 7 design 1: new_topology 'P-SSHI-ZClamp-RFilter' (15 parts)
+[00:26:59] [screen ] r07d1: PASS, worst 697 % of the power needed (4 presets, 7.5 s)
+[00:26:59] [sim    ] r07d1: simulating 6 conditions
+[00:27:10] [eval   ] r07d1: score 79.35, 5/6 conditions, 29/30 checks pass (10.3 s)
+[00:27:10] [eval   ] new best c0173 (P-SSHI-ZClamp-RFilter): score 79.35, 5/6 conditions pass
+[00:27:10] [model  ] round 8: asking the model (thinking on)
+[00:28:13] [size   ] c0173 (P-SSHI-ZClamp-RFilter) generation 1: best score 79.35 -> 79.35, 8/48 evaluations (63 s)
+[00:29:17] [eval   ] new best c0188 (P-SSHI-ZClamp-RFilter): score 90.44, 6/6 conditions pass
+[00:29:17] [size   ] c0173 (P-SSHI-ZClamp-RFilter) generation 2: best score 79.35 -> 90.44, 16/48 evaluations (63 s); spec_met
+[00:29:17] [model  ] spec met while waiting; not waiting for the model's answer
+[00:29:17] [model  ] reply after 127 s (no token counts); ERROR spec_met_during_wait
+[00:29:17] [done   ] search stopped: search_spec_met; selected c0188 (P-SSHI-ZClamp-RFilter)
+[00:29:17] [heldout] checking c0188 and the reference on 4 held-out conditions
+[00:29:33] [heldout] c0188: 2/4 held-out conditions pass; reference: 0/4
+[00:29:33] [robust ] Monte Carlo: 16 samples of c0188 on all 10 conditions
+[00:32:56] [robust ] 0 % of samples meet the spec on every condition; weakest: H3
+[00:32:56] [done   ] spec met on search conditions: True; on all conditions: False
+[00:32:56] [done   ] report: runs/bench3/P2/hinted/seed4/report.md

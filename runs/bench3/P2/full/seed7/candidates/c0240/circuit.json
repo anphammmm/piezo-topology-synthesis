@@ -1,0 +1,121 @@
+{
+ "move": "new_topology",
+ "name": "sshi_dual_inductor_switched_shunt",
+ "rationale": "The dual-inductor SSHI topology provided enough power to pass S4 and S6 in previous tests, but failed S3 because the output voltage rose too high (over 5.5V). A simple shunt resistor wastes too much power in weak conditions. I am adding a switched-shunt (S3 and R_clamp) controlled by one of the SYNC controllers. This allows the circuit to dissipate excess energy in pulses at the piezo voltage extrema. By tuning ton and R_clamp, we can create a 'virtual' shunt resistance that balances the need for voltage limiting in S3 with the need for efficiency in S4 and S6. I've also used a larger Cout to minimize ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "out",
+    "n_clamp"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "R_clamp",
+   "type": "R",
+   "nodes": [
+    "n_clamp",
+    "0"
+   ],
+   "value": 10000.0
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.2214414690791832e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 2.2214414690791832e-05,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-05
+  }
+ ]
+}

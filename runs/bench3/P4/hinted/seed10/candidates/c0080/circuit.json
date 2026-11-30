@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "Half_Bridge_SSHI",
+ "rationale": "If the full-bridge drop is too high, a half-bridge approach (assuming pzn as a virtual ground through a capacitor) can be more efficient. This structure uses a large capacitor to split the piezo voltage, effectively reducing the diode count in the charging path to one or two, which helps in low-voltage conditions like S4 and S5.",
+ "done": false,
+ "components": [
+  {
+   "id": "Csplit",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 4.246814838153146e-05
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00011282803858870783
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.395192804737379e-05,
+   "phase": -0.08531903215207823,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1833422971195964e-06
+  }
+ ]
+}

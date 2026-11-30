@@ -1,0 +1,57 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/template/seed5; mode search; spec P6 (Low-frequency supply 2.5-3.6 V) (baseline template); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (8.9 s)
+[00:00:12] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.8 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:12] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:12] [eval   ] round 1 design 1: new_topology 'SSHC' (8 parts)
+[00:00:20] [screen ] r01d1: PASS, worst 331 % of the power needed (4 presets, 7.5 s)
+[00:00:20] [sim    ] r01d1: simulating 6 conditions
+[00:00:28] [eval   ] r01d1: score -3.60, 0/6 conditions, 11/30 checks pass (8.5 s)
+[00:00:28] [eval   ] round 1 design 2: new_topology 'doubler' (4 parts)
+[00:00:37] [screen ] r01d2: PASS, worst 206 % of the power needed (4 presets, 8.4 s)
+[00:00:37] [sim    ] r01d2: simulating 6 conditions
+[00:00:45] [eval   ] r01d2: score 0.27, 0/6 conditions, 13/30 checks pass (8.5 s)
+[00:00:45] [eval   ] round 1 design 3: new_topology 'SSHC+Z' (9 parts)
+[00:00:53] [screen ] r01d3: PASS, worst 157 % of the power needed (4 presets, 7.6 s)
+[00:00:53] [sim    ] r01d3: simulating 6 conditions
+[00:01:00] [eval   ] r01d3: score 24.15, 1/6 conditions, 20/30 checks pass (7.6 s)
+[00:01:00] [eval   ] new best c0003 (SSHC+Z): score 24.15, 1/6 conditions pass
+[00:01:00] [model  ] round 2: asking the model (thinking on)
+[00:01:54] [eval   ] new best c0004 (SSHC+Z): score 67.88, 4/6 conditions pass
+[00:01:54] [size   ] c0003 (SSHC+Z) generation 1: best score 24.15 -> 67.88, 8/48 evaluations (54 s)
+[00:01:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:01:54] [eval   ] round 2 design 1: new_topology 'S-SSHI+Z' (9 parts)
+[00:02:02] [screen ] r02d1: fail, worst -53 % of the power needed (4 presets, 8.1 s)
+[00:02:02] [eval   ] round 2 design 2: new_topology 'FBR+Z' (6 parts)
+[00:02:09] [screen ] r02d2: fail, worst -8 % of the power needed (4 presets, 7.6 s)
+[00:02:09] [eval   ] round 2 design 3: new_topology 'doubler+Z' (5 parts)
+[00:02:17] [screen ] r02d3: PASS, worst 210 % of the power needed (4 presets, 7.7 s)
+[00:02:17] [sim    ] r02d3: simulating 6 conditions
+[00:02:24] [eval   ] r02d3: score 13.49, 0/6 conditions, 20/30 checks pass (7.0 s)
+[00:02:24] [model  ] round 3: asking the model (thinking on)
+[00:03:14] [size   ] c0003 (SSHC+Z) generation 2: best score 67.88 -> 67.88, 16/48 evaluations (50 s)
+[00:03:14] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:14] [eval   ] round 3 design 1: new_topology 'S-SSHI' (8 parts)
+[00:03:21] [screen ] r03d1: fail, worst -53 % of the power needed (4 presets, 6.9 s)
+[00:03:21] [eval   ] round 3 design 2: new_topology 'FBR' (5 parts)
+[00:03:27] [screen ] r03d2: fail, worst -8 % of the power needed (4 presets, 6.1 s)
+[00:03:27] [eval   ] round 3 design 3: new_topology 'SECE' (10 parts)
+[00:04:01] [screen ] r03d3: fail, worst -56 % of the power needed (4 presets, 34.1 s)
+[00:04:01] [model  ] round 4: asking the model (thinking on)
+[00:04:54] [size   ] c0003 (SSHC+Z) generation 3: best score 67.88 -> 67.88, 24/48 evaluations (53 s)
+[00:04:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:54] [eval   ] round 4 design 1: new_topology 'P-SSHI+Z' (9 parts)
+[00:05:02] [screen ] r04d1: PASS, worst 667 % of the power needed (4 presets, 7.7 s)
+[00:05:02] [sim    ] r04d1: simulating 6 conditions
+[00:05:10] [eval   ] r04d1: score 90.52, 6/6 conditions, 30/30 checks pass (8.5 s)
+[00:05:10] [eval   ] new best c0029 (P-SSHI+Z): score 90.52, 6/6 conditions pass
+[00:05:10] [done   ] search stopped: search_spec_met; selected c0029 (P-SSHI+Z)
+[00:05:10] [heldout] checking c0029 and the reference on 4 held-out conditions
+[00:05:22] [heldout] c0029: 4/4 held-out conditions pass; reference: 0/4
+[00:05:22] [robust ] Monte Carlo: 16 samples of c0029 on all 10 conditions
+[00:08:24] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:08:24] [done   ] spec met on search conditions: True; on all conditions: True
+[00:08:24] [done   ] report: runs/bench3/P6/template/seed5/report.md

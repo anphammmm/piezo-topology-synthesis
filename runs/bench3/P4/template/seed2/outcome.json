@@ -1,0 +1,22 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0155",
+  "selected_name": "P-SSHI+Z",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0530650615692,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.06130123138400001,
+      "passed": false
+    }
+  ]
+}

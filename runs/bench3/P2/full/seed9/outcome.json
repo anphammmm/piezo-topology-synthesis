@@ -1,0 +1,56 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0076",
+  "selected_name": "Parallel-SSHI-Clamp",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1866.08,
+    "n_sims": 615,
+    "id": "c0076"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.75598716736,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.04654312133818179,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0534896850586,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.06979370117199998,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.45938540734,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.009025465035555532,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

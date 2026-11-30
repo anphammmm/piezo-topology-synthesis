@@ -1,0 +1,55 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0268",
+  "selected_topology": {
+    "name": "SECE",
+    "topo_hash": "3e783bd92c1d"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": "4.06763267517",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.12989796532499986,
+      "split": "search"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "4.82167959213",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.33935544225833325,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 5145.0,
+    "model_s": 0.0,
+    "model_calls": 5,
+    "model_errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "sim_seconds": 36764.4,
+    "sim_wall_s": 5143.8,
+    "n_sims": 2025,
+    "cache_hits": 0,
+    "sim_failures": 170,
+    "size_s": 3256.6,
+    "screen_s": 168.3,
+    "n_screen_sims": 147,
+    "n_proposals": 13,
+    "n_invalid": 0,
+    "n_duplicate": 1,
+    "n_topologies": 12,
+    "n_screen_pass": 12,
+    "rounds": 5,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

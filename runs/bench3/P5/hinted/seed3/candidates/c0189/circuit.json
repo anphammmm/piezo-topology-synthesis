@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_pfz_lc",
+ "rationale": "The previous pi-filter design was very close but failed on startup time (too much total capacitance) and ripple in S3 (charging spikes passing through the filter). By removing C1, we reduce the total capacitance, which should significantly decrease startup time (tup). By moving the Zener clamp (DZ1) to the rectifier output (n_rect), we clamp the voltage spikes before they reach the LC filter, which should substantially reduce the output ripple (vpp) while maintaining a stable vavg.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.228093353317967e-05,
+   "phase": -0.025885350717653906,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.004670145844626244
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_rect"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0032360838326041578
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.775086521586983e-07
+  }
+ ]
+}

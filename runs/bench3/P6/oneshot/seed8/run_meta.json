@@ -1,0 +1,14 @@
+{
+  "label": "oneshot",
+  "baseline": "oneshot",
+  "fake": false,
+  "smoke": false,
+  "seed": 8,
+  "spec": "P6",
+  "controller": "ideal",
+  "size_cap": 48,
+  "size_budget": 48,
+  "prompt": "neutral-2",
+  "uses_model": true,
+  "argv": null
+}

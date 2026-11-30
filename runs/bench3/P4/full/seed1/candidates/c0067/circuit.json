@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_zener",
+ "rationale": "The previous attempt failed primarily due to lack of output voltage clamping (S3 exceeded 3.6V) and slow startup/settling. The screening showed the circuit is capable of delivering sufficient power, but it settled at a low voltage, likely due to an interaction between the storage capacitor and the harvester's charging rate. By introducing a Zener diode (DZ33), we clamp the output voltage to a safe maximum. By utilizing a standard SSHI (Synchronized Switch Harvesting on Inductor) topology with a full-bridge rectifier, we maximize the energy extracted from the piezo by flipping the capacitor voltage at each peak. I expect the optimizer to find a balance for Cout that allows both fast startup (tup < 0.4s) and low ripple (vpp < 50mV).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "value": 0.0007835865158048001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.4980403477184942e-05,
+   "phase": 0.04238172391232384,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.561976843316954e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

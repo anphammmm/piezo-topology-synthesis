@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_double_l_filter",
+ "rationale": "The previous SSHI designs suffered from a conflict between startup time (requiring small Cout) and ripple (requiring large Cout), particularly on S3. To resolve this, I am introducing a second-order LC filter. By placing an inductor L3 between the storage capacitor C1 and the output node, the ripple on C1 can be significantly attenuated before reaching the load. This allows for a smaller C1 value, which drastically speeds up the cold-start time on S2, S4, S5, and S6, while still meeting the 20mV ripple requirement on S3. L2 provides the first stage of smoothing from the full-bridge rectifier, and L3 provides the final cleanup.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "value": 0.0007239144288625913
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.47012177609143e-05,
+   "phase": -0.030066893305635275,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_storage"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_storage",
+    "0"
+   ],
+   "value": 7.237848063376483e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_storage",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

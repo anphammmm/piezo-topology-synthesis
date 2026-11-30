@@ -1,0 +1,44 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/hinted/seed7; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (7.3 s)
+[00:00:10] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.8 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:49] [model  ] reply after 160 s (2332 in / 6256 out)
+[00:02:49] [eval   ] round 1: no usable design (1 problems); asking for a correction
+[00:02:49] [model  ] round 1: asking the model (thinking off)
+[00:03:04] [model  ] waiting 15 s (round 1)
+[00:03:07] [model  ] reply after 18 s (3075 in / 704 out)
+[00:03:07] [eval   ] round 1 design 1: new_topology 'Parallel-SSHI' (9 parts)
+[00:03:16] [screen ] r01d1: PASS, worst 224 % of the power needed (4 presets, 8.7 s)
+[00:03:16] [sim    ] r01d1: simulating 6 conditions
+[00:03:27] [eval   ] r01d1: score 8.28, 1/6 conditions, 13/30 checks pass (10.6 s)
+[00:03:27] [model  ] round 2: asking the model (thinking on)
+[00:04:20] [eval   ] new best c0002 (Parallel-SSHI): score 13.39, 1/6 conditions pass
+[00:04:20] [size   ] c0001 (Parallel-SSHI) generation 1: best score 8.28 -> 13.39, 8/48 evaluations (53 s)
+[00:05:22] [size   ] c0001 (Parallel-SSHI) generation 2: best score 13.39 -> 13.39, 16/48 evaluations (62 s)
+[00:06:16] [eval   ] new best c0018 (Parallel-SSHI): score 20.63, 1/6 conditions pass
+[00:06:16] [eval   ] new best c0021 (Parallel-SSHI): score 31.88, 2/6 conditions pass
+[00:06:16] [size   ] c0001 (Parallel-SSHI) generation 3: best score 13.39 -> 31.88, 24/48 evaluations (54 s)
+[00:07:18] [eval   ] new best c0026 (Parallel-SSHI): score 90.56, 6/6 conditions pass
+[00:07:18] [size   ] c0001 (Parallel-SSHI) generation 4: best score 31.88 -> 90.56, 32/48 evaluations (63 s); spec_met
+[00:07:18] [model  ] spec met while waiting; not waiting for the model's answer
+[00:07:18] [model  ] reply after 232 s (no token counts); ERROR spec_met_during_wait
+[00:07:18] [done   ] search stopped: search_spec_met; selected c0026 (Parallel-SSHI)
+[00:07:18] [heldout] checking c0026 and the reference on 4 held-out conditions
+[00:07:29] [heldout] c0026: 4/4 held-out conditions pass; reference: 1/4
+[00:07:29] [robust ] Monte Carlo: 16 samples of c0026 on all 10 conditions
+[00:10:24] [robust ] 31 % of samples meet the spec on every condition; weakest: S6
+[00:10:24] [done   ] spec met on search conditions: True; on all conditions: True
+[00:10:24] [done   ] report: runs/bench3/P4/hinted/seed7/report.md

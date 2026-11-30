@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi",
+ "rationale": "The reference FBR fails because the open-circuit voltage (3.8V) is too low to reach 4.5V after diode drops. I will implement a Parallel Synchronous Switch Harvesting on Inductor (SSHI) circuit. By switching an inductor in parallel with the piezo at the voltage peaks (zero-crossings of the current), the voltage across the piezo is inverted, effectively boosting the voltage delivered to the rectifier. This topology is self-regulating: the output voltage is clamped to the peak piezo voltage minus diode drops, which should settle around 4.7-5.0V, satisfying both the vout_min (4.5V) and vout_max (5.5V) requirements across all conditions, including S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.709755352428875e-07,
+   "phase": 0.06859109790928239,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2816155420057719e-08
+  }
+ ]
+}

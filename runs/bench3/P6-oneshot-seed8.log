@@ -1,0 +1,42 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/oneshot/seed8; mode search; spec P6 (Low-frequency supply 2.5-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (8.1 s)
+[00:00:11] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.8 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:02:57] [model  ] reply after 166 s (2424 in / 6365 out)
+[00:02:57] [eval   ] round 1 design 1: new_topology 'FBR_SSHI_Zener' (9 parts)
+[00:03:06] [screen ] r01d1: PASS, worst 663 % of the power needed (4 presets, 9.0 s)
+[00:03:06] [sim    ] r01d1: simulating 6 conditions
+[00:03:14] [eval   ] r01d1: score -14.81, 0/6 conditions, 6/30 checks pass (8.2 s)
+[00:03:14] [model  ] round 2: asking the model (thinking on)
+[00:04:15] [size   ] c0001 (FBR_SSHI_Zener) generation 1: best score -14.81 -> 8.35, 8/48 evaluations (61 s)
+[00:04:15] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:15] [eval   ] round 2 design 1 'FBR_SSHI_Zener' repeats structure c0001; not simulated
+[00:04:15] [model  ] round 3: asking the model (thinking on)
+[00:05:10] [eval   ] new best c0014 (FBR_SSHI_Zener): score 44.24, 3/6 conditions pass
+[00:05:10] [size   ] c0001 (FBR_SSHI_Zener) generation 2: best score 8.35 -> 44.24, 16/48 evaluations (54 s)
+[00:05:10] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:10] [eval   ] round 3 design 1 'FBR_SSHI_Zener' repeats structure c0001; not simulated
+[00:05:10] [size   ] finishing the sizing of c0001 (FBR_SSHI_Zener)
+[00:06:07] [eval   ] new best c0019 (FBR_SSHI_Zener): score 90.47, 6/6 conditions pass
+[00:06:07] [size   ] c0001 (FBR_SSHI_Zener) generation 3: best score 44.24 -> 90.47, 24/48 evaluations (57 s); spec_met
+[00:06:07] [done   ] search stopped: model_done; selected c0019 (FBR_SSHI_Zener)
+[00:06:07] [heldout] checking c0019 and the reference on 4 held-out conditions
+[00:06:20] [heldout] c0019: 4/4 held-out conditions pass; reference: 0/4
+[00:06:20] [robust ] Monte Carlo: 16 samples of c0019 on all 10 conditions
+[00:09:15] [robust ] 19 % of samples meet the spec on every condition; weakest: S4
+[00:09:15] [done   ] spec met on search conditions: True; on all conditions: True
+[00:09:15] [done   ] report: runs/bench3/P6/oneshot/seed8/report.md

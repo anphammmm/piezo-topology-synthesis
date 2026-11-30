@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1976.4,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0188",
+  "best_name": "P-SSHI-ZClamp-RFilter",
+  "best_scalar": 90.443,
+  "best_cond_pass": 6,
+  "n_candidates": 190,
+  "n_sims": 1215,
+  "model_wait_s": 0
+}

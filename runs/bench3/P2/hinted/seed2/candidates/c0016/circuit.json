@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "bridge_boost_fixed",
+ "rationale": "The previous 'bridge_boost' design failed because the inductor was placed after the switch and before the output diode in a way that the output voltage (4.5V) blocked the inductor from charging from the rectified piezo voltage (3.3V). I have redesigned it as a proper boost converter: a full-bridge rectifier provides a DC source, an inductor charges when the switch closes to ground, and the energy is then pushed into the output capacitor through a diode. This topology is standard for stepping up voltage and should easily provide the required power.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "value": 0.005604389729399198
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.6875611248707884e-07
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.8831798791381e-06,
+   "phase": 0.02815157524676371,
+   "edges": "both"
+  }
+ ]
+}

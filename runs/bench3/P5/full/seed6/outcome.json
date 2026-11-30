@@ -1,0 +1,92 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0050",
+  "selected_name": "Dual_SSHI_FBR",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": 0.159056464946,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.060376432973333435,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0284349918365,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.421749591825,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.233492027358,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.5566135157200002,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": 0.176659085976,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.17772723984000002,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.206938713766,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.37959142510666677,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0291023254395,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.455116271975,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": 0.216977507255,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.44651671503333346,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.016312572289999938,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -0.6312572289999938,
+      "passed": false
+    }
+  ]
+}

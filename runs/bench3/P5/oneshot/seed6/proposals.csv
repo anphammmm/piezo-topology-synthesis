@@ -1,0 +1,4 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,sync_bridge_clamp,new_topology,b8c15461bdb9,screen_failed,,,-0.4719575584838889,0.9331235427000002,-0.4719575584838889,1.3982443087286665,0.7957060033356301,-0.1676892382682392,0.6503619332895152,4,underpower,
+2,1,sync_bridge_clamp,new_topology,b8c15461bdb9,duplicate,,sync_bridge_clamp,,,,,,,,,,
+3,1,sync_bridge_clamp,new_topology,b8c15461bdb9,duplicate,,sync_bridge_clamp,,,,,,,,,,

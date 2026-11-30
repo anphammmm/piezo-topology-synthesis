@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_rectifier",
+ "rationale": "Synchronous Switch Harvesting on Inductor (SSHI) is a standard method to increase the voltage across a piezo transducer. By flipping the voltage using an inductor L1 and a switch S1 at the piezo voltage extrema, the voltage magnitude seen by the rectifier is increased. I use a simplified full-wave rectification network consisting of diodes to feed the energy into Cout.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nrec"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "nrec",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "nrec",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-06
+  }
+ ]
+}

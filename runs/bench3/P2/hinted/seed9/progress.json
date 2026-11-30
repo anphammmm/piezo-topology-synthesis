@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3023.7,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0117",
+  "best_name": "sshi_rect_shunt",
+  "best_scalar": 52.176,
+  "best_cond_pass": 3,
+  "n_candidates": 149,
+  "n_sims": 981,
+  "model_wait_s": 0
+}

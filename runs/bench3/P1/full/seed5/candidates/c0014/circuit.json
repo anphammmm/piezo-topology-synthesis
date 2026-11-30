@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_bridge_fixed",
+ "rationale": "The previous bridge design had incorrect diode polarities, failing to form a complete path for current to the output (resulting in underpower). This design implements a correct full-bridge rectifier (FBR) and integrates the SSHI (Synchronized Switch Harvesting on Inductor) topology to boost voltage and power extraction, which is critical for satisfying vout_min under heavy load (S2) and weak excitation (S4). A Zener diode (DZ33) is added to clamp the output voltage and satisfy vout_max under strong excitation (S3).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0002845726675456535
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.6992763758555102e-06,
+   "phase": -0.07922802555437275,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.700974397526374e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

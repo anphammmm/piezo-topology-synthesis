@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHC",
+ "rationale": "template: known SSHC interface family",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.693839170142464e-06
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 1.0195146985371273e-08
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.649989680190806e-05,
+   "phase": 0.25,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3508.9,
+  "iteration": 11,
+  "max_rounds": 12,
+  "best_id": "c0084",
+  "best_name": "P-SSHI_HalfWave",
+  "best_scalar": 51.957,
+  "best_cond_pass": 3,
+  "n_candidates": 149,
+  "n_sims": 1041,
+  "model_wait_s": 270
+}

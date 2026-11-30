@@ -1,0 +1,42 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/oneshot/seed1; mode search; spec P2 (High-voltage rail 4.5-5.5 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (7.8 s)
+[00:00:09] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.2 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] waiting 225 s (round 1)
+[00:04:10] [model  ] waiting 240 s (round 1)
+[00:04:25] [model  ] waiting 255 s (round 1)
+[00:04:40] [model  ] waiting 270 s (round 1)
+[00:04:55] [model  ] waiting 285 s (round 1)
+[00:04:56] [model  ] reply after 287 s (2414 in / 10632 out)
+[00:04:56] [eval   ] round 1 design 1: new_topology 'SSHI_Rectifier' (8 parts)
+[00:05:04] [screen ] r01d1: fail, worst -98 % of the power needed (4 presets, 8.0 s)
+[00:05:04] [model  ] round 2: asking the model (thinking on)
+[00:05:04] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:04] [eval   ] round 2 design 1 'SSHI_Rectifier' repeats structure SSHI_Rectifier; not simulated
+[00:05:04] [model  ] round 3: asking the model (thinking on)
+[00:05:04] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:04] [eval   ] round 3 design 1 'SSHI_Rectifier' repeats structure SSHI_Rectifier; not simulated
+[00:05:04] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:05:04] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:05:11] [heldout] c0000: 0/4 held-out conditions pass; reference: 0/4
+[00:05:11] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:07:49] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:07:49] [done   ] spec met on search conditions: False; on all conditions: False
+[00:07:49] [done   ] report: runs/bench3/P2/oneshot/seed1/report.md

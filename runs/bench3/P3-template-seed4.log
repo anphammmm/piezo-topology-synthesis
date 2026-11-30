@@ -1,0 +1,72 @@
+[00:00:00] [setup  ] output in runs/bench3/P3/template/seed4; mode search; spec P3 (Very weak excitation, 1.8-3.6 V) (baseline template); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (8.9 s)
+[00:00:11] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 2.8 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:11] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:11] [eval   ] round 1 design 1: new_topology 'SSHC+Z' (9 parts)
+[00:00:18] [screen ] r01d1: fail, worst -1117 % of the power needed (4 presets, 6.5 s)
+[00:00:18] [eval   ] round 1 design 2: new_topology 'doubler' (4 parts)
+[00:00:24] [screen ] r01d2: fail, worst -419 % of the power needed (4 presets, 6.5 s)
+[00:00:24] [eval   ] round 1 design 3: new_topology 'SECE' (10 parts)
+[00:01:05] [screen ] r01d3: fail, worst -1346 % of the power needed (4 presets, 41.0 s)
+[00:01:05] [model  ] round 2: asking the model (thinking on)
+[00:01:05] [model  ] reply after 0 s (0 in / 0 out)
+[00:01:05] [eval   ] round 2 design 1: new_topology 'SSHC' (8 parts)
+[00:01:11] [screen ] r02d1: fail, worst -1117 % of the power needed (4 presets, 6.1 s)
+[00:01:11] [eval   ] round 2 design 2: new_topology 'P-SSHI+Z' (9 parts)
+[00:01:18] [screen ] r02d2: PASS, worst 2216 % of the power needed (4 presets, 6.3 s)
+[00:01:18] [sim    ] r02d2: simulating 6 conditions
+[00:01:31] [eval   ] r02d2: score 7.42, 1/6 conditions, 12/30 checks pass (12.9 s)
+[00:01:31] [eval   ] round 2 design 3: new_topology 'FBR' (5 parts)
+[00:01:38] [screen ] r02d3: fail, worst -839 % of the power needed (4 presets, 7.0 s)
+[00:01:38] [model  ] round 3: asking the model (thinking on)
+[00:02:35] [eval   ] new best c0003 (P-SSHI+Z): score 10.49, 1/6 conditions pass
+[00:02:35] [eval   ] new best c0004 (P-SSHI+Z): score 21.79, 1/6 conditions pass
+[00:02:35] [eval   ] new best c0005 (P-SSHI+Z): score 22.31, 1/6 conditions pass
+[00:02:35] [size   ] c0001 (P-SSHI+Z) generation 1: best score 7.42 -> 22.31, 8/48 evaluations (57 s)
+[00:02:35] [model  ] reply after 0 s (0 in / 0 out)
+[00:02:35] [eval   ] round 3 design 1: new_topology 'SECE+Z' (11 parts)
+[00:03:17] [screen ] r03d1: fail, worst -1346 % of the power needed (4 presets, 42.0 s)
+[00:03:17] [eval   ] round 3 design 2: new_topology 'S-SSHI+Z' (9 parts)
+[00:03:25] [screen ] r03d2: fail, worst -1117 % of the power needed (4 presets, 8.2 s)
+[00:03:25] [eval   ] round 3 design 3: new_topology 'S-SSHI' (8 parts)
+[00:03:33] [screen ] r03d3: fail, worst -1117 % of the power needed (4 presets, 8.4 s)
+[00:03:33] [model  ] round 4: asking the model (thinking on)
+[00:04:27] [eval   ] new best c0010 (P-SSHI+Z): score 54.78, 3/6 conditions pass
+[00:04:27] [eval   ] new best c0013 (P-SSHI+Z): score 64.54, 4/6 conditions pass
+[00:04:27] [size   ] c0001 (P-SSHI+Z) generation 2: best score 22.31 -> 64.54, 16/48 evaluations (54 s)
+[00:04:27] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:27] [eval   ] round 4 design 1: new_topology 'FBR+Z' (6 parts)
+[00:04:35] [screen ] r04d1: fail, worst -839 % of the power needed (4 presets, 8.3 s)
+[00:04:35] [eval   ] round 4 design 2: new_topology 'P-SSHI' (8 parts)
+[00:04:44] [screen ] r04d2: PASS, worst 2216 % of the power needed (4 presets, 8.5 s)
+[00:04:44] [sim    ] r04d2: simulating 6 conditions
+[00:04:51] [eval   ] r04d2: score -8.64, 0/6 conditions, 9/30 checks pass (7.8 s)
+[00:04:51] [eval   ] round 4 design 3: new_topology 'doubler+Z' (5 parts)
+[00:04:57] [screen ] r04d3: fail, worst -419 % of the power needed (4 presets, 5.6 s)
+[00:04:57] [model  ] round 5: asking the model (thinking on)
+[00:05:53] [size   ] c0001 (P-SSHI+Z) generation 3: best score 64.54 -> 64.54, 24/48 evaluations (56 s)
+[00:05:53] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:53] [eval   ] round 5 design 1 'SSHC+Z' repeats structure SSHC+Z; not simulated
+[00:05:53] [size   ] finishing the sizing of c0001 (P-SSHI+Z)
+[00:06:45] [size   ] c0001 (P-SSHI+Z) generation 4: best score 64.54 -> 64.54, 32/48 evaluations (52 s)
+[00:07:41] [size   ] c0001 (P-SSHI+Z) generation 5: best score 64.54 -> 64.54, 40/48 evaluations (55 s)
+[00:08:40] [eval   ] new best c0043 (P-SSHI+Z): score 79.34, 5/6 conditions pass
+[00:08:40] [size   ] c0001 (P-SSHI+Z) generation 6: best score 64.54 -> 79.34, 48/48 evaluations (60 s); budget
+[00:08:40] [size   ] finishing the sizing of c0018 (P-SSHI)
+[00:09:39] [size   ] c0018 (P-SSHI) generation 1: best score -8.64 -> 8.63, 8/48 evaluations (59 s)
+[00:10:35] [size   ] c0018 (P-SSHI) generation 2: best score 8.63 -> 10.45, 16/48 evaluations (56 s)
+[00:11:34] [size   ] c0018 (P-SSHI) generation 3: best score 10.45 -> 22.14, 24/48 evaluations (59 s)
+[00:12:30] [size   ] c0018 (P-SSHI) generation 4: best score 22.14 -> 22.14, 32/48 evaluations (56 s)
+[00:13:34] [size   ] c0018 (P-SSHI) generation 5: best score 22.14 -> 22.14, 40/48 evaluations (64 s)
+[00:14:30] [size   ] c0018 (P-SSHI) generation 6: best score 22.14 -> 22.14, 48/48 evaluations (56 s); budget
+[00:14:30] [done   ] search stopped: model_done; selected c0043 (P-SSHI+Z)
+[00:14:30] [heldout] checking c0043 and the reference on 4 held-out conditions
+[00:14:45] [heldout] c0043: 3/4 held-out conditions pass; reference: 0/4
+[00:14:45] [robust ] Monte Carlo: 16 samples of c0043 on all 10 conditions
+[00:18:00] [robust ] 0 % of samples meet the spec on every condition; weakest: S3
+[00:18:00] [done   ] spec met on search conditions: False; on all conditions: False
+[00:18:00] [done   ] report: runs/bench3/P3/template/seed4/report.md

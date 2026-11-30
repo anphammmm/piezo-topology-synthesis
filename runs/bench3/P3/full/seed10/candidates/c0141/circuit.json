@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_lc_filter",
+ "rationale": "The 'sshi_fbr_clamp' design was very close to success, failing only on the ripple for S3 (strong excitation, light load). In that design, increasing Cout to reduce ripple would increase the startup time (tup) for S4 (weak excitation), creating a trade-off. An LC filter on the output (between the rectifier and the load) can effectively suppress the high-frequency current pulses from the SSHI mechanism without adding the significant startup delay that a larger capacitor would. This breaks the ripple-startup trade-off. The Zener clamp remains on the final output node to ensure vmax is not exceeded during transients.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": -0.039,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bulk"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bulk"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_bulk",
+   "type": "C",
+   "nodes": [
+    "n_bulk",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L_filter",
+   "type": "L",
+   "nodes": [
+    "n_bulk",
+    "out"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.4e-07
+  },
+  {
+   "id": "D_clamp",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

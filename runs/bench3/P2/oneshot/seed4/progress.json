@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "model_done",
+  "elapsed_s": 678.9,
+  "iteration": 3,
+  "max_rounds": 12,
+  "best_id": "c0046",
+  "best_name": "parallel_sshi_full_bridge",
+  "best_scalar": 27.438,
+  "best_cond_pass": 1,
+  "n_candidates": 50,
+  "n_sims": 327,
+  "model_wait_s": 0
+}

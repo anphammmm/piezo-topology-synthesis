@@ -1,0 +1,43 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/oneshot/seed4; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (6.4 s)
+[00:00:09] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.2 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:13] [model  ] reply after 184 s (2428 in / 7197 out)
+[00:03:13] [eval   ] round 1 design 1: new_topology 'sync_bridge' (8 parts)
+[00:03:20] [screen ] r01d1: fail, worst -4 % of the power needed (4 presets, 6.4 s)
+[00:03:20] [eval   ] round 1 design 2: new_topology 'fbr_zener' (6 parts)
+[00:03:27] [screen ] r01d2: fail, worst -3 % of the power needed (4 presets, 7.5 s)
+[00:03:27] [eval   ] round 1 design 3: new_topology 'half_sync' (5 parts)
+[00:03:34] [screen ] r01d3: fail, worst -27 % of the power needed (4 presets, 6.6 s)
+[00:03:34] [model  ] round 2: asking the model (thinking on)
+[00:03:34] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:34] [eval   ] round 2 design 1 'sync_bridge' repeats structure sync_bridge; not simulated
+[00:03:34] [eval   ] round 2 design 2 'fbr_zener' repeats structure fbr_zener; not simulated
+[00:03:34] [eval   ] round 2 design 3 'half_sync' repeats structure half_sync; not simulated
+[00:03:34] [model  ] round 3: asking the model (thinking on)
+[00:03:34] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:34] [eval   ] round 3 design 1 'sync_bridge' repeats structure sync_bridge; not simulated
+[00:03:34] [eval   ] round 3 design 2 'fbr_zener' repeats structure fbr_zener; not simulated
+[00:03:34] [eval   ] round 3 design 3 'half_sync' repeats structure half_sync; not simulated
+[00:03:34] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:03:34] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:03:39] [heldout] c0000: 0/4 held-out conditions pass; reference: 0/4
+[00:03:39] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:06:18] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:06:18] [done   ] spec met on search conditions: False; on all conditions: False
+[00:06:18] [done   ] report: runs/bench3/P5/oneshot/seed4/report.md

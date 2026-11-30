@@ -1,0 +1,254 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.7704,0,19,False
+c0001,1,llm,,new_topology,Full-Bridge SSHI,40eae91a637a,c3fa8ca804b7,9,search,7.25,1,12,False
+c0002,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,5237797a267b,9,search,9.3557,1,13,False
+c0003,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,d7b5bad60d24,9,search,8.7317,1,13,False
+c0004,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,ef0407f160ec,9,search,10.741,1,13,False
+c0005,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,ccbf033e3816,9,search,4.3613,1,10,False
+c0006,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,a3e9583dfe0e,9,search,-7.8096,0,9,False
+c0007,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,94545d40524d,9,search,-4.1206,0,11,False
+c0008,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,27adcf93ba52,9,search,6.8904,1,12,False
+c0009,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,95937e1320ce,9,search,11.9139,1,14,False
+c0010,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,624e9185905a,9,search,-11.487,0,7,False
+c0011,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,23a17bd3e1b1,9,search,19.5996,1,17,False
+c0012,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,c1db08986fe8,9,search,-4.6131,0,11,False
+c0013,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,c6db3f1f9f8b,9,search,17.0226,1,16,False
+c0014,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,ed38b4e8cb5e,9,search,7.7039,0,17,False
+c0015,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,0c48b79c4589,9,search,22.6295,1,20,False
+c0016,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,5e384faedbf1,9,search,14.9786,0,20,False
+c0017,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,4e55a65e8598,9,search,13.6603,1,15,False
+c0018,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,182f6ee59af2,9,search,22.7679,1,20,False
+c0019,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,2d3619078229,9,search,21.774,1,19,False
+c0020,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,2c280c95c28b,9,search,23.6402,1,20,False
+c0021,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,21a411d2729c,9,search,79.1246,5,29,False
+c0022,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,f1837b602198,9,search,12.8098,1,14,False
+c0023,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,4ee374f41d36,9,search,9.0871,1,12,False
+c0024,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,a3ca3f11eddd,9,search,9.9077,0,19,False
+c0025,2,size,c0001,size,Full-Bridge SSHI,40eae91a637a,1e031f13ec27,9,search,52.47,3,25,False
+c0026,2,llm,,new_topology,Half-Bridge SSHI,aa5d46c1ec9a,60a734dcbd61,7,search,-13.2545,0,7,False
+c0027,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,09dea12c9eb7,9,search,7.3953,0,18,False
+c0028,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,27a201b3ec60,9,search,22.1463,1,20,False
+c0029,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,baec94536203,9,search,7.2394,0,17,False
+c0030,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,eafd46a6fca1,9,search,14.0671,1,15,False
+c0031,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,0c1e403020e9,9,search,21.5569,0,24,False
+c0032,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,3128fcff94b0,9,search,18.4698,0,24,False
+c0033,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,7052d1c2906c,9,search,30.8312,1,25,False
+c0034,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,8f373f86dc67,9,search,21.8454,1,20,False
+c0035,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,01c87388ab86,9,search,18.7516,1,17,False
+c0036,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,2b06c099b2f2,9,search,53.7835,3,26,False
+c0037,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,7cb574076c77,9,search,38.7271,2,23,False
+c0038,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,07e2acfbdad8,9,search,65.9786,4,27,False
+c0039,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,f6b34e77efd1,9,search,79.0279,5,29,False
+c0040,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,73b60dcd28d0,9,search,22.0617,1,20,False
+c0041,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,c5fba319fb36,9,search,79.1578,5,29,False
+c0042,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,1cb8cd8030b1,9,search,18.4772,0,24,False
+c0043,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,e49493d4c671,9,search,7.9214,1,12,False
+c0044,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,4654fa119c6e,9,search,4.5184,0,16,False
+c0045,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,d1a9b0afe0df,9,search,21.5159,1,20,False
+c0046,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,985f08bdbb5c,9,search,7.3804,1,11,False
+c0047,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,95476c7fd2b8,9,search,21.7263,1,20,False
+c0048,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,80bd9f7b71d4,9,search,21.6895,1,20,False
+c0049,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,bf14c2717471,9,search,1.5634,0,14,False
+c0050,3,size,c0001,size,Full-Bridge SSHI,40eae91a637a,bc93b8dade9c,9,search,19.9985,1,19,False
+c0051,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,97f8131439f6,7,search,-1.0895,0,13,False
+c0052,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,9327994184e9,7,search,6.4273,0,18,False
+c0053,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,c4483ad5aae2,7,search,5.7059,0,17,False
+c0054,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,79b8e90fdac2,7,search,-8.4518,0,9,False
+c0055,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,52d5b0a59a09,7,search,-10.5937,0,8,False
+c0056,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,b681c316325e,7,search,4.4038,0,17,False
+c0057,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,be02c23884e1,7,search,5.5319,1,11,False
+c0058,3,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,068c19a51ed8,7,search,3.7348,1,10,False
+c0059,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,80f52cf74043,7,search,6.45,0,18,False
+c0060,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,8bbb6d880a04,7,search,0.6823,0,14,False
+c0061,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,cd0169ea1941,7,search,-0.8036,0,13,False
+c0062,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,580458b84e3d,7,search,6.6842,0,18,False
+c0063,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,97bb4b8466d6,7,search,6.445,0,18,False
+c0064,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,319df201aa53,7,search,6.45,0,18,False
+c0065,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,c5197e7ce3ff,7,search,6.45,0,18,False
+c0066,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,e55a8081752a,7,search,6.45,0,18,False
+c0067,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,401741d41399,7,search,6.45,0,18,False
+c0068,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,19ddf7e745c0,7,search,6.5144,0,18,False
+c0069,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,260c6f71f802,7,search,5.2796,0,17,False
+c0070,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,0c0b17caa4e0,7,search,-3.5522,0,11,False
+c0071,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,9e60e6d3f123,7,search,-3.6666,0,12,False
+c0072,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,a3f9f11901c6,7,search,7.5423,1,12,False
+c0073,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,e3c344c929e2,7,search,6.45,0,18,False
+c0074,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,60fb08ddabaf,7,search,5.3747,0,17,False
+c0075,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,aad62ebd6083,7,search,-3.2081,0,12,False
+c0076,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,565440967770,7,search,6.4429,0,18,False
+c0077,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,39f4e007a4fa,7,search,6.7004,0,18,False
+c0078,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,29a44a227dbf,7,search,5.7664,0,17,False
+c0079,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,dd721fe829dd,7,search,6.54,0,18,False
+c0080,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,10d09e75a51c,7,search,4.5165,0,17,False
+c0081,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,7be2d36b9869,7,search,-4.127,0,12,False
+c0082,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,1ed3000d64b9,7,search,7.1048,0,18,False
+c0083,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,4e6ed698d96f,7,search,6.6638,0,18,False
+c0084,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,ea19639f89d5,7,search,1.9348,0,14,False
+c0085,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,fe511ea2236c,7,search,-0.7001,0,13,False
+c0086,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,66782c44d9a0,7,search,-4.3707,0,11,False
+c0087,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,c5798866b948,7,search,-4.5005,0,12,False
+c0088,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,5e3068578bdb,7,search,6.8253,0,18,False
+c0089,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,9984913c08d1,7,search,2.8419,0,15,False
+c0090,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,3bc7657bfc00,7,search,2.995,0,16,False
+c0091,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,a84cd443150a,7,search,-2.1168,0,13,False
+c0092,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,f316036aca54,7,search,6.5554,0,18,False
+c0093,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,3fa343f30b5d,7,search,6.45,0,18,False
+c0094,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,eb66ae655f69,7,search,5.103,0,17,False
+c0095,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,67f88ef9fcbf,7,search,-2.5874,0,11,False
+c0096,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,55f258ddcf54,7,search,14.9004,1,15,False
+c0097,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,776e83e46e83,7,search,4.7012,0,17,False
+c0098,4,size,c0026,size,Half-Bridge SSHI,aa5d46c1ec9a,fb45a0dae06c,7,search,6.5743,0,18,False
+c0099,4,llm,,new_topology,Full-Bridge SSHI with Pi-Filter,1247f489d52e,1782f446f4d3,11,search,7.6912,1,12,False
+c0100,4,llm,,new_topology,Symmetric SSHI,cde0b8dafcf6,2b3259ed91a5,12,search,21.1829,1,19,False
+c0101,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,9bd0e20b6327,12,search,8.1929,0,16,False
+c0102,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,b46046ad22e7,12,search,-11.9463,0,7,False
+c0103,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,bd26e2b82bea,12,search,3.9243,0,15,False
+c0104,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,d7fd57a2bba6,12,search,12.3696,0,19,False
+c0105,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,c3bddec3744b,12,search,3.8912,1,10,False
+c0106,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,8e766d61e27e,12,search,15.6574,1,16,False
+c0107,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,b29d011fb2f3,12,search,10.5706,0,18,False
+c0108,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,b068a6281a8a,12,search,1.2172,0,12,False
+c0109,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,247f9ee56dea,12,search,11.7326,0,19,False
+c0110,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,3517cd20004c,12,search,4.285,0,15,False
+c0111,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,8a6d6e832d8a,12,search,11.622,0,19,False
+c0112,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,72e1eb9eaeb7,12,search,7.5334,1,11,False
+c0113,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,572b1b21992e,12,search,21.9138,1,20,False
+c0114,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,d2070dff1634,12,search,11.5154,0,19,False
+c0115,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,592e9ec57d68,12,search,16.1393,1,17,False
+c0116,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,b15467d9f643,12,search,21.6266,1,19,False
+c0117,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,f713c101d330,12,search,8.8557,0,17,False
+c0118,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,b52aea104a27,12,search,14.7112,1,15,False
+c0119,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,9c56f268faf8,12,search,11.1045,0,19,False
+c0120,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,daf26d11bbb2,12,search,21.6156,1,20,False
+c0121,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,0be012fdd1e0,12,search,9.2583,0,17,False
+c0122,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,ed8b98ccdbb8,12,search,8.1314,0,18,False
+c0123,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,c3ace0ed89a0,12,search,6.4354,0,16,False
+c0124,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,79d88e98de21,12,search,7.775,0,16,False
+c0125,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,41693701aa66,12,search,18.6065,1,17,False
+c0126,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,531b2608d359,12,search,11.4531,0,19,False
+c0127,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,d3f6ac69c58e,12,search,11.8504,0,19,False
+c0128,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,7997505b12cf,12,search,21.4449,1,19,False
+c0129,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,68ef8d30a91c,12,search,6.9774,1,12,False
+c0130,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,746986dcf876,12,search,21.6666,1,20,False
+c0131,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,ea48cf2e6680,12,search,65.4286,4,27,False
+c0132,5,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,71671beb2c06,12,search,8.0833,0,18,False
+c0133,5,llm,,new_topology,SSHI with LC-Filter,797ef4cba6c7,6502f7a7b100,10,search,33.5382,1,25,False
+c0134,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,9aa63a76520f,12,search,21.84,1,20,False
+c0135,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,e38aeb9e9dee,12,search,21.5721,1,19,False
+c0136,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,5296422646c3,12,search,9.4839,0,18,False
+c0137,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,ff8be4efc569,12,search,10.9261,0,19,False
+c0138,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,225eb25409f0,12,search,11.8015,0,19,False
+c0139,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,0d6e83006c70,12,search,4.2621,0,15,False
+c0140,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,e030938ced44,12,search,7.1937,0,16,False
+c0141,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,60310764eb19,12,search,10.2599,0,19,False
+c0142,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,77d5eeb55038,12,search,11.5345,0,19,False
+c0143,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,89626b1d9ba0,12,search,7.4143,0,18,False
+c0144,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,16a9a2bcc24a,12,search,10.488,0,19,False
+c0145,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,b8ece081fb9e,12,search,0.8203,0,12,False
+c0146,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,0ec80d54fa33,12,search,21.8561,1,20,False
+c0147,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,7f11e8b433d4,12,search,1.0205,0,14,False
+c0148,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,08871b72abeb,12,search,1.2961,0,11,False
+c0149,6,size,c0100,size,Symmetric SSHI,cde0b8dafcf6,10095c99dc5d,12,search,6.5509,1,10,False
+c0150,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,cd813f27d78c,10,search,20.5246,1,19,False
+c0151,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,30c1ff63eb09,10,search,7.4928,0,17,False
+c0152,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,2b95a48e1784,10,search,12.2768,0,19,False
+c0153,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,74f29f0fbdfb,10,search,11.3376,0,19,False
+c0154,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,38395d9a5f8f,10,search,20.8208,1,19,False
+c0155,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,e8a3de65c55c,10,search,28.2947,1,23,False
+c0156,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,5fbe28b65d4d,10,search,20.3287,1,19,False
+c0157,6,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,cb728d733259,10,search,5.9761,0,16,False
+c0158,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,adb354b1cf3b,10,search,9.5624,0,18,False
+c0159,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,95a8bfa3d8ec,10,search,26.1226,1,21,False
+c0160,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,3315207fb112,10,search,52.1812,3,25,False
+c0161,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,7320791848e5,10,search,19.6989,0,24,False
+c0162,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,880806818c4a,10,search,8.8843,0,18,False
+c0163,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,17b7a032c64a,10,search,21.2322,0,24,False
+c0164,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,080dfdc8e9b4,10,search,21.7526,1,20,False
+c0165,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,4faf57503e84,10,search,19.5726,0,24,False
+c0166,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,3929e35e4490,10,search,22.0476,1,20,False
+c0167,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,5d3c5859cb39,10,search,21.766,1,20,False
+c0168,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,9af8160540b5,10,search,12.3445,0,19,False
+c0169,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,b31ce106ed6c,10,search,21.6113,1,20,False
+c0170,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,b84e9c9a31c1,10,search,12.434,1,14,False
+c0171,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,c500a936fca8,10,search,76.5211,5,28,False
+c0172,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,b078abf059ba,10,search,21.8903,1,20,False
+c0173,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,80fb8afcda4c,10,search,20.3758,1,19,False
+c0174,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,8407c81469fd,10,search,38.1293,2,23,False
+c0175,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,07409ac92f75,10,search,79.3282,5,29,False
+c0176,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,a2199ca7d5a4,10,search,21.9021,1,20,False
+c0177,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,2afbf30d6568,10,search,34.3362,1,25,False
+c0178,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,c55477b7aaa4,10,search,11.7593,0,19,False
+c0179,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,bb069c67fb4a,10,search,9.903,0,18,False
+c0180,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,465c973b313a,10,search,12.0066,1,14,False
+c0181,7,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,226b5a75cd9b,10,search,25.8135,1,21,False
+c0182,7,llm,,new_topology,Full-Bridge SSHI with C-C Filter,989f75896ee4,27fb70197895,11,search,-12.5192,0,7,False
+c0183,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,41b7728acbac,10,search,66.0587,4,27,False
+c0184,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,36707d8250d9,10,search,78.8147,5,29,False
+c0185,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,f077eb918fe7,10,search,12.5899,0,19,False
+c0186,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,0494f8a818f0,10,search,20.5693,1,19,False
+c0187,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,14581f3e8f29,10,search,11.3058,0,19,False
+c0188,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,8ca1500617d2,10,search,78.8898,5,29,False
+c0189,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,207b5097f21e,10,search,79.1929,5,29,False
+c0190,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,f13204b613cf,10,search,21.7599,1,20,False
+c0191,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,d38b6a0323f5,10,search,50.7798,3,24,False
+c0192,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,3d6d57ae9b27,10,search,12.8259,0,19,False
+c0193,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,da59f5304ac3,10,search,20.4973,1,19,False
+c0194,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,ac2af6729bba,10,search,34.8837,1,25,False
+c0195,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,5c4e7d09d8bd,10,search,21.5879,1,20,False
+c0196,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,dee140faefc5,10,search,1.7944,0,14,False
+c0197,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,fc0539c6abaf,10,search,4.7274,0,15,False
+c0198,8,size,c0133,size,SSHI with LC-Filter,797ef4cba6c7,590c8f5c9c5a,10,search,21.9212,1,20,False
+c0199,8,llm,,new_topology,Symmetric SSHI with LC-Filter,7bad8c95f018,7490684284e7,13,search,79.3444,5,29,False
+c0200,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,8513a65cc5b0,13,search,0.8021,0,14,False
+c0201,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,78898a7f162c,13,search,10.6103,0,18,False
+c0202,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,1004cbb971a6,13,search,11.3516,0,19,False
+c0203,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,46b0c99b35a5,13,search,56.9532,3,27,False
+c0204,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,0dea1dab609f,13,search,9.8951,1,12,False
+c0205,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,3ae6eeb6a73e,13,search,5.7996,0,15,False
+c0206,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,addcf6a99f9d,13,search,4.297,0,14,False
+c0207,9,size,c0199,size,Symmetric SSHI with LC-Filter,7bad8c95f018,a1081d98d3d0,13,search,10.2442,0,18,False
+c0208,9,llm,,modify_topology,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,b3eebf4e4848,13,search,79.3579,5,29,False
+c0209,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,20e1bafa7fdb,13,search,40.1019,2,23,False
+c0210,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,e293eee45cdf,13,search,36.527,2,22,False
+c0211,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,0de81b39e9c9,13,search,5.701,0,15,False
+c0212,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,6ad59f63fb7b,13,search,13.8935,0,19,False
+c0213,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,a4df8b738aa2,13,search,11.1428,0,19,False
+c0214,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,b9ec80c953c7,13,search,13.2145,0,20,False
+c0215,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,7cba8145944e,13,search,11.1053,0,18,False
+c0216,10,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,79ace2e36911,13,search,13.2295,0,20,False
+c0217,10,llm,,modify_topology,Symmetric SSHI Pi-Filter,3fa70e11cbcc,83a78aaed870,14,search,16.0584,1,17,False
+c0218,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,7b1d17696877,13,search,29.6529,1,23,False
+c0219,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,b19d980dd990,13,search,18.7674,0,22,False
+c0220,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,ced21ed1cc4a,13,search,12.493,0,19,False
+c0221,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,43d8529d3ef9,13,search,9.2437,0,18,False
+c0222,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,9391f3712ef7,13,search,5.5312,0,15,False
+c0223,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,e291f9198fba,13,search,16.9036,0,21,False
+c0224,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,1758a9df386d,13,search,9.6366,0,18,False
+c0225,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,eb1891401d64,13,search,10.1293,0,18,False
+c0226,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,822a00766611,13,search,20.7918,0,24,False
+c0227,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,6d6411ae0cf0,13,search,20.9148,1,19,False
+c0228,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,da5adede34f4,13,search,1.7815,0,14,False
+c0229,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,3758eded5dd8,13,search,15.8932,0,21,False
+c0230,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,ab7dfc066ed4,13,search,41.9445,2,24,False
+c0231,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,3de53becb228,13,search,51.8603,3,25,False
+c0232,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,b4202331cbdf,13,search,43.1548,2,25,False
+c0233,11,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,0e3bd461244e,13,search,13.3145,0,18,False
+c0234,11,llm,,new_topology,Symmetric SSHI Pi-Filter Output Zener,ed550d654fa6,53d1962e0b1c,14,search,16.0584,1,17,False
+c0235,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,f052b5c3320f,13,search,44.709,2,26,False
+c0236,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,bfd5b69fa361,13,search,8.0672,0,17,False
+c0237,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,245202171ba1,13,search,2.3612,0,14,False
+c0238,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,9be125f1564a,13,search,32.5921,1,25,False
+c0239,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,b54a95670cdc,13,search,56.0166,3,27,False
+c0240,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,91f025bc6392,13,search,79.44,5,29,False
+c0241,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,0950ac217c41,13,search,19.5095,0,23,False
+c0242,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,ea67d401f0fc,13,search,9.087,0,17,False
+c0243,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,bfbf88f97474,13,search,12.2923,0,19,False
+c0244,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,b351b9c0dae2,13,search,65.3794,4,27,False
+c0245,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,58b19c9e8137,13,search,21.9576,1,20,False
+c0246,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,93dbff79ca5c,13,search,20.6051,0,23,False
+c0247,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,92d4241ee85b,13,search,90.5829,6,30,True
+c0248,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,e744537c4d9c,13,search,52.1274,3,25,False
+c0249,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,181f49c96cae,13,search,11.8973,0,19,False
+c0250,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,7f63426adcc0,13,search,9.1511,0,18,False
+c0247,12,size,c0208,size,Symmetric SSHI Zener-Pre-Filter,382bd3e50b5b,92d4241ee85b,13,heldout,46.3248,3,18,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,7.1612,0,13,False

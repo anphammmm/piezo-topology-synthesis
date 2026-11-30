@@ -1,0 +1,311 @@
+candidate,split,condition,vavg,vavg_prev,vpp,vmax,tup,pload,pext,dv,sim_ok,sim_error
+c0000,search,S1,0.560315636868,0.546656518818,0.0116085086597,0.565966904163,,3.13964877504e-08,3.16001116995e-07,0.013659118049999974,True,
+c0000,search,S2,0.557571528816,0.544282132564,0.0112324629558,0.563044250011,,4.57200826322e-08,3.28704212688e-07,0.013289396251999985,True,
+c0000,search,S3,2.23964207529,2.1947625249,0.0354416302397,2.25671076775,0.329459717869,2.2800465743e-07,2.62544721896e-06,0.044879550390000134,True,
+c0000,search,S4,0.33426731463,0.32408246859,0.00894807673228,0.338638752699,,5.07915077262e-09,1.55895884591e-07,0.010184846039999973,True,
+c0000,search,S5,0.57347078872,0.554976275559,0.0156652789079,0.581183195114,,3.28889335035e-08,3.96503528022e-07,0.018494513161000037,True,
+c0000,search,S6,0.458860185339,0.453096828235,0.00609561800957,0.46169090271,,2.1055465582e-08,9.23511104461e-07,0.005763357104,True,
+c0001,search,S1,1.90134812851,1.65738230378,0.243873238564,2.01676797867,0.705001098063,3.61994883198e-07,2.12355052419e-05,0.24396582473000006,True,
+c0001,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0001,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0001,search,S4,1.13702104957,0.986090106276,0.15179502964,1.20890641212,,5.8848532528e-08,9.23413146834e-06,0.15093094329399992,True,
+c0001,search,S5,1.53666176823,1.33497440884,0.203086256981,1.63162779808,,2.36463458825e-07,1.57387352909e-05,0.20168735938999993,True,
+c0001,search,S6,1.6668313943,1.47166358189,0.195384383202,1.75904715061,,2.78135327171e-07,1.76857958604e-05,0.19516781241000003,True,
+c0002,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S2,0.373112377078,0.354826860002,0.0177553594112,0.381232351065,,2.0475553007e-08,1.6162183335e-06,0.018285517076000013,True,
+c0002,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S4,0.146371591953,0.13780868054,0.00918677449226,0.150599136949,,9.74062158634e-10,8.14807722206e-07,0.008562911413000002,True,
+c0002,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S6,0.342552915022,0.327958061686,0.0157077610493,0.349809795618,,1.17356388124e-08,1.82254743184e-06,0.014594853336000024,True,
+c0003,search,S1,1.05806737045,1.05575076096,0.036829829216,1.07669305801,,1.11959929395e-07,2.67847150941e-06,0.00231660949000001,True,
+c0003,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\0c9fa2caf0c30484\circuit.net Start Time: Sun Nov 29 23:24:07 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0003,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\d8a2155a472c735e\circuit.net Start Time: Sun Nov 29 23:24:29 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0003,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\edd5517fdba7dc0b\circuit.net Start Time: Sun Nov 29 23:24:46 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0003,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\f0e2739a21b14ee1\circuit.net Start Time: Sun Nov 29 23:24:53 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in
+c0004,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S2,0.79991095404,0.754602421855,0.0466634631157,0.824559986591,,9.41184848208e-08,4.37696373395e-06,0.04530853218499997,True,
+c0004,search,S3,3.43220664032,3.23016911284,0.194298505783,3.53673648834,0.229753513114,5.3558850539e-07,4.61131304899e-05,0.20203752747999992,True,
+c0004,search,S4,0.447122650999,0.421381826492,0.0278343856335,0.461847394705,,9.08936771798e-09,1.97593552383e-06,0.025740824506999993,True,
+c0004,search,S5,0.734117655416,0.6889922374,0.0467975735664,0.759460985661,,5.39071177457e-08,4.10356917149e-06,0.04512541801600001,True,
+c0004,search,S6,0.575759586586,0.557710030812,0.0234416723251,0.587988674641,,3.31524733596e-08,3.34485573663e-06,0.018049555774000026,True,
+c0005,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\97258f00b3e14416\circuit.net Start Time: Sun Nov 29 23:25:09 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0005,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\4c80c7d6b62d5878\circuit.net Start Time: Sun Nov 29 23:25:09 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0005,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\d4d9d92a95aec06c\circuit.net Start Time: Sun Nov 29 23:26:19 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0005,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\ea71b44a82447ad3\circuit.net Start Time: Sun Nov 29 23:26:40 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0005,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\5cd67bba0a949b5f\circuit.net Start Time: Sun Nov 29 23:26:44 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0005,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\95c7a4a444557ec1\circuit.net Start Time: Sun Nov 29 23:26:53 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in
+c0006,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\81cc05c673826b9b\circuit.net Start Time: Sun Nov 29 23:26:54 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0006,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0006,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0006,search,S4,0.507512354849,0.475042862703,0.0339668393135,0.525203764439,,1.17109604833e-08,2.1215699282e-06,0.032469492146000034,True,
+c0006,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0006,search,S6,0.637885716119,0.610467154963,0.0323463082314,0.654619753361,,4.06952383562e-08,3.2213665222e-06,0.027418561156000054,True,
+c0007,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\0f81cde8628f80b8\circuit.net Start Time: Sun Nov 29 23:28:38 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0007,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\1c965af2320f9891\circuit.net Start Time: Sun Nov 29 23:28:43 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0007,search,S6,0.747473176253,0.666003598804,0.0813308954239,0.787709236145,,5.59243890039e-08,7.65792071689e-06,0.08146957744900007,True,
+c0008,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0008,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0008,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0008,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0008,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0008,search,S6,0.599937826053,0.521885978953,0.0787602066994,0.637426316738,,3.60423141661e-08,9.8587018082e-06,0.0780518470999999,True,
+c0009,search,S1,0.197660201022,0.166562817353,0.0306717902422,0.213767200708,,3.91457255505e-09,5.21409506504e-06,0.031097383669,True,
+c0009,search,S2,0.197549788645,0.166492681924,0.0306216329336,0.213629409671,,5.75027002442e-09,5.21424737395e-06,0.03105710672100001,True,
+c0009,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\4296fd991c090b20\circuit.net Start Time: Sun Nov 29 23:30:59 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0009,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\f80693e4a12ad370\circuit.net Start Time: Sun Nov 29 23:30:59 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0009,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\95ed4d175fbabbd8\circuit.net Start Time: Sun Nov 29 23:31:07 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0009,search,S6,0.201264645726,0.178205383438,0.0229106098413,0.213301628828,,4.05485258246e-09,3.98142223071e-06,0.02305926228800001,True,
+c0010,search,S1,0.445294706306,0.427594613957,0.0178247988224,0.45321136713,,1.98306261852e-08,1.62966111101e-06,0.017700092348999996,True,
+c0010,search,S2,0.443448423803,0.425939061042,0.0176935493946,0.451322883368,,2.89213212619e-08,1.63942368681e-06,0.017509362760999958,True,
+c0010,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S5,0.418647411863,0.395855759165,0.022739559412,0.428564935923,,1.7529843754e-08,1.66395675642e-06,0.022791652697999987,True,
+c0010,search,S6,0.328586919203,0.320753156387,0.0104421675205,0.333479732275,,1.07973777927e-08,1.49129175139e-06,0.007833762815999956,True,
+c0011,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\79b4a7440f5dd047\circuit.net Start Time: Sun Nov 29 23:32:04 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0011,search,S4,,,,,,,,,False,ndows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\de93694a16ea6abb\circuit.net Start Time: Sun Nov 29 23:32:10 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating po
+c0011,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\d252c45c6eacf8f3\circuit.net Start Time: Sun Nov 29 23:32:21 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0011,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\1a4feb012052d126\circuit.net Start Time: Sun Nov 29 23:32:47 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in
+c0012,search,S1,1.06838961393,0.979026518075,0.0869568586349,1.10698592663,,1.14202501473e-07,7.50909317792e-06,0.08936309585500002,True,
+c0012,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S5,0.92566187966,0.838557475029,0.0868892073631,0.963915109634,,8.57406532374e-08,6.11330533329e-06,0.087104404631,True,
+c0012,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0013,search,S1,0.196710299415,0.173187183182,0.0226292908192,0.207370623946,,3.873519612e-09,1.78545350565e-06,0.02352311623300002,True,
+c0013,search,S2,0.196532349892,0.173114744273,0.0225283652544,0.207144632936,,5.68600544667e-09,1.78639610321e-06,0.023417605618999998,True,
+c0013,search,S3,1.15992434392,1.05502196503,0.0991216897964,1.20646882057,,6.11921960203e-08,2.0290501466e-05,0.10490237889000009,True,
+c0013,search,S4,0.0580615338927,0.0469879513406,0.0110312886536,0.0632750242949,,1.53646773146e-10,7.89190734511e-07,0.011073582552100003,True,
+c0013,search,S5,0.160398350952,0.13792984046,0.02215513587,0.170815125108,,2.57657318154e-09,1.78573352089e-06,0.022468510491999993,True,
+c0013,search,S6,0.167006393014,0.153256612416,0.0137987732887,0.173509851098,,2.79048504587e-09,1.46209749385e-06,0.013749780598,True,
+c0014,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\9fff7c4ae13bfffc\circuit.net Start Time: Sun Nov 29 23:34:57 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0014,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\ad981bd5e892c41f\circuit.net Start Time: Sun Nov 29 23:35:02 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0014,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\8b06b38c7434eac0\circuit.net Start Time: Sun Nov 29 23:35:15 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0014,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\b8bdc5b761dfd623\circuit.net Start Time: Sun Nov 29 23:35:18 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0014,search,S5,0.378578202381,0.360606559828,0.0177372694016,0.387437731028,,1.43341809921e-08,1.11485603506e-06,0.01797164255299999,True,
+c0014,search,S6,0.292157084019,0.286563700355,0.00792008638382,0.296076059341,,8.53585362735e-09,1.14012170096e-06,0.0055933836639999734,True,
+c0015,search,S1,0.133605206787,0.11174833758,0.0216559991241,0.144859477878,,1.78873826661e-09,2.37730656824e-06,0.021856869207,True,
+c0015,search,S2,0.133656752648,0.111858304554,0.0215984135866,0.144881844521,,2.63249184024e-09,2.37710752701e-06,0.021798448094,True,
+c0015,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0015,search,S4,0.0328838977009,0.0217570635456,0.011417992413,0.0388291627169,,4.95982046977e-11,1.01761078714e-06,0.0111268341553,True,
+c0015,search,S5,0.100207875029,0.0808422621896,0.0195595398545,0.110493242741,,1.00713258746e-09,2.20425523268e-06,0.019365612839399998,True,
+c0015,search,S6,0.132426095101,0.118494919853,0.0143430382013,0.139854118228,,1.75515935471e-09,1.82641181005e-06,0.013931175248000013,True,
+c0016,search,S1,0.310824546148,0.293939639626,0.0196969211102,0.321237176657,,9.66315840468e-09,1.00245884525e-06,0.016884906521999976,True,
+c0016,search,S2,0.308648747564,0.291949254491,0.0196060836315,0.31901884079,,1.40122650533e-08,1.00803426194e-06,0.016699493073000005,True,
+c0016,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\cb6e02dc0cc595e7\circuit.net Start Time: Sun Nov 29 23:35:34 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0016,search,S4,0.0838560074533,0.0782691309425,0.00989732891321,0.0891798138618,,3.1981421963e-10,5.31409095405e-07,0.005586876510800004,True,
+c0016,search,S5,0.261956683909,0.244257996587,0.0225839912891,0.2743088305,,6.86462506007e-09,1.02611283357e-06,0.017698687322,True,
+c0016,search,S6,0.163775063487,0.160145480795,0.0107786357403,0.169785454869,,2.68282953352e-09,9.62962910739e-07,0.003629582692000005,True,
+c0017,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\aeba8e6f222c221c\circuit.net Start Time: Sun Nov 29 23:36:10 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0017,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\c80cdd96f944766a\circuit.net Start Time: Sun Nov 29 23:36:12 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0017,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\ea8a5f370762c08a\circuit.net Start Time: Sun Nov 29 23:36:14 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0017,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\cd8bf77b0acf08bc\circuit.net Start Time: Sun Nov 29 23:36:22 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0017,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\13e2c98cdcc4e28d\circuit.net Start Time: Sun Nov 29 23:36:54 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0017,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\701ad9ff4324ec32\circuit.net Start Time: Sun Nov 29 23:36:55 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in
+c0018,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0019,search,S1,0.0908988331997,0.0786723915694,0.0125497952104,0.0967884585261,,8.27343270206e-10,7.8451595393e-07,0.012226441630300011,True,
+c0019,search,S2,0.0907860014295,0.0786378781517,0.0124794840813,0.0966444611549,,1.21364499663e-09,7.84735806078e-07,0.012148123277800002,True,
+c0019,search,S3,0.88438096639,0.815088268945,0.0648726820946,0.913423418999,,3.55665342101e-08,8.47586815963e-06,0.069292697445,True,
+c0019,search,S4,-0.0169936251746,-0.0197256813682,0.0037537580356,-0.0150853665546,,1.31564280559e-11,3.50650819792e-07,0.0027320561936000007,True,
+c0019,search,S5,0.0637949287947,0.0527669134206,0.0117376856506,0.0693214908242,,4.07894354535e-10,7.53413880968e-07,0.011028015374100003,True,
+c0019,search,S6,0.055278192388,0.0527389847768,0.00458740442991,0.0576209872961,,3.05653208027e-10,6.58409954943e-07,0.002539207611199995,True,
+c0020,search,S1,0.18170831811,0.173395676818,0.010006994009,0.186521738768,,3.30227555841e-09,7.44373154334e-07,0.00831264129199999,True,
+c0020,search,S2,0.180944977421,0.172729333621,0.00987502932549,0.185661926866,,4.81554905555e-09,7.46458931347e-07,0.008215643800000005,True,
+c0020,search,S3,1.26382410162,1.20970847679,0.0561020374298,1.28922307491,,7.2612409121e-08,7.08075699455e-06,0.0541156248300001,True,
+c0020,search,S4,0.0260529409482,0.023147076292,0.00503086671233,0.0286584701389,,3.09001775031e-11,3.79242281381e-07,0.0029058646562000016,True,
+c0020,search,S5,0.158579323779,0.148221412953,0.0121271014214,0.164355784655,,2.51549641304e-09,7.40617759668e-07,0.010357910825999989,True,
+c0020,search,S6,0.105492675223,0.103141718735,0.0064936876297,0.108847469091,,1.11304979514e-09,7.27197347689e-07,0.002350956488000003,True,
+c0021,search,S1,0.165290869445,0.146499403662,0.0200189650059,0.174402713776,,2.73469981228e-09,1.16996776539e-06,0.018791465782999978,True,
+c0021,search,S2,0.164722179945,0.146057679779,0.019904255867,0.17378385365,,3.99396338515e-09,1.17097463117e-06,0.018664500165999992,True,
+c0021,search,S3,1.18541046542,1.08574588202,0.0973837375641,1.22881996632,,6.39059779916e-08,1.1913050478e-05,0.09966458339999984,True,
+c0021,search,S4,0.0236473418094,0.0174840782925,0.00800231844187,0.0274254195392,,2.55600203182e-11,5.31388292383e-07,0.006163263516900001,True,
+c0021,search,S5,0.125398773709,0.108361757446,0.0187111496925,0.133924558759,,1.57468441927e-09,1.07370793057e-06,0.017037016262999985,True,
+c0021,search,S6,0.105925345638,0.0996157147473,0.00925199687481,0.110470846295,,1.12239181461e-09,9.45542053791e-07,0.00630963089070001,True,
+c0022,search,S1,0.142873878735,0.138813062949,0.00769220292568,0.146601393819,,2.04154079116e-09,6.10438309025e-07,0.004060815785999983,True,
+c0022,search,S2,0.142218784733,0.138246832581,0.00764471292496,0.145928665996,,2.97479600846e-09,6.12538644884e-07,0.003971952151999997,True,
+c0022,search,S3,1.23983216726,1.20850753287,0.0345101356506,1.25730109215,,6.98755044536e-08,5.1508532237e-06,0.031324634389999995,True,
+c0022,search,S4,-0.0118021636353,-0.0123273292159,0.00429649557918,-0.00971301179379,,6.38192300415e-12,3.25230053346e-07,0.0005251655806000014,True,
+c0022,search,S5,0.126616397806,0.120771095752,0.0102035328746,0.131637498736,,1.60360946325e-09,6.23373345876e-07,0.0058453020540000095,True,
+c0022,search,S6,0.0612885500249,0.0609720138814,0.00689747184515,0.064677298069,,3.75946662807e-10,6.64050386462e-07,0.00031653614350000275,True,
+c0023,search,S1,0.150541848508,0.15054156597,0.0213975459337,0.161306783557,,2.26914269979e-09,4.90540838115e-07,2.8253799999600204e-07,True,
+c0023,search,S2,0.149722969635,0.149726020809,0.0215023010969,0.160374701023,,3.3008701691e-09,4.92221754827e-07,3.051173999985002e-06,True,
+c0023,search,S3,1.07264220585,1.0726362813,0.0221067667007,1.08274435997,,5.22997192558e-08,4.5600448605e-06,5.924549999924977e-06,True,
+c0023,search,S4,-0.00275052783876,-0.0027511846285,0.0199137828313,0.00731869181618,,1.4746722648e-12,2.77368360113e-07,6.567897400003124e-07,True,
+c0023,search,S5,0.132045045831,0.132086929133,0.0266832783818,0.145716264844,,1.74804078871e-09,4.86234335104e-07,4.18833020000009e-05,True,
+c0023,search,S6,0.0603886231566,0.060389523083,0.0331571698189,0.0773651599884,,3.71598695387e-10,5.42656977632e-07,8.999264000039697e-07,True,
+c0024,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0024,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\52d5bf884bdaccc3\circuit.net Start Time: Sun Nov 29 23:41:37 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0024,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\ccb5c04bdbc26b83\circuit.net Start Time: Sun Nov 29 23:41:38 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0024,search,S4,0.124751827429,0.1147171364,0.0142733156681,0.131655931473,,7.07853964669e-10,8.13309093164e-07,0.010034691028999995,True,
+c0024,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\90e35f6c068cf834\circuit.net Start Time: Sun Nov 29 23:41:42 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0024,search,S6,0.376045252746,0.353687625411,0.026455104351,0.38878890872,,1.41448156321e-08,2.32903546311e-06,0.022357627334999963,True,
+c0025,search,S1,0.155680111283,0.141143309306,0.0146407186985,0.163246721029,,2.42505088402e-09,9.26018556408e-07,0.014536801976999997,True,
+c0025,search,S2,0.155331842695,0.140875236252,0.0145720094442,0.162861809134,,3.55029580866e-09,9.27518507271e-07,0.014456606443000009,True,
+c0025,search,S3,,,,,,,,,False,ndows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\a01f772f156cc75a\circuit.net Start Time: Sun Nov 29 23:42:33 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating po
+c0025,search,S4,0.0150483681652,0.0103368964391,0.00587734766304,0.0180809441954,,1.03698726295e-11,4.39373041652e-07,0.004711471726100001,True,
+c0025,search,S5,0.128269350094,0.113026738242,0.0161383152008,0.136760100722,,1.64698520448e-09,9.53541439339e-07,0.015242611852000001,True,
+c0025,search,S6,0.102433564072,0.0972970289853,0.0073305144906,0.106180950999,,1.04948824929e-09,8.59519696586e-07,0.005136535086699992,True,
+c0026,search,S1,0.107648078654,0.100226405246,0.00875321775675,0.111920677125,,1.1592028244e-09,5.81874504465e-07,0.0074216734079999985,True,
+c0026,search,S2,0.10718771298,0.0998328981124,0.00870443880558,0.111445598304,,1.69015746449e-09,5.82854621243e-07,0.007354814867600007,True,
+c0026,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\e7509e2c012abe6c\circuit.net Start Time: Sun Nov 29 23:43:09 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0026,search,S4,-0.0178307505868,-0.0189351211941,0.0032772924751,-0.0160965658724,,1.44734816867e-11,2.8738507393e-07,0.0011043706072999988,True,
+c0026,search,S5,0.0833697391541,0.0748894921131,0.0101619511843,0.0883543342352,,6.95599436769e-10,5.78367893375e-07,0.008480247040999991,True,
+c0026,search,S6,0.0493246660646,0.0486801431327,0.00461005046964,0.05174119398,,2.43407121074e-10,5.55425493122e-07,0.0006445229319000031,True,
+c0027,search,S1,0.044260312936,0.0442603165029,0.0951752375695,0.186837181449,,2.5762448571e-10,4.07606698527e-07,3.5668999975868587e-09,True,
+c0027,search,S2,0.0439040312923,0.0439040317015,0.0953059169406,0.187444865704,,3.7452609675e-10,4.08149963427e-07,4.092000002731133e-10,True,
+c0027,search,S3,1.10013937391,1.1001437629,0.163086295128,1.18232119083,,5.51095201246e-08,2.55236373274e-06,4.388989999881687e-06,True,
+c0027,search,S4,-0.045553668037,-0.0455536680369,0.0658891280182,0.0930873081088,,1.08460353411e-10,1.87191700421e-07,9.999640004920707e-14,True,
+c0027,search,S5,0.021249365374,0.0212493656474,0.11232246086,0.196029141545,,1.34864511239e-10,4.03577186142e-07,2.734000005555348e-10,True,
+c0027,search,S6,0.0172232372586,0.0172232372586,0.101449159905,0.227461203933,,1.07570445253e-10,3.54247992176e-07,0.0,True,
+c0028,search,S1,0.232940847789,0.231054825742,0.0142504870892,0.240723341703,,5.42761434065e-09,7.97236792105e-07,0.0018860220470000022,True,
+c0028,search,S2,0.229034738162,0.227814891497,0.0149274617434,0.237463057041,,7.71644974019e-09,8.05208538262e-07,0.001219846665000024,True,
+c0028,search,S3,2.09131224375,2.04098986778,0.0585322380066,2.12150549889,0.389884952308,1.9880714176e-07,4.37449247685e-06,0.05032237597,True,
+c0028,search,S4,0.028660548495,0.0286244000265,0.0117261204869,0.0352372042835,,3.77990368912e-11,4.16411787064e-07,3.614846849999895e-05,True,
+c0028,search,S5,0.197840927113,0.197394079599,0.0166204720736,0.207148432732,,3.91624242852e-09,8.00440895654e-07,0.00044684751400000944,True,
+c0028,search,S6,0.101679832429,0.101676042747,0.0196970403194,0.112317197025,,1.03652667791e-09,7.97947369842e-07,3.7896820000021814e-06,True,
+c0029,search,S1,0.297189810224,0.297190415098,0.19642573595,0.412007451057,,9.0995491262e-09,9.58464930055e-07,6.048739999986452e-07,True,
+c0029,search,S2,0.291355240181,0.291354737178,0.198759734631,0.412171691656,,1.28891829746e-08,9.67935793397e-07,5.030030000297003e-07,True,
+c0029,search,S3,1.62989373203,1.6299315323,0.327405452728,1.80868971348,0.0306270981884,1.21112849341e-07,9.06368489139e-06,3.78002700001101e-05,True,
+c0029,search,S4,0.125017479778,0.124892018766,0.192128740251,0.249392330647,,8.18666787632e-10,4.59524078744e-07,0.00012546101200001936,True,
+c0029,search,S5,0.268416367131,0.268416354785,0.244764864445,0.411988705397,,7.60435634686e-09,9.0574188323e-07,1.2346000000107438e-08,True,
+c0029,search,S6,0.168289966078,0.168106890958,0.314944298938,0.362076073885,,3.47452291629e-09,8.73965618423e-07,0.0001830751200000147,True,
+c0030,search,S1,0.0764200533716,0.0718109835725,0.00637148320675,0.0795318707824,,5.84180580413e-10,4.57980887513e-07,0.004609069799100002,True,
+c0030,search,S2,0.0761136773369,0.0715446077209,0.00634783506393,0.0792144313455,,8.52213685231e-10,4.58896268185e-07,0.004569069615999996,True,
+c0030,search,S3,0.901735906955,0.87233413931,0.0268494486809,0.913869976997,,3.69626284446e-08,3.38925519894e-06,0.02940176764500002,True,
+c0030,search,S4,-0.0303178650996,-0.0307211135535,0.0027225073427,-0.0289383102208,,4.17982431122e-11,2.34169820493e-07,0.00040324845389999933,True,
+c0030,search,S5,0.057723195494,0.0525673939836,0.00749980285764,0.0613953657448,,3.33445731058e-10,4.77392487362e-07,0.0051558015104000016,True,
+c0030,search,S6,0.038667803658,0.0384485529441,0.00437433645129,0.0408805198967,,1.49633472443e-10,4.89392604046e-07,0.00021925071389999884,True,
+c0031,search,S1,0.0874152415607,0.0874152154135,0.0300915688276,0.102990224957,,7.70371246233e-10,5.40440126117e-07,2.614720000237991e-08,True,
+c0031,search,S2,0.0869379635586,0.0869398565673,0.0302064344287,0.102528624237,,1.12072972808e-09,5.41801315704e-07,1.8930086999879858e-06,True,
+c0031,search,S3,1.10135815159,1.10141210233,0.0314705371857,1.11951839924,,5.51399717343e-08,3.31246682191e-06,5.395074000014155e-05,True,
+c0031,search,S4,-0.030738184777,-0.0307381847772,0.025289831683,-0.0175917111337,,4.49396404172e-11,2.77320658535e-07,1.9999973899231804e-13,True,
+c0031,search,S5,0.0788134987992,0.0788140194883,0.0375589802861,0.0980876386166,,6.30872050154e-10,5.45409651262e-07,5.206891000031355e-07,True,
+c0031,search,S6,0.0488284297668,0.0488284297669,0.0454792492092,0.0724704712629,,2.52636051408e-10,6.162246437e-07,1.0000333894311098e-13,True,
+c0032,search,S1,0.0895073280008,0.08750577461,0.00771681219339,0.0934231430292,,8.01454680768e-10,4.3148523676e-07,0.0020015533907999927,True,
+c0032,search,S2,0.0889770155229,0.0869650823352,0.00776009261608,0.0929247289896,,1.1646935684e-09,4.3261009991e-07,0.002011933187699988,True,
+c0032,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0032,search,S4,-0.0312969225129,-0.0313401575843,0.00525801815093,-0.028616188094,,4.46103640807e-11,2.27129473231e-07,4.32350713999996e-05,True,
+c0032,search,S5,0.0690937699093,0.0664933526294,0.00983992964029,0.0741315707564,,4.77868540634e-10,4.3824053692e-07,0.0026004172798999997,True,
+c0032,search,S6,0.0326571312391,0.0326624141424,0.00883451290429,0.0371517278254,,1.07197072686e-10,4.53636280848e-07,5.282903299999586e-06,True,
+c0033,search,S1,1.09347345397,1.02866770224,0.0669972896576,1.1242159605,,1.19596872266e-07,4.63662553501e-06,0.06480575173000003,True,
+c0033,search,S2,1.07930176829,1.01647165969,0.0658138990402,1.10968410969,,1.71347570111e-07,4.60736254981e-06,0.06283010859999982,True,
+c0033,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\dfd4c770d0b07cf6\circuit.net Start Time: Sun Nov 29 23:46:04 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0033,search,S4,0.579592136835,0.543387527945,0.039252102375,0.597985029221,,1.52734281946e-08,1.95130123043e-06,0.03620460888999999,True,
+c0033,search,S5,0.953596339941,0.885492460776,0.070994913578,0.986045718193,,9.09669747311e-08,3.70386865027e-06,0.06810387916500005,True,
+c0033,search,S6,0.735213100755,0.704835377375,0.0369348526001,0.752103447914,,5.40608686162e-08,3.598134846e-06,0.03037772338,True,
+c0034,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\106535a9da4b49bd\circuit.net Start Time: Sun Nov 29 23:46:53 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0034,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\8539e7f095b5a11a\circuit.net Start Time: Sun Nov 29 23:47:00 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0034,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\95b7904b0ab9fa4e\circuit.net Start Time: Sun Nov 29 23:47:02 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0034,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\4d20437973db236a\circuit.net Start Time: Sun Nov 29 23:47:05 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0034,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\76778848936cede3\circuit.net Start Time: Sun Nov 29 23:47:06 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0034,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\4373554cd49ee7e5\circuit.net Start Time: Sun Nov 29 23:47:34 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in
+c0035,search,S1,-0.0121093638308,-0.0128845824649,0.00404482707381,-0.0100714946166,,1.47520566503e-11,3.390479535e-07,0.0007752186341000011,True,
+c0035,search,S2,-0.0120511925456,-0.0128210769098,0.00404272228479,-0.0100150266662,,2.14874161361e-11,3.38890668049e-07,0.0007698843642000002,True,
+c0035,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0035,search,S4,-0.0658716928243,-0.065874401285,0.00170757621527,-0.0650003552437,,1.97240268856e-10,1.12662277894e-07,2.7084606999960847e-06,True,
+c0035,search,S5,-0.0216421258677,-0.0223366045805,0.00468329153955,-0.0192783810198,,4.69645249138e-11,3.41629293063e-07,0.0006944787128000014,True,
+c0035,search,S6,-0.00272020064497,-0.00272043806524,0.00328732398339,-0.00104480772279,,8.1632479983e-13,2.60771287714e-07,2.3742026999994462e-07,True,
+c0036,search,S1,0.238144032608,0.233517772521,0.00751769542694,0.241712108254,,5.67147075548e-09,8.13067940811e-07,0.004626260086999984,True,
+c0036,search,S2,0.237014447093,0.232480891139,0.00751149654388,0.240592479706,,8.26146696208e-09,8.17447247716e-07,0.0045335559540000125,True,
+c0036,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\553ab452b2ea2c07\circuit.net Start Time: Sun Nov 29 23:48:04 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0036,search,S4,0.0442724219063,0.042771992544,0.00466848909855,0.0466052293777,,8.91372122561e-11,4.51775846402e-07,0.0015004293623,True,
+c0036,search,S5,0.22433322763,0.217109485259,0.0103810578585,0.229183852673,,5.0329817711e-09,8.24020089439e-07,0.007223742370999986,True,
+c0036,search,S6,0.104420727079,0.103965657025,0.00572517514229,0.107404895127,,1.0905916676e-09,8.50367767687e-07,0.0004550700540000008,True,
+c0037,search,S1,1.00816903772,0.977938377659,0.0419769287109,1.02870631218,,1.01649259246e-07,2.96385362555e-06,0.03023066006100006,True,
+c0037,search,S2,0.991023826974,0.96233303528,0.0408739447594,1.01096749306,,1.44442633046e-07,2.9850336964e-06,0.028690791694000017,True,
+c0037,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\9c8a48cfff77e98e\circuit.net Start Time: Sun Nov 29 23:48:19 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0037,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\cd31fba467949795\circuit.net Start Time: Sun Nov 29 23:49:16 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0037,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\061c2e2707eb9183\circuit.net Start Time: Sun Nov 29 23:49:19 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0037,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\038575570dd6244e\circuit.net Start Time: Sun Nov 29 23:49:31 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in
+c0038,search,S1,-0.0182007597797,-0.0195293701026,0.00364539772272,-0.0164088960737,,3.31897661706e-11,3.17976319615e-07,0.0013286103228999993,True,
+c0038,search,S2,-0.0181119407796,-0.0194342313944,0.00363844446838,-0.0163233578205,,4.83339023819e-11,3.17788298842e-07,0.0013222906147999994,True,
+c0038,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\d72b5762b559984d\circuit.net Start Time: Sun Nov 29 23:49:50 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0038,search,S4,,,,,,,,,False,Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\8cac046235df38c0\circuit.net Start Time: Sun Nov 29 23:49:51 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating 
+c0038,search,S5,-0.0275405601898,-0.0286601462239,0.00397785753012,-0.0255731474608,,7.59301987608e-11,3.11464924535e-07,0.0011195860340999994,True,
+c0038,search,S6,-0.0039620392047,-0.00396573996825,0.0023979190737,-0.00276827905327,,1.6118742278e-12,2.34515726658e-07,3.7007635500007144e-06,True,
+c0039,search,S1,0.433471662633,0.433476516868,0.111780107021,0.493178516626,,1.88872705452e-08,1.18809505617e-06,4.8542349999625145e-06,True,
+c0039,search,S2,0.426620364884,0.42662295,0.113502591848,0.487387120724,,2.6912102619e-08,1.20213600223e-06,2.5851159999867868e-06,True,
+c0039,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0039,search,S4,0.181762154827,0.181762321225,0.0875595659018,0.233731597662,,1.52825359533e-09,5.97678167717e-07,1.6639799998996452e-07,True,
+c0039,search,S5,0.406170362676,0.406178953496,0.130142122507,0.477909624577,,1.66274876577e-08,1.15115286455e-06,8.590819999987342e-06,True,
+c0039,search,S6,0.262344923331,0.261663887813,0.148809358478,0.346556931734,,7.03666153258e-09,1.18250896508e-06,0.0006810355180000283,True,
+c0040,search,S1,0.326506681805,0.326542465576,0.0778254270554,0.366776555777,,1.06958140948e-08,1.13118350786e-06,3.578377099999752e-05,True,
+c0040,search,S2,0.321543812037,0.321305712892,0.0762248039246,0.360757768154,,1.525734896e-08,1.12943686066e-06,0.00023809914500000362,True,
+c0040,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\0235fc95b630b8f4\circuit.net Start Time: Sun Nov 29 23:50:38 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0040,search,S4,0.103156498754,0.103156198876,0.0709089562297,0.13952036202,,4.98355493783e-10,4.86582901602e-07,2.9987800000130793e-07,True,
+c0040,search,S5,0.275058403529,0.27435994234,0.0865514725447,0.319600641727,,7.61298151469e-09,9.60877272405e-07,0.0006984611890000214,True,
+c0040,search,S6,0.123439162163,0.12344014584,0.119282439351,0.184828877449,,1.61637196478e-09,8.46311802545e-07,9.836770000076767e-07,True,
+c0041,search,S1,0.0263721866655,0.0182955413555,0.00842200405896,0.0303406324238,,7.00373584937e-11,6.41572203895e-07,0.008076645310000002,True,
+c0041,search,S2,0.0264275252992,0.0183795548311,0.00839425437152,0.0303829610348,,1.03419961466e-10,6.41465220799e-07,0.008047970468099998,True,
+c0041,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\2f73e693d16e53bf\circuit.net Start Time: Sun Nov 29 23:51:13 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0041,search,S4,-0.0438187683188,-0.0452750281663,0.00212499126792,-0.0427604131401,,8.72854165416e-11,2.61651592789e-07,0.0014562598475000021,True,
+c0041,search,S5,0.00773296229819,0.00109410200246,0.00729397707619,0.011177980341,,6.32343923513e-12,6.04589126535e-07,0.006638860295729999,True,
+c0041,search,S6,0.0208619290852,0.019789555331,0.00227102078497,0.0220718737692,,4.35440807163e-11,4.88577635777e-07,0.0010723737542000025,True,
+c0042,search,S1,0.0307236155694,0.0302189995837,0.00689171440899,0.0342036820948,,9.46995466395e-11,4.20794732279e-07,0.0005046159856999972,True,
+c0042,search,S2,0.0305883267503,0.0300799192316,0.00693867728114,0.0340989641845,,1.38046033212e-10,4.21178087552e-07,0.000508407518700002,True,
+c0042,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\93498a0060f6c49b\circuit.net Start Time: Sun Nov 29 23:51:34 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0042,search,S4,-0.0567718825806,-0.0567721547902,0.00408883392811,-0.0546639710665,,1.46555116486e-10,1.74043961782e-07,2.722095999996288e-07,True,
+c0042,search,S5,0.0165965045464,0.0159390399577,0.00860997941345,0.0209567528218,,2.8011818733e-11,4.29896265806e-07,0.0006574645886999984,True,
+c0042,search,S6,0.0073475307041,0.00734749324034,0.00739435851574,0.0111448727548,,5.77882550994e-12,3.76973019954e-07,3.746376000049456e-08,True,
+c0043,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S4,0.13862349941,0.138623879612,0.0723865106702,0.17238907516,,8.89739974637e-10,7.09072570564e-07,3.802020000220896e-07,True,
+c0043,search,S5,0.391045473343,0.391041336002,0.100898444653,0.438768774271,,1.53620989523e-08,1.24498233242e-06,4.137341000021166e-06,True,
+c0043,search,S6,0.321803650857,0.321818451326,0.138638362288,0.388228446245,,1.04905611499e-08,1.70102710786e-06,1.4800468999986993e-05,True,
+c0044,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0044,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0044,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\ce75376cc952b728\circuit.net Start Time: Sun Nov 29 23:53:43 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0044,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\8de11d78644f510a\circuit.net Start Time: Sun Nov 29 23:54:05 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0044,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\5e871a9f8bbeaaa3\circuit.net Start Time: Sun Nov 29 23:54:23 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0044,search,S6,0.0868646202748,0.0868647202852,0.0367074757814,0.104728639126,,7.6443691754e-10,8.49368620403e-07,1.0001039998930317e-07,True,
+c0045,search,S1,0.813110032475,0.807948248958,0.0203173756599,0.823285102844,,6.61172433627e-08,1.52258215814e-06,0.005161783517000029,True,
+c0045,search,S2,0.804527191566,0.79965477336,0.0206335186958,0.814865469933,,9.51896774025e-08,1.56609960788e-06,0.00487241820600004,True,
+c0045,search,S3,3.83784485369,3.80779334091,0.0397868156433,3.85759067535,0.088814891095,6.69505643298e-07,7.21745044162e-06,0.030051512780000067,True,
+c0045,search,S4,0.389976816156,0.387683805613,0.0170066058636,0.398527294397,,6.91371304514e-09,9.21400954016e-07,0.002293010543000018,True,
+c0045,search,S5,0.792365860977,0.782514519795,0.0279138684273,0.806470751762,,6.27884598975e-08,1.60136487605e-06,0.00985134118200004,True,
+c0045,search,S6,0.523598370409,0.52158104706,0.0267091393471,0.537177085876,,2.74206583071e-08,1.87235652636e-06,0.0020173233490000664,True,
+c0046,search,S1,0.114853504089,0.114853745021,0.22441775864,0.326833665371,,1.73786861649e-09,7.85481426062e-07,2.409320000035242e-07,True,
+c0046,search,S2,0.113205863168,0.113204704299,0.225234485231,0.326712816954,,2.50514252504e-09,7.88291644797e-07,1.1588690000119417e-06,True,
+c0046,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0046,search,S4,-0.0306466578118,-0.0306466590493,0.141830652952,0.154872611165,,1.29952642436e-10,3.3095150492e-07,1.2375000017772475e-09,True,
+c0046,search,S5,0.0758341093989,0.0758335257947,0.256999708712,0.338435232639,,1.13692616126e-09,7.53027730722e-07,5.836041999940367e-07,True,
+c0046,search,S6,0.0362358731592,0.0362359546904,0.204733921215,0.307706654072,,5.23009873748e-10,5.90753418803e-07,8.153119999965153e-08,True,
+c0047,search,S1,0.0415160111978,0.0414540266178,0.00925021246076,0.0461476929486,,1.72934271656e-10,4.58192703879e-07,6.198458000000046e-05,True,
+c0047,search,S2,0.0413432148383,0.0412411537599,0.009242862463,0.0459604039788,,2.52211791451e-10,4.5883028082e-07,0.00010206107840000228,True,
+c0047,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\ff3474508bab0791\circuit.net Start Time: Sun Nov 29 23:55:49 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0047,search,S4,-0.0557329965735,-0.0557321843451,0.00580274313688,-0.0526545569301,,1.41293334138e-10,1.91514112832e-07,8.122283999961732e-07,True,
+c0047,search,S5,0.0291204866679,0.0289425302629,0.0115000866354,0.0348768532276,,8.56886464779e-11,4.74673771513e-07,0.00017795640499999876,True,
+c0047,search,S6,0.00976697563825,0.00977085473043,0.0106270792894,0.0152180073783,,1.03103584744e-11,4.3514936562e-07,3.87909217999978e-06,True,
+c0048,search,S1,,,,,,,,,False,ndows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\b21d53823481c19f\circuit.net Start Time: Sun Nov 29 23:56:11 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating po
+c0048,search,S2,,,,,,,,,False,ndows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\7310decc8415b519\circuit.net Start Time: Sun Nov 29 23:56:12 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating po
+c0048,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\b289997f4607ca48\circuit.net Start Time: Sun Nov 29 23:56:14 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0048,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\373b653675badd31\circuit.net Start Time: Sun Nov 29 23:56:16 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0048,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P3\full\seed9\sims\46aa120fb702e733\circuit.net Start Time: Sun Nov 29 23:56:20 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in
+c0048,search,S6,0.251637080651,0.249335329978,0.0170490592718,0.26033192873,,6.33400416226e-09,1.31827829211e-06,0.0023017506729999804,True,
+c0049,search,S1,,,,,,,,,False,no .log written (exit -15):
+c0049,search,S2,0.388752725214,0.388641166511,0.054565936327,0.416965633631,,2.22600082052e-08,8.70571267424e-07,0.00011155870300000315,True,
+c0049,search,S3,2.16949414059,2.16949442626,0.0808959007263,2.21103835106,0.0199320506928,2.13959978369e-07,4.43329870632e-06,2.8567000009971366e-07,True,
+c0049,search,S4,0.131101291783,0.131101267148,0.0513423159719,0.158028453588,,7.91136762204e-10,5.46584668564e-07,2.463500001215202e-08,True,
+c0049,search,S5,0.386677592076,0.386677727399,0.0664052665234,0.420970708132,,1.49881248703e-08,8.90713991721e-07,1.353230000278316e-07,True,
+c0049,search,S6,0.23612278442,0.236165289389,0.0868979096413,0.281292468309,,5.6371708077e-09,1.14518079742e-06,4.250496899999012e-05,True,
+c0050,search,S1,-0.0809547246486,-0.0809620524491,2.76565551758e-05,-0.080939874053,,6.55366748085e-10,2.42784257424e-08,7.327800500001036e-06,True,
+c0050,search,S2,-0.0808544952484,-0.0808617686729,2.75522470474e-05,-0.0808397009969,,9.61389623461e-10,2.42525034416e-08,7.2734245000066755e-06,True,
+c0050,search,S3,-0.00316172058681,-0.0102285102175,0.00715276904521,0.000355500524165,,6.32394205692e-13,1.14991299053e-06,0.007066789630690001,True,
+c0050,search,S4,-0.0821734922183,-0.0821477173344,2.65687704086e-05,-0.0817531645298,,3.06931039457e-10,8.48557427651e-09,2.5774883900001044e-05,True,
+c0050,search,S5,-0.0810106063233,-0.0810118102986,2.72318720818e-05,-0.080995798111,,6.56271838519e-10,2.56225971425e-08,1.2039752999987163e-06,True,
+c0050,search,S6,-0.0248182584937,-0.0247931480188,3.08956950903e-05,-0.0240668598562,,6.15945999057e-11,1.4830778176e-08,2.5110474899999596e-05,True,
+c0000,heldout,H1,0.446911278937,0.4349116029,0.0103725230093,0.45196813345,,1.33159116287e-08,2.27027874657e-07,0.011999676036999973,True,
+c0000,heldout,H2,0.715857193509,0.700445035094,0.0128324627876,0.722064614296,,7.53625414529e-08,4.62284883289e-07,0.015412158414999988,True,
+c0000,heldout,H3,2.6778865913,2.6240267354,0.0423806386467,2.69819116592,0.23328414269,7.17122808145e-08,3.2873512517e-06,0.053859855899999864,True,
+c0000,heldout,H4,0.437991517521,0.429617271171,0.00997838377953,0.442613720894,,2.82120061495e-08,1.7536261206e-06,0.008374246350000003,True,

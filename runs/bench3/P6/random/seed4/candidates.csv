@@ -1,0 +1,36 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.0108,0,16,False
+c0001,69,llm,,new_topology,random-206,6737fa7b5b32,9a5d18332bce,12,search,-5.1839,0,10,False
+c0002,70,size,c0001,size,random-206,6737fa7b5b32,a651c175bdcc,12,search,-5.4422,0,10,False
+c0003,70,size,c0001,size,random-206,6737fa7b5b32,f4856724c261,12,search,-0.48,0,12,False
+c0004,70,size,c0001,size,random-206,6737fa7b5b32,7b4503122947,12,search,-0.772,0,12,False
+c0005,70,size,c0001,size,random-206,6737fa7b5b32,e7fdf293cc56,12,search,-0.5647,0,12,False
+c0006,70,size,c0001,size,random-206,6737fa7b5b32,49e11fc37ec6,12,search,-5.3968,0,10,False
+c0007,70,size,c0001,size,random-206,6737fa7b5b32,5c4860f1c4f1,12,search,-0.5163,0,12,False
+c0008,70,size,c0001,size,random-206,6737fa7b5b32,45c97f7c7aa4,12,search,0.2369,0,13,False
+c0009,70,size,c0001,size,random-206,6737fa7b5b32,0dcc1c3bc147,12,search,-5.2579,0,10,False
+c0010,71,size,c0001,size,random-206,6737fa7b5b32,522d0a9da987,12,search,-5.5931,0,10,False
+c0011,71,size,c0001,size,random-206,6737fa7b5b32,37d1b43ef2e9,12,search,-5.0849,0,10,False
+c0012,71,size,c0001,size,random-206,6737fa7b5b32,6e9f702029a2,12,search,-2.9003,0,13,False
+c0013,71,size,c0001,size,random-206,6737fa7b5b32,98fe5e7d0823,12,search,-4.3046,0,11,False
+c0014,71,size,c0001,size,random-206,6737fa7b5b32,65138105f59b,12,search,-0.4767,0,12,False
+c0015,71,size,c0001,size,random-206,6737fa7b5b32,6207a122ea90,12,search,-3.8406,0,12,False
+c0016,71,size,c0001,size,random-206,6737fa7b5b32,14769d789146,12,search,0.2381,0,13,False
+c0017,71,size,c0001,size,random-206,6737fa7b5b32,35e319f36eb1,12,search,1.1379,0,15,False
+c0018,72,size,c0001,size,random-206,6737fa7b5b32,4e2bc5699150,12,search,-0.7941,0,12,False
+c0019,72,size,c0001,size,random-206,6737fa7b5b32,43ead1f7b361,12,search,-2.9625,0,13,False
+c0020,72,size,c0001,size,random-206,6737fa7b5b32,b9be117e2949,12,search,-3.8133,0,12,False
+c0021,72,size,c0001,size,random-206,6737fa7b5b32,83b67055152d,12,search,1.1388,0,15,False
+c0022,72,size,c0001,size,random-206,6737fa7b5b32,36255f11b826,12,search,0.2064,0,13,False
+c0023,72,size,c0001,size,random-206,6737fa7b5b32,bacc552d99e6,12,search,-3.7712,0,12,False
+c0024,72,size,c0001,size,random-206,6737fa7b5b32,763850b72586,12,search,-5.5955,0,10,False
+c0025,72,size,c0001,size,random-206,6737fa7b5b32,fa13c2725894,12,search,-5.1906,0,10,False
+c0026,73,size,c0001,size,random-206,6737fa7b5b32,6b14fe70c1b5,12,search,-5.6551,0,11,False
+c0027,73,size,c0001,size,random-206,6737fa7b5b32,6b737f01ef58,12,search,-5.5624,0,10,False
+c0028,73,size,c0001,size,random-206,6737fa7b5b32,a550d188fc76,12,search,1.22,0,13,False
+c0029,73,size,c0001,size,random-206,6737fa7b5b32,bd000c6a0815,12,search,0.2067,0,14,False
+c0030,73,size,c0001,size,random-206,6737fa7b5b32,0e2dd5583dd5,12,search,-5.6198,0,10,False
+c0031,73,size,c0001,size,random-206,6737fa7b5b32,fd30b6367578,12,search,-3.1635,0,13,False
+c0032,73,size,c0001,size,random-206,6737fa7b5b32,dfb4009083f8,12,search,-3.9191,0,12,False
+c0033,73,size,c0001,size,random-206,6737fa7b5b32,c86a15f8c104,12,search,-2.9504,0,13,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,3.886,0,10,False

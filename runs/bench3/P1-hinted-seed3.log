@@ -1,0 +1,67 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/hinted/seed3; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (8.5 s)
+[00:00:11] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.9 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:56] [model  ] waiting 225 s (round 1)
+[00:04:01] [model  ] reply after 230 s (2316 in / 9078 out)
+[00:04:01] [eval   ] round 1 design 1: new_topology 'la-SSHI-FBR-Zener' (9 parts)
+[00:04:06] [screen ] r01d1: PASS, worst 252 % of the power needed (4 presets, 5.4 s)
+[00:04:06] [sim    ] r01d1: simulating 6 conditions
+[00:04:15] [eval   ] r01d1: score 7.45, 1/6 conditions, 12/30 checks pass (8.5 s)
+[00:04:15] [eval   ] round 1 design 2: new_topology 'ca-SSHI-FBR-Zener' (11 parts)
+[00:04:21] [screen ] r01d2: fail, worst -56 % of the power needed (4 presets, 6.0 s)
+[00:04:21] [eval   ] round 1 design 3: new_topology 'la-SSHI-HalfWave-Zener' (7 parts)
+[00:04:26] [screen ] r01d3: PASS, worst 355 % of the power needed (4 presets, 5.6 s)
+[00:04:26] [sim    ] r01d3: simulating 6 conditions
+[00:04:35] [eval   ] r01d3: score 9.28, 1/6 conditions, 13/30 checks pass (8.4 s)
+[00:04:35] [model  ] round 2: asking the model (thinking on)
+[00:05:30] [size   ] c0002 (la-SSHI-HalfWave-Zener) generation 1: best score 9.28 -> 9.28, 8/48 evaluations (55 s)
+[00:06:27] [size   ] c0002 (la-SSHI-HalfWave-Zener) generation 2: best score 9.28 -> 13.69, 16/48 evaluations (58 s)
+[00:07:17] [size   ] c0002 (la-SSHI-HalfWave-Zener) generation 3: best score 13.69 -> 19.14, 24/48 evaluations (49 s)
+[00:08:04] [size   ] c0002 (la-SSHI-HalfWave-Zener) generation 4: best score 19.14 -> 24.59, 32/48 evaluations (48 s)
+[00:08:04] [model  ] reply after 172 s (6713 in / 6646 out)
+[00:08:04] [eval   ] round 2 design 1: new_topology 'la-SSHI-Doubler-Zener' (11 parts)
+[00:08:10] [screen ] r02d1: fail, worst -7 % of the power needed (4 presets, 5.4 s)
+[00:08:10] [model  ] round 3: asking the model (thinking on)
+[00:08:57] [eval   ] new best c0036 (la-SSHI-HalfWave-Zener): score 25.42, 1/6 conditions pass
+[00:08:57] [eval   ] new best c0041 (la-SSHI-HalfWave-Zener): score 40.20, 2/6 conditions pass
+[00:08:57] [eval   ] new best c0042 (la-SSHI-HalfWave-Zener): score 41.46, 2/6 conditions pass
+[00:08:57] [size   ] c0002 (la-SSHI-HalfWave-Zener) generation 5: best score 24.59 -> 41.46, 40/48 evaluations (48 s)
+[00:09:51] [size   ] c0002 (la-SSHI-HalfWave-Zener) generation 6: best score 41.46 -> 41.46, 48/48 evaluations (53 s); budget
+[00:10:44] [size   ] c0001 (la-SSHI-FBR-Zener) generation 1: best score 7.45 -> 14.08, 8/48 evaluations (53 s)
+[00:11:34] [eval   ] new best c0063 (la-SSHI-FBR-Zener): score 77.13, 5/6 conditions pass
+[00:11:34] [size   ] c0001 (la-SSHI-FBR-Zener) generation 2: best score 14.08 -> 77.13, 16/48 evaluations (50 s)
+[00:12:31] [eval   ] new best c0067 (la-SSHI-FBR-Zener): score 79.28, 5/6 conditions pass
+[00:12:31] [size   ] c0001 (la-SSHI-FBR-Zener) generation 3: best score 77.13 -> 79.28, 24/48 evaluations (57 s)
+[00:12:31] [model  ] reply after 243 s (4728 in / 9599 out)
+[00:12:31] [eval   ] round 3 design 1: new_topology 'sshi-sym-fw' (9 parts)
+[00:12:36] [screen ] r03d1: fail, worst -28 % of the power needed (4 presets, 5.4 s)
+[00:12:36] [model  ] round 4: asking the model (thinking on)
+[00:13:34] [eval   ] new best c0082 (la-SSHI-FBR-Zener): score 90.54, 6/6 conditions pass
+[00:13:34] [size   ] c0001 (la-SSHI-FBR-Zener) generation 4: best score 79.28 -> 90.54, 32/48 evaluations (57 s); spec_met
+[00:13:34] [model  ] spec met while waiting; not waiting for the model's answer
+[00:13:34] [model  ] reply after 57 s (no token counts); ERROR spec_met_during_wait
+[00:13:34] [done   ] search stopped: search_spec_met; selected c0082 (la-SSHI-FBR-Zener)
+[00:13:34] [heldout] checking c0082 and the reference on 4 held-out conditions
+[00:13:47] [heldout] c0082: 4/4 held-out conditions pass; reference: 1/4
+[00:13:47] [robust ] Monte Carlo: 16 samples of c0082 on all 10 conditions
+[00:16:31] [robust ] 44 % of samples meet the spec on every condition; weakest: S3
+[00:16:31] [done   ] spec met on search conditions: True; on all conditions: True
+[00:16:31] [done   ] report: runs/bench3/P1/hinted/seed3/report.md

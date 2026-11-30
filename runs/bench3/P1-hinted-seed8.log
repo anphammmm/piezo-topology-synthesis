@@ -1,0 +1,40 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/hinted/seed8; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (9.1 s)
+[00:00:12] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.4 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:49] [model  ] reply after 157 s (2316 in / 6548 out)
+[00:02:49] [eval   ] round 1 design 1: new_topology 'P-SSHI' (9 parts)
+[00:02:58] [screen ] r01d1: PASS, worst 251 % of the power needed (4 presets, 8.8 s)
+[00:02:58] [sim    ] r01d1: simulating 6 conditions
+[00:03:08] [eval   ] r01d1: score 21.80, 1/6 conditions, 20/30 checks pass (9.9 s)
+[00:03:08] [eval   ] round 1 design 2: new_topology 'SyncBoost' (10 parts)
+[00:03:17] [screen ] r01d2: fail, worst -56 % of the power needed (4 presets, 9.7 s)
+[00:03:17] [eval   ] round 1 design 3: new_topology 'Doubler' (8 parts)
+[00:03:24] [screen ] r01d3: fail, worst 0 % of the power needed (4 presets, 6.8 s)
+[00:03:24] [model  ] round 2: asking the model (thinking on)
+[00:04:19] [eval   ] new best c0007 (P-SSHI): score 49.33, 3/6 conditions pass
+[00:04:19] [size   ] c0001 (P-SSHI) generation 1: best score 21.80 -> 49.33, 8/48 evaluations (55 s)
+[00:05:17] [eval   ] new best c0012 (P-SSHI): score 90.60, 6/6 conditions pass
+[00:05:17] [size   ] c0001 (P-SSHI) generation 2: best score 49.33 -> 90.60, 16/48 evaluations (57 s); spec_met
+[00:05:17] [model  ] spec met while waiting; not waiting for the model's answer
+[00:05:17] [model  ] reply after 112 s (no token counts); ERROR spec_met_during_wait
+[00:05:17] [done   ] search stopped: search_spec_met; selected c0012 (P-SSHI)
+[00:05:17] [heldout] checking c0012 and the reference on 4 held-out conditions
+[00:05:32] [heldout] c0012: 3/4 held-out conditions pass; reference: 1/4
+[00:05:32] [robust ] Monte Carlo: 16 samples of c0012 on all 10 conditions
+[00:08:36] [robust ] 44 % of samples meet the spec on every condition; weakest: H4
+[00:08:36] [done   ] spec met on search conditions: True; on all conditions: False
+[00:08:36] [done   ] report: runs/bench3/P1/hinted/seed8/report.md

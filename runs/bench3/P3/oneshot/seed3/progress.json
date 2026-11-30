@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "model_done",
+  "elapsed_s": 807.9,
+  "iteration": 3,
+  "max_rounds": 12,
+  "best_id": "c0029",
+  "best_name": "SSHI_inductor",
+  "best_scalar": 65.509,
+  "best_cond_pass": 4,
+  "n_candidates": 50,
+  "n_sims": 327,
+  "model_wait_s": 0
+}

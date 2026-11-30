@@ -1,0 +1,132 @@
+{
+ "move": "new_topology",
+ "name": "double_l_fast_path",
+ "rationale": "The previous best designs had plenty of power but struggled with slow startup (too much output capacitance) and ripple in strong excitation (S3). I am introducing a 'fast-path' diode (D5) from the rectifier output to the storage node to bypass the filter during the cold start, significantly reducing tup. To prevent this diode from increasing steady-state ripple, I added a second Zener diode (DZ2) at the rectifier node to clamp V_rect, ensuring D5 only conducts when V_out is low. The double-L filter (L2-C2-L3-C1) is retained to provide superior ripple suppression for S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0006570271906973293
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.6985714648832554e-05,
+   "phase": -0.042919802944649546,
+   "edges": "both"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "v_rect",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "v_rect",
+    "n_f1"
+   ],
+   "value": 0.009725389315975665
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_f1",
+    "0"
+   ],
+   "value": 1.9328535268861997e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_f1",
+    "out"
+   ],
+   "value": 0.009386178704730536
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.202757782534945e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "v_rect"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

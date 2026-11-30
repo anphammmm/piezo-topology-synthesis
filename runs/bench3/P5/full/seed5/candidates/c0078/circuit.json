@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "pi_filtered_sshi",
+ "rationale": "The previous 'filtered_sshi' design was very close to passing all conditions, failing only the ripple requirement (vpp <= 0.02 V). To further reduce output ripple without significantly increasing the cold-start time (tup), I am introducing a Pi-filter by adding a capacitor (Cpre) before the filter inductor (L2). This second-order filtering will better attenuate the charge pulses from the SSHI rectifier, bridging the gap from ~30-40mV down to the required 20mV.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00410879547228782
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.488475356358513e-05,
+   "phase": 0.029921679998736146,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "npre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "npre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "npre",
+    "0"
+   ],
+   "value": 7.136410644109819e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "npre",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.2234681782430135e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

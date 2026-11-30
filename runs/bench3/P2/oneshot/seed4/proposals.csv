@@ -1,0 +1,10 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,parallel_sshi_full_bridge,new_topology,f62104c5fd6f,evaluated,c0001,,7.943476787577777,7.943476787577777,24.042125248928887,16.07876494302222,4.409942257272871,6.389689986249331,4.868929920039549,4,overvoltage | not_settled | ripple,
+1,2,parallel_sshi_half_bridge,new_topology,8ac9d6a6d5e1,screen_failed,,,-0.5150549208369112,-0.10606033677422222,-0.5150549208369112,-0.25147488219382225,-0.05888101312169345,-0.136886453920569,-0.07615097194285973,4,underpower,
+1,3,charge_pump_sync,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+2,1,parallel_sshi_full_bridge,new_topology,f62104c5fd6f,duplicate,,c0001,,,,,,,,,,
+2,2,parallel_sshi_half_bridge,new_topology,8ac9d6a6d5e1,duplicate,,parallel_sshi_half_bridge,,,,,,,,,,
+2,3,charge_pump_sync,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+3,1,parallel_sshi_full_bridge,new_topology,f62104c5fd6f,duplicate,,c0001,,,,,,,,,,
+3,2,parallel_sshi_half_bridge,new_topology,8ac9d6a6d5e1,duplicate,,parallel_sshi_half_bridge,,,,,,,,,,
+3,3,charge_pump_sync,,,invalid,,,,,,,,,,,,node pzn is not connected to any component

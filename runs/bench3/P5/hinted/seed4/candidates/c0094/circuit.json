@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "refined_parallel_sshi_pi",
+ "rationale": "The previous design 'parallel_sshi_pi_filt' was very close to passing, but failed startup time (tup) and ripple on S3. The startup delay is primarily due to the total storage capacitance and the redundant diode D5, which adds a voltage drop. By removing D5 and reducing the total capacitance (C1+C2), the output will reach 1.8V faster. To counteract the increased ripple from lower capacitance, I have increased the filter inductor L2.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "v_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5707963267948967e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "v_rect",
+    "0"
+   ],
+   "value": 6.8e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "v_rect",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.8e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

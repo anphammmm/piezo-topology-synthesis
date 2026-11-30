@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "psshi_fbr_shunt",
+ "rationale": "This is a variation of the psshi_fbr topology with an added shunt resistor from the output to ground. The primary goal is to solve the overvoltage on S3 (strong excitation, light load) by wasting excess energy. A carefully tuned resistor (e.g., ~5-10 MOhm) can limit the peak voltage to below 5.5V without drawing enough current to prevent S4 (weak excitation) from reaching its minimum supply voltage.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.002291181999329779
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.4823353920350576e-06,
+   "phase": -0.06452631473523254,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.688110249012525e-07
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 36407386.357981704
+  }
+ ]
+}

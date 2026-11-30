@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "synchronous_inductive_boost",
+ "rationale": "The previous designs failed to provide enough power because the open-circuit voltage of the piezo (~0.76V) is much lower than the required output voltage (1.8V), making standard rectification impossible. This design implements a synchronous inductive boost converter. By closing S1 and S3 at the positive peak, the piezo capacitor Cp discharges into inductor L1, storing energy. When the switches open, the inductor's flyback action pushes this energy through diode D1 into the storage capacitor Cout. The same process is repeated at the negative peak using S2 and S4, effectively boosting the low-voltage piezo energy to the target output level. The use of four switches ensures a proper return path for the current in both half-cycles of the piezo excitation.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.0633136113985772e-05,
+   "phase": 0.22083637073934753,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 4.27728922023591e-06,
+   "phase": 0.05909777597256989,
+   "edges": "neg"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.4131533580401473e-06
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_filter",
+ "rationale": "The previous best design 'sshi_full_bridge' failed on S4 due to a conflict between ripple/settling (requiring large Cout) and startup time (requiring small Cout). To resolve this, I am introducing a low-pass LC filter after the rectifier. This allows for a smaller storage capacitor at node 'out' to satisfy startup time, while the filter (C_rect and L_filter) reduces the peak-to-peak ripple and stabilizes the output voltage, improving both the 'ripple' and 'settled' metrics on S4 and S3 without compromising tup.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0036969268429639045
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.964426126899216e-05,
+   "phase": 0.15932761395607936,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_rect",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 2.335575057336069e-07
+  },
+  {
+   "id": "L_filter",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0004662511166681847
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.3481284358215787e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

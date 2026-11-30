@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "Boost_Rectifier_Correct",
+ "rationale": "Previous 'Rectified_Boost' failed because the boost stage was wired incorrectly (switch before inductor in a non-functional way). This design implements a proper boost converter: a full-bridge rectifier provides a DC input to a standard boost stage (Inductor -> Switch to GND || Diode to Out). Given the 100Hz frequency and the 1ms ton limit of the SYNC controller, the duty cycle is at most 0.2 per half-cycle (1ms/5ms). With Vin ~ 3.6V, Vout = Vin/(1-D) = 3.6/0.8 = 4.5V, which hits the target exactly. This avoids the complexity of SSHI and the voltage overflow risks of a charge pump.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "mid",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "nind"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nind",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "nind",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

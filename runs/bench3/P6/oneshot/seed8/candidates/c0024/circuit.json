@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "FBR_SSHI_Zener",
+ "rationale": "The reference FBR failed on overvoltage (S3) and undervoltage/startup (S4, S6). To fix this, I'm adding a Zener diode (DZ33) to clamp the output voltage at 3.3V, preventing it from exceeding the 3.6V limit. To improve the harvested energy and startup time, I'm implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit. This consists of a switch and inductor in series across the piezo transducer, triggered at the voltage extrema by a SYNC controller. This flips the piezo voltage, effectively increasing the energy transferred to the storage capacitor and boosting the output voltage in weak excitation conditions.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.81803966671959e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_ssh"
+   ],
+   "value": 7.9792882025444e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_ssh",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.035639388329981e-05,
+   "phase": 0.1328309651145407,
+   "edges": "both"
+  }
+ ]
+}

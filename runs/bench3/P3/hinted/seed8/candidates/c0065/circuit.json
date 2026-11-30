@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI_HalfWave",
+ "rationale": "The previous P-SSHI_FullBridge design failed on the weakest conditions (S4, S6) despite showing sufficient power in screening. This suggests that the 2-diode drop of the full-bridge rectifier (approx 0.5V) is too high a threshold for the boosted piezo voltage to overcome during the cold start or under weak excitation, especially since the open-circuit voltage is very low (~0.5-0.7V). By grounding one terminal (pzn) and using a half-wave rectifier (one diode), the voltage threshold for conduction is reduced from 2*Vd to 1*Vd. Although this captures only half the cycles, the screening results indicate that the available power is orders of magnitude higher than the load requirement, so this trade-off should allow the circuit to reach the 1.8V target.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00026817579288779616,
+   "phase": -0.000680207512121465,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.79144875232124e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.0
+  }
+ ]
+}

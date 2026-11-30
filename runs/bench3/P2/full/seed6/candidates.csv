@@ -1,0 +1,8 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,-3.0418,0,11,False
+c0001,1,llm,,new_topology,SSHI_FullBridge,f62104c5fd6f,7b23957dc31c,8,search,-14.1107,0,6,False
+c0002,1,llm,,new_topology,SSHI_HalfBridge,1423d4f0535e,3debfdb9495e,6,search,-13.1621,0,7,False
+c0003,3,llm,,new_topology,Flyback_Inductive_Boost,299ec0f1b48c,26c029368b04,6,search,-30.0,0,0,False
+c0004,3,llm,,new_topology,Flyback_Pzn_Coupled,9487db83412c,e12b2334a58e,6,search,-30.0,0,0,False
+c0005,6,llm,,new_topology,Boost_Rectifier_Correct,d171ed562a0d,c0ef927fa4a2,10,search,-12.2849,0,7,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,-3.4115,0,6,False

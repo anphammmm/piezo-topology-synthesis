@@ -1,0 +1,110 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/full/seed4; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:05] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (5.3 s)
+[00:00:06] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 1.5 s)
+[00:00:06] [model  ] round 1: asking the model (thinking on)
+[00:00:21] [model  ] waiting 15 s (round 1)
+[00:00:36] [model  ] waiting 30 s (round 1)
+[00:00:51] [model  ] waiting 45 s (round 1)
+[00:01:06] [model  ] waiting 60 s (round 1)
+[00:01:21] [model  ] waiting 75 s (round 1)
+[00:01:36] [model  ] waiting 90 s (round 1)
+[00:01:51] [model  ] waiting 105 s (round 1)
+[00:02:06] [model  ] waiting 120 s (round 1)
+[00:02:21] [model  ] waiting 135 s (round 1)
+[00:02:36] [model  ] waiting 150 s (round 1)
+[00:02:51] [model  ] waiting 165 s (round 1)
+[00:03:06] [model  ] waiting 180 s (round 1)
+[00:03:21] [model  ] waiting 195 s (round 1)
+[00:03:33] [model  ] reply after 207 s (2414 in / 8250 out)
+[00:03:33] [eval   ] round 1 design 1: new_topology 'SSHI_Bridge' (9 parts)
+[00:03:40] [screen ] r01d1: fail, worst -90 % of the power needed (4 presets, 7.0 s)
+[00:03:40] [model  ] round 2: asking the model (thinking on)
+[00:03:55] [model  ] waiting 15 s (round 2)
+[00:04:10] [model  ] waiting 30 s (round 2)
+[00:04:25] [model  ] waiting 45 s (round 2)
+[00:04:40] [model  ] waiting 60 s (round 2)
+[00:04:55] [model  ] waiting 75 s (round 2)
+[00:05:10] [model  ] waiting 90 s (round 2)
+[00:05:25] [model  ] waiting 105 s (round 2)
+[00:05:40] [model  ] waiting 120 s (round 2)
+[00:05:55] [model  ] waiting 135 s (round 2)
+[00:06:10] [model  ] waiting 150 s (round 2)
+[00:06:25] [model  ] waiting 165 s (round 2)
+[00:06:40] [model  ] waiting 180 s (round 2)
+[00:06:55] [model  ] waiting 195 s (round 2)
+[00:07:10] [model  ] waiting 210 s (round 2)
+[00:07:25] [model  ] waiting 225 s (round 2)
+[00:07:40] [model  ] waiting 240 s (round 2)
+[00:07:50] [model  ] reply after 250 s (2715 in / 9977 out)
+[00:07:50] [eval   ] round 2 design 1: new_topology 'Sync_Boost_Inductive' (6 parts)
+[00:08:15] [screen ] r02d1: PASS, worst 717 % of the power needed (4 presets, 24.2 s)
+[00:08:15] [sim    ] r02d1: simulating 6 conditions
+[00:09:32] [eval   ] r02d1: score -5.18, 0/6 conditions, 11/30 checks pass (77.3 s)
+[00:09:32] [model  ] round 3: asking the model (thinking on)
+[00:15:55] [size   ] c0001 (Sync_Boost_Inductive) generation 1: best score -5.18 -> -4.39, 8/48 evaluations (383 s)
+[00:15:55] [model  ] reply after 157 s (4471 in / 6360 out)
+[00:15:55] [eval   ] round 3 design 1: new_topology 'Sync_Boost_Bleed' (7 parts)
+[00:16:03] [screen ] r03d1: PASS, worst 116 % of the power needed (4 presets, 8.2 s)
+[00:16:03] [sim    ] r03d1: simulating 6 conditions
+[00:16:12] [eval   ] r03d1: score -16.93, 0/6 conditions, 6/30 checks pass (9.4 s)
+[00:16:12] [size   ] not sizing c0010 (Sync_Boost_Bleed): output never reaches 2.25 V
+[00:16:12] [eval   ] round 3 design 2: new_topology 'Sync_Boost_Half_Bleed' (7 parts)
+[00:16:25] [screen ] r03d2: fail, worst -527 % of the power needed (4 presets, 12.4 s)
+[00:16:25] [model  ] round 4: asking the model (thinking on)
+[00:23:51] [size   ] c0001 (Sync_Boost_Inductive) generation 2: best score -4.39 -> -4.39, 16/48 evaluations (447 s)
+[00:23:51] [model  ] reply after 170 s (5406 in / 6876 out)
+[00:23:51] [eval   ] round 4 design 1: new_topology 'Sync_Boost_Zener_Clamp' (8 parts)
+[00:24:15] [screen ] r04d1: PASS, worst 588 % of the power needed (4 presets, 23.9 s)
+[00:24:15] [sim    ] r04d1: simulating 6 conditions
+[00:26:04] [eval   ] r04d1: score -4.23, 0/6 conditions, 10/30 checks pass (109.2 s)
+[00:26:04] [model  ] round 5: asking the model (thinking on)
+[00:33:03] [size   ] c0019 (Sync_Boost_Zener_Clamp) generation 1: best score -4.23 -> -4.23, 8/48 evaluations (418 s)
+[00:33:03] [model  ] reply after 201 s (6349 in / 7669 out)
+[00:33:03] [eval   ] round 5 design 1: new_topology 'Boost_RC_Filter' (9 parts)
+[00:33:09] [screen ] r05d1: fail, worst -2806 % of the power needed (4 presets, 6.3 s)
+[00:33:09] [eval   ] round 5 design 2: new_topology 'Sync_Doubler_Zener' (8 parts)
+[00:33:15] [screen ] r05d2: fail, worst -1931 % of the power needed (4 presets, 5.9 s)
+[00:33:15] [model  ] round 6: asking the model (thinking on)
+[00:39:15] [eval   ] new best c0034 (Sync_Boost_Zener_Clamp): score -1.94, 0/6 conditions pass
+[00:39:15] [size   ] c0019 (Sync_Boost_Zener_Clamp) generation 2: best score -4.23 -> -1.94, 16/48 evaluations (360 s)
+[00:39:15] [model  ] reply after 234 s (6010 in / 8597 out)
+[00:39:15] [eval   ] round 6 design 1 'Sync_Boost_Zener_Optimized' repeats structure c0019; not simulated
+[00:39:15] [model  ] round 7: asking the model (thinking on)
+[00:45:21] [eval   ] new best c0043 (Sync_Boost_Zener_Clamp): score 10.01, 0/6 conditions pass
+[00:45:21] [size   ] c0019 (Sync_Boost_Zener_Clamp) generation 3: best score -1.94 -> 10.01, 24/48 evaluations (365 s)
+[00:45:21] [model  ] reply after 174 s (5416 in / 6828 out)
+[00:45:21] [eval   ] round 7 design 1: new_topology 'Sync_Boost_LC_Filter' (9 parts)
+[00:45:28] [screen ] r07d1: PASS, worst 175 % of the power needed (4 presets, 7.7 s)
+[00:45:28] [sim    ] r07d1: simulating 6 conditions
+[00:45:38] [eval   ] r07d1: score 16.14, 0/6 conditions, 22/30 checks pass (10.2 s)
+[00:45:38] [eval   ] new best c0044 (Sync_Boost_LC_Filter): score 16.14, 0/6 conditions pass
+[00:45:38] [model  ] round 8: asking the model (thinking on)
+[00:46:44] [size   ] c0044 (Sync_Boost_LC_Filter) generation 1: best score 16.14 -> 16.14, 8/48 evaluations (65 s)
+[00:48:01] [size   ] c0044 (Sync_Boost_LC_Filter) generation 2: best score 16.14 -> 16.14, 16/48 evaluations (78 s)
+[00:48:01] [model  ] reply after 137 s (7227 in / 5066 out)
+[00:48:01] [eval   ] round 8 design 1: new_topology 'Sync_Boost_Pi_Filter' (10 parts)
+[00:48:08] [screen ] r08d1: fail, worst -3485 % of the power needed (4 presets, 6.5 s)
+[00:48:08] [model  ] round 9: asking the model (thinking on)
+[00:49:37] [size   ] c0044 (Sync_Boost_LC_Filter) generation 3: best score 16.14 -> 16.14, 24/48 evaluations (90 s)
+[00:51:00] [eval   ] new best c0072 (Sync_Boost_LC_Filter): score 16.15, 0/6 conditions pass
+[00:51:00] [eval   ] new best c0073 (Sync_Boost_LC_Filter): score 16.18, 0/6 conditions pass
+[00:51:00] [size   ] c0044 (Sync_Boost_LC_Filter) generation 4: best score 16.14 -> 16.18, 32/48 evaluations (83 s)
+[00:52:31] [size   ] c0044 (Sync_Boost_LC_Filter) generation 5: best score 16.18 -> 16.18, 40/48 evaluations (91 s)
+[00:52:31] [model  ] reply after 174 s (6637 in / 6457 out)
+[00:52:31] [eval   ] round 9 design 1: new_topology 'Sync_Boost_Pi_Filter_Fixed' (10 parts)
+[00:52:39] [screen ] r09d1: fail, worst -5214 % of the power needed (4 presets, 7.8 s)
+[00:52:39] [model  ] round 10: asking the model (thinking on)
+[00:54:12] [eval   ] new best c0092 (Sync_Boost_LC_Filter): score 16.96, 0/6 conditions pass
+[00:54:12] [size   ] c0044 (Sync_Boost_LC_Filter) generation 6: best score 16.18 -> 16.96, 48/48 evaluations (92 s); budget
+[01:00:22] [size   ] c0019 (Sync_Boost_Zener_Clamp) generation 4: best score 10.01 -> 10.01, 32/48 evaluations (370 s)
+[01:00:22] [model  ] reply after 197 s (6658 in / 7399 out)
+[01:00:22] [done   ] search stopped: time_budget; selected c0092 (Sync_Boost_LC_Filter)
+[01:00:22] [heldout] checking c0092 and the reference on 4 held-out conditions
+[01:00:36] [heldout] c0092: 0/4 held-out conditions pass; reference: 0/4
+[01:00:36] [robust ] Monte Carlo: 16 samples of c0092 on all 10 conditions
+[01:04:27] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[01:04:27] [done   ] spec met on search conditions: False; on all conditions: False
+[01:04:28] [done   ] report: runs/bench3/P2/full/seed4/report.md

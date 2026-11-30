@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Filter",
+ "rationale": "The previous best design (SSHI_FBR_Clamp) failed only on ripple for the strong excitation case (S3). This indicates that the high-current charge pulses from the SSHI inversion and the Zener clamping are creating high-frequency voltage spikes that exceed the 50mV limit. By adding a low-pass RC filter (R1, C2) between the storage node (vmid) and the output node (out), we can significantly suppress these spikes while maintaining the required output voltage, as the load current is very low (uA range), making the voltage drop across R1 negligible.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "vmid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "vmid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "vmid"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "vmid",
+    "0"
+   ],
+   "value": 5.834762805450511e-07
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "vmid",
+    "out"
+   ],
+   "value": 766.576256801264
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5637583444344142e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 1.5929039495719483e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.4925814702477234e-06,
+   "phase": 0.03143143231932517,
+   "edges": "both"
+  }
+ ]
+}

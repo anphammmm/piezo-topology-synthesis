@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0119",
+  "selected_name": "sshi_l_filter",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 2056.5,
+    "n_sims": 831,
+    "id": "c0119"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.137562274933,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.7512454986599997,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.16094098697000003,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -7.047049348500002,
+      "passed": false
+    }
+  ]
+}

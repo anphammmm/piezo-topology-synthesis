@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-SC",
+ "rationale": "To solve the conflict between startup time (requiring small total capacitance) and ripple (requiring large capacitance to buffer charge pulses), this design implements a switched-capacitor delivery stage. The piezo is rectified into a storage capacitor (C_pre), and energy is delivered to the output capacitor (C_out) via a synchronous switch (S2) controlled by G2. By adjusting the 'ton' of G2, we can precisely control the amount of charge transferred per cycle, effectively smoothing the current delivered to the load and reducing ripple without needing excessively large capacitors that would slow down cold-start.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 5e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.512407365520363e-06,
+   "phase": 0.02,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_pre",
+   "type": "C",
+   "nodes": [
+    "n_bridge",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n_bridge",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 3.512407365520363e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

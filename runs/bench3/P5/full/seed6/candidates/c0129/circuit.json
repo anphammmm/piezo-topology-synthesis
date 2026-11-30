@@ -1,0 +1,121 @@
+{
+ "move": "modify_topology",
+ "name": "Dual_SSHI_FBR_Filtered",
+ "rationale": "The Dual_SSHI_FBR is very close to meeting all specifications, but it fails on startup time (tup) for weak excitations (S4, S5) and ripple (vpp) for light loads (S3). These two requirements are in direct conflict regarding the size of the output capacitor Cout: a smaller Cout speeds up startup but increases ripple. To resolve this, I am introducing an LC filter at the output. By adding an inductor Lout between the rectifier bridge and the storage capacitor, I can significantly attenuate the ripple pulses. This allows the optimizer to reduce Cout to meet the startup time requirement without violating the ripple limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0004384334384827931
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "value": 0.000300215705386446
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.128311016648575e-06,
+   "phase": -0.07159438109985623,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 5.537746925133572e-06,
+   "phase": -0.03977418485841222,
+   "edges": "neg"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Lout",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0005762666395594408
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.6968654896972583e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

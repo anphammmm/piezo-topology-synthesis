@@ -1,0 +1,112 @@
+{
+ "move": "modify_topology",
+ "name": "bilateral_boost_rect_refined",
+ "rationale": "The 'bilateral_boost_rect' design demonstrated excellent power delivery, with vavg >= 4.5 V across all operating conditions, including the weak excitation (S4). Its failures were exclusively related to over-voltage (vmax), excessive ripple (vpp), and settling drift (dv), particularly under light load (S3). To fix these, I am adding a bleeder resistor to the output node to limit the maximum voltage and accelerate settling. I am also relying on the tuner to find the optimal balance for the storage capacitor C1 to minimize ripple while keeping the startup time (tup) under 0.4 s. The core boost architecture remains the same as it is the only one that successfully powered S2 and S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0047
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 0.0047
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.7e-05,
+   "phase": 0.0,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.7e-05,
+   "phase": 0.0,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1000000.0
+  }
+ ]
+}

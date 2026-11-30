@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "BalancedBridgeBoost",
+ "rationale": "The BridgeBoost topology delivers sufficient power but lacks voltage regulation, leading to vout_max failures under light loads (S3) and barely missing vout_min under weak excitation (S4). By adding a bleed resistor (R_bleed) in parallel with the load, we create a shunt path that reduces the output voltage when the load is light (S3) and prevents the voltage from climbing too high. This should help balance the output across all operating conditions. I have also increased the storage capacitor to the maximum allowed value to reduce ripple and improve settling, and adjusted the inductor and ton as a starting point for the optimizer.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_pos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_pos"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_pos",
+    "n_boost"
+   ],
+   "value": 0.002
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_boost",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_boost",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "R5",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2000000.0
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.1107207345395916e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/oneshot/seed5; mode search; spec P2 (High-voltage rail 4.5-5.5 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 40.7 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (7.8 s)
+[00:00:11] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 3.7 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:56] [model  ] waiting 225 s (round 1)
+[00:04:11] [model  ] waiting 240 s (round 1)
+[00:04:26] [model  ] waiting 255 s (round 1)
+[00:04:41] [model  ] waiting 270 s (round 1)
+[00:04:56] [model  ] waiting 285 s (round 1)
+[00:05:11] [model  ] waiting 300 s (round 1)
+[00:05:26] [model  ] waiting 315 s (round 1)
+[00:05:41] [model  ] waiting 330 s (round 1)
+[00:05:56] [model  ] waiting 345 s (round 1)
+[00:06:11] [model  ] waiting 360 s (round 1)
+[00:06:26] [model  ] waiting 375 s (round 1)
+[00:06:41] [model  ] waiting 390 s (round 1)
+[00:06:56] [model  ] waiting 405 s (round 1)
+[00:07:11] [model  ] waiting 420 s (round 1)
+[00:07:26] [model  ] waiting 435 s (round 1)
+[00:07:41] [model  ] waiting 450 s (round 1)
+[00:07:56] [model  ] waiting 465 s (round 1)
+[00:08:11] [model  ] waiting 480 s (round 1)
+[00:08:26] [model  ] waiting 495 s (round 1)
+[00:08:41] [model  ] waiting 510 s (round 1)
+[00:08:56] [model  ] waiting 525 s (round 1)
+[00:09:11] [model  ] waiting 540 s (round 1)
+[00:09:26] [model  ] waiting 555 s (round 1)
+[00:09:41] [model  ] waiting 570 s (round 1)
+[00:09:46] [model  ] reply after 576 s (2414 in / 10356 out)
+[00:09:46] [eval   ] round 1 design 1: new_topology 'symmetric_boost' (7 parts)
+[00:09:53] [screen ] r01d1: fail, worst -110 % of the power needed (4 presets, 6.8 s)
+[00:09:53] [eval   ] round 1 design 3: new_topology 'symmetric_boost_zener_clamp' (9 parts)
+[00:10:01] [screen ] r01d3: fail, worst -110 % of the power needed (4 presets, 7.9 s)
+[00:10:01] [model  ] round 2: asking the model (thinking on)
+[00:10:01] [model  ] reply after 0 s (0 in / 0 out)
+[00:10:01] [eval   ] round 2 design 1 'symmetric_boost' repeats structure symmetric_boost; not simulated
+[00:10:01] [eval   ] round 2 design 3 'symmetric_boost_zener_clamp' repeats structure symmetric_boost_zener_clamp; not simulated
+[00:10:01] [model  ] round 3: asking the model (thinking on)
+[00:10:01] [model  ] reply after 0 s (0 in / 0 out)
+[00:10:01] [eval   ] round 3 design 1 'symmetric_boost' repeats structure symmetric_boost; not simulated
+[00:10:01] [eval   ] round 3 design 3 'symmetric_boost_zener_clamp' repeats structure symmetric_boost_zener_clamp; not simulated
+[00:10:01] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:10:01] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:10:08] [heldout] c0000: 0/4 held-out conditions pass; reference: 0/4
+[00:10:08] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:12:44] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:12:44] [done   ] spec met on search conditions: False; on all conditions: False
+[00:12:44] [done   ] report: runs/bench3/P2/oneshot/seed5/report.md

@@ -1,0 +1,49 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/full/seed5; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (8.2 s)
+[00:00:10] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 2.7 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] waiting 225 s (round 1)
+[00:03:56] [model  ] reply after 225 s (2443 in / 8372 out)
+[00:03:56] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener' (9 parts)
+[00:04:04] [screen ] r01d1: PASS, worst 245 % of the power needed (4 presets, 8.6 s)
+[00:04:04] [sim    ] r01d1: simulating 6 conditions
+[00:04:13] [eval   ] r01d1: score 78.84, 5/6 conditions, 29/30 checks pass (8.5 s)
+[00:04:13] [eval   ] new best c0001 (SSHI_FBR_Zener): score 78.84, 5/6 conditions pass
+[00:04:13] [eval   ] round 1 design 2: new_topology 'FBR_Zener_Baseline' (6 parts)
+[00:04:19] [screen ] r01d2: PASS, worst 61 % of the power needed (4 presets, 6.5 s)
+[00:04:19] [sim    ] r01d2: simulating 6 conditions
+[00:04:27] [eval   ] r01d2: score 63.28, 4/6 conditions, 25/30 checks pass (7.9 s)
+[00:04:27] [eval   ] round 1 design 3: new_topology 'SSHI_LowLoss_Bridge' (9 parts)
+[00:04:34] [screen ] r01d3: PASS, worst 245 % of the power needed (4 presets, 6.7 s)
+[00:04:34] [sim    ] r01d3: simulating 6 conditions
+[00:04:43] [eval   ] r01d3: score 78.84, 5/6 conditions, 29/30 checks pass (9.1 s)
+[00:04:43] [eval   ] new best c0003 (SSHI_LowLoss_Bridge): score 78.84, 5/6 conditions pass
+[00:04:43] [model  ] round 2: asking the model (thinking on)
+[00:05:40] [eval   ] new best c0010 (SSHI_LowLoss_Bridge): score 90.54, 6/6 conditions pass
+[00:05:40] [size   ] c0003 (SSHI_LowLoss_Bridge) generation 1: best score 78.84 -> 90.54, 8/48 evaluations (57 s); spec_met
+[00:05:40] [model  ] spec met while waiting; not waiting for the model's answer
+[00:05:40] [model  ] reply after 57 s (no token counts); ERROR spec_met_during_wait
+[00:05:40] [done   ] search stopped: search_spec_met; selected c0010 (SSHI_LowLoss_Bridge)
+[00:05:40] [heldout] checking c0010 and the reference on 4 held-out conditions
+[00:05:52] [heldout] c0010: 4/4 held-out conditions pass; reference: 1/4
+[00:05:52] [robust ] Monte Carlo: 16 samples of c0010 on all 10 conditions
+[00:09:08] [robust ] 75 % of samples meet the spec on every condition; weakest: S6
+[00:09:08] [done   ] spec met on search conditions: True; on all conditions: True
+[00:09:08] [done   ] report: runs/bench3/P4/full/seed5/report.md

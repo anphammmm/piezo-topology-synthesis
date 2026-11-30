@@ -1,0 +1,132 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_DoubleLC_FastStart",
+ "rationale": "The SSHI_FBR_DoubleLC design is very close to meeting all specifications, but fails on startup time (tup) for weak excitations (S4) and ripple (vpp) for strong excitations (S3). There is a trade-off: increasing storage capacitance improves ripple but slows down startup. To break this trade-off, I'm adding a Zener diode (DZ33) as a 'fast-charge' bypass from the rectifier output (n_rect) to the final storage node (out). During cold start, the voltage difference V(n_rect) - V(out) will be high enough (> 3.3V) to trigger the Zener, allowing the storage capacitor to charge rapidly and bypassing the L-C filters. Once V(out) reaches the clamp voltage, the Zener will stop conducting (since the voltage difference will drop below 3.3V), allowing the L-C-L-C filter to operate normally and maintain low ripple. This should allow the optimizer to increase the total capacitance to satisfy the ripple requirement without violating the startup time constraint.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.00011248858166169785
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.836869187442686e-06,
+   "phase": -0.034146975877569395,
+   "edges": "both"
+  },
+  {
+   "id": "C_rect",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 1.2468856571212585e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_mid"
+   ],
+   "value": 0.0010114482368728712
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 9.362530580151819e-07
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 0.0013189095270188006
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4966940603101107e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ_fast",
+   "type": "D",
+   "nodes": [
+    "out",
+    "n_rect"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

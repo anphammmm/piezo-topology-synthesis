@@ -1,0 +1,64 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0188",
+  "selected_topology": {
+    "name": "P-SSHI-ZClamp-RFilter",
+    "topo_hash": "85699fb2baae"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "5.7341132164",
+      "op": "<=",
+      "limit": 5.5,
+      "margin": -0.04256603934545453,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "4.39764186109",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.02274625309111104,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 1976.4,
+    "model_s": 1403.3,
+    "model_calls": 8,
+    "model_errors": 0,
+    "prompt_tokens": 36213,
+    "completion_tokens": 50058,
+    "reasoning_tokens": 0,
+    "sim_seconds": 12996.2,
+    "sim_wall_s": 1752.5,
+    "n_sims": 1383,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 1429.1,
+    "screen_s": 48.0,
+    "n_screen_sims": 75,
+    "n_proposals": 9,
+    "n_invalid": 0,
+    "n_duplicate": 3,
+    "n_topologies": 6,
+    "n_screen_pass": 5,
+    "rounds": 8,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

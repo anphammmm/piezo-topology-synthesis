@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI_FullBridge",
+ "rationale": "The piezo's open-circuit voltage (0.76V) is too low for a passive rectifier to reach 1.8V. P-SSHI (Parallel Synchronous Switch Harvesting on Inductor) uses an LC resonant circuit to invert the voltage on the piezo capacitor Cp at every peak, effectively multiplying the voltage and increasing power extraction. A full-bridge rectifier transfers this boosted energy to the output capacitor. A Zener diode ensures Vout does not exceed 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008730176208348274
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.662694551287507e-05,
+   "phase": 0.11672567955551229,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.677403008913188e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

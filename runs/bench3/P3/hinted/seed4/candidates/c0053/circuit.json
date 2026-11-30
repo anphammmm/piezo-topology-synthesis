@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "Half-Bridge SSHI",
+ "rationale": "The Full-Bridge SSHI failed on weak excitation (S4) and ripple/settling. By using a half-bridge configuration (one diode and a mid-point capacitor), we reduce the forward voltage drop from 0.5V (two diodes) to 0.25V (one diode), significantly increasing the available voltage and power for the load. The L-S combination will continue to flip the piezo voltage to boost efficiency. I'll use a larger storage capacitor to help with ripple, balanced against the startup time requirement.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0032171799495042323
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.7838718428375e-05,
+   "phase": -0.029024732803808698,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 9.501945400479576e-06
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.4262763428123174e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "move": "modify_topology",
+ "name": "SSHI_FullBridge_Clamped_DSI",
+ "rationale": "The SSHI_FullBridge (c0049) almost met all criteria except for vout_max (which exceeded 5.5V on S1, S3, S5) and a slight shortfall on vout_min for S4. To fix vout_max, I am adding a Zener clamp consisting of four DSI diodes in series with a DZ33 Zener diode, which should clamp the output around 5.3V (3.3V + 4*0.5V). To prevent the high ripple observed in previous clamped attempts (c0091), I am adding a small series resistor to the clamp to dampen the transient response and utilizing the highly successful SSHI_FullBridge structure. This allows the optimizer to refine L1, C1, ton, and phase for the best balance between power extraction for S4 and voltage regulation for S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001317715349113577
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.323474412170212e-06,
+   "phase": 0.07565127076348213,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3630296581530824e-05
+  },
+  {
+   "id": "Rc1",
+   "type": "R",
+   "nodes": [
+    "out",
+    "nc1"
+   ],
+   "value": 1871.8681131520711
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "nc1",
+    "nc2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "nc2",
+    "nc3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "nc3",
+    "nc4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc4",
+   "type": "D",
+   "nodes": [
+    "nc4",
+    "nc5"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nc5"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

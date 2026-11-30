@@ -1,0 +1,10 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,fbr_clamp,new_topology,433624d3651f,screen_failed,,,-0.9522852500311112,-0.037596454885202225,-0.055300113227555556,-0.9522852500311112,-0.014144015559825087,-0.018390947957077363,-0.6090343794230101,4,underpower,
+1,2,psshi_fbr_clamp,new_topology,c157eb0b2087,screen_failed,,,-1.0078392684744444,-0.2264839301552222,-0.33307025082333325,-1.0078392684744444,-0.08520463543563092,-0.11076790428505588,-0.6445639722062486,4,underpower,
+1,3,doubler_clamp,new_topology,d171b36f0fd9,screen_failed,,,-0.0021996730178666666,-0.00011378909630251111,-6.514805422944444e-05,-0.0021996730178666666,-4.280815182057545e-05,-2.1666040174426745e-05,-0.0014068016818765152,4,underpower,
+2,1,fbr_clamp,new_topology,433624d3651f,duplicate,,fbr_clamp,,,,,,,,,,
+2,2,psshi_fbr_clamp,new_topology,c157eb0b2087,duplicate,,psshi_fbr_clamp,,,,,,,,,,
+2,3,doubler_clamp,new_topology,d171b36f0fd9,duplicate,,doubler_clamp,,,,,,,,,,
+3,1,fbr_clamp,new_topology,433624d3651f,duplicate,,fbr_clamp,,,,,,,,,,
+3,2,psshi_fbr_clamp,new_topology,c157eb0b2087,duplicate,,psshi_fbr_clamp,,,,,,,,,,
+3,3,doubler_clamp,new_topology,d171b36f0fd9,duplicate,,doubler_clamp,,,,,,,,,,

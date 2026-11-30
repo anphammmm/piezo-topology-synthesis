@@ -1,0 +1,99 @@
+[00:00:00] [setup  ] output in runs/bench3/P3/hinted/seed3; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (7.8 s)
+[00:00:11] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 3.5 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:56] [model  ] waiting 225 s (round 1)
+[00:04:11] [model  ] waiting 240 s (round 1)
+[00:04:17] [model  ] reply after 247 s (2333 in / 9309 out)
+[00:04:17] [eval   ] round 1 design 1: new_topology 'sshi_bridge' (9 parts)
+[00:04:26] [screen ] r01d1: PASS, worst 2216 % of the power needed (4 presets, 8.1 s)
+[00:04:26] [sim    ] r01d1: simulating 6 conditions
+[00:04:36] [eval   ] r01d1: score 7.42, 1/6 conditions, 12/30 checks pass (10.5 s)
+[00:04:36] [eval   ] round 1 design 3: new_topology 'sshi_single' (7 parts)
+[00:04:44] [screen ] r01d3: PASS, worst 2267 % of the power needed (4 presets, 8.3 s)
+[00:04:44] [sim    ] r01d3: simulating 6 conditions
+[00:04:54] [eval   ] r01d3: score -4.08, 0/6 conditions, 11/30 checks pass (9.6 s)
+[00:04:54] [model  ] round 2: asking the model (thinking on)
+[00:05:54] [eval   ] new best c0003 (sshi_bridge): score 13.46, 1/6 conditions pass
+[00:05:54] [size   ] c0001 (sshi_bridge) generation 1: best score 7.42 -> 13.46, 8/48 evaluations (60 s)
+[00:06:50] [eval   ] new best c0012 (sshi_bridge): score 66.30, 4/6 conditions pass
+[00:06:50] [size   ] c0001 (sshi_bridge) generation 2: best score 13.46 -> 66.30, 16/48 evaluations (56 s)
+[00:07:48] [size   ] c0001 (sshi_bridge) generation 3: best score 66.30 -> 66.30, 24/48 evaluations (58 s)
+[00:08:41] [eval   ] new best c0034 (sshi_bridge): score 79.38, 5/6 conditions pass
+[00:08:41] [size   ] c0001 (sshi_bridge) generation 4: best score 66.30 -> 79.38, 32/48 evaluations (53 s)
+[00:09:42] [size   ] c0001 (sshi_bridge) generation 5: best score 79.38 -> 79.38, 40/48 evaluations (61 s)
+[00:10:38] [size   ] c0001 (sshi_bridge) generation 6: best score 79.38 -> 79.38, 48/48 evaluations (56 s); budget
+[00:10:38] [model  ] reply after 321 s (6358 in / 11778 out)
+[00:10:38] [eval   ] round 2 design 1: new_topology 'dual_boost_sshi' (10 parts)
+[00:10:53] [screen ] r02d1: fail, worst -1212 % of the power needed (4 presets, 14.4 s)
+[00:10:53] [model  ] round 3: asking the model (thinking on)
+[00:11:44] [size   ] c0002 (sshi_single) generation 1: best score -4.08 -> 21.65, 8/48 evaluations (51 s)
+[00:12:42] [size   ] c0002 (sshi_single) generation 2: best score 21.65 -> 22.70, 16/48 evaluations (58 s)
+[00:13:45] [size   ] c0002 (sshi_single) generation 3: best score 22.70 -> 22.70, 24/48 evaluations (62 s)
+[00:14:45] [size   ] c0002 (sshi_single) generation 4: best score 22.70 -> 22.70, 32/48 evaluations (61 s)
+[00:15:37] [size   ] c0002 (sshi_single) generation 5: best score 22.70 -> 22.70, 40/48 evaluations (51 s)
+[00:15:37] [model  ] reply after 261 s (4386 in / 9761 out)
+[00:15:37] [eval   ] round 3 design 1: new_topology 'sshi_symmetric' (12 parts)
+[00:15:42] [screen ] r03d1: PASS, worst 1924 % of the power needed (4 presets, 5.6 s)
+[00:15:42] [sim    ] r03d1: simulating 6 conditions
+[00:15:49] [eval   ] r03d1: score 20.65, 1/6 conditions, 19/30 checks pass (6.8 s)
+[00:15:49] [model  ] round 4: asking the model (thinking on)
+[00:16:37] [size   ] c0002 (sshi_single) generation 6: best score 22.70 -> 22.89, 48/48 evaluations (48 s); budget
+[00:17:39] [size   ] c0091 (sshi_symmetric) generation 1: best score 20.65 -> 21.75, 8/48 evaluations (62 s)
+[00:18:31] [size   ] c0091 (sshi_symmetric) generation 2: best score 21.75 -> 35.98, 16/48 evaluations (52 s)
+[00:18:31] [model  ] reply after 151 s (5892 in / 5715 out)
+[00:18:31] [eval   ] round 4 design 1: new_topology 'sshi_bridge_lc' (10 parts)
+[00:18:42] [screen ] r04d1: PASS, worst 2202 % of the power needed (4 presets, 11.3 s)
+[00:18:42] [sim    ] r04d1: simulating 6 conditions
+[00:18:53] [eval   ] r04d1: score 46.11, 3/6 conditions, 22/30 checks pass (11.6 s)
+[00:18:53] [model  ] round 5: asking the model (thinking on)
+[00:22:49] [size   ] c0116 (sshi_bridge_lc) generation 1: best score 46.11 -> 46.11, 8/48 evaluations (236 s)
+[00:22:49] [model  ] reply after 118 s (6825 in / 4765 out)
+[00:22:49] [eval   ] round 5 design 1 'sshi_bridge_lc_filt' repeats structure c0116; not simulated
+[00:22:49] [model  ] round 6: asking the model (thinking on)
+[00:27:20] [size   ] c0116 (sshi_bridge_lc) generation 2: best score 46.11 -> 62.25, 16/48 evaluations (270 s)
+[00:27:20] [model  ] reply after 194 s (5907 in / 7637 out)
+[00:27:20] [eval   ] round 6 design 1: new_topology 'sshi_bridge_pi_filter' (11 parts)
+[00:27:26] [screen ] r06d1: PASS, worst 2202 % of the power needed (4 presets, 6.1 s)
+[00:27:26] [sim    ] r06d1: simulating 6 conditions
+[00:27:36] [eval   ] r06d1: score 9.08, 1/6 conditions, 13/30 checks pass (9.9 s)
+[00:27:36] [model  ] round 7: asking the model (thinking on)
+[00:31:29] [eval   ] new best c0141 (sshi_bridge_lc): score 79.47, 5/6 conditions pass
+[00:31:29] [size   ] c0116 (sshi_bridge_lc) generation 3: best score 62.25 -> 79.47, 24/48 evaluations (233 s)
+[00:31:29] [model  ] reply after 185 s (6837 in / 7004 out)
+[00:31:29] [eval   ] round 7 design 1: new_topology 'sshi_bridge_dual_cap' (10 parts)
+[00:31:34] [screen ] r07d1: PASS, worst 2206 % of the power needed (4 presets, 5.3 s)
+[00:31:34] [sim    ] r07d1: simulating 6 conditions
+[00:31:43] [eval   ] r07d1: score 76.51, 5/6 conditions, 28/30 checks pass (8.8 s)
+[00:31:43] [model  ] round 8: asking the model (thinking on)
+[00:35:42] [size   ] c0116 (sshi_bridge_lc) generation 4: best score 79.47 -> 79.47, 32/48 evaluations (239 s)
+[00:35:42] [model  ] reply after 172 s (6170 in / 6714 out)
+[00:35:42] [eval   ] round 8 design 1: new_topology 'sshi_bridge_ladder_filter' (12 parts)
+[00:35:54] [screen ] r08d1: PASS, worst 2139 % of the power needed (4 presets, 12.3 s)
+[00:35:54] [sim    ] r08d1: simulating 6 conditions
+[00:36:06] [eval   ] r08d1: score 90.57, 6/6 conditions, 30/30 checks pass (12.3 s)
+[00:36:06] [eval   ] new best c0151 (sshi_bridge_ladder_filter): score 90.57, 6/6 conditions pass
+[00:36:06] [done   ] search stopped: search_spec_met; selected c0151 (sshi_bridge_ladder_filter)
+[00:36:06] [heldout] checking c0151 and the reference on 4 held-out conditions
+[00:36:36] [heldout] c0151: 3/4 held-out conditions pass; reference: 0/4
+[00:36:36] [robust ] Monte Carlo: 16 samples of c0151 on all 10 conditions
+[00:46:47] [robust ] 6 % of samples meet the spec on every condition; weakest: H4
+[00:46:47] [done   ] spec met on search conditions: True; on all conditions: False
+[00:46:47] [done   ] report: runs/bench3/P3/hinted/seed3/report.md

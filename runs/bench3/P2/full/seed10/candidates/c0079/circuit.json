@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_with_Bleeder",
+ "rationale": "The previous BridgeBoost was close but struggled to maintain the output between 4.5 V and 5.5 V across all load conditions. A Synchronized Switch Harvesting on Inductor (SSHI) topology is specifically designed for piezo transducers; it uses an inductor and a switch to flip the voltage across the transducer's internal capacitance at each peak. This significantly increases the energy extracted and raises the output voltage of the rectifier. I've added a bleeder resistor (R_shunt) to prevent the output from exceeding 5.5 V during strong excitation or light load (S3), while the SSHI effect should push the voltage above 4.5 V for the weaker cases.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.0026790213063014193
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.311257444481424e-05,
+   "phase": -0.024703863495883407,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.402000337038814e-06
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 963154.7005366595
+  }
+ ]
+}

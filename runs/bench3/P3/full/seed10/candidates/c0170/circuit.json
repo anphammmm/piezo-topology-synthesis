@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_filter",
+ "rationale": "The previous best design 'sshi_fbr_clamp' failed on ripple, startup, and settling because of a conflict in the storage capacitor Cout. A large Cout reduced ripple but caused slow startup and slow settling (due to the very large RL time constant). I am introducing a two-stage filter: a larger reservoir capacitor (C1) to collect the SSHI pulses and a smaller output capacitor (Cout) separated by a filter resistor (R_filter). This allows the output node 'out' to settle much faster and have lower ripple, while C1 maintains the energy reservoir. The DZ33 clamp is moved to the reservoir node n_rec to maintain a stable supply for the filter.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.275389058851623e-06,
+   "phase": -0.05306388991565675,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "value": 0.0005682239394862304
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rec"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rec"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_rec"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_rec",
+    "0"
+   ],
+   "value": 1.8947358563596206e-06
+  },
+  {
+   "id": "R_filter",
+   "type": "R",
+   "nodes": [
+    "n_rec",
+    "out"
+   ],
+   "value": 13375.996698935905
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0486282281324654e-07
+  }
+ ]
+}

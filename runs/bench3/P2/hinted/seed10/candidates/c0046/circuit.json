@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "psshi_fbr",
+ "rationale": "To boost the open-circuit voltage from 3.8V (nominal) to the required 4.5-5.5V range, a Parallel Synchronous Switch Harvesting on Inductor (P-SSHI) circuit is used. The inductor L1 and switch S1 are placed in parallel with the piezo to flip the voltage across the internal capacitance Cp at every peak, effectively increasing the voltage amplitude. This higher voltage is then rectified by a full-bridge rectifier (FBR) and stored in C1. This topology can achieve the required boost for S1, S2, S4, and S6, while the evolution strategy will optimize L1 and ton to manage the voltage peaks and avoid exceeding 5.5V in S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00015268177484844167
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.931720282139806e-06,
+   "phase": -0.01628876871927283,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.3845232692876717e-07
+  }
+ ]
+}

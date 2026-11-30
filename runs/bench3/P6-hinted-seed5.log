@@ -1,0 +1,56 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/hinted/seed5; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (7.5 s)
+[00:00:10] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.3 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] reply after 163 s (2313 in / 6823 out)
+[00:02:53] [eval   ] round 1 design 1: new_topology 'SCE' (8 parts)
+[00:03:00] [screen ] r01d1: fail, worst -88 % of the power needed (4 presets, 7.0 s)
+[00:03:00] [eval   ] round 1 design 2: new_topology 'Parallel_SSHI' (9 parts)
+[00:03:07] [screen ] r01d2: PASS, worst 663 % of the power needed (4 presets, 7.3 s)
+[00:03:07] [sim    ] r01d2: simulating 6 conditions
+[00:03:15] [eval   ] r01d2: score 5.85, 1/6 conditions, 11/30 checks pass (7.7 s)
+[00:03:15] [model  ] round 2: asking the model (thinking on)
+[00:04:09] [eval   ] new best c0005 (Parallel_SSHI): score 9.50, 1/6 conditions pass
+[00:04:09] [size   ] c0001 (Parallel_SSHI) generation 1: best score 5.85 -> 9.50, 8/48 evaluations (54 s)
+[00:05:02] [eval   ] new best c0013 (Parallel_SSHI): score 54.08, 3/6 conditions pass
+[00:05:02] [eval   ] new best c0014 (Parallel_SSHI): score 64.02, 4/6 conditions pass
+[00:05:02] [eval   ] new best c0015 (Parallel_SSHI): score 79.35, 5/6 conditions pass
+[00:05:02] [size   ] c0001 (Parallel_SSHI) generation 2: best score 9.50 -> 79.35, 16/48 evaluations (52 s)
+[00:06:03] [size   ] c0001 (Parallel_SSHI) generation 3: best score 79.35 -> 79.35, 24/48 evaluations (61 s)
+[00:07:10] [size   ] c0001 (Parallel_SSHI) generation 4: best score 79.35 -> 79.35, 32/48 evaluations (67 s)
+[00:07:10] [model  ] reply after 187 s (4610 in / 7418 out)
+[00:07:10] [eval   ] round 2 design 1: new_topology 'Dual_Boost_SCE' (10 parts)
+[00:07:26] [screen ] r02d1: fail, worst -89 % of the power needed (4 presets, 15.6 s)
+[00:07:26] [model  ] round 3: asking the model (thinking on)
+[00:08:34] [size   ] c0001 (Parallel_SSHI) generation 5: best score 79.35 -> 79.35, 40/48 evaluations (68 s)
+[00:09:35] [size   ] c0001 (Parallel_SSHI) generation 6: best score 79.35 -> 79.35, 48/48 evaluations (61 s); budget
+[00:09:50] [model  ] waiting 144 s (round 3)
+[00:10:05] [model  ] waiting 159 s (round 3)
+[00:10:20] [model  ] waiting 174 s (round 3)
+[00:10:35] [model  ] waiting 189 s (round 3)
+[00:10:39] [model  ] reply after 194 s (3362 in / 7979 out)
+[00:10:39] [eval   ] round 3 design 1: new_topology 'Parallel_SSHI_Filtered' (10 parts)
+[00:11:00] [screen ] r03d1: PASS, worst 662 % of the power needed (4 presets, 20.4 s)
+[00:11:00] [sim    ] r03d1: simulating 6 conditions
+[00:11:27] [eval   ] r03d1: score 90.52, 6/6 conditions, 30/30 checks pass (27.6 s)
+[00:11:27] [eval   ] new best c0050 (Parallel_SSHI_Filtered): score 90.52, 6/6 conditions pass
+[00:11:27] [done   ] search stopped: search_spec_met; selected c0050 (Parallel_SSHI_Filtered)
+[00:11:27] [heldout] checking c0050 and the reference on 4 held-out conditions
+[00:11:55] [heldout] c0050: 4/4 held-out conditions pass; reference: 0/4
+[00:11:55] [robust ] Monte Carlo: 16 samples of c0050 on all 10 conditions
+[00:23:06] [robust ] 81 % of samples meet the spec on every condition; weakest: S2
+[00:23:06] [done   ] spec met on search conditions: True; on all conditions: True
+[00:23:06] [done   ] report: runs/bench3/P6/hinted/seed5/report.md

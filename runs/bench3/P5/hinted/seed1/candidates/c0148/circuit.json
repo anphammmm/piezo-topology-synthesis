@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_double_l_pi",
+ "rationale": "The best design so far (sshi_fbr_pi_filter) failed startup time (tup) and ripple (vpp) on S3. Ripple on S3 is caused by charging pulses from the rectifier; with L2 already at the component limit of 10mH, the only way to further reduce ripple without increasing capacitance (which slows startup) is to increase the total inductance. By placing two 10mH inductors in series, we can achieve 20mH, which provides better filtering. This allows the evolution strategy to potentially reduce the storage capacitance (Cout and C1), thereby speeding up the cold start (tup) across all operating conditions while still meeting the ripple requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0032260943857963685
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.176545305641018e-05,
+   "phase": 0.05689871357627533,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 4.3919201438557845e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3182298075619233e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

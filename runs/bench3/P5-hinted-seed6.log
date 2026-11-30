@@ -1,0 +1,141 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/hinted/seed6; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 38.2 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (7.1 s)
+[00:00:10] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.7 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:02] [model  ] reply after 172 s (2317 in / 6608 out)
+[00:03:02] [eval   ] round 1 design 1: new_topology 'SSHI_FullBridge_Zener' (9 parts)
+[00:03:08] [screen ] r01d1: PASS, worst 249 % of the power needed (4 presets, 6.0 s)
+[00:03:08] [sim    ] r01d1: simulating 6 conditions
+[00:03:16] [eval   ] r01d1: score -16.27, 0/6 conditions, 6/30 checks pass (8.0 s)
+[00:03:16] [eval   ] round 1 design 2: new_topology 'FBR_Zener_LargeCap' (6 parts)
+[00:03:24] [screen ] r01d2: fail, worst -3 % of the power needed (4 presets, 7.7 s)
+[00:03:24] [model  ] round 2: asking the model (thinking on)
+[00:04:19] [size   ] c0001 (SSHI_FullBridge_Zener) generation 1: best score -16.27 -> -15.60, 8/48 evaluations (55 s)
+[00:05:13] [size   ] c0001 (SSHI_FullBridge_Zener) generation 2: best score -15.60 -> -13.70, 16/48 evaluations (54 s)
+[00:06:01] [eval   ] new best c0021 (SSHI_FullBridge_Zener): score 0.96, 0/6 conditions pass
+[00:06:01] [size   ] c0001 (SSHI_FullBridge_Zener) generation 3: best score -13.70 -> 0.96, 24/48 evaluations (48 s)
+[00:06:57] [eval   ] new best c0027 (SSHI_FullBridge_Zener): score 18.34, 0/6 conditions pass
+[00:06:57] [size   ] c0001 (SSHI_FullBridge_Zener) generation 4: best score 0.96 -> 18.34, 32/48 evaluations (56 s)
+[00:07:47] [eval   ] new best c0034 (SSHI_FullBridge_Zener): score 19.44, 0/6 conditions pass
+[00:07:47] [size   ] c0001 (SSHI_FullBridge_Zener) generation 5: best score 18.34 -> 19.44, 40/48 evaluations (50 s)
+[00:08:37] [size   ] c0001 (SSHI_FullBridge_Zener) generation 6: best score 19.44 -> 19.44, 48/48 evaluations (50 s); budget
+[00:08:37] [model  ] reply after 265 s (4450 in / 10233 out)
+[00:08:37] [eval   ] round 2 design 1: new_topology 'SSHI_HalfBridge_Floating' (7 parts)
+[00:08:43] [screen ] r02d1: fail, worst -26 % of the power needed (4 presets, 5.6 s)
+[00:08:43] [eval   ] round 2 design 2: new_topology 'Piezo_Doubler' (5 parts)
+[00:08:48] [screen ] r02d2: fail, worst -0 % of the power needed (4 presets, 5.6 s)
+[00:08:48] [model  ] round 3: asking the model (thinking on)
+[00:09:03] [model  ] waiting 15 s (round 3)
+[00:09:18] [model  ] waiting 30 s (round 3)
+[00:09:33] [model  ] waiting 45 s (round 3)
+[00:09:48] [model  ] waiting 60 s (round 3)
+[00:10:03] [model  ] waiting 75 s (round 3)
+[00:10:18] [model  ] waiting 90 s (round 3)
+[00:10:33] [model  ] waiting 105 s (round 3)
+[00:10:48] [model  ] waiting 120 s (round 3)
+[00:11:03] [model  ] waiting 135 s (round 3)
+[00:11:18] [model  ] waiting 150 s (round 3)
+[00:11:33] [model  ] waiting 165 s (round 3)
+[00:11:48] [model  ] waiting 180 s (round 3)
+[00:12:03] [model  ] waiting 195 s (round 3)
+[00:12:18] [model  ] waiting 210 s (round 3)
+[00:12:33] [model  ] waiting 225 s (round 3)
+[00:12:48] [model  ] waiting 240 s (round 3)
+[00:13:03] [model  ] waiting 255 s (round 3)
+[00:13:18] [model  ] waiting 270 s (round 3)
+[00:13:33] [model  ] waiting 285 s (round 3)
+[00:13:40] [model  ] reply after 291 s (3793 in / 11031 out)
+[00:13:40] [eval   ] round 3 design 1: new_topology 'SSHI_FullBridge_LCFilter' (10 parts)
+[00:13:47] [screen ] r03d1: PASS, worst 221 % of the power needed (4 presets, 7.6 s)
+[00:13:47] [sim    ] r03d1: simulating 6 conditions
+[00:13:55] [eval   ] r03d1: score 19.18, 0/6 conditions, 24/30 checks pass (8.0 s)
+[00:13:55] [model  ] round 4: asking the model (thinking on)
+[00:15:26] [eval   ] new best c0057 (SSHI_FullBridge_LCFilter): score 21.34, 0/6 conditions pass
+[00:15:26] [size   ] c0050 (SSHI_FullBridge_LCFilter) generation 1: best score 19.18 -> 21.34, 8/48 evaluations (91 s)
+[00:17:22] [size   ] c0050 (SSHI_FullBridge_LCFilter) generation 2: best score 21.34 -> 21.34, 16/48 evaluations (116 s)
+[00:17:22] [model  ] reply after 117 s (4833 in / 4557 out)
+[00:17:22] [eval   ] round 4 design 1: new_topology 'SSHI_FullBridge_PiFilter' (11 parts)
+[00:17:32] [screen ] r04d1: PASS, worst 223 % of the power needed (4 presets, 9.9 s)
+[00:17:32] [sim    ] r04d1: simulating 6 conditions
+[00:17:40] [eval   ] r04d1: score 17.80, 0/6 conditions, 20/30 checks pass (8.4 s)
+[00:17:40] [model  ] round 5: asking the model (thinking on)
+[00:19:06] [eval   ] new best c0069 (SSHI_FullBridge_LCFilter): score 21.88, 0/6 conditions pass
+[00:19:06] [size   ] c0050 (SSHI_FullBridge_LCFilter) generation 3: best score 21.34 -> 21.88, 24/48 evaluations (86 s)
+[00:21:14] [size   ] c0050 (SSHI_FullBridge_LCFilter) generation 4: best score 21.88 -> 21.88, 32/48 evaluations (128 s)
+[00:21:14] [model  ] reply after 202 s (5968 in / 7947 out)
+[00:21:14] [eval   ] round 5 design 1: new_topology 'SSHI_FullBridge_LCL_Filter' (12 parts)
+[00:21:20] [screen ] r05d1: PASS, worst 249 % of the power needed (4 presets, 6.1 s)
+[00:21:20] [sim    ] r05d1: simulating 6 conditions
+[00:21:29] [eval   ] r05d1: score 34.20, 1/6 conditions, 25/30 checks pass (8.6 s)
+[00:21:29] [eval   ] new best c0084 (SSHI_FullBridge_LCL_Filter): score 34.20, 1/6 conditions pass
+[00:21:29] [model  ] round 6: asking the model (thinking on)
+[00:23:18] [size   ] c0084 (SSHI_FullBridge_LCL_Filter) generation 1: best score 34.20 -> 34.20, 8/48 evaluations (109 s)
+[00:25:01] [eval   ] new best c0099 (SSHI_FullBridge_LCL_Filter): score 45.14, 2/6 conditions pass
+[00:25:01] [size   ] c0084 (SSHI_FullBridge_LCL_Filter) generation 2: best score 34.20 -> 45.14, 16/48 evaluations (103 s)
+[00:27:15] [size   ] c0084 (SSHI_FullBridge_LCL_Filter) generation 3: best score 45.14 -> 45.14, 24/48 evaluations (134 s)
+[00:27:15] [model  ] reply after 212 s (6725 in / 8439 out)
+[00:27:15] [eval   ] round 6 design 1 'SSHI_PiFilter_LowESR' repeats structure c0067; not simulated
+[00:27:15] [model  ] round 7: asking the model (thinking on)
+[00:29:10] [size   ] c0084 (SSHI_FullBridge_LCL_Filter) generation 4: best score 45.14 -> 45.14, 32/48 evaluations (115 s)
+[00:31:10] [size   ] c0084 (SSHI_FullBridge_LCL_Filter) generation 5: best score 45.14 -> 45.14, 40/48 evaluations (120 s)
+[00:31:10] [model  ] reply after 161 s (5901 in / 6392 out)
+[00:31:10] [eval   ] round 7 design 1: modify_topology 'SSHI_LCL_ZenerOut' (12 parts)
+[00:31:16] [screen ] r07d1: PASS, worst 250 % of the power needed (4 presets, 6.5 s)
+[00:31:16] [sim    ] r07d1: simulating 6 conditions
+[00:31:25] [eval   ] r07d1: score 34.14, 1/6 conditions, 25/30 checks pass (9.0 s)
+[00:31:25] [model  ] round 8: asking the model (thinking on)
+[00:33:36] [size   ] c0084 (SSHI_FullBridge_LCL_Filter) generation 6: best score 45.14 -> 45.14, 48/48 evaluations (131 s); budget
+[00:36:33] [size   ] c0125 (SSHI_LCL_ZenerOut) generation 1: best score 34.14 -> 34.14, 8/48 evaluations (177 s)
+[00:36:33] [model  ] reply after 195 s (6646 in / 7268 out)
+[00:36:33] [eval   ] round 8 design 1: new_topology 'SSHI_FullBridge_CLCLC_Filter' (13 parts)
+[00:36:39] [screen ] r08d1: PASS, worst 250 % of the power needed (4 presets, 5.4 s)
+[00:36:39] [sim    ] r08d1: simulating 6 conditions
+[00:36:46] [eval   ] r08d1: score 17.26, 0/6 conditions, 22/30 checks pass (7.2 s)
+[00:36:46] [model  ] round 9: asking the model (thinking on)
+[00:39:09] [size   ] c0125 (SSHI_LCL_ZenerOut) generation 2: best score 34.14 -> 34.14, 16/48 evaluations (143 s)
+[00:41:04] [size   ] c0125 (SSHI_LCL_ZenerOut) generation 3: best score 34.14 -> 34.14, 24/48 evaluations (115 s)
+[00:41:04] [model  ] reply after 215 s (6826 in / 8268 out)
+[00:41:04] [eval   ] round 9 design 1: new_topology 'SSHI_PiFilter_Refined' (11 parts)
+[00:41:15] [screen ] r09d1: PASS, worst 250 % of the power needed (4 presets, 11.8 s)
+[00:41:15] [sim    ] r09d1: simulating 6 conditions
+[00:41:22] [eval   ] r09d1: score 22.24, 0/6 conditions, 24/30 checks pass (6.4 s)
+[00:41:22] [model  ] round 10: asking the model (thinking on)
+[00:44:08] [size   ] c0125 (SSHI_LCL_ZenerOut) generation 4: best score 34.14 -> 34.14, 32/48 evaluations (167 s)
+[00:44:08] [model  ] reply after 159 s (6790 in / 6050 out)
+[00:44:08] [eval   ] round 10 design 1 'SSHI_PiFilter_ZenerOut' repeats structure c0067; not simulated
+[00:44:08] [model  ] round 11: asking the model (thinking on)
+[00:46:14] [size   ] c0125 (SSHI_LCL_ZenerOut) generation 5: best score 34.14 -> 34.14, 40/48 evaluations (126 s)
+[00:48:28] [size   ] c0125 (SSHI_LCL_ZenerOut) generation 6: best score 34.14 -> 45.04, 48/48 evaluations (134 s); budget
+[00:48:28] [model  ] reply after 219 s (5968 in / 8183 out)
+[00:48:28] [eval   ] round 11 design 1 'SSHI_LCL_C_Buffered' repeats structure c0142; not simulated
+[00:48:28] [size   ] finishing the sizing of c0159 (SSHI_PiFilter_Refined)
+[00:49:24] [size   ] c0159 (SSHI_PiFilter_Refined) generation 1: best score 22.24 -> 22.24, 8/48 evaluations (57 s)
+[00:50:19] [size   ] c0159 (SSHI_PiFilter_Refined) generation 2: best score 22.24 -> 33.04, 16/48 evaluations (55 s)
+[00:51:09] [size   ] c0159 (SSHI_PiFilter_Refined) generation 3: best score 33.04 -> 33.04, 24/48 evaluations (50 s)
+[00:52:02] [size   ] c0159 (SSHI_PiFilter_Refined) generation 4: best score 33.04 -> 33.04, 32/48 evaluations (53 s)
+[00:52:52] [size   ] c0159 (SSHI_PiFilter_Refined) generation 5: best score 33.04 -> 33.04, 40/48 evaluations (50 s)
+[00:53:39] [size   ] c0159 (SSHI_PiFilter_Refined) generation 6: best score 33.04 -> 33.04, 48/48 evaluations (47 s); budget
+[00:53:39] [size   ] finishing the sizing of c0050 (SSHI_FullBridge_LCFilter)
+[00:56:16] [size   ] c0050 (SSHI_FullBridge_LCFilter) generation 5: best score 21.88 -> 21.88, 40/48 evaluations (157 s)
+[00:58:17] [size   ] c0050 (SSHI_FullBridge_LCFilter) generation 6: best score 21.88 -> 22.40, 48/48 evaluations (121 s); budget
+[00:58:17] [done   ] search stopped: stagnation; selected c0099 (SSHI_FullBridge_LCL_Filter)
+[00:58:17] [heldout] checking c0099 and the reference on 4 held-out conditions
+[00:58:28] [heldout] c0099: 1/4 held-out conditions pass; reference: 0/4
+[00:58:28] [robust ] Monte Carlo: 16 samples of c0099 on all 10 conditions
+[01:01:39] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[01:01:39] [done   ] spec met on search conditions: False; on all conditions: False
+[01:01:39] [done   ] report: runs/bench3/P5/hinted/seed6/report.md

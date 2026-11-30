@@ -1,0 +1,132 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/hinted/seed7; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 38.2 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (7.1 s)
+[00:00:09] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.1 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:24] [model  ] waiting 195 s (round 1)
+[00:03:28] [model  ] reply after 200 s (2303 in / 7799 out)
+[00:03:28] [eval   ] round 1 design 1: new_topology 'SSHI_FullBridge' (8 parts)
+[00:03:36] [screen ] r01d1: PASS, worst 780 % of the power needed (4 presets, 7.8 s)
+[00:03:36] [sim    ] r01d1: simulating 6 conditions
+[00:03:45] [eval   ] r01d1: score -5.82, 0/6 conditions, 11/30 checks pass (9.2 s)
+[00:03:45] [eval   ] round 1 design 3: new_topology 'SSHI_HalfBridge' (6 parts)
+[00:03:51] [screen ] r01d3: fail, worst -61 % of the power needed (4 presets, 5.4 s)
+[00:03:51] [model  ] round 2: asking the model (thinking on)
+[00:04:45] [eval   ] new best c0005 (SSHI_FullBridge): score -0.66, 0/6 conditions pass
+[00:04:45] [size   ] c0001 (SSHI_FullBridge) generation 1: best score -5.82 -> -0.66, 8/48 evaluations (54 s)
+[00:05:32] [eval   ] new best c0010 (SSHI_FullBridge): score 29.32, 1/6 conditions pass
+[00:05:32] [eval   ] new best c0012 (SSHI_FullBridge): score 32.03, 1/6 conditions pass
+[00:05:32] [eval   ] new best c0014 (SSHI_FullBridge): score 39.09, 2/6 conditions pass
+[00:05:32] [size   ] c0001 (SSHI_FullBridge) generation 2: best score -0.66 -> 39.09, 16/48 evaluations (47 s)
+[00:06:23] [size   ] c0001 (SSHI_FullBridge) generation 3: best score 39.09 -> 39.09, 24/48 evaluations (51 s)
+[00:07:25] [size   ] c0001 (SSHI_FullBridge) generation 4: best score 39.09 -> 39.09, 32/48 evaluations (62 s)
+[00:07:25] [model  ] reply after 182 s (4734 in / 7085 out)
+[00:07:25] [eval   ] round 2 design 1: new_topology 'SSHI_LC_Filter' (9 parts)
+[00:07:34] [screen ] r02d1: PASS, worst 780 % of the power needed (4 presets, 9.4 s)
+[00:07:34] [sim    ] r02d1: simulating 6 conditions
+[00:07:44] [eval   ] r02d1: score -13.89, 0/6 conditions, 6/30 checks pass (9.5 s)
+[00:07:44] [model  ] round 3: asking the model (thinking on)
+[00:08:41] [eval   ] new best c0038 (SSHI_FullBridge): score 42.98, 2/6 conditions pass
+[00:08:41] [eval   ] new best c0042 (SSHI_FullBridge): score 43.02, 2/6 conditions pass
+[00:08:41] [size   ] c0001 (SSHI_FullBridge) generation 5: best score 39.09 -> 43.02, 40/48 evaluations (58 s)
+[00:09:33] [eval   ] new best c0049 (SSHI_FullBridge): score 43.11, 2/6 conditions pass
+[00:09:33] [size   ] c0001 (SSHI_FullBridge) generation 6: best score 43.02 -> 43.11, 48/48 evaluations (51 s); budget
+[00:11:45] [size   ] c0034 (SSHI_LC_Filter) generation 1: best score -13.89 -> -7.48, 8/48 evaluations (132 s)
+[00:11:45] [model  ] reply after 182 s (5303 in / 7055 out)
+[00:11:45] [eval   ] round 3 design 1: modify_topology 'SSHI_FullBridge_Clamped' (12 parts)
+[00:11:51] [screen ] r03d1: fail, worst -1451731 % of the power needed (4 presets, 5.6 s)
+[00:11:51] [model  ] round 4: asking the model (thinking on)
+[00:15:35] [size   ] c0034 (SSHI_LC_Filter) generation 2: best score -7.48 -> 9.68, 16/48 evaluations (224 s)
+[00:15:35] [model  ] reply after 171 s (4691 in / 6725 out)
+[00:15:35] [eval   ] round 4 design 1: new_topology 'SSHI_HalfBridge_Clamped' (11 parts)
+[00:15:41] [screen ] r04d1: fail, worst -869284 % of the power needed (4 presets, 5.9 s)
+[00:15:41] [model  ] round 5: asking the model (thinking on)
+[00:18:43] [size   ] c0034 (SSHI_LC_Filter) generation 3: best score 9.68 -> 11.98, 24/48 evaluations (182 s)
+[00:18:43] [model  ] reply after 153 s (4551 in / 6291 out)
+[00:18:43] [eval   ] round 5 design 1: modify_topology 'SSHI_FullBridge_Clamped' (13 parts)
+[00:18:48] [screen ] r05d1: fail, worst -869287 % of the power needed (4 presets, 5.7 s)
+[00:18:48] [model  ] round 6: asking the model (thinking on)
+[00:21:13] [size   ] c0034 (SSHI_LC_Filter) generation 4: best score 11.98 -> 12.50, 32/48 evaluations (145 s)
+[00:24:01] [size   ] c0034 (SSHI_LC_Filter) generation 5: best score 12.50 -> 32.04, 40/48 evaluations (168 s)
+[00:24:01] [model  ] reply after 226 s (4564 in / 8926 out)
+[00:24:01] [eval   ] round 6 design 1: new_topology 'SSHI_FBR_Clamped' (13 parts)
+[00:24:07] [screen ] r06d1: PASS, worst 737 % of the power needed (4 presets, 5.7 s)
+[00:24:07] [sim    ] r06d1: simulating 6 conditions
+[00:24:15] [eval   ] r06d1: score 18.94, 0/6 conditions, 24/30 checks pass (7.8 s)
+[00:24:15] [eval   ] round 6 design 2: new_topology 'SSHI_HBR_Clamped' (11 parts)
+[00:24:20] [screen ] r06d2: fail, worst 10 % of the power needed (4 presets, 5.6 s)
+[00:24:20] [model  ] round 7: asking the model (thinking on)
+[00:29:07] [size   ] c0034 (SSHI_LC_Filter) generation 6: best score 32.04 -> 32.04, 48/48 evaluations (286 s); budget
+[00:29:07] [model  ] reply after 154 s (6127 in / 6092 out)
+[00:29:07] [eval   ] round 7 design 1: new_topology 'SSHI_LC_Clamped' (13 parts)
+[00:29:20] [screen ] r07d1: fail, worst -1451763 % of the power needed (4 presets, 13.3 s)
+[00:29:20] [model  ] round 8: asking the model (thinking on)
+[00:30:16] [size   ] c0091 (SSHI_FBR_Clamped) generation 1: best score 18.94 -> 39.08, 8/48 evaluations (56 s)
+[00:31:16] [eval   ] new best c0111 (SSHI_FBR_Clamped): score 49.98, 3/6 conditions pass
+[00:31:16] [eval   ] new best c0113 (SSHI_FBR_Clamped): score 78.75, 5/6 conditions pass
+[00:31:16] [size   ] c0091 (SSHI_FBR_Clamped) generation 2: best score 39.08 -> 78.75, 16/48 evaluations (61 s)
+[00:32:14] [eval   ] new best c0117 (SSHI_FBR_Clamped): score 78.88, 5/6 conditions pass
+[00:32:14] [size   ] c0091 (SSHI_FBR_Clamped) generation 3: best score 78.75 -> 78.88, 24/48 evaluations (57 s)
+[00:33:08] [size   ] c0091 (SSHI_FBR_Clamped) generation 4: best score 78.88 -> 78.88, 32/48 evaluations (54 s)
+[00:33:08] [model  ] reply after 188 s (5398 in / 7622 out)
+[00:33:08] [eval   ] round 8 design 1: modify_topology 'SSHI_FullBridge_Clamped_DSI' (14 parts)
+[00:33:13] [screen ] r08d1: PASS, worst 738 % of the power needed (4 presets, 5.4 s)
+[00:33:13] [sim    ] r08d1: simulating 6 conditions
+[00:33:22] [eval   ] r08d1: score 11.50, 1/6 conditions, 14/30 checks pass (9.0 s)
+[00:33:22] [model  ] round 9: asking the model (thinking on)
+[00:34:26] [size   ] c0091 (SSHI_FBR_Clamped) generation 5: best score 78.88 -> 78.88, 40/48 evaluations (64 s)
+[00:35:15] [size   ] c0091 (SSHI_FBR_Clamped) generation 6: best score 78.88 -> 78.88, 48/48 evaluations (48 s); budget
+[00:36:13] [size   ] c0132 (SSHI_FullBridge_Clamped_DSI) generation 1: best score 11.50 -> 13.72, 8/48 evaluations (58 s)
+[00:36:13] [model  ] reply after 148 s (7025 in / 5943 out)
+[00:36:13] [eval   ] round 9 design 1: new_topology 'SSHI_FBR_Filtered_Clamped' (14 parts)
+[00:36:27] [screen ] r09d1: PASS, worst 731 % of the power needed (4 presets, 14.2 s)
+[00:36:27] [sim    ] r09d1: simulating 6 conditions
+[00:36:44] [eval   ] r09d1: score 79.05, 5/6 conditions, 29/30 checks pass (16.3 s)
+[00:36:44] [eval   ] new best c0157 (SSHI_FBR_Filtered_Clamped): score 79.05, 5/6 conditions pass
+[00:36:44] [model  ] round 10: asking the model (thinking on)
+[00:40:37] [eval   ] new best c0164 (SSHI_FBR_Filtered_Clamped): score 79.10, 5/6 conditions pass
+[00:40:37] [size   ] c0157 (SSHI_FBR_Filtered_Clamped) generation 1: best score 79.05 -> 79.10, 8/48 evaluations (234 s)
+[00:40:37] [model  ] reply after 116 s (6246 in / 4702 out)
+[00:40:37] [eval   ] round 10 design 1: new_topology 'SSHI_FBR_PiFilter_Clamped' (15 parts)
+[00:40:43] [screen ] r10d1: PASS, worst 732 % of the power needed (4 presets, 5.6 s)
+[00:40:43] [sim    ] r10d1: simulating 6 conditions
+[00:40:52] [eval   ] r10d1: score 27.58, 1/6 conditions, 22/30 checks pass (9.2 s)
+[00:40:52] [model  ] round 11: asking the model (thinking on)
+[00:46:00] [size   ] c0157 (SSHI_FBR_Filtered_Clamped) generation 2: best score 79.10 -> 79.10, 16/48 evaluations (308 s)
+[00:46:00] [model  ] reply after 266 s (6618 in / 10604 out)
+[00:46:00] [eval   ] round 11 design 1: new_topology 'SSHI_Doubler_Clamped' (13 parts)
+[00:46:05] [screen ] r11d1: PASS, worst 819 % of the power needed (4 presets, 5.3 s)
+[00:46:05] [sim    ] r11d1: simulating 6 conditions
+[00:46:12] [eval   ] r11d1: score 1.13, 0/6 conditions, 13/30 checks pass (6.8 s)
+[00:46:12] [model  ] round 12: asking the model (thinking on)
+[00:50:29] [size   ] c0157 (SSHI_FBR_Filtered_Clamped) generation 3: best score 79.10 -> 79.10, 24/48 evaluations (257 s)
+[00:50:29] [model  ] reply after 207 s (6548 in / 8310 out)
+[00:50:29] [eval   ] round 12 design 1: new_topology 'SSHI_FBR_PiFilter_Clamped' (15 parts)
+[00:50:39] [screen ] r12d1: PASS, worst 744 % of the power needed (4 presets, 10.2 s)
+[00:50:39] [sim    ] r12d1: simulating 6 conditions
+[00:51:16] [eval   ] r12d1: score 35.49, 2/6 conditions, 21/30 checks pass (36.9 s)
+[00:51:16] [size   ] finishing the sizing of c0157 (SSHI_FBR_Filtered_Clamped)
+[00:56:08] [size   ] c0157 (SSHI_FBR_Filtered_Clamped) generation 4: best score 79.10 -> 79.10, 32/48 evaluations (292 s)
+[01:02:21] [size   ] c0157 (SSHI_FBR_Filtered_Clamped) generation 5: best score 79.10 -> 79.10, 40/48 evaluations (373 s)
+[01:02:21] [size   ] finishing the sizing of c0184 (SSHI_FBR_PiFilter_Clamped)
+[01:02:21] [done   ] search stopped: round_budget; selected c0164 (SSHI_FBR_Filtered_Clamped)
+[01:02:21] [heldout] checking c0164 and the reference on 4 held-out conditions
+[01:02:58] [heldout] c0164: 1/4 held-out conditions pass; reference: 0/4
+[01:02:58] [robust ] Monte Carlo: 16 samples of c0164 on all 10 conditions
+[01:18:40] [robust ] 0 % of samples meet the spec on every condition; weakest: S4
+[01:18:40] [done   ] spec met on search conditions: False; on all conditions: False
+[01:18:40] [done   ] report: runs/bench3/P2/hinted/seed7/report.md

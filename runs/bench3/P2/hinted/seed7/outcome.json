@@ -1,0 +1,62 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0164",
+  "selected_name": "SSHI_FBR_Filtered_Clamped",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.508425939383,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.27106484845749984,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.446955318147,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.11738829536749998,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.74270248413,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.04412772438727266,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.42177329771,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.01738371162000006,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

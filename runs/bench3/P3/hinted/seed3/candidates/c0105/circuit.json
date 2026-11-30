@@ -1,0 +1,112 @@
+{
+ "move": "new_topology",
+ "name": "sshi_symmetric",
+ "rationale": "The previous best design 'sshi_bridge' failed only on S3 ripple (58mV vs 50mV). To reduce ripple, we need a larger storage capacitor C1. However, C1 is limited by the cold-start time (tup) on the weakest excitation S4. To allow for a larger C1, we need to increase the efficiency of the energy harvesting to speed up the startup. This design implements a symmetric SSHI by adding a second inductor-switch pair to flip the charge at both the positive and negative peaks of the piezo voltage, doubling the charge transfer efficiency compared to the single-ended SSHI. This should provide more power during startup, enabling a larger C1 to be used to suppress ripple on S3 without violating the tup constraint on S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.003429846409646573
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.877843952725062e-05,
+   "phase": 0.07151717858203965,
+   "edges": "pos"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 0.00480182033899199
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 6.632457284096437e-05,
+   "phase": 0.054266110036496645,
+   "edges": "neg"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.6884176312613634e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

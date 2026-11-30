@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Doubler_Clamped",
+ "rationale": "The best previous design, 'SSHI_FBR_Filtered_Clamped', failed the startup time (tup) for S4. To accelerate startup, we need to deliver more power at low output voltages or increase the voltage conversion ratio. A voltage-doubler (Greinacher-like) rectifier instead of a full-bridge rectifier reduces the number of diode drops in the power path and provides a higher voltage gain, which should significantly speed up the cold-start process. The Zener clamp is retained to ensure vmax <= 5.5 V, and a return capacitor is added to maintain the piezo's reference. The SSHI remains as the primary energy booster.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.003
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.7206990463513266e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "C_half",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "nc1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "nc1",
+    "nc2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "nc2",
+    "nc3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc4",
+   "type": "D",
+   "nodes": [
+    "nc3",
+    "nc4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nc4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

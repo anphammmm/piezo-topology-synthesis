@@ -1,0 +1,35 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/hinted/seed6; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (8.5 s)
+[00:00:11] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 2.8 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:45] [model  ] reply after 154 s (2313 in / 6021 out)
+[00:02:45] [eval   ] round 1 design 1: new_topology 'SSHI_Bridge_Zener' (9 parts)
+[00:02:54] [screen ] r01d1: PASS, worst 663 % of the power needed (4 presets, 9.2 s)
+[00:02:54] [sim    ] r01d1: simulating 6 conditions
+[00:03:03] [eval   ] r01d1: score 61.86, 4/6 conditions, 25/30 checks pass (9.7 s)
+[00:03:03] [eval   ] new best c0001 (SSHI_Bridge_Zener): score 61.86, 4/6 conditions pass
+[00:03:03] [model  ] round 2: asking the model (thinking on)
+[00:04:01] [eval   ] new best c0008 (SSHI_Bridge_Zener): score 90.49, 6/6 conditions pass
+[00:04:01] [size   ] c0001 (SSHI_Bridge_Zener) generation 1: best score 61.86 -> 90.49, 8/48 evaluations (58 s); spec_met
+[00:04:01] [model  ] spec met while waiting; not waiting for the model's answer
+[00:04:01] [model  ] reply after 58 s (no token counts); ERROR spec_met_during_wait
+[00:04:01] [done   ] search stopped: search_spec_met; selected c0008 (SSHI_Bridge_Zener)
+[00:04:01] [heldout] checking c0008 and the reference on 4 held-out conditions
+[00:04:13] [heldout] c0008: 4/4 held-out conditions pass; reference: 0/4
+[00:04:13] [robust ] Monte Carlo: 16 samples of c0008 on all 10 conditions
+[00:07:03] [robust ] 50 % of samples meet the spec on every condition; weakest: S4
+[00:07:03] [done   ] spec met on search conditions: True; on all conditions: True
+[00:07:03] [done   ] report: runs/bench3/P6/hinted/seed6/report.md

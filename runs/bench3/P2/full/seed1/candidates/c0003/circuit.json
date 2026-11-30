@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Boost_Rectifier",
+ "rationale": "The open-circuit voltage of the piezo (~3.8V) is below the required output (4.5-5.5V), meaning a passive rectifier like the FBR will fail. I am implementing a boost converter topology. A full-bridge rectifier first converts the piezo AC to a DC intermediate voltage (n_mid). An inductor (L1) and a synchronous switch (S1), triggered at the piezo voltage extrema (edges='both'), form a boost stage that steps up the voltage to the output node 'out'. This allows the circuit to maintain 4.5V-5.5V even under weak excitation (S4) and heavy load (S2).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "n_boost"
+   ],
+   "value": 0.00037162300251843345
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_boost",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n_boost",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8615515521065886e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.537847498921637e-06,
+   "phase": 0.03292225286299929,
+   "edges": "both"
+  }
+ ]
+}

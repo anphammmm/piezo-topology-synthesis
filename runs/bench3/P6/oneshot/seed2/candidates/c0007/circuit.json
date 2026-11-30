@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Zener_FBR",
+ "rationale": "The reference FBR fails on S3 due to overvoltage (vmax > 3.6V) and on S4/S6 due to low voltage (vavg < 2.5V). I am adding a Zener diode (DZ33) at the output to clamp the voltage for S3. To improve energy extraction and startup time (tup) for S4/S6, I am implementing a Parallel-SSHI (Synchronous Switch Harvesting on Inductor) circuit. A switch and inductor in parallel with the piezo, triggered at the voltage extrema (zero crossings of current), flip the charge on the piezo capacitor, effectively boosting the voltage delivered to the full-bridge rectifier.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 7.16758423688435e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.003930876942984031
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.0221156329592045e-05,
+   "phase": 0.09577149105129983,
+   "edges": "both"
+  }
+ ]
+}

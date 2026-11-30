@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SECE",
+ "rationale": "template: known SECE interface family",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "nr"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "nr"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "nr",
+    "0"
+   ],
+   "value": 2.2240948642679054e-09
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nr",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.008904914966127237
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.1560816102251287e-07
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.4506282522727296e-05,
+   "phase": -0.017014046414605896,
+   "edges": "both"
+  }
+ ]
+}

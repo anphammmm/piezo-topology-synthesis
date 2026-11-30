@@ -1,0 +1,26 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0002",
+  "selected_name": "sshi_fbr_zener",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1578.37,
+    "n_sims": 93,
+    "id": "c0002"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.07288854550000012,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -2.6444272750000057,
+      "passed": false
+    }
+  ]
+}

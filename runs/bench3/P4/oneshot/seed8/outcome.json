@@ -1,0 +1,32 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0071",
+  "selected_name": "SSHI",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "settled",
+      "measured": 0.03485381588000003,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.7426907940000014,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.0543015003204,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.08603000640799996,
+      "passed": false
+    }
+  ]
+}

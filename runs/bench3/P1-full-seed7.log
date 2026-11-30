@@ -1,0 +1,34 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/full/seed7; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (7.6 s)
+[00:00:10] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.4 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:51] [model  ] reply after 221 s (2427 in / 8445 out)
+[00:03:51] [eval   ] round 1 design 1: new_topology 'sshi_fbr_zener' (9 parts)
+[00:03:56] [screen ] r01d1: PASS, worst 254 % of the power needed (4 presets, 5.7 s)
+[00:03:56] [sim    ] r01d1: simulating 6 conditions
+[00:04:05] [eval   ] r01d1: score 90.61, 6/6 conditions, 30/30 checks pass (8.5 s)
+[00:04:05] [eval   ] new best c0001 (sshi_fbr_zener): score 90.61, 6/6 conditions pass
+[00:04:05] [done   ] search stopped: search_spec_met; selected c0001 (sshi_fbr_zener)
+[00:04:05] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:04:19] [heldout] c0001: 3/4 held-out conditions pass; reference: 1/4
+[00:04:19] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:07:17] [robust ] 44 % of samples meet the spec on every condition; weakest: H4
+[00:07:17] [done   ] spec met on search conditions: True; on all conditions: False
+[00:07:17] [done   ] report: runs/bench3/P1/full/seed7/report.md

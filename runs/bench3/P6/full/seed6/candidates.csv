@@ -1,0 +1,6 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.0108,0,16,False
+c0001,5,llm,,new_topology,Inductive-Boost-Harvester-Corrected,ebbd5dfb2a87,36a1137d8d0c,7,search,-16.294,0,6,False
+c0002,6,llm,,new_topology,SSHI-Bridge-Harvester,c364d0f2b6ab,3be79eef8426,9,search,90.5088,6,30,True
+c0002,6,llm,,new_topology,SSHI-Bridge-Harvester,c364d0f2b6ab,3be79eef8426,9,heldout,60.3397,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,3.886,0,10,False

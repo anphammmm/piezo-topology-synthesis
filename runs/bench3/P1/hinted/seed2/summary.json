@@ -1,0 +1,55 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0068",
+  "selected_topology": {
+    "name": "SSHI_FBR_PiFilter",
+    "topo_hash": "55d1b27ebd06"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": "0.108452320099",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -1.1690464019799998,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.1019830875500003",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -4.099154377500015,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 929.7,
+    "model_s": 625.7,
+    "model_calls": 4,
+    "model_errors": 0,
+    "prompt_tokens": 15196,
+    "completion_tokens": 25112,
+    "reasoning_tokens": 0,
+    "sim_seconds": 5693.9,
+    "sim_wall_s": 774.7,
+    "n_sims": 669,
+    "cache_hits": 0,
+    "sim_failures": 4,
+    "size_s": 532.5,
+    "screen_s": 28.5,
+    "n_screen_sims": 51,
+    "n_proposals": 4,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 4,
+    "n_screen_pass": 2,
+    "rounds": 4,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

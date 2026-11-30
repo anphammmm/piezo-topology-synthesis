@@ -1,0 +1,49 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/oneshot/seed9; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 35.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (8.2 s)
+[00:00:10] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.1 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:22] [model  ] reply after 192 s (2428 in / 7991 out)
+[00:03:22] [eval   ] round 1 design 1: new_topology 'SSHI_Bridge' (9 parts)
+[00:03:27] [screen ] r01d1: PASS, worst 250 % of the power needed (4 presets, 5.1 s)
+[00:03:27] [sim    ] r01d1: simulating 6 conditions
+[00:03:34] [eval   ] r01d1: score 12.24, 1/6 conditions, 16/30 checks pass (7.2 s)
+[00:03:34] [eval   ] new best c0001 (SSHI_Bridge): score 12.24, 1/6 conditions pass
+[00:03:34] [model  ] round 2: asking the model (thinking on)
+[00:04:23] [eval   ] new best c0005 (SSHI_Bridge): score 16.00, 0/6 conditions pass
+[00:04:23] [size   ] c0001 (SSHI_Bridge) generation 1: best score 12.24 -> 16.00, 8/48 evaluations (50 s)
+[00:04:24] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:24] [eval   ] round 2 design 1 'SSHI_Bridge' repeats structure c0001; not simulated
+[00:04:24] [model  ] round 3: asking the model (thinking on)
+[00:05:13] [eval   ] new best c0015 (SSHI_Bridge): score 18.86, 0/6 conditions pass
+[00:05:13] [eval   ] new best c0016 (SSHI_Bridge): score 19.43, 0/6 conditions pass
+[00:05:13] [size   ] c0001 (SSHI_Bridge) generation 2: best score 16.00 -> 19.43, 16/48 evaluations (49 s)
+[00:05:13] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:13] [eval   ] round 3 design 1 'SSHI_Bridge' repeats structure c0001; not simulated
+[00:05:13] [size   ] finishing the sizing of c0001 (SSHI_Bridge)
+[00:05:57] [eval   ] new best c0022 (SSHI_Bridge): score 30.46, 1/6 conditions pass
+[00:05:57] [size   ] c0001 (SSHI_Bridge) generation 3: best score 19.43 -> 30.46, 24/48 evaluations (44 s)
+[00:06:52] [size   ] c0001 (SSHI_Bridge) generation 4: best score 30.46 -> 30.46, 32/48 evaluations (55 s)
+[00:07:42] [size   ] c0001 (SSHI_Bridge) generation 5: best score 30.46 -> 30.46, 40/48 evaluations (51 s)
+[00:08:40] [size   ] c0001 (SSHI_Bridge) generation 6: best score 30.46 -> 30.46, 48/48 evaluations (57 s); budget
+[00:08:40] [done   ] search stopped: model_done; selected c0022 (SSHI_Bridge)
+[00:08:40] [heldout] checking c0022 and the reference on 4 held-out conditions
+[00:08:52] [heldout] c0022: 0/4 held-out conditions pass; reference: 0/4
+[00:08:52] [robust ] Monte Carlo: 16 samples of c0022 on all 10 conditions
+[00:11:47] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:11:47] [done   ] spec met on search conditions: False; on all conditions: False
+[00:11:47] [done   ] report: runs/bench3/P5/oneshot/seed9/report.md

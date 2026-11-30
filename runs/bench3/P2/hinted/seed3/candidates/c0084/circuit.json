@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-Bleed",
+ "rationale": "The SSHI-FBR was very close to meeting vout_min for the heavy load (S2) but failed S3 due to excessive voltage (vmax=10.4V) because of the light load. By adding a bleeder resistor in parallel with the load, we can limit the maximum output voltage in S3 while maintaining enough power for S2, S4, and S6. The evolution strategy will optimize the bleeder resistance and storage capacitor to balance ripple and vavg.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0008146382212163389
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.8709321663945926e-05,
+   "phase": -0.045451014840873154,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.7976675090125204e-07
+  },
+  {
+   "id": "Rbleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5639962.11209577
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/full/seed8; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (7.2 s)
+[00:00:10] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.1 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:25] [model  ] waiting 195 s (round 1)
+[00:03:40] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] waiting 225 s (round 1)
+[00:03:59] [model  ] reply after 229 s (2424 in / 9001 out)
+[00:03:59] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Clamp' (9 parts)
+[00:04:09] [screen ] r01d1: fail, worst -80 % of the power needed (4 presets, 10.2 s)
+[00:04:09] [model  ] round 2: asking the model (thinking on)
+[00:04:24] [model  ] waiting 15 s (round 2)
+[00:04:39] [model  ] waiting 30 s (round 2)
+[00:04:54] [model  ] waiting 45 s (round 2)
+[00:05:09] [model  ] waiting 60 s (round 2)
+[00:05:24] [model  ] waiting 75 s (round 2)
+[00:05:39] [model  ] waiting 90 s (round 2)
+[00:05:54] [model  ] waiting 105 s (round 2)
+[00:06:09] [model  ] waiting 120 s (round 2)
+[00:06:24] [model  ] waiting 135 s (round 2)
+[00:06:32] [model  ] reply after 143 s (2761 in / 5637 out)
+[00:06:32] [eval   ] round 2 design 1: new_topology 'SSHI_FBR_Clamp' (9 parts)
+[00:06:40] [screen ] r02d1: PASS, worst 677 % of the power needed (4 presets, 7.2 s)
+[00:06:40] [sim    ] r02d1: simulating 6 conditions
+[00:06:47] [eval   ] r02d1: score 90.53, 6/6 conditions, 30/30 checks pass (7.5 s)
+[00:06:47] [eval   ] new best c0001 (SSHI_FBR_Clamp): score 90.53, 6/6 conditions pass
+[00:06:47] [done   ] search stopped: search_spec_met; selected c0001 (SSHI_FBR_Clamp)
+[00:06:47] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:06:59] [heldout] c0001: 4/4 held-out conditions pass; reference: 0/4
+[00:06:59] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:10:16] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:10:16] [done   ] spec met on search conditions: True; on all conditions: True
+[00:10:16] [done   ] report: runs/bench3/P6/full/seed8/report.md

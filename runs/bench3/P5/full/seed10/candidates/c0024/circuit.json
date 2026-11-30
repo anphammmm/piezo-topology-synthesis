@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_clamp",
+ "rationale": "To address the underpowering in S2 and S4 and the overvoltage in S3, I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit combined with a Full-Bridge Rectifier (FBR) and a Zener clamp. SSHI significantly increases the energy extraction from the piezoelectric transducer by flipping the voltage across the internal capacitance Cp at each extrema, which should lift the output voltage above 1.8V even under heavy load or weak excitation. The FBR efficiently rectifies the AC voltage, and the DZ33 Zener diode ensures the output remains below 3.6V (clamping it around 3.3V) in high-excitation scenarios like S3. A large output capacitor Cout will be used to minimize ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "value": 0.00010945134658427604
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.802988208535949e-06,
+   "phase": -0.15537937798690737,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0205375051249988e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

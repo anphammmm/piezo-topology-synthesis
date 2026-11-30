@@ -1,0 +1,82 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/hinted/seed9; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 40.7 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (8.0 s)
+[00:00:09] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 1.9 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:02:57] [model  ] reply after 167 s (2316 in / 6568 out)
+[00:02:57] [eval   ] round 1 design 1: new_topology 'Parallel-SSHI' (9 parts)
+[00:03:07] [screen ] r01d1: PASS, worst 250 % of the power needed (4 presets, 9.8 s)
+[00:03:07] [sim    ] r01d1: simulating 6 conditions
+[00:03:15] [eval   ] r01d1: score 7.42, 1/6 conditions, 12/30 checks pass (8.4 s)
+[00:03:15] [eval   ] round 1 design 2: new_topology 'SECE' (8 parts)
+[00:03:27] [screen ] r01d2: fail, worst -56 % of the power needed (4 presets, 11.8 s)
+[00:03:27] [eval   ] round 1 design 3: new_topology 'FBR-Zener' (6 parts)
+[00:03:32] [screen ] r01d3: fail, worst -3 % of the power needed (4 presets, 5.7 s)
+[00:03:32] [model  ] round 2: asking the model (thinking on)
+[00:04:32] [size   ] c0001 (Parallel-SSHI) generation 1: best score 7.42 -> 17.73, 8/48 evaluations (60 s)
+[00:05:20] [eval   ] new best c0010 (Parallel-SSHI): score 26.98, 1/6 conditions pass
+[00:05:20] [eval   ] new best c0013 (Parallel-SSHI): score 36.68, 2/6 conditions pass
+[00:05:20] [size   ] c0001 (Parallel-SSHI) generation 2: best score 17.73 -> 36.68, 16/48 evaluations (48 s)
+[00:06:07] [eval   ] new best c0018 (Parallel-SSHI): score 38.30, 2/6 conditions pass
+[00:06:07] [eval   ] new best c0019 (Parallel-SSHI): score 68.24, 4/6 conditions pass
+[00:06:07] [size   ] c0001 (Parallel-SSHI) generation 3: best score 36.68 -> 68.24, 24/48 evaluations (47 s)
+[00:07:04] [size   ] c0001 (Parallel-SSHI) generation 4: best score 68.24 -> 68.24, 32/48 evaluations (56 s)
+[00:08:00] [eval   ] new best c0038 (Parallel-SSHI): score 79.29, 5/6 conditions pass
+[00:08:00] [size   ] c0001 (Parallel-SSHI) generation 5: best score 68.24 -> 79.29, 40/48 evaluations (56 s)
+[00:08:51] [size   ] c0001 (Parallel-SSHI) generation 6: best score 79.29 -> 79.29, 48/48 evaluations (52 s); budget
+[00:08:51] [model  ] reply after 300 s (4949 in / 9214 out)
+[00:08:51] [eval   ] round 2 design 1: new_topology 'Half-Bridge-SSHI' (7 parts)
+[00:08:57] [screen ] r02d1: PASS, worst 185 % of the power needed (4 presets, 5.9 s)
+[00:08:57] [sim    ] r02d1: simulating 6 conditions
+[00:09:06] [eval   ] r02d1: score -13.32, 0/6 conditions, 7/30 checks pass (8.2 s)
+[00:09:06] [eval   ] round 2 design 2: new_topology 'Full-Bridge-Filter' (7 parts)
+[00:09:13] [screen ] r02d2: fail, worst -3 % of the power needed (4 presets, 7.0 s)
+[00:09:13] [model  ] round 3: asking the model (thinking on)
+[00:10:13] [size   ] c0050 (Half-Bridge-SSHI) generation 1: best score -13.32 -> 5.68, 8/48 evaluations (60 s)
+[00:11:09] [size   ] c0050 (Half-Bridge-SSHI) generation 2: best score 5.68 -> 19.54, 16/48 evaluations (56 s)
+[00:12:09] [size   ] c0050 (Half-Bridge-SSHI) generation 3: best score 19.54 -> 31.17, 24/48 evaluations (60 s)
+[00:12:09] [model  ] reply after 157 s (5261 in / 5866 out)
+[00:12:09] [eval   ] round 3 design 1: new_topology 'Filtered-Parallel-SSHI' (10 parts)
+[00:12:25] [screen ] r03d1: PASS, worst 177 % of the power needed (4 presets, 16.8 s)
+[00:12:25] [sim    ] r03d1: simulating 6 conditions
+[00:13:14] [eval   ] r03d1: score 79.35, 5/6 conditions, 29/30 checks pass (48.2 s)
+[00:13:14] [eval   ] new best c0075 (Filtered-Parallel-SSHI): score 79.35, 5/6 conditions pass
+[00:13:14] [model  ] round 4: asking the model (thinking on)
+[00:18:26] [size   ] c0075 (Filtered-Parallel-SSHI) generation 1: best score 79.35 -> 79.35, 8/48 evaluations (313 s)
+[00:18:26] [model  ] reply after 146 s (5128 in / 5479 out)
+[00:18:26] [eval   ] round 4 design 1: new_topology 'Pi-Filtered-Parallel-SSHI' (11 parts)
+[00:18:34] [screen ] r04d1: PASS, worst 205 % of the power needed (4 presets, 7.9 s)
+[00:18:34] [sim    ] r04d1: simulating 6 conditions
+[00:18:43] [eval   ] r04d1: score 68.23, 4/6 conditions, 28/30 checks pass (9.0 s)
+[00:18:43] [model  ] round 5: asking the model (thinking on)
+[00:23:58] [size   ] c0075 (Filtered-Parallel-SSHI) generation 2: best score 79.35 -> 79.35, 16/48 evaluations (315 s)
+[00:23:58] [model  ] reply after 271 s (5906 in / 8173 out)
+[00:23:58] [eval   ] round 5 design 1: new_topology 'Dual-Inductor-Filtered-Parallel-SSHI' (12 parts)
+[00:24:10] [screen ] r05d1: PASS, worst 191 % of the power needed (4 presets, 12.2 s)
+[00:24:10] [sim    ] r05d1: simulating 6 conditions
+[00:25:11] [eval   ] r05d1: score 77.62, 5/6 conditions, 28/30 checks pass (60.2 s)
+[00:25:11] [model  ] round 6: asking the model (thinking on)
+[00:29:36] [eval   ] new best c0095 (Filtered-Parallel-SSHI): score 79.42, 5/6 conditions pass
+[00:29:36] [eval   ] new best c0096 (Filtered-Parallel-SSHI): score 90.53, 6/6 conditions pass
+[00:29:36] [size   ] c0075 (Filtered-Parallel-SSHI) generation 3: best score 79.35 -> 90.53, 24/48 evaluations (266 s); spec_met
+[00:29:36] [model  ] reply after 238 s (5934 in / 8719 out)
+[00:29:36] [done   ] search stopped: search_spec_met; selected c0096 (Filtered-Parallel-SSHI)
+[00:29:36] [heldout] checking c0096 and the reference on 4 held-out conditions
+[00:29:58] [heldout] c0096: 4/4 held-out conditions pass; reference: 1/4
+[00:29:58] [robust ] Monte Carlo: 16 samples of c0096 on all 10 conditions
+[00:37:56] [robust ] 62 % of samples meet the spec on every condition; weakest: S3
+[00:37:56] [done   ] spec met on search conditions: True; on all conditions: True
+[00:37:56] [done   ] report: runs/bench3/P1/hinted/seed9/report.md

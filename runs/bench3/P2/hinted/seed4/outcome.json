@@ -1,0 +1,46 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0188",
+  "selected_name": "P-SSHI-ZClamp-RFilter",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1757.14,
+    "n_sims": 1215,
+    "id": "c0188"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.7341132164,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.04256603934545453,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.39764186109,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.02274625309111104,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

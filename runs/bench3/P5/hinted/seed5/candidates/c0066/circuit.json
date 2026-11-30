@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_LCL_Bypass",
+ "rationale": "The best designs (SSHI_DoubleL_Filter, Integrated_SSHI_Pi) are limited by a trade-off between startup time (tup) and ripple (vpp). To reduce tup, the storage capacitor C1 must be smaller, but this increases ripple. To break this, I'm adding a bypass diode (D5) from the rectifier output (n2) to the storage node (out). This diode provides a low-impedance path to charge C1 rapidly during cold start, bypassing the LCL filter. Once Vout reaches the threshold (roughly Vn2 - Vforward), the diode becomes reverse-biased, and the circuit relies on the LCL filter to maintain low ripple in steady state. This should allow a smaller C1 for fast startup without sacrificing ripple performance.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0047
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.4e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n3",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

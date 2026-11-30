@@ -1,0 +1,51 @@
+{
+ "move": "new_topology",
+ "name": "random-194",
+ "rationale": "random baseline",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "pzp"
+   ],
+   "value": 157095.23182452572
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzp"
+   ],
+   "value": 6.575980031885917e-10
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 3.847740187975235e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.478629633100974e-06,
+   "phase": 0.02267004796217295,
+   "edges": "neg"
+  }
+ ]
+}

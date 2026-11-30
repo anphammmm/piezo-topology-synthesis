@@ -1,0 +1,91 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0181",
+  "selected_topology": {
+    "name": "synch_lc_bridge",
+    "topo_hash": "f5cf98bad746"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": null,
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "vout_max",
+      "measured": null,
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "settled",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "0.097277879715",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.9455575943,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 1589.6,
+    "model_s": 1181.8,
+    "model_calls": 8,
+    "model_errors": 0,
+    "prompt_tokens": 47167,
+    "completion_tokens": 38703,
+    "reasoning_tokens": 0,
+    "sim_seconds": 10001.2,
+    "sim_wall_s": 1372.2,
+    "n_sims": 1359,
+    "cache_hits": 0,
+    "sim_failures": 50,
+    "size_s": 1091.9,
+    "screen_s": 57.5,
+    "n_screen_sims": 87,
+    "n_proposals": 8,
+    "n_invalid": 0,
+    "n_duplicate": 1,
+    "n_topologies": 7,
+    "n_screen_pass": 7,
+    "rounds": 7,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

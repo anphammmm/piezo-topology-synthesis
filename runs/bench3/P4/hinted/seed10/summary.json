@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0161",
+  "selected_topology": {
+    "name": "Full_Bridge_SSHI_Filtered",
+    "topo_hash": "797ef4cba6c7"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 2875.4,
+    "model_s": 1467.1,
+    "model_calls": 7,
+    "model_errors": 0,
+    "prompt_tokens": 41061,
+    "completion_tokens": 54820,
+    "reasoning_tokens": 0,
+    "sim_seconds": 18817.6,
+    "sim_wall_s": 2705.6,
+    "n_sims": 1287,
+    "cache_hits": 0,
+    "sim_failures": 71,
+    "size_s": 1543.9,
+    "screen_s": 93.3,
+    "n_screen_sims": 111,
+    "n_proposals": 11,
+    "n_invalid": 0,
+    "n_duplicate": 2,
+    "n_topologies": 9,
+    "n_screen_pass": 7,
+    "rounds": 7,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

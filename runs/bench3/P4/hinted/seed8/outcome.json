@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0014",
+  "selected_name": "SSHI_Full",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 364.4,
+    "n_sims": 159,
+    "id": "c0014"
+  },
+  "failed_checks": []
+}

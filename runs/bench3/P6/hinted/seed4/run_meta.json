@@ -1,0 +1,14 @@
+{
+  "label": "hinted",
+  "baseline": null,
+  "fake": false,
+  "smoke": false,
+  "seed": 4,
+  "spec": "P6",
+  "controller": "ideal",
+  "size_cap": 48,
+  "size_budget": 48,
+  "prompt": "hinted",
+  "uses_model": true,
+  "argv": null
+}

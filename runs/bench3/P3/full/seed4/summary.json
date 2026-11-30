@@ -1,0 +1,55 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0217",
+  "selected_topology": {
+    "name": "SSHI_Boost_DualZener_Snubbed",
+    "topo_hash": "782531028edd"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": "0.0534081459045",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.06816291808999994,
+      "split": "search"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "0.051064491272",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.021289825439999993,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 4151.9,
+    "model_s": 2557.3,
+    "model_calls": 17,
+    "model_errors": 0,
+    "prompt_tokens": 86064,
+    "completion_tokens": 95737,
+    "reasoning_tokens": 0,
+    "sim_seconds": 24045.6,
+    "sim_wall_s": 3196.6,
+    "n_sims": 1689,
+    "cache_hits": 0,
+    "sim_failures": 16,
+    "size_s": 2464.8,
+    "screen_s": 111.5,
+    "n_screen_sims": 171,
+    "n_proposals": 16,
+    "n_invalid": 0,
+    "n_duplicate": 2,
+    "n_topologies": 14,
+    "n_screen_pass": 8,
+    "rounds": 12,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

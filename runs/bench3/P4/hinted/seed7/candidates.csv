@@ -1,0 +1,37 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,1,llm,,new_topology,Parallel-SSHI,40eae91a637a,e85be9c8b749,9,search,8.2783,1,13,False
+c0002,2,size,c0001,size,Parallel-SSHI,40eae91a637a,05bfdf95c76f,9,search,13.3882,1,15,False
+c0003,2,size,c0001,size,Parallel-SSHI,40eae91a637a,2c545ac5c610,9,search,-9.8871,0,8,False
+c0004,2,size,c0001,size,Parallel-SSHI,40eae91a637a,9382d18ded6e,9,search,8.0593,1,13,False
+c0005,2,size,c0001,size,Parallel-SSHI,40eae91a637a,dc68bf54c743,9,search,-10.7019,0,7,False
+c0006,2,size,c0001,size,Parallel-SSHI,40eae91a637a,d65fac18a130,9,search,-10.0393,0,8,False
+c0007,2,size,c0001,size,Parallel-SSHI,40eae91a637a,7e2ffd67a766,9,search,-9.211,0,9,False
+c0008,2,size,c0001,size,Parallel-SSHI,40eae91a637a,b4b15c795ec9,9,search,11.7676,1,14,False
+c0009,2,size,c0001,size,Parallel-SSHI,40eae91a637a,04923da6bef8,9,search,-10.2862,0,8,False
+c0010,2,size,c0001,size,Parallel-SSHI,40eae91a637a,596e9ab05470,9,search,11.7745,1,14,False
+c0011,2,size,c0001,size,Parallel-SSHI,40eae91a637a,32abf989dbc3,9,search,12.5532,1,14,False
+c0012,2,size,c0001,size,Parallel-SSHI,40eae91a637a,a7fab1461694,9,search,-12.6495,0,6,False
+c0013,2,size,c0001,size,Parallel-SSHI,40eae91a637a,895354fa2de0,9,search,6.2973,1,11,False
+c0014,2,size,c0001,size,Parallel-SSHI,40eae91a637a,0c280d4c80c8,9,search,10.9657,1,14,False
+c0015,2,size,c0001,size,Parallel-SSHI,40eae91a637a,2ad1f6c22504,9,search,-9.0375,0,8,False
+c0016,2,size,c0001,size,Parallel-SSHI,40eae91a637a,130b217777e3,9,search,-3.9669,0,12,False
+c0017,2,size,c0001,size,Parallel-SSHI,40eae91a637a,57b589b85b2f,9,search,8.0134,1,12,False
+c0018,2,size,c0001,size,Parallel-SSHI,40eae91a637a,4dab2f619254,9,search,20.6284,1,18,False
+c0019,2,size,c0001,size,Parallel-SSHI,40eae91a637a,2f671d6d56f2,9,search,-5.7246,0,10,False
+c0020,2,size,c0001,size,Parallel-SSHI,40eae91a637a,e65d85fcf3e7,9,search,-10.6548,0,7,False
+c0021,2,size,c0001,size,Parallel-SSHI,40eae91a637a,5997020286d6,9,search,31.8795,2,20,False
+c0022,2,size,c0001,size,Parallel-SSHI,40eae91a637a,c54eb8264793,9,search,28.1711,2,18,False
+c0023,2,size,c0001,size,Parallel-SSHI,40eae91a637a,a4ff6477d4ff,9,search,-3.2705,0,12,False
+c0024,2,size,c0001,size,Parallel-SSHI,40eae91a637a,5af4be57e935,9,search,-11.1754,0,7,False
+c0025,2,size,c0001,size,Parallel-SSHI,40eae91a637a,d09e2382c900,9,search,11.0348,1,14,False
+c0026,2,size,c0001,size,Parallel-SSHI,40eae91a637a,020171f89761,9,search,90.559,6,30,True
+c0027,2,size,c0001,size,Parallel-SSHI,40eae91a637a,f9b20a9e5a47,9,search,12.8708,1,14,False
+c0028,2,size,c0001,size,Parallel-SSHI,40eae91a637a,e99d2c43be49,9,search,8.598,1,13,False
+c0029,2,size,c0001,size,Parallel-SSHI,40eae91a637a,e15e4be3d598,9,search,52.314,3,25,False
+c0030,2,size,c0001,size,Parallel-SSHI,40eae91a637a,089b3763f694,9,search,26.3745,2,17,False
+c0031,2,size,c0001,size,Parallel-SSHI,40eae91a637a,05fdaa988584,9,search,18.2794,1,17,False
+c0032,2,size,c0001,size,Parallel-SSHI,40eae91a637a,5b0976ea3d04,9,search,54.6282,3,26,False
+c0033,2,size,c0001,size,Parallel-SSHI,40eae91a637a,237f2437b620,9,search,49.2486,3,24,False
+c0026,2,size,c0001,size,Parallel-SSHI,40eae91a637a,020171f89761,9,heldout,60.3887,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

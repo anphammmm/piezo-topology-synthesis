@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "Pi_Filtered_SSHI",
+ "rationale": "The SSHI_Bridge was very close to meeting all goals, but faced a trade-off: S4 needed a smaller storage capacitor to settle faster (lower dv), while S3 needed a larger capacitor to reduce ripple (lower vpp). By introducing a Pi-filter (C-L-C) after the rectifier, the inductor L_filt blocks high-frequency ripple, allowing for a smaller total capacitance that satisfies both the ripple requirements on S3 and the settling time on S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 5.9506253391417484e-05,
+   "phase": 0.16466779190398873,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_storage"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_storage"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_storage",
+    "0"
+   ],
+   "value": 1.2005642362933822e-06
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_storage",
+    "out"
+   ],
+   "value": 0.0010109052564026531
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.984866129856917e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+[00:00:00] [setup  ] output in runs/bench3/P4/oneshot/seed4; mode search; spec P4 (Wide band 50-200 Hz, Cp +/-30 %) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 9.33, 0/6 conditions, 16/30 checks pass (9.2 s)
+[00:00:12] [screen ] reference: PASS, worst 61 % of the power needed (1 presets, 3.2 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:03:12] [model  ] waiting 180 s (round 1)
+[00:03:27] [model  ] waiting 195 s (round 1)
+[00:03:42] [model  ] waiting 210 s (round 1)
+[00:03:57] [model  ] waiting 225 s (round 1)
+[00:04:12] [model  ] waiting 240 s (round 1)
+[00:04:26] [model  ] reply after 254 s (2443 in / 9069 out)
+[00:04:26] [eval   ] round 1 design 1: new_topology 'fbr_clamp' (6 parts)
+[00:04:32] [screen ] r01d1: fail, worst -95 % of the power needed (4 presets, 6.5 s)
+[00:04:32] [eval   ] round 1 design 2: new_topology 'psshi_fbr_clamp' (9 parts)
+[00:04:39] [screen ] r01d2: fail, worst -101 % of the power needed (4 presets, 6.5 s)
+[00:04:39] [eval   ] round 1 design 3: new_topology 'doubler_clamp' (8 parts)
+[00:04:46] [screen ] r01d3: fail, worst -0 % of the power needed (4 presets, 7.0 s)
+[00:04:46] [model  ] round 2: asking the model (thinking on)
+[00:04:46] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:46] [eval   ] round 2 design 1 'fbr_clamp' repeats structure fbr_clamp; not simulated
+[00:04:46] [eval   ] round 2 design 2 'psshi_fbr_clamp' repeats structure psshi_fbr_clamp; not simulated
+[00:04:46] [eval   ] round 2 design 3 'doubler_clamp' repeats structure doubler_clamp; not simulated
+[00:04:46] [model  ] round 3: asking the model (thinking on)
+[00:04:46] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:46] [eval   ] round 3 design 1 'fbr_clamp' repeats structure fbr_clamp; not simulated
+[00:04:46] [eval   ] round 3 design 2 'psshi_fbr_clamp' repeats structure psshi_fbr_clamp; not simulated
+[00:04:46] [eval   ] round 3 design 3 'doubler_clamp' repeats structure doubler_clamp; not simulated
+[00:04:46] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:04:46] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:04:52] [heldout] c0000: 1/4 held-out conditions pass; reference: 1/4
+[00:04:52] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:07:22] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[00:07:22] [done   ] spec met on search conditions: False; on all conditions: False
+[00:07:22] [done   ] report: runs/bench3/P4/oneshot/seed4/report.md

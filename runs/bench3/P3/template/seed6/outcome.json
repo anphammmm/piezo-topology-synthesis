@@ -1,0 +1,92 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0011",
+  "selected_name": "P-SSHI+Z",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0674314498901,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.3486289978019999,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "ripple",
+      "measured": 0.160290002823,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -2.2058000564599998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "settled",
+      "measured": 0.17140890219000005,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -7.570445109500002,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.065514087677,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.31028175353999987,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 1.67584828854,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.06897317303333342,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.106603503227,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.13207006454,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.08606113925999992,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -3.3030569629999955,
+      "passed": false
+    }
+  ]
+}

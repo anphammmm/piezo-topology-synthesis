@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_LCLC",
+ "rationale": "The previous best design (DoubleLC) suffered from slow cold-start on S4 (0.237s vs 0.15s) and slight ripple issues on S3. The DoubleLC used a C-L-C-L-C filter. Removing the first capacitor (C_rect) reduces the total capacitance that must be charged before the output voltage rises, speeding up startup. By keeping the remaining L-C-L-C structure, the circuit maintains a strong second-order LC filter capable of suppressing the 200Hz ripple pulses from the SSHI-rectifier stage, especially if the tuner selects larger inductor values (up to 10mH).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.0001350807111896207
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.3280098871322393e-05,
+   "phase": -0.0034938797210199582,
+   "edges": "both"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "n_mid"
+   ],
+   "value": 0.0006541034819547317
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 1.0651376033989806e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 0.0024456451229077866
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.080505129658019e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

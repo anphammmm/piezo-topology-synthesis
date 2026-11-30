@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Half_Wave",
+ "rationale": "The SSHI_Full_Bridge design provided too much power, pushing Vout above the 5.5V limit (reaching 9V-20V) and causing stability issues (ripple and settling). By replacing the full-bridge rectifier with a half-wave rectifier (single diode) and referencing pzn to ground, we effectively halve the harvested energy per cycle. This should bring Vavg down from the 9V-10V range to the target 4.5V-5.5V range. I will also rely on the evolution strategy to find a smaller C_out value to ensure the system settles within the 0.8s window (avoiding the slow RC time constant observed in the previous design) while maintaining low ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 0.0008045513271883004
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.9147531317815102e-06
+  },
+  {
+   "id": "R_ref",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 841.759223914669
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 7.687315021245574e-05,
+   "phase": -0.14581685193266058,
+   "edges": "both"
+  }
+ ]
+}

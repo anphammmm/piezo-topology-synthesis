@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 991.0,
+  "iteration": 4,
+  "max_rounds": 12,
+  "best_id": "c0082",
+  "best_name": "la-SSHI-FBR-Zener",
+  "best_scalar": 90.537,
+  "best_cond_pass": 6,
+  "n_candidates": 83,
+  "n_sims": 561,
+  "model_wait_s": 0
+}

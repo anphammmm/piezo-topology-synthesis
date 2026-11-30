@@ -1,0 +1,76 @@
+{
+ "move": "new_topology",
+ "name": "Active_Bridge",
+ "rationale": "To eliminate the voltage drop associated with Schottky diodes (which contributed to the failure in S4-S6), I am proposing a synchronous rectifier. Using four switches controlled by two SYNC blocks, the circuit can transfer energy with minimal losses. This should allow the output to reach the 1.8V threshold more easily under heavy loads. A Zener diode ensures the output remains below the 3.6V limit.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.0004300963960281765,
+   "phase": -0.004160963930736387,
+   "edges": "pos"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.00012597468179179785,
+   "phase": 0.14184491467125998,
+   "edges": "neg"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.265292383481816e-06
+  }
+ ]
+}

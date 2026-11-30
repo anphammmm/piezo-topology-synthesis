@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Bleed",
+ "rationale": "The previous SSHI_FBR design was highly efficient (as seen in the screen tests), but suffered from lack of regulation: Vout exceeded 5.5V on S3 and failed to reach 4.5V on S4 and S6. Adding a bleed resistor R_bleed provides a shunt path that limits Vout_max on S3. Given that the screen results showed power delivery at 4.5V was significantly higher than the load requirements for S4 and S6 (e.g., 2404% for S4), the bleed resistor should not prevent the output from reaching the minimum 4.5V threshold, provided the evolution strategy optimizes L, Cout, and the SYNC parameters to maximize the SSHI boost effect.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 0.0041529217444561915
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_mid",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00027517843943348347,
+   "phase": 0.049762677701520666,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.797003099182109e-07
+  },
+  {
+   "id": "Rbleed",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2401233.456768324
+  }
+ ]
+}

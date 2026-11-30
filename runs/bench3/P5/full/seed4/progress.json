@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3976.6,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0060",
+  "best_name": "SSHI_FullBridge_Corrected",
+  "best_scalar": 45.383,
+  "best_cond_pass": 2,
+  "n_candidates": 246,
+  "n_sims": 1587,
+  "model_wait_s": 0
+}

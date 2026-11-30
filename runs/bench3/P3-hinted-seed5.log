@@ -1,0 +1,48 @@
+[00:00:00] [setup  ] output in runs/bench3/P3/hinted/seed5; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (7.1 s)
+[00:00:09] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 2.4 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:39] [model  ] waiting 150 s (round 1)
+[00:02:54] [model  ] waiting 165 s (round 1)
+[00:03:09] [model  ] waiting 180 s (round 1)
+[00:03:17] [model  ] reply after 188 s (2333 in / 7047 out)
+[00:03:17] [eval   ] round 1 design 1: new_topology 'P-SSHI_FullBridge' (9 parts)
+[00:03:23] [screen ] r01d1: PASS, worst 2012 % of the power needed (4 presets, 6.7 s)
+[00:03:23] [sim    ] r01d1: simulating 6 conditions
+[00:03:33] [eval   ] r01d1: score 22.36, 1/6 conditions, 20/30 checks pass (10.2 s)
+[00:03:33] [eval   ] new best c0001 (P-SSHI_FullBridge): score 22.36, 1/6 conditions pass
+[00:03:33] [eval   ] round 1 design 2: new_topology 'P-SSHI_HalfBridge' (7 parts)
+[00:03:39] [screen ] r01d2: PASS, worst 2047 % of the power needed (4 presets, 5.7 s)
+[00:03:39] [sim    ] r01d2: simulating 6 conditions
+[00:03:50] [eval   ] r01d2: score 5.50, 0/6 conditions, 16/30 checks pass (10.5 s)
+[00:03:50] [eval   ] round 1 design 3: new_topology 'SyncBoost' (7 parts)
+[00:03:57] [screen ] r01d3: fail, worst -595 % of the power needed (4 presets, 7.7 s)
+[00:03:57] [model  ] round 2: asking the model (thinking on)
+[00:05:00] [eval   ] new best c0004 (P-SSHI_FullBridge): score 50.46, 3/6 conditions pass
+[00:05:00] [size   ] c0001 (P-SSHI_FullBridge) generation 1: best score 22.36 -> 50.46, 8/48 evaluations (63 s)
+[00:05:53] [eval   ] new best c0015 (P-SSHI_FullBridge): score 66.17, 4/6 conditions pass
+[00:05:53] [size   ] c0001 (P-SSHI_FullBridge) generation 2: best score 50.46 -> 66.17, 16/48 evaluations (53 s)
+[00:06:46] [size   ] c0001 (P-SSHI_FullBridge) generation 3: best score 66.17 -> 66.17, 24/48 evaluations (53 s)
+[00:07:40] [size   ] c0001 (P-SSHI_FullBridge) generation 4: best score 66.17 -> 66.17, 32/48 evaluations (54 s)
+[00:08:42] [eval   ] new best c0039 (P-SSHI_FullBridge): score 90.59, 6/6 conditions pass
+[00:08:42] [size   ] c0001 (P-SSHI_FullBridge) generation 5: best score 66.17 -> 90.59, 40/48 evaluations (62 s); spec_met
+[00:08:42] [model  ] reply after 259 s (6520 in / 9588 out)
+[00:08:42] [done   ] search stopped: search_spec_met; selected c0039 (P-SSHI_FullBridge)
+[00:08:42] [heldout] checking c0039 and the reference on 4 held-out conditions
+[00:08:54] [heldout] c0039: 3/4 held-out conditions pass; reference: 0/4
+[00:08:54] [robust ] Monte Carlo: 16 samples of c0039 on all 10 conditions
+[00:13:09] [robust ] 38 % of samples meet the spec on every condition; weakest: H4
+[00:13:09] [done   ] spec met on search conditions: True; on all conditions: False
+[00:13:09] [done   ] report: runs/bench3/P3/hinted/seed5/report.md

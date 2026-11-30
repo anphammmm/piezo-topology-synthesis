@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 3996.1,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0080",
+  "best_name": "sshi_fbr_clamped",
+  "best_scalar": 19.145,
+  "best_cond_pass": 0,
+  "n_candidates": 108,
+  "n_sims": 783,
+  "model_wait_s": 0
+}

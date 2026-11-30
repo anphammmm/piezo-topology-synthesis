@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 4031.7,
+  "iteration": 11,
+  "max_rounds": 12,
+  "best_id": "c0166",
+  "best_name": "sshi_clc_filter",
+  "best_scalar": 45.392,
+  "best_cond_pass": 2,
+  "n_candidates": 214,
+  "n_sims": 1371,
+  "model_wait_s": 0
+}

@@ -1,0 +1,132 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Filtered_Clamped",
+ "rationale": "The best performing design so far (SSHI_FBR_Clamped) passed 5/6 conditions, failing only on the ripple requirement for S3 (strong excitation, light load). To reduce this ripple without increasing the storage capacitor too much (which would risk exceeding the startup time limit on S4), I am introducing an LC low-pass filter by adding an inductor L2 between the full-bridge rectifier output and the storage capacitor. This will smooth the high-frequency charge pulses delivered by the SSHI circuit, reducing vpp while maintaining the overall power delivery and clamping behavior.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0017258763119809791
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00011108343771074691,
+   "phase": -0.007278245253774912,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_bridge"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_bridge",
+    "out"
+   ],
+   "value": 0.001049849464746239
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3742491541920386e-06
+  },
+  {
+   "id": "Dc1",
+   "type": "D",
+   "nodes": [
+    "out",
+    "nc1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc2",
+   "type": "D",
+   "nodes": [
+    "nc1",
+    "nc2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc3",
+   "type": "D",
+   "nodes": [
+    "nc2",
+    "nc3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "Dc4",
+   "type": "D",
+   "nodes": [
+    "nc3",
+    "nc4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nc4"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

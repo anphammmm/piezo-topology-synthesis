@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0083",
+  "selected_topology": {
+    "name": "sshi_fbr_zener",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 1017.4,
+    "model_s": 671.8,
+    "model_calls": 4,
+    "model_errors": 0,
+    "prompt_tokens": 13305,
+    "completion_tokens": 22392,
+    "reasoning_tokens": 0,
+    "sim_seconds": 6214.2,
+    "sim_wall_s": 843.3,
+    "n_sims": 735,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 550.7,
+    "screen_s": 45.7,
+    "n_screen_sims": 63,
+    "n_proposals": 5,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 5,
+    "n_screen_pass": 3,
+    "rounds": 4,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

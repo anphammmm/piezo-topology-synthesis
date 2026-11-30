@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge_shunt",
+ "rationale": "The sshi_full_bridge (c0038) was very close, only failing due to overvoltage on S3 (light load) and undervoltage/slow startup on S4/S6. The overvoltage on S3 is caused by the light load (10 MOhm) and high efficiency, as V=sqrt(P*R). Adding a shunt resistor (R_shunt) will bleed excess power on S3 while remaining compatible with S4/S6 based on screening power measurements. The tuner will optimize the shunt value and storage capacitance to balance startup time and ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "value": 0.00034461614965208473
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.510772503626443e-05,
+   "phase": 0.08699203182817372,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.3829802409974574e-06
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 16015034.348806266
+  }
+ ]
+}

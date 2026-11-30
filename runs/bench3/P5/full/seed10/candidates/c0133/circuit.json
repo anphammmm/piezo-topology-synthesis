@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_double_pi",
+ "rationale": "The previous best design 'sshi_fbr_pi_filter' was very close to the goals, failing only slightly on ripple (22mV vs 20mV) and startup time (0.16-0.24s vs 0.15s). To aggressively reduce ripple, I am upgrading the Pi filter to a double-Pi filter (C-L-C-L-C). This higher-order filter should push the ripple well below 20mV. To address the startup time, the evolution strategy can now optimize the distribution of capacitance across C_raw, C_mid, and C_out; reducing the total capacitance while maintaining the filtering performance through the two inductors will allow the output to reach 1.8V faster.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.57e-06,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_raw",
+   "type": "C",
+   "nodes": [
+    "n_raw",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L_f1",
+   "type": "L",
+   "nodes": [
+    "n_raw",
+    "n_mid"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_mid",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "L_f2",
+   "type": "L",
+   "nodes": [
+    "n_mid",
+    "out"
+   ],
+   "value": 0.0001
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

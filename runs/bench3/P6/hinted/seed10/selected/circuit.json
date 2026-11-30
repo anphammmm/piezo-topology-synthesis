@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FullBridge",
+ "rationale": "The reference FBR fails due to inefficient energy extraction (S4, S6), slow startup (S2, S5), and overvoltage (S3). I am implementing a Synchronized Switch Harvesting on Inductor (SSHI) circuit. By adding an inductor-switch (L1, S1) in parallel with the piezo, we can flip the voltage across the piezo capacitance (Cp) at its extrema, which significantly increases the amount of charge delivered to the output capacitor and improves startup time. A Zener diode (DZ1) is added to the output node to clamp the voltage at 3.3V, preventing the overvoltage failure seen in S3. A full-bridge rectifier (D1-D4) ensures energy is harvested from both half-cycles.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0047
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.669256484924168e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

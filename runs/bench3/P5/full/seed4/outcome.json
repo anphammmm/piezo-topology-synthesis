@@ -1,0 +1,92 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0060",
+  "selected_name": "SSHI_FullBridge_Corrected",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0297930240631,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.4896512031549999,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.211536226436,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.41024150957333344,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": 0.159507168466,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.06338112310666666,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0206928253174,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.034641265869999986,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.187045486077,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.24696990718000006,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.0200338363647,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.001691818234999913,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0302984714508,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.5149235725399999,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": 0.197853527683,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.31902351788666666,
+      "passed": false
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_Pos",
+ "rationale": "Similar to the first design, but triggering the SSHI flip only at the positive peak. This variation is proposed to evaluate if a slower charging rate or different symmetry in the boost cycle improves stability (dv) and prevents overvoltage (vmax) in light-load conditions (S3), while still meeting the startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_l"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_l",
+    "pzn"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.725853172991711e-05,
+   "phase": 0.21880308381709562,
+   "edges": "pos"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 5.134599383202e-07
+  }
+ ]
+}

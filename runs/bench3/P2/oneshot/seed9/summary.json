@@ -1,0 +1,190 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0047",
+  "selected_topology": {
+    "name": "SSHI_FBR",
+    "topo_hash": "f62104c5fd6f"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S1",
+      "criterion": "vout_min",
+      "measured": "2.35719056555",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.47617987432222225,
+      "split": "search"
+    },
+    {
+      "condition": "S1",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": "2.14443376234",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.5234591639244445,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": "1.54766960102",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.6560734219955555,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "vout_min",
+      "measured": "2.47837406494",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.4492502077911111,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": "2.08053583155",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.5376587040999999,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": "1.74636985811",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.6119178093088888,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "vout_min",
+      "measured": "2.37119170595",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.4730685097888889,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "6.21006202698",
+      "op": "<=",
+      "limit": 5.5,
+      "margin": -0.1291021867236364,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "1.80318684756",
+      "op": ">=",
+      "limit": 4.5,
+      "margin": -0.5992918116533333,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 686.0,
+    "model_s": 233.6,
+    "model_calls": 3,
+    "model_errors": 0,
+    "prompt_tokens": 2414,
+    "completion_tokens": 9672,
+    "reasoning_tokens": 0,
+    "sim_seconds": 3310.5,
+    "sim_wall_s": 452.2,
+    "n_sims": 483,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 265.2,
+    "screen_s": 9.1,
+    "n_screen_sims": 15,
+    "n_proposals": 3,
+    "n_invalid": 0,
+    "n_duplicate": 2,
+    "n_topologies": 1,
+    "n_screen_pass": 1,
+    "rounds": 3,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

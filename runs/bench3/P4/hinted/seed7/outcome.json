@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0026",
+  "selected_name": "Parallel-SSHI",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 438.74,
+    "n_sims": 219,
+    "id": "c0026"
+  },
+  "failed_checks": []
+}

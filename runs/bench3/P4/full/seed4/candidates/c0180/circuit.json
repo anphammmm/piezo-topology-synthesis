@@ -1,0 +1,85 @@
+{
+ "move": "new_topology",
+ "name": "synch_lc_bridge",
+ "rationale": "The previous synchronous bridge ('synch_bridge') was very close to passing all conditions, but faced a fundamental trade-off with the storage capacitor C1: a larger C1 was needed to reduce ripple (S2), while a smaller C1 was required to speed up cold-start (S4) and ensure the output settled within the time window (S2). Adding an inductor L1 transforms the output stage into an LC filter. This allows the use of a smaller storage capacitor to satisfy the startup and settling requirements, while the inductor suppresses the current ripples, keeping the output voltage stable and within the ripple specification. The Zener diode D1 is corrected to be reverse-biased (cathode at 'out') to protect the load from overvoltage without draining the storage.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S4",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "S3",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 0.0008315537919438415
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.5269738451096243e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.572648021886928e-05,
+   "phase": -0.09840959704406835,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 8.40340094621716e-06,
+   "phase": -0.1419095404713321,
+   "edges": "neg"
+  }
+ ]
+}

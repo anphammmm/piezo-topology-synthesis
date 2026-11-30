@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 3868.0,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0092",
+  "best_name": "Sync_Boost_LC_Filter",
+  "best_scalar": 16.959,
+  "best_cond_pass": 0,
+  "n_candidates": 101,
+  "n_sims": 729,
+  "model_wait_s": 0
+}

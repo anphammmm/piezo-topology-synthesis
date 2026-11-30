@@ -1,0 +1,121 @@
+{
+ "move": "new_topology",
+ "name": "Symmetric_SSHI_FBR_LC",
+ "rationale": "The previous best design (SSHI_FBR_LC_Filter) failed on ripple and settling time for the weakest/hottest conditions. This suggests that the output voltage is not reaching the Zener clamp quickly enough (slow settling) and the storage is insufficient to buffer the current pulses (high ripple). I am proposing a Symmetric SSHI topology which uses two inductors and two switches to perform the inversion of the piezo capacitance on both the positive and negative half-cycles. This increases the average power delivered to the output. With more power, we can use a larger storage capacitor to reduce ripple while still meeting the startup time and settling requirements (as the system will reach the Zener clamp faster).",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.534403093095349e-07,
+   "phase": -0.25,
+   "edges": "pos"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001240474614756084
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 1.6375383698282814e-07,
+   "phase": -0.10881374421426449,
+   "edges": "neg"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzn",
+    "n2"
+   ],
+   "value": 3.4806118694604606e-05
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.323528590264035e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

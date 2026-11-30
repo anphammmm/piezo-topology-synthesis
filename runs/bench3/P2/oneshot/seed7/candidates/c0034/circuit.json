@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR",
+ "rationale": "The reference FBR fails because the piezo's open-circuit voltage (~3.8V) is below the required 4.5V. To boost the voltage, I'm implementing Synchronized Switch Harvesting on Inductor (SSHI). By flipping the voltage across the piezo capacitance Cp using an inductor and a switch at the current zero-crossings (voltage extrema), the effective voltage seen by the rectifier is significantly increased, allowing the output to reach and stabilize between 4.5V and 5.5V. A full-bridge rectifier (FBR) is used to capture energy from both half-cycles.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 9.338289048488503e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "SYNC1"
+  },
+  {
+   "id": "SYNC1",
+   "type": "SYNC",
+   "ton": 1.1263967498930218e-06,
+   "phase": 0.25,
+   "edges": "both"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.1007067329096e-07
+  }
+ ]
+}

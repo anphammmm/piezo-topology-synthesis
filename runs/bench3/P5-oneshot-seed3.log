@@ -1,0 +1,39 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/oneshot/seed3; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (6.4 s)
+[00:00:08] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 2.4 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] waiting 165 s (round 1)
+[00:03:08] [model  ] waiting 180 s (round 1)
+[00:03:23] [model  ] waiting 195 s (round 1)
+[00:03:38] [model  ] waiting 210 s (round 1)
+[00:03:53] [model  ] waiting 225 s (round 1)
+[00:04:08] [model  ] waiting 240 s (round 1)
+[00:04:10] [model  ] reply after 242 s (2428 in / 8935 out)
+[00:04:10] [eval   ] round 1 design 1: new_topology 'sync_bridge_zener' (8 parts)
+[00:04:16] [screen ] r01d1: fail, worst -58 % of the power needed (4 presets, 5.2 s)
+[00:04:16] [model  ] round 2: asking the model (thinking on)
+[00:04:16] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:16] [eval   ] round 2 design 1 'sync_bridge_zener' repeats structure sync_bridge_zener; not simulated
+[00:04:16] [model  ] round 3: asking the model (thinking on)
+[00:04:16] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:16] [eval   ] round 3 design 1 'sync_bridge_zener' repeats structure sync_bridge_zener; not simulated
+[00:04:16] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:04:16] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:04:22] [heldout] c0000: 0/4 held-out conditions pass; reference: 0/4
+[00:04:22] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:06:58] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:06:58] [done   ] spec met on search conditions: False; on all conditions: False
+[00:06:58] [done   ] report: runs/bench3/P5/oneshot/seed3/report.md

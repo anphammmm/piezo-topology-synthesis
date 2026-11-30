@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "SSHI_FBR_RC_Simple",
+ "rationale": "The best previous design [c0173] failed only the 'settled' check on the weakest condition (S4) because the total capacitance (Cpre + Cout) caused a slow approach to the steady-state voltage. By removing Cpre and relying on a tuned Rfilt and Cout, the total storage capacitance is reduced, which should allow the output to reach equilibrium faster while still maintaining enough ripple suppression to stay under 50mV.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.001248910347407369
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5877893054954495e-05,
+   "phase": 0.035914193004914344,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Rfilt",
+   "type": "R",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "value": 453.6473549799996
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.0679061144980637e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

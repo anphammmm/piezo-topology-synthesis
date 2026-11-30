@@ -1,0 +1,154 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/hinted/seed1; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (8.8 s)
+[00:00:11] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.1 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:55] [model  ] reply after 224 s (2317 in / 9061 out)
+[00:03:55] [eval   ] round 1 design 1: new_topology 'p_sshi_fbr_zener' (9 parts)
+[00:04:01] [screen ] r01d1: PASS, worst 249 % of the power needed (4 presets, 5.6 s)
+[00:04:01] [sim    ] r01d1: simulating 6 conditions
+[00:04:10] [eval   ] r01d1: score -13.62, 0/6 conditions, 7/30 checks pass (8.8 s)
+[00:04:10] [eval   ] round 1 design 2: new_topology 'p_sshi_fbr_lc_zener' (10 parts)
+[00:04:16] [screen ] r01d2: PASS, worst 249 % of the power needed (4 presets, 6.4 s)
+[00:04:16] [sim    ] r01d2: simulating 6 conditions
+[00:04:26] [eval   ] r01d2: score -5.25, 0/6 conditions, 11/30 checks pass (10.4 s)
+[00:04:26] [eval   ] round 1 design 3: new_topology 's_sshi_fbr_zener' (8 parts)
+[00:04:34] [screen ] r01d3: PASS, worst 174 % of the power needed (4 presets, 7.6 s)
+[00:04:34] [sim    ] r01d3: simulating 6 conditions
+[00:04:41] [eval   ] r01d3: score -13.84, 0/6 conditions, 7/30 checks pass (7.2 s)
+[00:04:41] [model  ] round 2: asking the model (thinking on)
+[00:06:16] [size   ] c0002 (p_sshi_fbr_lc_zener) generation 1: best score -5.25 -> -3.58, 8/48 evaluations (95 s)
+[00:07:48] [eval   ] new best c0017 (p_sshi_fbr_lc_zener): score 7.71, 0/6 conditions pass
+[00:07:48] [size   ] c0002 (p_sshi_fbr_lc_zener) generation 2: best score -3.58 -> 7.71, 16/48 evaluations (92 s)
+[00:11:25] [eval   ] new best c0020 (p_sshi_fbr_lc_zener): score 17.95, 0/6 conditions pass
+[00:11:25] [size   ] c0002 (p_sshi_fbr_lc_zener) generation 3: best score 7.71 -> 17.95, 24/48 evaluations (217 s)
+[00:11:25] [model  ] reply after 197 s (8373 in / 7347 out)
+[00:11:25] [eval   ] round 2 design 1: new_topology 'sync_boost_harvester' (8 parts)
+[00:11:32] [screen ] r02d1: fail, worst -56 % of the power needed (4 presets, 7.5 s)
+[00:11:32] [model  ] round 3: asking the model (thinking on)
+[00:14:28] [eval   ] new best c0029 (p_sshi_fbr_lc_zener): score 18.47, 0/6 conditions pass
+[00:14:28] [size   ] c0002 (p_sshi_fbr_lc_zener) generation 4: best score 17.95 -> 18.47, 32/48 evaluations (176 s)
+[00:17:39] [eval   ] new best c0036 (p_sshi_fbr_lc_zener): score 18.48, 0/6 conditions pass
+[00:17:39] [size   ] c0002 (p_sshi_fbr_lc_zener) generation 5: best score 18.47 -> 18.48, 40/48 evaluations (191 s)
+[00:17:39] [model  ] reply after 200 s (5579 in / 7870 out)
+[00:17:39] [eval   ] round 3 design 1: new_topology 'sshi_fbr_pi_filter' (11 parts)
+[00:17:45] [screen ] r03d1: PASS, worst 254 % of the power needed (4 presets, 6.4 s)
+[00:17:45] [sim    ] r03d1: simulating 6 conditions
+[00:17:58] [eval   ] r03d1: score 19.39, 0/6 conditions, 23/30 checks pass (13.1 s)
+[00:17:58] [eval   ] new best c0044 (sshi_fbr_pi_filter): score 19.39, 0/6 conditions pass
+[00:17:58] [model  ] round 4: asking the model (thinking on)
+[00:18:53] [size   ] c0044 (sshi_fbr_pi_filter) generation 1: best score 19.39 -> 19.39, 8/48 evaluations (55 s)
+[00:19:46] [size   ] c0044 (sshi_fbr_pi_filter) generation 2: best score 19.39 -> 19.39, 16/48 evaluations (52 s)
+[00:20:37] [eval   ] new best c0063 (sshi_fbr_pi_filter): score 21.01, 1/6 conditions pass
+[00:20:37] [size   ] c0044 (sshi_fbr_pi_filter) generation 3: best score 19.39 -> 21.01, 24/48 evaluations (51 s)
+[00:21:32] [eval   ] new best c0073 (sshi_fbr_pi_filter): score 21.94, 0/6 conditions pass
+[00:21:32] [size   ] c0044 (sshi_fbr_pi_filter) generation 4: best score 21.01 -> 21.94, 32/48 evaluations (55 s)
+[00:21:32] [model  ] reply after 202 s (6999 in / 7808 out)
+[00:21:32] [eval   ] round 4 design 1: modify_topology 'sshi_fbr_pi_bypass' (12 parts)
+[00:21:38] [screen ] r04d1: PASS, worst 254 % of the power needed (4 presets, 6.1 s)
+[00:21:38] [sim    ] r04d1: simulating 6 conditions
+[00:21:47] [eval   ] r04d1: score 19.39, 0/6 conditions, 23/30 checks pass (9.1 s)
+[00:21:47] [model  ] round 5: asking the model (thinking on)
+[00:22:40] [size   ] c0044 (sshi_fbr_pi_filter) generation 5: best score 21.94 -> 21.94, 40/48 evaluations (53 s)
+[00:23:29] [size   ] c0044 (sshi_fbr_pi_filter) generation 6: best score 21.94 -> 21.94, 48/48 evaluations (49 s); budget
+[00:24:21] [size   ] c0077 (sshi_fbr_pi_bypass) generation 1: best score 19.39 -> 19.39, 8/48 evaluations (52 s)
+[00:24:21] [model  ] reply after 136 s (6944 in / 5102 out)
+[00:24:21] [eval   ] round 5 design 1 'sshi_fbr_lc_optimized' repeats structure c0002; not simulated
+[00:24:21] [model  ] round 6: asking the model (thinking on)
+[00:25:16] [size   ] c0077 (sshi_fbr_pi_bypass) generation 2: best score 19.39 -> 19.39, 16/48 evaluations (54 s)
+[00:26:12] [size   ] c0077 (sshi_fbr_pi_bypass) generation 3: best score 19.39 -> 20.14, 24/48 evaluations (57 s)
+[00:27:10] [eval   ] new best c0124 (sshi_fbr_pi_bypass): score 22.21, 0/6 conditions pass
+[00:27:10] [size   ] c0077 (sshi_fbr_pi_bypass) generation 4: best score 20.14 -> 22.21, 32/48 evaluations (57 s)
+[00:28:11] [size   ] c0077 (sshi_fbr_pi_bypass) generation 5: best score 22.21 -> 22.21, 40/48 evaluations (61 s)
+[00:28:11] [model  ] reply after 228 s (6061 in / 8601 out)
+[00:28:11] [eval   ] round 6 design 1: new_topology 'sshi_fbr_double_l_pi' (12 parts)
+[00:28:19] [screen ] r06d1: PASS, worst 251 % of the power needed (4 presets, 7.8 s)
+[00:28:19] [sim    ] r06d1: simulating 6 conditions
+[00:28:28] [eval   ] r06d1: score 45.10, 2/6 conditions, 26/30 checks pass (8.9 s)
+[00:28:28] [eval   ] new best c0134 (sshi_fbr_double_l_pi): score 45.10, 2/6 conditions pass
+[00:28:28] [model  ] round 7: asking the model (thinking on)
+[00:29:27] [size   ] c0134 (sshi_fbr_double_l_pi) generation 1: best score 45.10 -> 45.10, 8/48 evaluations (59 s)
+[00:30:33] [size   ] c0134 (sshi_fbr_double_l_pi) generation 2: best score 45.10 -> 45.10, 16/48 evaluations (67 s)
+[00:31:30] [size   ] c0134 (sshi_fbr_double_l_pi) generation 3: best score 45.10 -> 45.10, 24/48 evaluations (56 s)
+[00:31:30] [model  ] reply after 154 s (6643 in / 5969 out)
+[00:31:30] [eval   ] round 7 design 1: new_topology 'sshi_fbr_pi_filter_bypass' (14 parts)
+[00:31:37] [screen ] r07d1: PASS, worst 251 % of the power needed (4 presets, 7.9 s)
+[00:31:37] [sim    ] r07d1: simulating 6 conditions
+[00:31:46] [eval   ] r07d1: score 17.13, 0/6 conditions, 22/30 checks pass (8.4 s)
+[00:31:46] [model  ] round 8: asking the model (thinking on)
+[00:32:42] [size   ] c0134 (sshi_fbr_double_l_pi) generation 4: best score 45.10 -> 45.10, 32/48 evaluations (57 s)
+[00:33:37] [size   ] c0134 (sshi_fbr_double_l_pi) generation 5: best score 45.10 -> 45.10, 40/48 evaluations (54 s)
+[00:34:28] [size   ] c0134 (sshi_fbr_double_l_pi) generation 6: best score 45.10 -> 45.10, 48/48 evaluations (51 s); budget
+[00:35:31] [size   ] c0077 (sshi_fbr_pi_bypass) generation 6: best score 22.21 -> 22.21, 48/48 evaluations (63 s); budget
+[00:35:31] [model  ] reply after 174 s (6869 in / 6383 out)
+[00:35:31] [eval   ] round 8 design 1: new_topology 'sshi_fbr_lclc_bypass' (14 parts)
+[00:35:38] [screen ] r08d1: PASS, worst 251 % of the power needed (4 presets, 7.0 s)
+[00:35:38] [sim    ] r08d1: simulating 6 conditions
+[00:35:46] [eval   ] r08d1: score 17.13, 0/6 conditions, 22/30 checks pass (8.1 s)
+[00:35:46] [model  ] round 9: asking the model (thinking on)
+[00:39:51] [size   ] c0002 (p_sshi_fbr_lc_zener) generation 6: best score 18.48 -> 18.48, 48/48 evaluations (244 s); budget
+[00:39:51] [model  ] reply after 186 s (6897 in / 6714 out)
+[00:39:51] [eval   ] round 9 design 1: new_topology 'sshi_fbr_double_l_pi_bypass' (13 parts)
+[00:39:58] [screen ] r09d1: PASS, worst 251 % of the power needed (4 presets, 7.6 s)
+[00:39:58] [sim    ] r09d1: simulating 6 conditions
+[00:40:10] [eval   ] r09d1: score 45.10, 2/6 conditions, 26/30 checks pass (11.4 s)
+[00:40:10] [eval   ] round 9 design 2 'sshi_fbr_lclc_bypass' repeats structure c0192; not simulated
+[00:40:10] [model  ] round 10: asking the model (thinking on)
+[00:41:18] [size   ] c0201 (sshi_fbr_double_l_pi_bypass) generation 1: best score 45.10 -> 45.10, 8/48 evaluations (68 s)
+[00:42:10] [size   ] c0201 (sshi_fbr_double_l_pi_bypass) generation 2: best score 45.10 -> 45.10, 16/48 evaluations (52 s)
+[00:42:10] [model  ] reply after 112 s (6814 in / 4313 out)
+[00:42:10] [eval   ] round 10 design 1 'sshi_fbr_lcl_filter_bypass' repeats structure c0192; not simulated
+[00:42:10] [model  ] round 11: asking the model (thinking on)
+[00:43:11] [size   ] c0201 (sshi_fbr_double_l_pi_bypass) generation 3: best score 45.10 -> 45.10, 24/48 evaluations (61 s)
+[00:44:06] [eval   ] new best c0228 (sshi_fbr_double_l_pi_bypass): score 45.25, 2/6 conditions pass
+[00:44:06] [size   ] c0201 (sshi_fbr_double_l_pi_bypass) generation 4: best score 45.10 -> 45.25, 32/48 evaluations (55 s)
+[00:45:01] [size   ] c0201 (sshi_fbr_double_l_pi_bypass) generation 5: best score 45.25 -> 45.25, 40/48 evaluations (55 s)
+[00:45:01] [model  ] reply after 126 s (5985 in / 4751 out)
+[00:45:01] [eval   ] round 11 design 1: new_topology 'sshi_fbr_lcl_filter_bypass' (13 parts)
+[00:45:07] [screen ] r11d1: PASS, worst 251 % of the power needed (4 presets, 6.4 s)
+[00:45:07] [sim    ] r11d1: simulating 6 conditions
+[00:45:17] [eval   ] r11d1: score 34.23, 1/6 conditions, 25/30 checks pass (9.8 s)
+[00:45:17] [model  ] round 12: asking the model (thinking on)
+[00:46:12] [size   ] c0201 (sshi_fbr_double_l_pi_bypass) generation 6: best score 45.25 -> 45.25, 48/48 evaluations (55 s); budget
+[00:47:26] [size   ] c0242 (sshi_fbr_lcl_filter_bypass) generation 1: best score 34.23 -> 34.23, 8/48 evaluations (74 s)
+[00:48:37] [size   ] c0242 (sshi_fbr_lcl_filter_bypass) generation 2: best score 34.23 -> 34.23, 16/48 evaluations (71 s)
+[00:48:37] [model  ] reply after 152 s (6823 in / 5699 out)
+[00:48:37] [eval   ] round 12 design 1: new_topology 'sshi_fbr_clclc_filter' (13 parts)
+[00:48:47] [screen ] r12d1: PASS, worst 251 % of the power needed (4 presets, 9.6 s)
+[00:48:47] [sim    ] r12d1: simulating 6 conditions
+[00:48:56] [eval   ] r12d1: score 17.67, 0/6 conditions, 22/30 checks pass (9.2 s)
+[00:48:56] [size   ] finishing the sizing of c0242 (sshi_fbr_lcl_filter_bypass)
+[00:50:03] [size   ] c0242 (sshi_fbr_lcl_filter_bypass) generation 3: best score 34.23 -> 34.23, 24/48 evaluations (67 s)
+[00:51:13] [size   ] c0242 (sshi_fbr_lcl_filter_bypass) generation 4: best score 34.23 -> 34.23, 32/48 evaluations (70 s)
+[00:52:22] [size   ] c0242 (sshi_fbr_lcl_filter_bypass) generation 5: best score 34.23 -> 34.23, 40/48 evaluations (68 s)
+[00:53:27] [size   ] c0242 (sshi_fbr_lcl_filter_bypass) generation 6: best score 34.23 -> 34.23, 48/48 evaluations (65 s); budget
+[00:53:27] [size   ] finishing the sizing of c0267 (sshi_fbr_clclc_filter)
+[00:54:18] [size   ] c0267 (sshi_fbr_clclc_filter) generation 1: best score 17.67 -> 17.67, 8/48 evaluations (51 s)
+[00:55:16] [size   ] c0267 (sshi_fbr_clclc_filter) generation 2: best score 17.67 -> 17.67, 16/48 evaluations (58 s)
+[00:56:13] [size   ] c0267 (sshi_fbr_clclc_filter) generation 3: best score 17.67 -> 17.67, 24/48 evaluations (57 s)
+[00:57:16] [size   ] c0267 (sshi_fbr_clclc_filter) generation 4: best score 17.67 -> 17.67, 32/48 evaluations (63 s)
+[00:58:13] [size   ] c0267 (sshi_fbr_clclc_filter) generation 5: best score 17.67 -> 17.68, 40/48 evaluations (57 s)
+[00:59:08] [size   ] c0267 (sshi_fbr_clclc_filter) generation 6: best score 17.68 -> 20.07, 48/48 evaluations (55 s); budget
+[00:59:08] [done   ] search stopped: round_budget; selected c0228 (sshi_fbr_double_l_pi_bypass)
+[00:59:08] [heldout] checking c0228 and the reference on 4 held-out conditions
+[00:59:23] [heldout] c0228: 0/4 held-out conditions pass; reference: 0/4
+[00:59:23] [robust ] Monte Carlo: 16 samples of c0228 on all 10 conditions
+[01:02:38] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[01:02:38] [done   ] spec met on search conditions: False; on all conditions: False
+[01:02:38] [done   ] report: runs/bench3/P5/hinted/seed1/report.md

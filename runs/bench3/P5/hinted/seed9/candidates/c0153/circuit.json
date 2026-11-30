@@ -1,0 +1,114 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_fbr_zener_internal_smooth",
+ "rationale": "The previous best design (sshi_fbr_double_smooth) failed on startup time (too slow on S2, S4, S5) and ripple (S3). Startup is slow because of the total capacitance needed to filter ripple. By moving the Zener clamp from the final output node to an intermediate node between the two RC stages, we can clip the voltage spikes more effectively before they reach the final storage capacitor. This reduces the ripple at the output, which allows the optimizer to reduce the total capacitance (C1 + Cout), thereby speeding up the startup time while still meeting the ripple requirements.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sshi"
+   ],
+   "value": 0.003920733394071633
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sshi",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.6691025358635566e-05,
+   "phase": 0.022006883426789706,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_rect",
+    "n_filt1"
+   ],
+   "value": 130.9456540046379
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_filt1",
+    "0"
+   ],
+   "value": 1.1385216014510902e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_filt1"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n_filt1",
+    "out"
+   ],
+   "value": 144.72210140102845
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.211571326705266e-07
+  }
+ ]
+}

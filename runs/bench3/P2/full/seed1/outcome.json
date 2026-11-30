@@ -1,0 +1,62 @@
+{
+  "stop_reason": "time_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0162",
+  "selected_name": "SSHI_Full_Bridge_Clamped",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.421690535141,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -0.0542263378525,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.75072526932,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.04558641260363639,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0519323348999,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.03864669799799991,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.44604436129,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.0119901419355555,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

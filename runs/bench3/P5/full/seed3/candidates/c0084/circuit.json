@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "sshi_clc_filter",
+ "rationale": "The best design so far (sshi_zener_fbr_fixed) suffers from a trade-off between startup time and ripple: larger capacitance reduces ripple but slows down startup. To decouple these, I am introducing a second-order LC filter (C1-L2-C2) between the rectifier and the load. C1 acts as the primary energy reservoir, while L2 and C2 form a low-pass filter to suppress the high-frequency charging spikes from the SSHI flip circuit without requiring a massive total capacitance that would hinder cold-start. The total capacitance (C1+C2) will be kept lower than the reference design to ensure startup meets the 0.15s limit, while the L2-C2 stage specifically targets the ripple violation on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "value": 0.00022090165506250645
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.559752626472382e-06,
+   "phase": 0.019204081912100948,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 7.757890163157949e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0063577700972388875
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.0595280086623686e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

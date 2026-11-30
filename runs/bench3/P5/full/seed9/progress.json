@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3792.7,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0150",
+  "best_name": "SSHI_FBR_DoubleLC_FastStart",
+  "best_scalar": 45.103,
+  "best_cond_pass": 2,
+  "n_candidates": 200,
+  "n_sims": 1371,
+  "model_wait_s": 0
+}

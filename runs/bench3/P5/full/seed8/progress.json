@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3840.9,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0050",
+  "best_name": "sync_bridge_LCR_zener",
+  "best_scalar": 54.946,
+  "best_cond_pass": 3,
+  "n_candidates": 173,
+  "n_sims": 1173,
+  "model_wait_s": 0
+}

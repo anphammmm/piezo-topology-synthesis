@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 4074.4,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0195",
+  "best_name": "dual_L_pi_sshi",
+  "best_scalar": 45.057,
+  "best_cond_pass": 2,
+  "n_candidates": 222,
+  "n_sims": 1467,
+  "model_wait_s": 452
+}

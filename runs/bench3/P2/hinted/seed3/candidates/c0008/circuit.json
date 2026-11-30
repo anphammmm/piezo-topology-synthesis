@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR",
+ "rationale": "The open-circuit voltage (Voc) of the piezo (3.8V) is below the required output (4.5-5.5V). A standard Full-Bridge Rectifier (FBR) fails because it cannot boost voltage. I am adding a Synchronous Switch Harvesting on Inductor (SSHI) circuit. By closing S1 at the voltage extrema, the inductor L1 flips the charge on the piezo capacitance Cp, effectively increasing the voltage seen by the rectifier, enabling the output to reach the required 4.5-5.5V range.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.005461950304539475
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 2.331461359454615e-05,
+   "phase": -0.11323272392732533,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.19462673853652e-06
+  }
+ ]
+}

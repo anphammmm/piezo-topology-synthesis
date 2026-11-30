@@ -1,0 +1,132 @@
+{
+ "move": "new_topology",
+ "name": "sshi_fbr_triple_smooth",
+ "rationale": "The previous 'double_smooth' design was very close but failed on startup time (tup) for weak excitation (S4) and ripple (vpp) for strong excitation (S3). There is a fundamental trade-off: increasing capacitance reduces ripple but slows down startup. To break this trade-off, I am implementing a triple-RC filter (R-C-R-C-R-C). This provides significantly higher attenuation of the charging pulses (reducing vpp on S3) while allowing me to reduce the total capacitance of the system (reducing tup on S4). By using smaller individual capacitors (total ~1.2uF) and three filtering stages, the ripple should remain well below 20mV, and the startup time should decrease enough to meet the 0.15s requirement.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_sshi"
+   ],
+   "value": 0.0016802563250015536
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_sshi",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.154401013952149e-05,
+   "phase": -0.005446135523023175,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n_rect",
+    "n_f1"
+   ],
+   "value": 10.505656974079862
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_f1",
+    "0"
+   ],
+   "value": 4.925472752724241e-07
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n_f1",
+    "n_f2"
+   ],
+   "value": 11.057607325094654
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_f2",
+    "0"
+   ],
+   "value": 7.079685426136733e-07
+  },
+  {
+   "id": "R3",
+   "type": "R",
+   "nodes": [
+    "n_f2",
+    "out"
+   ],
+   "value": 8.20432310088622
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.296596370817107e-07
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

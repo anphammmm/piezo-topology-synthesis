@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "boost_rectifier_zener",
+ "rationale": "The previous designs suffered from underpower, particularly on S2 (heavy load) and S4 (weak excitation). A standard Full-Bridge Rectifier (FBR) almost meets the power needs but falls short of the 1.8V minimum. To overcome this, I am implementing a two-stage approach: an FBR that collects charge into an intermediate reservoir (Cmid), followed by a synchronous boost converter (L1, S1, D5). This allows stepping up the rectified voltage to the required 1.8V-3.6V range regardless of the input voltage magnitude. The Zener diode (D6) clamps the output to prevent overvoltage on S3, and the storage capacitor (Cout) is tuned to balance the ripple and startup time constraints.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "mid",
+    "0"
+   ],
+   "value": 1.0775058568258852e-06
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "nsw"
+   ],
+   "value": 0.004382841286078588
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nsw",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "nsw",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.1180055567379655e-06
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.898452867073551e-06,
+   "phase": -0.017543588992787736,
+   "edges": "both"
+  }
+ ]
+}

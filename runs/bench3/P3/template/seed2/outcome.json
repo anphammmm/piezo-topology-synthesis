@@ -1,0 +1,62 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0073",
+  "selected_name": "P-SSHI+Z",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "settled",
+      "measured": 0.024324172860000104,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.21620864300000517,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.129964113235,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.5992822647,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "settled",
+      "measured": 0.1370415113200001,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -5.852075566000004,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.210178852081,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -3.2035770416200005,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": 0.24195184359000033,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -11.097592179500017,
+      "passed": false
+    }
+  ]
+}

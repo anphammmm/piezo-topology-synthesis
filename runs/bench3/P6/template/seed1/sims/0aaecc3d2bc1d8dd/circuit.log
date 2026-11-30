@@ -1,0 +1,17 @@
+LTspice 26.1.1 for Windows
+Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P6\template\seed1\sims\0aaecc3d2bc1d8dd\circuit.net
+Start Time: Sun Nov 29 03:41:56 2026
+solver = Normal
+Maximum thread count: 64
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 4.083 seconds.
+Total iterations: 244745
+
+Files loaded:
+Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P6\template\seed1\sims\0aaecc3d2bc1d8dd\circuit.net
+
+isn: AVG(V(out,vsn))=-5.98207000202e-05 FROM 0.1 TO 0.166667
+vout: AVG(V(out))=2.49994017932 FROM 0.1 TO 0.166667

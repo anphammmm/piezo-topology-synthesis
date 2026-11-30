@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_DoubleZener",
+ "rationale": "The best previous designs (SSHI_FBR_Bleed) provided enough power to reach 4.5V on nominal loads but failed on heavy loads (S2) and exceeded 5.5V on light loads (S3). A simple bleed resistor is inefficient because it wastes power regardless of Vout. I'm introducing a Zener-based shunt regulator using two DZ33 diodes in series to create a clamp threshold of approximately 6.6V (3.3V + 3.3V). This allows the system to deliver full power when Vout < 5.5V while preventing the extreme voltage spikes seen in S3. A carefully tuned R_clamp will limit the peak voltage to the 5.5V range. Using the SSHI-FBR base ensures high energy extraction, and the tuner will optimize Cout for the best balance between ripple and startup time.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_mid"
+   ],
+   "value": 0.008284737912262651
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_mid",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.818018948064732e-05,
+   "phase": -0.12114617454454199,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 8.617614269990625e-07
+  },
+  {
+   "id": "R_clamp",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_z1"
+   ],
+   "value": 1049778.6694872812
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "n_z2",
+    "n_z1"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_z2"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

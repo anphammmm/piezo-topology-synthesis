@@ -1,0 +1,117 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/full/seed2; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (7.9 s)
+[00:00:11] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.4 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:04] [model  ] reply after 174 s (2427 in / 6545 out)
+[00:03:04] [eval   ] round 1 design 1: new_topology 'synchronous_bridge' (8 parts)
+[00:03:14] [screen ] r01d1: fail, worst -49 % of the power needed (4 presets, 9.8 s)
+[00:03:14] [model  ] round 2: asking the model (thinking on)
+[00:03:29] [model  ] waiting 15 s (round 2)
+[00:03:44] [model  ] waiting 30 s (round 2)
+[00:03:59] [model  ] waiting 45 s (round 2)
+[00:04:14] [model  ] waiting 60 s (round 2)
+[00:04:29] [model  ] waiting 75 s (round 2)
+[00:04:44] [model  ] waiting 90 s (round 2)
+[00:04:59] [model  ] waiting 105 s (round 2)
+[00:05:14] [model  ] waiting 120 s (round 2)
+[00:05:29] [model  ] waiting 135 s (round 2)
+[00:05:44] [model  ] waiting 150 s (round 2)
+[00:05:59] [model  ] waiting 165 s (round 2)
+[00:06:14] [model  ] waiting 180 s (round 2)
+[00:06:29] [model  ] waiting 195 s (round 2)
+[00:06:44] [model  ] waiting 210 s (round 2)
+[00:06:59] [model  ] waiting 225 s (round 2)
+[00:07:07] [model  ] reply after 233 s (2734 in / 8653 out)
+[00:07:07] [eval   ] round 2: no usable design (1 problems); asking for a correction
+[00:07:07] [model  ] round 2: asking the model (thinking off)
+[00:07:22] [model  ] waiting 15 s (round 2)
+[00:07:25] [model  ] reply after 18 s (3508 in / 656 out)
+[00:07:25] [eval   ] round 2 design 1: new_topology 'sshi_fbr_fixed' (9 parts)
+[00:07:32] [screen ] r02d1: PASS, worst 140 % of the power needed (4 presets, 6.9 s)
+[00:07:32] [sim    ] r02d1: simulating 6 conditions
+[00:07:42] [eval   ] r02d1: score -10.14, 0/6 conditions, 8/30 checks pass (9.5 s)
+[00:07:42] [model  ] round 3: asking the model (thinking on)
+[00:08:45] [size   ] c0001 (sshi_fbr_fixed) generation 1: best score -10.14 -> 14.43, 8/48 evaluations (63 s)
+[00:09:50] [eval   ] new best c0014 (sshi_fbr_fixed): score 40.34, 2/6 conditions pass
+[00:09:50] [size   ] c0001 (sshi_fbr_fixed) generation 2: best score 14.43 -> 40.34, 16/48 evaluations (65 s)
+[00:11:07] [eval   ] new best c0020 (sshi_fbr_fixed): score 52.55, 3/6 conditions pass
+[00:11:07] [size   ] c0001 (sshi_fbr_fixed) generation 3: best score 40.34 -> 52.55, 24/48 evaluations (77 s)
+[00:11:07] [model  ] reply after 138 s (4307 in / 5156 out)
+[00:11:07] [eval   ] round 3: no usable design (1 problems); asking for a correction
+[00:11:07] [model  ] round 3: asking the model (thinking off)
+[00:11:22] [model  ] waiting 15 s (round 3)
+[00:11:26] [model  ] reply after 19 s (5094 in / 675 out)
+[00:11:26] [eval   ] round 3 design 1: new_topology 'sshi_full_bridge_fixed' (9 parts)
+[00:11:33] [screen ] r03d1: PASS, worst 249 % of the power needed (4 presets, 6.8 s)
+[00:11:33] [sim    ] r03d1: simulating 6 conditions
+[00:11:42] [eval   ] r03d1: score -12.89, 0/6 conditions, 7/30 checks pass (8.6 s)
+[00:11:42] [model  ] round 4: asking the model (thinking on)
+[00:12:44] [size   ] c0001 (sshi_fbr_fixed) generation 4: best score 52.55 -> 52.55, 32/48 evaluations (62 s)
+[00:13:46] [eval   ] new best c0037 (sshi_fbr_fixed): score 56.67, 3/6 conditions pass
+[00:13:46] [size   ] c0001 (sshi_fbr_fixed) generation 5: best score 52.55 -> 56.67, 40/48 evaluations (62 s)
+[00:14:41] [size   ] c0001 (sshi_fbr_fixed) generation 6: best score 56.67 -> 56.67, 48/48 evaluations (56 s); budget
+[00:14:41] [model  ] reply after 160 s (5327 in / 6011 out)
+[00:14:41] [eval   ] round 4 design 1 'full_sshi_bridge' repeats structure c0026; not simulated
+[00:14:41] [model  ] round 5: asking the model (thinking on)
+[00:15:39] [size   ] c0026 (sshi_full_bridge_fixed) generation 1: best score -12.89 -> -10.89, 8/48 evaluations (58 s)
+[00:16:41] [size   ] c0026 (sshi_full_bridge_fixed) generation 2: best score -10.89 -> -10.89, 16/48 evaluations (61 s)
+[00:17:45] [size   ] c0026 (sshi_full_bridge_fixed) generation 3: best score -10.89 -> -7.21, 24/48 evaluations (65 s)
+[00:18:51] [size   ] c0026 (sshi_full_bridge_fixed) generation 4: best score -7.21 -> 13.20, 32/48 evaluations (66 s)
+[00:18:51] [model  ] reply after 202 s (4252 in / 7639 out)
+[00:18:51] [eval   ] round 5: no usable design (1 problems); asking for a correction
+[00:18:51] [model  ] round 5: asking the model (thinking off)
+[00:19:06] [model  ] waiting 15 s (round 5)
+[00:19:07] [model  ] reply after 16 s (4977 in / 646 out)
+[00:19:07] [eval   ] round 5 design 1 'sshi_fbr_across' repeats structure c0026; not simulated
+[00:19:07] [model  ] round 6: asking the model (thinking on)
+[00:20:05] [eval   ] new best c0089 (sshi_full_bridge_fixed): score 68.24, 4/6 conditions pass
+[00:20:05] [size   ] c0026 (sshi_full_bridge_fixed) generation 5: best score 13.20 -> 68.24, 40/48 evaluations (58 s)
+[00:21:02] [size   ] c0026 (sshi_full_bridge_fixed) generation 6: best score 68.24 -> 68.24, 48/48 evaluations (58 s); budget
+[00:21:18] [model  ] waiting 130 s (round 6)
+[00:21:33] [model  ] waiting 145 s (round 6)
+[00:21:48] [model  ] waiting 160 s (round 6)
+[00:22:03] [model  ] waiting 175 s (round 6)
+[00:22:17] [model  ] reply after 190 s (4252 in / 7632 out)
+[00:22:17] [eval   ] round 6 design 1: new_topology 'sshi_fbr_lc' (10 parts)
+[00:22:29] [screen ] r06d1: PASS, worst 139 % of the power needed (4 presets, 11.4 s)
+[00:22:29] [sim    ] r06d1: simulating 6 conditions
+[00:22:48] [eval   ] r06d1: score 21.06, 0/6 conditions, 23/30 checks pass (19.1 s)
+[00:22:48] [model  ] round 7: asking the model (thinking on)
+[00:26:17] [size   ] c0099 (sshi_fbr_lc) generation 1: best score 21.06 -> 51.64, 8/48 evaluations (209 s)
+[00:26:17] [model  ] reply after 177 s (5624 in / 6922 out)
+[00:26:17] [eval   ] round 7 design 1: new_topology 'sshi_pi_filter' (11 parts)
+[00:26:27] [screen ] r07d1: PASS, worst 217 % of the power needed (4 presets, 9.4 s)
+[00:26:27] [sim    ] r07d1: simulating 6 conditions
+[00:26:37] [eval   ] r07d1: score 34.87, 1/6 conditions, 25/30 checks pass (10.8 s)
+[00:26:37] [model  ] round 8: asking the model (thinking on)
+[00:29:57] [size   ] c0099 (sshi_fbr_lc) generation 2: best score 51.64 -> 51.64, 16/48 evaluations (200 s)
+[00:29:57] [model  ] reply after 195 s (6372 in / 7726 out)
+[00:29:57] [eval   ] round 8 design 1: new_topology 'sshi_l_filter' (10 parts)
+[00:30:11] [screen ] r08d1: PASS, worst 229 % of the power needed (4 presets, 13.5 s)
+[00:30:11] [sim    ] r08d1: simulating 6 conditions
+[00:30:36] [eval   ] r08d1: score 66.53, 4/6 conditions, 28/30 checks pass (25.4 s)
+[00:30:36] [model  ] round 9: asking the model (thinking on)
+[00:34:16] [eval   ] new best c0119 (sshi_l_filter): score 90.61, 6/6 conditions pass
+[00:34:16] [size   ] c0117 (sshi_l_filter) generation 1: best score 66.53 -> 90.61, 8/48 evaluations (220 s); spec_met
+[00:34:16] [model  ] reply after 167 s (6180 in / 6632 out)
+[00:34:16] [done   ] search stopped: search_spec_met; selected c0119 (sshi_l_filter)
+[00:34:16] [heldout] checking c0119 and the reference on 4 held-out conditions
+[00:34:35] [heldout] c0119: 3/4 held-out conditions pass; reference: 1/4
+[00:34:35] [robust ] Monte Carlo: 16 samples of c0119 on all 10 conditions
+[00:41:11] [robust ] 31 % of samples meet the spec on every condition; weakest: H4
+[00:41:11] [done   ] spec met on search conditions: True; on all conditions: False
+[00:41:11] [done   ] report: runs/bench3/P1/full/seed2/report.md

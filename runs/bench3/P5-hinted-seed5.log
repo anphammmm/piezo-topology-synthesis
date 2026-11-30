@@ -1,0 +1,120 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/hinted/seed5; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 40.7 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (7.8 s)
+[00:00:11] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 4.0 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:56] [model  ] waiting 165 s (round 1)
+[00:03:11] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:41] [model  ] waiting 210 s (round 1)
+[00:03:56] [model  ] waiting 225 s (round 1)
+[00:04:11] [model  ] waiting 240 s (round 1)
+[00:04:26] [model  ] waiting 255 s (round 1)
+[00:04:41] [model  ] waiting 270 s (round 1)
+[00:04:56] [model  ] waiting 285 s (round 1)
+[00:05:11] [model  ] waiting 300 s (round 1)
+[00:05:26] [model  ] waiting 315 s (round 1)
+[00:05:41] [model  ] waiting 330 s (round 1)
+[00:05:56] [model  ] waiting 345 s (round 1)
+[00:06:11] [model  ] waiting 360 s (round 1)
+[00:06:26] [model  ] waiting 375 s (round 1)
+[00:06:41] [model  ] waiting 390 s (round 1)
+[00:06:56] [model  ] waiting 405 s (round 1)
+[00:07:11] [model  ] waiting 420 s (round 1)
+[00:07:26] [model  ] waiting 435 s (round 1)
+[00:07:41] [model  ] waiting 450 s (round 1)
+[00:07:56] [model  ] waiting 465 s (round 1)
+[00:08:11] [model  ] waiting 480 s (round 1)
+[00:08:25] [model  ] reply after 493 s (2317 in / 11813 out)
+[00:08:25] [eval   ] round 1 design 1: new_topology 'P-SSHI_FBR_Zener' (9 parts)
+[00:08:31] [screen ] r01d1: PASS, worst 251 % of the power needed (4 presets, 6.7 s)
+[00:08:31] [sim    ] r01d1: simulating 6 conditions
+[00:08:41] [eval   ] r01d1: score 24.61, 1/6 conditions, 21/30 checks pass (9.6 s)
+[00:08:41] [eval   ] new best c0001 (P-SSHI_FBR_Zener): score 24.61, 1/6 conditions pass
+[00:08:41] [eval   ] round 1 design 2: new_topology 'S-SSHI_FBR_Zener' (9 parts)
+[00:08:54] [screen ] r01d2: PASS, worst 251 % of the power needed (4 presets, 13.2 s)
+[00:08:54] [sim    ] r01d2: simulating 6 conditions
+[00:09:08] [eval   ] r01d2: score 24.61, 1/6 conditions, 21/30 checks pass (13.7 s)
+[00:09:08] [eval   ] new best c0002 (S-SSHI_FBR_Zener): score 24.61, 1/6 conditions pass
+[00:09:08] [model  ] round 2: asking the model (thinking on)
+[00:13:05] [size   ] c0002 (S-SSHI_FBR_Zener) generation 1: best score 24.61 -> 24.61, 8/48 evaluations (238 s)
+[00:13:05] [model  ] reply after 178 s (6151 in / 7026 out)
+[00:13:05] [eval   ] round 2 design 1: new_topology 'SSHI_LFilter' (10 parts)
+[00:13:13] [screen ] r02d1: PASS, worst 251 % of the power needed (4 presets, 7.5 s)
+[00:13:13] [sim    ] r02d1: simulating 6 conditions
+[00:13:25] [eval   ] r02d1: score 20.08, 0/6 conditions, 24/30 checks pass (12.3 s)
+[00:13:25] [model  ] round 3: asking the model (thinking on)
+[00:18:18] [eval   ] new best c0019 (S-SSHI_FBR_Zener): score 29.32, 1/6 conditions pass
+[00:18:18] [size   ] c0002 (S-SSHI_FBR_Zener) generation 2: best score 24.61 -> 29.32, 16/48 evaluations (293 s)
+[00:18:18] [model  ] reply after 173 s (5854 in / 6717 out)
+[00:18:18] [eval   ] round 3 design 1: new_topology 'Integrated_SSHI_LC' (10 parts)
+[00:18:32] [screen ] r03d1: PASS, worst 251 % of the power needed (4 presets, 13.6 s)
+[00:18:32] [sim    ] r03d1: simulating 6 conditions
+[00:19:04] [eval   ] r03d1: score 20.12, 0/6 conditions, 24/30 checks pass (32.3 s)
+[00:19:04] [eval   ] round 3 design 2: new_topology 'Integrated_SSHI_Pi' (11 parts)
+[00:19:18] [screen ] r03d2: PASS, worst 251 % of the power needed (4 presets, 14.1 s)
+[00:19:18] [sim    ] r03d2: simulating 6 conditions
+[00:19:41] [eval   ] r03d2: score 45.25, 2/6 conditions, 26/30 checks pass (23.1 s)
+[00:19:41] [eval   ] new best c0021 (Integrated_SSHI_Pi): score 45.25, 2/6 conditions pass
+[00:19:41] [model  ] round 4: asking the model (thinking on)
+[00:25:19] [size   ] c0021 (Integrated_SSHI_Pi) generation 1: best score 45.25 -> 45.25, 8/48 evaluations (338 s)
+[00:25:19] [model  ] reply after 190 s (7440 in / 6000 out)
+[00:25:19] [eval   ] round 4 design 1: new_topology 'SSHI_DoubleL_Filter' (11 parts)
+[00:25:38] [screen ] r04d1: PASS, worst 251 % of the power needed (4 presets, 19.3 s)
+[00:25:38] [sim    ] r04d1: simulating 6 conditions
+[00:26:01] [eval   ] r04d1: score 45.26, 2/6 conditions, 26/30 checks pass (22.5 s)
+[00:26:01] [eval   ] new best c0030 (SSHI_DoubleL_Filter): score 45.26, 2/6 conditions pass
+[00:26:01] [model  ] round 5: asking the model (thinking on)
+[00:32:12] [size   ] c0030 (SSHI_DoubleL_Filter) generation 1: best score 45.26 -> 45.26, 8/48 evaluations (371 s)
+[00:32:12] [model  ] reply after 161 s (6639 in / 5445 out)
+[00:32:12] [eval   ] round 5 design 1: new_topology 'SSHI_LCL_Filter' (12 parts)
+[00:32:27] [screen ] r05d1: PASS, worst 251 % of the power needed (4 presets, 14.9 s)
+[00:32:27] [sim    ] r05d1: simulating 6 conditions
+[00:32:52] [eval   ] r05d1: score 34.24, 1/6 conditions, 25/30 checks pass (25.5 s)
+[00:32:52] [model  ] round 6: asking the model (thinking on)
+[00:38:24] [size   ] c0030 (SSHI_DoubleL_Filter) generation 2: best score 45.26 -> 45.26, 16/48 evaluations (331 s)
+[00:38:24] [model  ] reply after 180 s (6610 in / 7056 out)
+[00:38:24] [eval   ] round 6 design 1: new_topology 'SSHI_TripleL_Filter' (12 parts)
+[00:38:39] [screen ] r06d1: PASS, worst 248 % of the power needed (4 presets, 15.0 s)
+[00:38:39] [sim    ] r06d1: simulating 6 conditions
+[00:39:05] [eval   ] r06d1: score 21.03, 0/6 conditions, 24/30 checks pass (26.5 s)
+[00:39:05] [model  ] round 7: asking the model (thinking on)
+[00:45:58] [size   ] c0030 (SSHI_DoubleL_Filter) generation 3: best score 45.26 -> 45.26, 24/48 evaluations (412 s)
+[00:45:58] [model  ] reply after 213 s (6629 in / 8150 out)
+[00:45:58] [eval   ] round 7 design 1: new_topology 'SSHI_DoublePi_Filter' (13 parts)
+[00:46:08] [screen ] r07d1: PASS, worst 251 % of the power needed (4 presets, 10.6 s)
+[00:46:08] [sim    ] r07d1: simulating 6 conditions
+[00:46:24] [eval   ] r07d1: score 32.31, 1/6 conditions, 25/30 checks pass (15.5 s)
+[00:46:24] [model  ] round 8: asking the model (thinking on)
+[00:51:54] [size   ] c0030 (SSHI_DoubleL_Filter) generation 4: best score 45.26 -> 45.26, 32/48 evaluations (331 s)
+[00:51:54] [model  ] reply after 289 s (6554 in / 10916 out)
+[00:51:54] [eval   ] round 8 design 1: new_topology 'SSHI_LCL_Bypass' (13 parts)
+[00:52:06] [screen ] r08d1: PASS, worst 251 % of the power needed (4 presets, 11.1 s)
+[00:52:06] [sim    ] r08d1: simulating 6 conditions
+[00:52:22] [eval   ] r08d1: score 45.25, 2/6 conditions, 26/30 checks pass (16.4 s)
+[00:52:22] [model  ] round 9: asking the model (thinking on)
+[00:58:22] [size   ] c0030 (SSHI_DoubleL_Filter) generation 5: best score 45.26 -> 45.26, 40/48 evaluations (360 s)
+[00:58:22] [model  ] reply after 157 s (6570 in / 6139 out)
+[00:58:22] [eval   ] round 9 design 1 'SSHI_LCL_Bypass_FastStart' repeats structure c0066; not simulated
+[00:58:22] [size   ] finishing the sizing of c0030 (SSHI_DoubleL_Filter)
+[01:03:21] [size   ] c0030 (SSHI_DoubleL_Filter) generation 6: best score 45.26 -> 45.26, 48/48 evaluations (300 s); budget
+[01:03:21] [size   ] finishing the sizing of c0021 (Integrated_SSHI_Pi)
+[01:03:21] [done   ] search stopped: stagnation; selected c0030 (SSHI_DoubleL_Filter)
+[01:03:21] [heldout] checking c0030 and the reference on 4 held-out conditions
+[01:03:45] [heldout] c0030: 1/4 held-out conditions pass; reference: 0/4
+[01:03:45] [robust ] Monte Carlo: 16 samples of c0030 on all 10 conditions
+[01:15:18] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[01:15:18] [done   ] spec met on search conditions: False; on all conditions: False
+[01:15:18] [done   ] report: runs/bench3/P5/hinted/seed5/report.md

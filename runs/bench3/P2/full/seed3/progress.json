@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3439.8,
+  "iteration": 11,
+  "max_rounds": 12,
+  "best_id": "c0082",
+  "best_name": "SSHI_FBR_Bleed",
+  "best_scalar": 52.19,
+  "best_cond_pass": 3,
+  "n_candidates": 295,
+  "n_sims": 1905,
+  "model_wait_s": 0
+}

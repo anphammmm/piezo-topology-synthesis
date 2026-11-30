@@ -1,0 +1,92 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0037",
+  "selected_name": "P-SSHI+Z",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": 0.152594630381,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.017297535873333308,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0296230316162,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.48115158080999987,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.221800233253,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.4786682216866667,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": 0.166327642813,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.1088509520866667,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0210480690002,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.05240345000999992,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.196398502745,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.30932335163333347,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0302486419678,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.5124320983899999,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": 0.207599919434,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.38399946289333337,
+      "passed": false
+    }
+  ]
+}

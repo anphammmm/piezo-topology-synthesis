@@ -1,0 +1,40 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/oneshot/seed7; mode search; spec P6 (Low-frequency supply 2.5-3.6 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:07] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (7.5 s)
+[00:00:10] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.5 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:25] [model  ] waiting 135 s (round 1)
+[00:02:40] [model  ] waiting 150 s (round 1)
+[00:02:55] [model  ] waiting 165 s (round 1)
+[00:03:10] [model  ] waiting 180 s (round 1)
+[00:03:26] [model  ] waiting 195 s (round 1)
+[00:03:37] [model  ] reply after 207 s (2424 in / 8430 out)
+[00:03:37] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener' (9 parts)
+[00:03:44] [screen ] r01d1: fail, worst -80 % of the power needed (4 presets, 6.8 s)
+[00:03:44] [eval   ] round 1 design 2: new_topology 'FBR_Zener_Simple' (6 parts)
+[00:03:52] [screen ] r01d2: fail, worst -60 % of the power needed (4 presets, 7.6 s)
+[00:03:52] [model  ] round 2: asking the model (thinking on)
+[00:03:52] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:52] [eval   ] round 2 design 1 'SSHI_FBR_Zener' repeats structure SSHI_FBR_Zener; not simulated
+[00:03:52] [eval   ] round 2 design 2 'FBR_Zener_Simple' repeats structure FBR_Zener_Simple; not simulated
+[00:03:52] [model  ] round 3: asking the model (thinking on)
+[00:03:52] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:52] [eval   ] round 3 design 1 'SSHI_FBR_Zener' repeats structure SSHI_FBR_Zener; not simulated
+[00:03:52] [eval   ] round 3 design 2 'FBR_Zener_Simple' repeats structure FBR_Zener_Simple; not simulated
+[00:03:52] [done   ] search stopped: model_done; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:03:52] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:03:58] [heldout] c0000: 0/4 held-out conditions pass; reference: 0/4
+[00:03:58] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:06:49] [robust ] 0 % of samples meet the spec on every condition; weakest: S3
+[00:06:49] [done   ] spec met on search conditions: False; on all conditions: False
+[00:06:49] [done   ] report: runs/bench3/P6/oneshot/seed7/report.md

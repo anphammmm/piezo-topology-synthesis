@@ -1,0 +1,38 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/full/seed3; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (9.4 s)
+[00:00:13] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.7 s)
+[00:00:13] [model  ] round 1: asking the model (thinking on)
+[00:00:28] [model  ] waiting 15 s (round 1)
+[00:00:43] [model  ] waiting 30 s (round 1)
+[00:00:58] [model  ] waiting 45 s (round 1)
+[00:01:13] [model  ] waiting 60 s (round 1)
+[00:01:28] [model  ] waiting 75 s (round 1)
+[00:01:43] [model  ] waiting 90 s (round 1)
+[00:01:58] [model  ] waiting 105 s (round 1)
+[00:02:13] [model  ] waiting 120 s (round 1)
+[00:02:28] [model  ] waiting 135 s (round 1)
+[00:02:43] [model  ] waiting 150 s (round 1)
+[00:02:58] [model  ] waiting 165 s (round 1)
+[00:03:13] [model  ] waiting 180 s (round 1)
+[00:03:28] [model  ] waiting 195 s (round 1)
+[00:03:33] [model  ] reply after 200 s (2424 in / 7601 out)
+[00:03:33] [eval   ] round 1: no usable design (2 problems); asking for a correction
+[00:03:33] [model  ] round 1: asking the model (thinking off)
+[00:03:48] [model  ] waiting 15 s (round 1)
+[00:04:03] [model  ] waiting 30 s (round 1)
+[00:04:07] [model  ] reply after 34 s (3823 in / 1249 out)
+[00:04:07] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener_Fixed' (9 parts)
+[00:04:14] [screen ] r01d1: PASS, worst 677 % of the power needed (4 presets, 6.9 s)
+[00:04:14] [sim    ] r01d1: simulating 6 conditions
+[00:04:23] [eval   ] r01d1: score 90.53, 6/6 conditions, 30/30 checks pass (8.5 s)
+[00:04:23] [eval   ] new best c0001 (SSHI_FBR_Zener_Fixed): score 90.53, 6/6 conditions pass
+[00:04:23] [done   ] search stopped: search_spec_met; selected c0001 (SSHI_FBR_Zener_Fixed)
+[00:04:23] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:04:36] [heldout] c0001: 4/4 held-out conditions pass; reference: 0/4
+[00:04:36] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:07:56] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:07:56] [done   ] spec met on search conditions: True; on all conditions: True
+[00:07:56] [done   ] report: runs/bench3/P6/full/seed3/report.md

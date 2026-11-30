@@ -1,0 +1,56 @@
+{
+  "stop_reason": "round_budget",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0145",
+  "selected_name": "SSHI_DSI_Clamp",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 3454.33,
+    "n_sims": 1041,
+    "id": "c0145"
+  },
+  "failed_checks": [
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 5.75667095184,
+      "limit": 5.5,
+      "op": "<=",
+      "margin": -0.04666744578909097,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0560941696167,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.121883392334,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 4.45761855063,
+      "limit": 4.5,
+      "op": ">=",
+      "margin": -0.009418099859999925,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    }
+  ]
+}

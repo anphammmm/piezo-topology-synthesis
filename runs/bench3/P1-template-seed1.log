@@ -1,0 +1,37 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/template/seed1; mode search; spec P1 (Sensor supply 1.8-3.6 V) (baseline template); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 47.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (9.1 s)
+[00:00:12] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.1 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:12] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:12] [eval   ] round 1 design 1: new_topology 'S-SSHI+Z' (9 parts)
+[00:00:19] [screen ] r01d1: fail, worst -32 % of the power needed (4 presets, 7.5 s)
+[00:00:19] [eval   ] round 1 design 2: new_topology 'SSHC+Z' (9 parts)
+[00:00:26] [screen ] r01d2: PASS, worst 146 % of the power needed (4 presets, 6.5 s)
+[00:00:26] [sim    ] r01d2: simulating 6 conditions
+[00:00:35] [eval   ] r01d2: score 25.68, 1/6 conditions, 21/30 checks pass (9.6 s)
+[00:00:35] [eval   ] new best c0001 (SSHC+Z): score 25.68, 1/6 conditions pass
+[00:00:35] [eval   ] round 1 design 3: new_topology 'FBR' (5 parts)
+[00:00:43] [screen ] r01d3: fail, worst -3 % of the power needed (4 presets, 7.6 s)
+[00:00:43] [model  ] round 2: asking the model (thinking on)
+[00:01:40] [eval   ] new best c0004 (SSHC+Z): score 37.16, 2/6 conditions pass
+[00:01:40] [eval   ] new best c0005 (SSHC+Z): score 39.87, 2/6 conditions pass
+[00:01:40] [eval   ] new best c0006 (SSHC+Z): score 79.34, 5/6 conditions pass
+[00:01:40] [size   ] c0001 (SSHC+Z) generation 1: best score 25.68 -> 79.34, 8/48 evaluations (57 s)
+[00:01:40] [model  ] reply after 0 s (0 in / 0 out)
+[00:01:40] [eval   ] round 2 design 1: new_topology 'SECE' (10 parts)
+[00:02:09] [screen ] r02d1: fail, worst -33 % of the power needed (4 presets, 29.5 s)
+[00:02:09] [eval   ] round 2 design 2: new_topology 'P-SSHI+Z' (9 parts)
+[00:02:20] [screen ] r02d2: PASS, worst 251 % of the power needed (4 presets, 10.3 s)
+[00:02:20] [sim    ] r02d2: simulating 6 conditions
+[00:02:27] [eval   ] r02d2: score 90.61, 6/6 conditions, 30/30 checks pass (7.8 s)
+[00:02:27] [eval   ] new best c0010 (P-SSHI+Z): score 90.61, 6/6 conditions pass
+[00:02:27] [done   ] search stopped: search_spec_met; selected c0010 (P-SSHI+Z)
+[00:02:27] [heldout] checking c0010 and the reference on 4 held-out conditions
+[00:02:42] [heldout] c0010: 3/4 held-out conditions pass; reference: 1/4
+[00:02:42] [robust ] Monte Carlo: 16 samples of c0010 on all 10 conditions
+[00:05:40] [robust ] 50 % of samples meet the spec on every condition; weakest: H4
+[00:05:40] [done   ] spec met on search conditions: True; on all conditions: False
+[00:05:40] [done   ] report: runs/bench3/P1/template/seed1/report.md

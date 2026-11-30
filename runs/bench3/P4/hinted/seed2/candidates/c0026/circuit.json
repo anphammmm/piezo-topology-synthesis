@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHIFullBridge",
+ "rationale": "The previous Full-Bridge Rectifier (FBRZener) design was very close to meeting all constraints but fell slightly short of the minimum voltage on the heaviest load conditions (S5 and S6). This indicates that passive rectification is not extracting enough energy from the piezo transducer. I am introducing an SSHI (Synchronized Switch Harvesting on Inductor) stage by adding a switch and inductor in parallel with the piezo. By flipping the piezo capacitance voltage at its extrema, we can significantly increase the charge delivered to the storage capacitor per cycle. The full bridge ensures both halves of the cycle are harvested, and the Zener clamp maintains the output voltage below 3.6 V.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

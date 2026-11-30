@@ -1,0 +1,21 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,1,llm,,new_topology,SSHI-FBR,40eae91a637a,c3fa8ca804b7,9,search,55.1526,3,27,False
+c0002,2,size,c0001,size,SSHI-FBR,40eae91a637a,e2f983a3c77c,9,search,48.3288,3,22,False
+c0003,2,size,c0001,size,SSHI-FBR,40eae91a637a,849928f1c401,9,search,64.4769,4,27,False
+c0004,2,size,c0001,size,SSHI-FBR,40eae91a637a,5184b15b23a4,9,search,49.2359,3,24,False
+c0005,2,size,c0001,size,SSHI-FBR,40eae91a637a,d25490a2f558,9,search,-1.1286,0,13,False
+c0006,2,size,c0001,size,SSHI-FBR,40eae91a637a,b5bb363e1e23,9,search,33.5628,2,20,False
+c0007,2,size,c0001,size,SSHI-FBR,40eae91a637a,03592dc683f0,9,search,36.6475,2,22,False
+c0008,2,size,c0001,size,SSHI-FBR,40eae91a637a,b583b3316591,9,search,79.1532,5,29,False
+c0009,2,size,c0001,size,SSHI-FBR,40eae91a637a,f52dbf407390,9,search,19.2525,1,17,False
+c0010,2,size,c0001,size,SSHI-FBR,40eae91a637a,8d51fb6998dd,9,search,77.782,5,28,False
+c0011,2,size,c0001,size,SSHI-FBR,40eae91a637a,f05dcdb80523,9,search,11.4016,1,13,False
+c0012,2,size,c0001,size,SSHI-FBR,40eae91a637a,f2be5b2ed112,9,search,90.608,6,30,True
+c0013,2,size,c0001,size,SSHI-FBR,40eae91a637a,775f24eb2fb2,9,search,31.2789,2,19,False
+c0014,2,size,c0001,size,SSHI-FBR,40eae91a637a,ec3e499714fa,9,search,63.4564,4,26,False
+c0015,2,size,c0001,size,SSHI-FBR,40eae91a637a,e2278a17f95f,9,search,65.8006,4,27,False
+c0016,2,size,c0001,size,SSHI-FBR,40eae91a637a,48cb9f96da6b,9,search,35.258,2,21,False
+c0017,2,size,c0001,size,SSHI-FBR,40eae91a637a,913f4dc66050,9,search,27.6641,2,17,False
+c0012,2,size,c0001,size,SSHI-FBR,40eae91a637a,f2be5b2ed112,9,heldout,60.4038,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

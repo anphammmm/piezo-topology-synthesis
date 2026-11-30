@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "sshi_l_filter",
+ "rationale": "The previous best design 'sshi_full_bridge_fixed' failed on S3 ripple (56 mV vs 50 mV limit) and S5 settling (23 mV vs 20 mV limit). This suggests a conflict between needing a larger capacitor to reduce ripple and a smaller capacitor to ensure fast settling. Adding an inductor between the rectifier output and the storage capacitor creates an L-filter that can significantly reduce ripple spikes while allowing the storage capacitor to be smaller, thus improving settling time. I maintain the high-performing SSHI flip (pzp to pzn) and the effective half-bridge rectifier topology.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0012048949026254847
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.721437020918862e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L_sshi",
+   "type": "L",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "value": 0.009725490487211566
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.00015639733111324098,
+   "phase": 0.08332758750300356,
+   "edges": "both"
+  }
+ ]
+}

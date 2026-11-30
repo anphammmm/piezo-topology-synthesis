@@ -1,0 +1,28 @@
+[00:00:00] [setup  ] output in runs/bench3/P1/hinted/seed6; mode search; spec P1 (Sensor supply 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 24.61, 1/6 conditions, 20/30 checks pass (9.6 s)
+[00:00:12] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.4 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:43] [model  ] waiting 30 s (round 1)
+[00:00:58] [model  ] waiting 45 s (round 1)
+[00:01:13] [model  ] waiting 60 s (round 1)
+[00:01:28] [model  ] waiting 75 s (round 1)
+[00:01:43] [model  ] waiting 90 s (round 1)
+[00:01:58] [model  ] waiting 105 s (round 1)
+[00:02:13] [model  ] waiting 120 s (round 1)
+[00:02:14] [model  ] reply after 122 s (2316 in / 5124 out)
+[00:02:14] [eval   ] round 1 design 1: new_topology 'SSHI-FBR-Clamp' (9 parts)
+[00:02:24] [screen ] r01d1: PASS, worst 249 % of the power needed (4 presets, 10.3 s)
+[00:02:24] [sim    ] r01d1: simulating 6 conditions
+[00:02:34] [eval   ] r01d1: score 90.61, 6/6 conditions, 30/30 checks pass (9.3 s)
+[00:02:34] [eval   ] new best c0001 (SSHI-FBR-Clamp): score 90.61, 6/6 conditions pass
+[00:02:34] [done   ] search stopped: search_spec_met; selected c0001 (SSHI-FBR-Clamp)
+[00:02:34] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:02:49] [heldout] c0001: 3/4 held-out conditions pass; reference: 1/4
+[00:02:49] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:05:51] [robust ] 25 % of samples meet the spec on every condition; weakest: H4
+[00:05:51] [done   ] spec met on search conditions: True; on all conditions: False
+[00:05:51] [done   ] report: runs/bench3/P1/hinted/seed6/report.md

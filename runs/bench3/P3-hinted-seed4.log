@@ -1,0 +1,137 @@
+[00:00:00] [setup  ] output in runs/bench3/P3/hinted/seed4; mode search; spec P3 (Very weak excitation, 1.8-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 9.77, 0/6 conditions, 19/30 checks pass (9.4 s)
+[00:00:12] [screen ] reference: fail, worst -839 % of the power needed (1 presets, 3.0 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:03:02] [model  ] reply after 170 s (2333 in / 6359 out)
+[00:03:02] [eval   ] round 1 design 1: new_topology 'Full-Bridge SSHI' (9 parts)
+[00:03:08] [screen ] r01d1: PASS, worst 2012 % of the power needed (4 presets, 5.8 s)
+[00:03:08] [sim    ] r01d1: simulating 6 conditions
+[00:03:16] [eval   ] r01d1: score 7.25, 1/6 conditions, 12/30 checks pass (7.6 s)
+[00:03:16] [eval   ] round 1 design 2: new_topology 'Half-Bridge SSHI' (6 parts)
+[00:03:22] [screen ] r01d2: fail, worst -617 % of the power needed (4 presets, 6.1 s)
+[00:03:22] [model  ] round 2: asking the model (thinking on)
+[00:04:22] [eval   ] new best c0004 (Full-Bridge SSHI): score 10.74, 1/6 conditions pass
+[00:04:22] [eval   ] new best c0009 (Full-Bridge SSHI): score 11.91, 1/6 conditions pass
+[00:04:22] [size   ] c0001 (Full-Bridge SSHI) generation 1: best score 7.25 -> 11.91, 8/48 evaluations (60 s)
+[00:05:17] [eval   ] new best c0011 (Full-Bridge SSHI): score 19.60, 1/6 conditions pass
+[00:05:17] [eval   ] new best c0015 (Full-Bridge SSHI): score 22.63, 1/6 conditions pass
+[00:05:17] [size   ] c0001 (Full-Bridge SSHI) generation 2: best score 11.91 -> 22.63, 16/48 evaluations (55 s)
+[00:06:06] [eval   ] new best c0018 (Full-Bridge SSHI): score 22.77, 1/6 conditions pass
+[00:06:06] [eval   ] new best c0020 (Full-Bridge SSHI): score 23.64, 1/6 conditions pass
+[00:06:06] [eval   ] new best c0021 (Full-Bridge SSHI): score 79.12, 5/6 conditions pass
+[00:06:06] [size   ] c0001 (Full-Bridge SSHI) generation 3: best score 22.63 -> 79.12, 24/48 evaluations (49 s)
+[00:06:06] [model  ] reply after 131 s (4702 in / 4721 out)
+[00:06:06] [eval   ] round 2 design 1: new_topology 'Half-Bridge SSHI' (7 parts)
+[00:06:12] [screen ] r02d1: PASS, worst 2862 % of the power needed (4 presets, 5.5 s)
+[00:06:12] [sim    ] r02d1: simulating 6 conditions
+[00:06:20] [eval   ] r02d1: score -13.25, 0/6 conditions, 7/30 checks pass (8.7 s)
+[00:06:20] [model  ] round 3: asking the model (thinking on)
+[00:07:24] [size   ] c0001 (Full-Bridge SSHI) generation 4: best score 79.12 -> 79.12, 32/48 evaluations (64 s)
+[00:08:25] [eval   ] new best c0041 (Full-Bridge SSHI): score 79.16, 5/6 conditions pass
+[00:08:25] [size   ] c0001 (Full-Bridge SSHI) generation 5: best score 79.12 -> 79.16, 40/48 evaluations (61 s)
+[00:09:21] [size   ] c0001 (Full-Bridge SSHI) generation 6: best score 79.16 -> 79.16, 48/48 evaluations (56 s); budget
+[00:10:08] [size   ] c0026 (Half-Bridge SSHI) generation 1: best score -13.25 -> 6.43, 8/48 evaluations (47 s)
+[00:10:08] [model  ] reply after 211 s (5012 in / 7626 out)
+[00:10:08] [eval   ] round 3 design 1: new_topology 'Symmetric Boost SSHI' (10 parts)
+[00:10:16] [screen ] r03d1: fail, worst -1239 % of the power needed (4 presets, 8.2 s)
+[00:10:16] [model  ] round 4: asking the model (thinking on)
+[00:11:03] [size   ] c0026 (Half-Bridge SSHI) generation 2: best score 6.43 -> 6.68, 16/48 evaluations (47 s)
+[00:11:51] [size   ] c0026 (Half-Bridge SSHI) generation 3: best score 6.68 -> 7.54, 24/48 evaluations (48 s)
+[00:12:44] [size   ] c0026 (Half-Bridge SSHI) generation 4: best score 7.54 -> 7.54, 32/48 evaluations (53 s)
+[00:13:31] [size   ] c0026 (Half-Bridge SSHI) generation 5: best score 7.54 -> 7.54, 40/48 evaluations (47 s)
+[00:14:19] [size   ] c0026 (Half-Bridge SSHI) generation 6: best score 7.54 -> 14.90, 48/48 evaluations (48 s); budget
+[00:14:34] [model  ] waiting 258 s (round 4)
+[00:14:42] [model  ] reply after 266 s (4290 in / 10027 out)
+[00:14:42] [eval   ] round 4 design 1: new_topology 'Full-Bridge SSHI with Pi-Filter' (11 parts)
+[00:14:48] [screen ] r04d1: PASS, worst 2116 % of the power needed (4 presets, 6.0 s)
+[00:14:48] [sim    ] r04d1: simulating 6 conditions
+[00:14:56] [eval   ] r04d1: score 7.69, 1/6 conditions, 12/30 checks pass (8.1 s)
+[00:14:56] [eval   ] round 4 design 2: new_topology 'Symmetric SSHI' (12 parts)
+[00:15:03] [screen ] r04d2: PASS, worst 2088 % of the power needed (4 presets, 7.3 s)
+[00:15:03] [sim    ] r04d2: simulating 6 conditions
+[00:15:14] [eval   ] r04d2: score 21.18, 1/6 conditions, 19/30 checks pass (10.4 s)
+[00:15:14] [model  ] round 5: asking the model (thinking on)
+[00:16:09] [size   ] c0100 (Symmetric SSHI) generation 1: best score 21.18 -> 21.18, 8/48 evaluations (55 s)
+[00:17:07] [size   ] c0100 (Symmetric SSHI) generation 2: best score 21.18 -> 21.91, 16/48 evaluations (59 s)
+[00:18:02] [size   ] c0100 (Symmetric SSHI) generation 3: best score 21.91 -> 21.91, 24/48 evaluations (55 s)
+[00:18:54] [size   ] c0100 (Symmetric SSHI) generation 4: best score 21.91 -> 65.43, 32/48 evaluations (51 s)
+[00:18:54] [model  ] reply after 193 s (8047 in / 6938 out)
+[00:18:54] [eval   ] round 5 design 1: new_topology 'SSHI with LC-Filter' (10 parts)
+[00:19:01] [screen ] r05d1: PASS, worst 2175 % of the power needed (4 presets, 7.0 s)
+[00:19:01] [sim    ] r05d1: simulating 6 conditions
+[00:19:10] [eval   ] r05d1: score 33.54, 1/6 conditions, 25/30 checks pass (9.2 s)
+[00:19:10] [model  ] round 6: asking the model (thinking on)
+[00:20:01] [size   ] c0100 (Symmetric SSHI) generation 5: best score 65.43 -> 65.43, 40/48 evaluations (51 s)
+[00:21:06] [size   ] c0100 (Symmetric SSHI) generation 6: best score 65.43 -> 65.43, 48/48 evaluations (65 s); budget
+[00:24:05] [size   ] c0133 (SSHI with LC-Filter) generation 1: best score 33.54 -> 33.54, 8/48 evaluations (179 s)
+[00:24:05] [model  ] reply after 136 s (6305 in / 5375 out)
+[00:24:05] [eval   ] round 6 design 1 'SSHI with RC-Filter' repeats structure c0099; not simulated
+[00:24:05] [model  ] round 7: asking the model (thinking on)
+[00:27:00] [size   ] c0133 (SSHI with LC-Filter) generation 2: best score 33.54 -> 52.18, 16/48 evaluations (175 s)
+[00:28:56] [size   ] c0133 (SSHI with LC-Filter) generation 3: best score 52.18 -> 76.52, 24/48 evaluations (116 s)
+[00:30:38] [eval   ] new best c0175 (SSHI with LC-Filter): score 79.33, 5/6 conditions pass
+[00:30:38] [size   ] c0133 (SSHI with LC-Filter) generation 4: best score 76.52 -> 79.33, 32/48 evaluations (103 s)
+[00:30:38] [model  ] reply after 311 s (5558 in / 11858 out)
+[00:30:38] [eval   ] round 7 design 1: new_topology 'Full-Bridge SSHI with C-C Filter' (11 parts)
+[00:30:44] [screen ] r07d1: PASS, worst 1111 % of the power needed (4 presets, 5.7 s)
+[00:30:44] [sim    ] r07d1: simulating 6 conditions
+[00:30:52] [eval   ] r07d1: score -12.52, 0/6 conditions, 7/30 checks pass (7.7 s)
+[00:30:52] [model  ] round 8: asking the model (thinking on)
+[00:33:25] [size   ] c0133 (SSHI with LC-Filter) generation 5: best score 79.33 -> 79.33, 40/48 evaluations (153 s)
+[00:35:43] [size   ] c0133 (SSHI with LC-Filter) generation 6: best score 79.33 -> 79.33, 48/48 evaluations (138 s); budget
+[00:35:43] [model  ] reply after 217 s (6470 in / 7638 out)
+[00:35:43] [eval   ] round 8 design 1: new_topology 'Symmetric SSHI with LC-Filter' (13 parts)
+[00:35:50] [screen ] r08d1: PASS, worst 2124 % of the power needed (4 presets, 7.4 s)
+[00:35:50] [sim    ] r08d1: simulating 6 conditions
+[00:36:00] [eval   ] r08d1: score 79.34, 5/6 conditions, 29/30 checks pass (10.4 s)
+[00:36:00] [eval   ] new best c0199 (Symmetric SSHI with LC-Filter): score 79.34, 5/6 conditions pass
+[00:36:00] [model  ] round 9: asking the model (thinking on)
+[00:38:40] [size   ] c0199 (Symmetric SSHI with LC-Filter) generation 1: best score 79.34 -> 79.34, 8/48 evaluations (159 s)
+[00:38:40] [model  ] reply after 109 s (5944 in / 4072 out)
+[00:38:40] [eval   ] round 9 design 1: modify_topology 'Symmetric SSHI Zener-Pre-Filter' (13 parts)
+[00:38:48] [screen ] r09d1: PASS, worst 2124 % of the power needed (4 presets, 8.5 s)
+[00:38:48] [sim    ] r09d1: simulating 6 conditions
+[00:38:56] [eval   ] r09d1: score 79.36, 5/6 conditions, 29/30 checks pass (7.7 s)
+[00:38:56] [eval   ] new best c0208 (Symmetric SSHI Zener-Pre-Filter): score 79.36, 5/6 conditions pass
+[00:38:56] [model  ] round 10: asking the model (thinking on)
+[00:40:59] [size   ] c0208 (Symmetric SSHI Zener-Pre-Filter) generation 1: best score 79.36 -> 79.36, 8/48 evaluations (123 s)
+[00:40:59] [model  ] reply after 82 s (5897 in / 3010 out)
+[00:40:59] [eval   ] round 10 design 1: modify_topology 'Symmetric SSHI Pi-Filter' (14 parts)
+[00:41:07] [screen ] r10d1: PASS, worst 2137 % of the power needed (4 presets, 8.0 s)
+[00:41:07] [sim    ] r10d1: simulating 6 conditions
+[00:41:16] [eval   ] r10d1: score 16.06, 1/6 conditions, 17/30 checks pass (8.8 s)
+[00:41:16] [model  ] round 11: asking the model (thinking on)
+[00:43:07] [size   ] c0208 (Symmetric SSHI Zener-Pre-Filter) generation 2: best score 79.36 -> 79.36, 16/48 evaluations (111 s)
+[00:45:13] [size   ] c0208 (Symmetric SSHI Zener-Pre-Filter) generation 3: best score 79.36 -> 79.36, 24/48 evaluations (126 s)
+[00:45:13] [model  ] reply after 187 s (6280 in / 7004 out)
+[00:45:13] [eval   ] round 11 design 1: new_topology 'Symmetric SSHI Pi-Filter Output Zener' (14 parts)
+[00:45:22] [screen ] r11d1: PASS, worst 2137 % of the power needed (4 presets, 8.5 s)
+[00:45:22] [sim    ] r11d1: simulating 6 conditions
+[00:45:32] [eval   ] r11d1: score 16.06, 1/6 conditions, 17/30 checks pass (10.2 s)
+[00:45:32] [model  ] round 12: asking the model (thinking on)
+[00:47:04] [eval   ] new best c0240 (Symmetric SSHI Zener-Pre-Filter): score 79.44, 5/6 conditions pass
+[00:47:04] [size   ] c0208 (Symmetric SSHI Zener-Pre-Filter) generation 4: best score 79.36 -> 79.44, 32/48 evaluations (92 s)
+[00:49:18] [eval   ] new best c0247 (Symmetric SSHI Zener-Pre-Filter): score 90.58, 6/6 conditions pass
+[00:49:18] [size   ] c0208 (Symmetric SSHI Zener-Pre-Filter) generation 5: best score 79.44 -> 90.58, 40/48 evaluations (134 s); spec_met
+[00:49:18] [model  ] reply after 180 s (6314 in / 6752 out)
+[00:49:18] [done   ] search stopped: search_spec_met; selected c0247 (Symmetric SSHI Zener-Pre-Filter)
+[00:49:18] [heldout] checking c0247 and the reference on 4 held-out conditions
+[00:49:30] [heldout] c0247: 3/4 held-out conditions pass; reference: 0/4
+[00:49:30] [robust ] Monte Carlo: 16 samples of c0247 on all 10 conditions
+[00:52:50] [robust ] 6 % of samples meet the spec on every condition; weakest: S3
+[00:52:50] [done   ] spec met on search conditions: True; on all conditions: False
+[00:52:50] [done   ] report: runs/bench3/P3/hinted/seed4/report.md

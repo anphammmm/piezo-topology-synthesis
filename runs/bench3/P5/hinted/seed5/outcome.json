@@ -1,0 +1,82 @@
+{
+  "stop_reason": "stagnation",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0030",
+  "selected_name": "SSHI_DoubleL_Filter",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": 0.154291387301,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.028609248673333403,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0291209220886,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.45604610442999993,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": 0.224360524446,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.49573682964,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": 0.170509059351,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.13672706234000004,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": 0.198384062457,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.32256041638,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0297901630402,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.48950815201000003,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": 0.211881548975,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.4125436598333334,
+      "passed": false
+    }
+  ]
+}

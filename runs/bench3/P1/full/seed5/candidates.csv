@@ -1,0 +1,21 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,24.608,1,20,False
+c0001,3,llm,,new_topology,sshi_bridge_fixed,c364d0f2b6ab,c61e40b963a3,9,search,21.701,1,20,False
+c0002,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,7bafc248bec9,9,search,35.3802,2,22,False
+c0003,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,b026aef0c454,9,search,-7.4641,0,9,False
+c0004,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,546c3209d4bb,9,search,5.8452,1,11,False
+c0005,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,6999b369bb6e,9,search,-11.3351,0,7,False
+c0006,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,06c590594d2a,9,search,14.7457,1,15,False
+c0007,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,c8a00c835cf4,9,search,17.8083,1,18,False
+c0008,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,43ea0b7280dd,9,search,11.8849,1,14,False
+c0009,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,71833f2e3c3d,9,search,-10.437,0,8,False
+c0010,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,3acaa308b85e,9,search,65.5888,4,27,False
+c0011,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,14f990afa900,9,search,53.5664,3,26,False
+c0012,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,fcdc37f3af6f,9,search,5.7213,1,10,False
+c0013,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,eb4edd8945af,9,search,77.1359,5,28,False
+c0014,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,f18270f69830,9,search,6.8527,1,10,False
+c0015,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,61733cabb23e,9,search,-9.9201,0,8,False
+c0016,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,d39cbf51f576,9,search,11.3962,1,14,False
+c0017,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,58500c268465,9,search,90.5442,6,30,True
+c0017,4,size,c0001,size,sshi_bridge_fixed,c364d0f2b6ab,58500c268465,9,heldout,47.7208,3,18,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,18.1045,1,13,False

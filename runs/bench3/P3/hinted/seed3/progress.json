@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 2807.0,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0151",
+  "best_name": "sshi_bridge_ladder_filter",
+  "best_scalar": 90.567,
+  "best_cond_pass": 6,
+  "n_candidates": 152,
+  "n_sims": 1011,
+  "model_wait_s": 0
+}

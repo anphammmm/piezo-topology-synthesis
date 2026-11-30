@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1813.4,
+  "iteration": 5,
+  "max_rounds": 12,
+  "best_id": "c0134",
+  "best_name": "SSHI_FBR_PiFilter",
+  "best_scalar": 90.603,
+  "best_cond_pass": 6,
+  "n_candidates": 135,
+  "n_sims": 897,
+  "model_wait_s": 0
+}

@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0064",
+  "selected_name": "sshi_double_zener",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 764.77,
+    "n_sims": 447,
+    "id": "c0064"
+  },
+  "failed_checks": []
+}

@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "double_pi_filtered_sshi",
+ "rationale": "The pi_filtered_sshi was very close but failed on startup time (tup) in weak excitation (S4) and ripple in strong excitation (S3). tup is slow because the total capacitance (Cpre + Cout) must be charged. Ripple is high in S3 because the strong excitation pulses exceed the buffering capacity of the current filter. By moving to a double-Pi filter (Cpre -> L2 -> Cmid -> L3 -> Cout), we can achieve significantly better ripple suppression. This improved efficiency should allow the optimizer to reduce the total capacitance, thereby improving the startup time while still maintaining the ripple specification below 20mV.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.5405208709532245e-05,
+   "phase": -0.05009836069353657,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "npre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "npre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "npre",
+    "0"
+   ],
+   "value": 1.7625194919738951e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "npre",
+    "nmid"
+   ],
+   "value": 0.009197541751181166
+  },
+  {
+   "id": "Cmid",
+   "type": "C",
+   "nodes": [
+    "nmid",
+    "0"
+   ],
+   "value": 1.2779998867163875e-06
+  },
+  {
+   "id": "L3",
+   "type": "L",
+   "nodes": [
+    "nmid",
+    "out"
+   ],
+   "value": 0.0026928351776385724
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.280787698938926e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

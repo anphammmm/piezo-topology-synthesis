@@ -1,0 +1,15 @@
+{
+  "stop_reason": "model_done",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0109",
+  "selected_name": "P-SSHI+Z",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 1347.54,
+    "n_sims": 849,
+    "id": "c0109"
+  },
+  "failed_checks": []
+}

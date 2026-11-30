@@ -1,0 +1,78 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_full_bridge_pos_edge",
+ "rationale": "The previous sshi_full_bridge produced too much voltage (10-24V), exceeding the 5.5V limit. By changing the SYNC controller to trigger on 'pos' edges instead of 'both', we reduce the number of voltage-flip operations per cycle, effectively lowering the boost ratio and average output voltage. Increasing Cout to 10uF helps reduce the ripple and stabilize the output voltage (settled), while staying within startup time limits.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_sw"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_sw",
+    "pzn"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.574315123987167e-05,
+   "phase": -0.25,
+   "edges": "pos"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.339826698827434e-07
+  }
+ ]
+}

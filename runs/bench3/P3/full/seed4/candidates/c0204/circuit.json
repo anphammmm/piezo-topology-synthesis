@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Boost_DualZener_Snubbed",
+ "rationale": "The SSHI_Boost_DualZener design is extremely close to passing, failing only on S3 ripple (53.5mV vs 50mV). Since the calculated load-induced ripple is low, the observed ripple is primarily caused by high-frequency transients from the switching pulses. I am adding a snubber capacitor across the switch S1 to damp these transients and reduce the pulse-induced ripple on the storage capacitor, while keeping the core SSHI boost and Zener clamping architecture that proved successful.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00903699907460221
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5.4169904126209185e-05,
+   "phase": 0.07462890987869544,
+   "edges": "both"
+  },
+  {
+   "id": "C_snub",
+   "type": "C",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 5.975778369127635e-10
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.6725286113447343e-07
+  }
+ ]
+}

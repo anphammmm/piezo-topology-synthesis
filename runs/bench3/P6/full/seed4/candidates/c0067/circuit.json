@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "sshi_single_diode",
+ "rationale": "The previous best design (sshi_fbr_zener_fixed) failed S4 startup and S3 ripple by very small margins. These are contradictory: faster startup needs smaller Cout, while lower ripple needs larger Cout. The only way to resolve this is to increase the net power delivered to Cout. The FBR in the previous design had two diode drops in the power path (approx 0.5 V), which is significant given the 3.4 V open-circuit voltage. In an SSHI circuit, the synchronous flip reverses the polarity of the piezo capacitance. If timed correctly, the voltage at pzp stays positive (or becomes positive again) after every half-cycle. Thus, a single diode (D1 pzp out) can act as a full-wave rectifier, reducing the voltage drop from 2 * Vd to 1 * Vd. This increase in efficiency will provide more charge per cycle, allowing for faster startup on S4 and a larger Cout to reduce ripple on S3.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "nsw"
+   ],
+   "value": 0.0024939142956182264
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nsw",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.3461470142143644e-05,
+   "phase": 0.20111601364022622,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.372704944006889e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "Cbias",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 4.935294155120379e-06
+  }
+ ]
+}

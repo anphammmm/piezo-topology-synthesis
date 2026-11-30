@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "P-SSHI_Bridge_Zener",
+ "rationale": "The reference FBR failed on S2 and S4 (voltage too low) and S3 (voltage too high). A Parallel-SSHI (P-SSHI) topology is proposed to increase the power extraction and the effective peak voltage seen by the rectifier, which helps meet the 1.8V minimum even under weak excitation (S4) and heavy load (S2). To prevent the output from exceeding 3.6V in S3, a DZ33 Zener diode is used as a clamp. A full bridge of DSCH diodes is used for rectification to minimize voltage drops.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0002226155860190891
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.72583611674802e-05,
+   "phase": -0.07946516159671621,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.72618527552771e-07
+  }
+ ]
+}

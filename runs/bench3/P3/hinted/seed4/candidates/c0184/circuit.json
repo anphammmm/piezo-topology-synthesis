@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI with LC-Filter",
+ "rationale": "The Full-Bridge SSHI (c0041) is very close to meeting all goals, but fails the ripple check on S3 (strong excitation). Increasing Cout to reduce ripple would increase the time constant (Tau = RL * Cout), causing failures in the startup and settled checks because the load RL is very high (up to 22 MOhm). To decouple ripple reduction from the time constant, I am adding an LC filter (L2 and C1) at the output. The inductor L2 smooths the current pulses delivered by the SSHI before they reach the storage capacitor C1, allowing for a smaller C1 that maintains fast startup and settling while achieving the required low ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.003138159963237191
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.74591258885811e-05,
+   "phase": 0.08842150487763714,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0060022057607629475
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.352147697278064e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

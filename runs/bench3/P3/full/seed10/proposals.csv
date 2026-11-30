@@ -1,0 +1,12 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,inductive_boost,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+1,2,sshi_rectifier,new_topology,0e580eb5d67e,evaluated,c0001,,19.818740960555555,21.116834402897773,37.36536635198889,19.818740960555555,6.896077999408955,8.486162534053515,5.2812845912254245,4,underpower | overvoltage | not_settled | ripple,
+1,3,sync_boost_double,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+2,1,sync_inductive_boost,new_topology,acab999b04d2,screen_failed,,,-6.7274771396799995,-2.0778966677386665,-6.7274771396799995,-6.4894409785,-0.6785741282069931,-1.5278978911554308,-1.7293018115343575,4,underpower,
+3,1,sshi_boost_optimized,new_topology,1c6f17a4a661,screen_failed,,,-11.16920141311111,-2.266014344850222,-7.330271503658889,-11.16920141311111,-0.7400073027859866,-1.6648003611900644,-2.9763611844343623,4,underpower,
+4,1,sshi_fbr,new_topology,f62104c5fd6f,evaluated,c0050,,23.638054537704445,23.638054537704445,45.41944258475556,23.82907231966666,7.719427293700966,10.315348399088592,6.349954960081585,4,overvoltage | slow_start | not_settled | ripple,
+5,1,sshi_fbr_clamp,new_topology,c364d0f2b6ab,evaluated,c0083,,23.638119681855553,23.638119681855553,45.41808307214444,23.805650778388884,7.7194485676825995,10.315039636025055,6.343713603715948,4,slow_start | not_settled | ripple,
+6,1,sshi_fbr_filter,new_topology,bd7c8eda1fb9,evaluated,c0116,,23.489639370082227,23.489639370082227,45.0746127018,23.55056524755555,7.670959680009885,10.237033030632322,6.275738585216242,4,slow_start | not_settled | ripple,
+7,1,sshi_lc_filter,new_topology,a2a8ec0c1662,evaluated,c0141,,22.487354023166663,22.763108936339997,43.502241902777776,22.487354023166663,7.433698239945588,9.87992709358343,5.9924147823693055,4,slow_start | not_settled | ripple,
+8,1,sshi_fbr_pi_filter,new_topology,a2a8ec0c1662,duplicate,,c0141,,,,,,,,,,
+9,1,sshi_fbr_lc_filter,new_topology,a2a8ec0c1662,duplicate,,c0141,,,,,,,,,,

@@ -1,0 +1,87 @@
+{
+ "move": "modify_topology",
+ "name": "SSHI_HalfWave_LCFilter",
+ "rationale": "The previous best design (SSHI_HalfWave_Zener) failed on ripple and settling (dv) for light loads. The high ripple is caused by discrete charge packets from the SSHI being dumped into a storage capacitor. To fix this, I am introducing an LC filter (L2 and Cout) after the first storage stage (C1). This allows for significantly lower ripple with smaller total capacitance. Reducing the total capacitance decreases the time constant (tau = RL * C), which should solve the 'settled' (dv) failure by allowing the voltage to reach equilibrium faster within the 0.8s window, while the LC filter maintains the required ripple performance.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.002748941740582e-05,
+   "phase": -0.20674079055037156,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "value": 1.3642650665320552e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 0.00211861414082778
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0542419165596086e-06
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

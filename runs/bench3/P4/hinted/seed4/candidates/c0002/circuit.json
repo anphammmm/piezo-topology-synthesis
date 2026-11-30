@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-Zener",
+ "rationale": "The reference FBR design fails primarily due to low energy extraction (it doesn't handle the piezo's internal capacitance Cp efficiently) and lack of voltage regulation (S3 exceeds vmax). I am implementing a Parallel-SSHI (Synchronous Switch Harvesting on Inductor) topology. By adding an inductor-switch pair across the piezo terminals and triggering it at the voltage extrema, we can invert the charge on Cp, effectively increasing the voltage seen by the rectifier and improving energy extraction. This should fix vout_min for S4, S5, and S6. To fix vout_max for S3, I've added a DZ33 zener diode as a clamp on the output node. A storage capacitor C1 is used to maintain stability and reduce ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0013501611512787479
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.4950798570335419e-05,
+   "phase": 0.013530113916827943,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.8194528568506008e-06
+  }
+ ]
+}

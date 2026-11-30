@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "model_done",
+  "elapsed_s": 686.0,
+  "iteration": 3,
+  "max_rounds": 12,
+  "best_id": "c0047",
+  "best_name": "SSHI_FBR",
+  "best_scalar": 22.808,
+  "best_cond_pass": 1,
+  "n_candidates": 50,
+  "n_sims": 315,
+  "model_wait_s": 0
+}

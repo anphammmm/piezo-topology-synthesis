@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "Sync_Boost_LC_Filter",
+ "rationale": "The previous best design 'Sync_Boost_Zener_Clamp' was very close to meeting all targets but failed on ripple (vpp), settling time (dv), and slightly on output voltage for the weakest excitation (S4). To drastically reduce ripple and settling time without excessively increasing output capacitance (which would hurt startup time), I am introducing a second inductor L2 to form an L-C filter at the output. This filters the high-frequency current pulses from the boost stage. The Zener clamp is retained to limit the maximum voltage on S3. The L-C structure should stabilize vout and reduce vpp while maintaining the DC boost gain needed for S4.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.008313992994079707
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out_pre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "out_pre",
+    "out"
+   ],
+   "value": 0.002327623726505712
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1286432671551117e-06
+  },
+  {
+   "id": "R_clamp",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n2"
+   ],
+   "value": 61456.81345318693
+  },
+  {
+   "id": "D_zener",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.874939438400688e-05,
+   "phase": -0.019749144441767244,
+   "edges": "both"
+  },
+  {
+   "id": "Rgnd",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 2320.107928829962
+  }
+ ]
+}

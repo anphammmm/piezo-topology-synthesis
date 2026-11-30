@@ -1,0 +1,15 @@
+{
+  "stop_reason": "model_done",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0315",
+  "selected_name": "SSHI_FBR_RC_ZenerMid",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 3304.19,
+    "n_sims": 2067,
+    "id": "c0315"
+  },
+  "failed_checks": []
+}

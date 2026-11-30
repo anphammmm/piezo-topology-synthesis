@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 3134.8,
+  "iteration": 10,
+  "max_rounds": 12,
+  "best_id": "c0159",
+  "best_name": "SSHI_FBR_Dual_PiFilter",
+  "best_scalar": 45.177,
+  "best_cond_pass": 2,
+  "n_candidates": 308,
+  "n_sims": 2007,
+  "model_wait_s": 0
+}

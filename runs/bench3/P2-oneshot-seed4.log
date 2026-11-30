@@ -1,0 +1,55 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/oneshot/seed4; mode search; spec P2 (High-voltage rail 4.5-5.5 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (6.9 s)
+[00:00:09] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.7 s)
+[00:00:09] [model  ] round 1: asking the model (thinking on)
+[00:00:24] [model  ] waiting 15 s (round 1)
+[00:00:39] [model  ] waiting 30 s (round 1)
+[00:00:54] [model  ] waiting 45 s (round 1)
+[00:01:09] [model  ] waiting 60 s (round 1)
+[00:01:24] [model  ] waiting 75 s (round 1)
+[00:01:39] [model  ] waiting 90 s (round 1)
+[00:01:54] [model  ] waiting 105 s (round 1)
+[00:02:09] [model  ] waiting 120 s (round 1)
+[00:02:24] [model  ] waiting 135 s (round 1)
+[00:02:33] [model  ] reply after 144 s (2414 in / 5990 out)
+[00:02:33] [eval   ] round 1 design 1: new_topology 'parallel_sshi_full_bridge' (8 parts)
+[00:02:41] [screen ] r01d1: PASS, worst 794 % of the power needed (4 presets, 7.4 s)
+[00:02:41] [sim    ] r01d1: simulating 6 conditions
+[00:02:50] [eval   ] r01d1: score -1.65, 0/6 conditions, 14/30 checks pass (9.4 s)
+[00:02:50] [eval   ] new best c0001 (parallel_sshi_full_bridge): score -1.65, 0/6 conditions pass
+[00:02:50] [eval   ] round 1 design 2: new_topology 'parallel_sshi_half_bridge' (5 parts)
+[00:02:57] [screen ] r01d2: fail, worst -52 % of the power needed (4 presets, 7.3 s)
+[00:02:58] [model  ] round 2: asking the model (thinking on)
+[00:03:57] [eval   ] new best c0002 (parallel_sshi_full_bridge): score -1.65, 0/6 conditions pass
+[00:03:57] [eval   ] new best c0003 (parallel_sshi_full_bridge): score 0.08, 0/6 conditions pass
+[00:03:57] [eval   ] new best c0004 (parallel_sshi_full_bridge): score 0.43, 0/6 conditions pass
+[00:03:57] [eval   ] new best c0005 (parallel_sshi_full_bridge): score 11.95, 0/6 conditions pass
+[00:03:57] [eval   ] new best c0009 (parallel_sshi_full_bridge): score 12.71, 0/6 conditions pass
+[00:03:57] [size   ] c0001 (parallel_sshi_full_bridge) generation 1: best score -1.65 -> 12.71, 8/48 evaluations (60 s)
+[00:03:57] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:57] [eval   ] round 2 design 1 'parallel_sshi_full_bridge' repeats structure c0001; not simulated
+[00:03:57] [eval   ] round 2 design 2 'parallel_sshi_half_bridge' repeats structure parallel_sshi_half_bridge; not simulated
+[00:03:57] [model  ] round 3: asking the model (thinking on)
+[00:04:48] [size   ] c0001 (parallel_sshi_full_bridge) generation 2: best score 12.71 -> 12.71, 16/48 evaluations (51 s)
+[00:04:48] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:48] [eval   ] round 3 design 1 'parallel_sshi_full_bridge' repeats structure c0001; not simulated
+[00:04:48] [eval   ] round 3 design 2 'parallel_sshi_half_bridge' repeats structure parallel_sshi_half_bridge; not simulated
+[00:04:48] [size   ] finishing the sizing of c0001 (parallel_sshi_full_bridge)
+[00:05:39] [eval   ] new best c0018 (parallel_sshi_full_bridge): score 12.74, 0/6 conditions pass
+[00:05:39] [size   ] c0001 (parallel_sshi_full_bridge) generation 3: best score 12.71 -> 12.74, 24/48 evaluations (50 s)
+[00:06:32] [eval   ] new best c0027 (parallel_sshi_full_bridge): score 25.65, 1/6 conditions pass
+[00:06:32] [eval   ] new best c0032 (parallel_sshi_full_bridge): score 26.14, 1/6 conditions pass
+[00:06:32] [size   ] c0001 (parallel_sshi_full_bridge) generation 4: best score 12.74 -> 26.14, 32/48 evaluations (53 s)
+[00:07:24] [size   ] c0001 (parallel_sshi_full_bridge) generation 5: best score 26.14 -> 26.14, 40/48 evaluations (52 s)
+[00:08:18] [eval   ] new best c0046 (parallel_sshi_full_bridge): score 27.44, 1/6 conditions pass
+[00:08:18] [size   ] c0001 (parallel_sshi_full_bridge) generation 6: best score 26.14 -> 27.44, 48/48 evaluations (55 s); budget
+[00:08:18] [done   ] search stopped: model_done; selected c0046 (parallel_sshi_full_bridge)
+[00:08:18] [heldout] checking c0046 and the reference on 4 held-out conditions
+[00:08:34] [heldout] c0046: 0/4 held-out conditions pass; reference: 0/4
+[00:08:34] [robust ] Monte Carlo: 16 samples of c0046 on all 10 conditions
+[00:11:18] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:11:18] [done   ] spec met on search conditions: False; on all conditions: False
+[00:11:18] [done   ] report: runs/bench3/P2/oneshot/seed4/report.md

@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 2524.8,
+  "iteration": 8,
+  "max_rounds": 12,
+  "best_id": "c0124",
+  "best_name": "SSHI-FBR-ZClamp",
+  "best_scalar": 37.682,
+  "best_cond_pass": 2,
+  "n_candidates": 148,
+  "n_sims": 1023,
+  "model_wait_s": 0
+}

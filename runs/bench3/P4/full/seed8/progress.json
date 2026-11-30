@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 3904.0,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0102",
+  "best_name": "Hybrid_Sync_FBR",
+  "best_scalar": 77.411,
+  "best_cond_pass": 5,
+  "n_candidates": 148,
+  "n_sims": 963,
+  "model_wait_s": 206
+}

@@ -1,0 +1,18 @@
+LTspice 26.1.1 for Windows
+Circuit: Z:\work\ltspice\claude\piezo-topology-synthesis-shallow\runs\bench3\P5\random\seed9\sims\013e1ef4d4247e9e\circuit.net
+Start Time: Mon Nov 30 11:20:48 2026
+solver = Normal
+Maximum thread count: 64
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Warning: Simulation tolerance relaxed to achieve convergence from 1.8231000999999940e-03 to 1.8231001000000040e-03 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 1.1823100099999989e-02 to 1.1823100100000089e-02 seconds.
+Warning: Simulation tolerance relaxed to achieve convergence from 2.1823100099999933e-02 to 2.1823100100000034e-02 seconds.
+Singular matrix:  Check node pzp
+   Iteration No. 2
+Total elapsed time: 0.000 seconds.
+Total iterations: 34494
+Singular matrix:  check node pzp
+   Iteration No. 2

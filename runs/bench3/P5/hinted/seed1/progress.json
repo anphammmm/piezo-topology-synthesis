@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3758.7,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0228",
+  "best_name": "sshi_fbr_double_l_pi_bypass",
+  "best_scalar": 45.246,
+  "best_cond_pass": 2,
+  "n_candidates": 348,
+  "n_sims": 2235,
+  "model_wait_s": 0
+}

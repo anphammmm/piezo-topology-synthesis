@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_fbr_lc_filter",
+ "rationale": "The previous 'sshi_fbr_clamp' design was very close to passing, failing only on ripple (21-69 mV vs 20 mV). The ripple is caused by the pulsed current from the SSHI flipping and rectification. Since increasing Cout further would slow down the startup time (tup), I am adding an LC filter (L2) between the rectifier output and the storage capacitor. This will smooth the current pulses into the storage capacitor, reducing ripple without significantly impacting the startup time. I'm using a basic LC filter to keep the component count low and avoid excessive voltage drops.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "nl"
+   ],
+   "value": 1.1904589984877213e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "nl",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.630908777977227e-06,
+   "phase": -0.02335478824588835,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_raw"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_raw",
+    "out"
+   ],
+   "value": 0.00011199707919347215
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.487509602738669e-07
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

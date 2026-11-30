@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FBR_PiFilter",
+ "rationale": "The previous LC filter design (L2-C1) was very close to meeting all requirements, but the ripple was slightly too high (23-43 mV vs 20 mV limit). To further suppress the ripple without significantly increasing the storage capacitor (which would slow down the cold start), I am introducing a Pi-filter (C_rect - L2 - C1). Adding a reservoir capacitor (C_rect) before the inductor L2 creates a second-order low-pass filter, which provides much steeper attenuation of the switching ripples from the rectifier and the SSHI stage, while keeping the total capacitance manageable for the startup time constraint.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n_ind"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_ind",
+    "pzn"
+   ],
+   "value": 8.736317821551568e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.76861521573419e-06,
+   "phase": 0.01328433898919263,
+   "edges": "both"
+  },
+  {
+   "id": "C_rect",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 1.0405385706663305e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0005652724898635522
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.838479534323718e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

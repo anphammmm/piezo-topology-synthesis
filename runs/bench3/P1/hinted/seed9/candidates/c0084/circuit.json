@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "Pi-Filtered-Parallel-SSHI",
+ "rationale": "The previous Filtered-Parallel-SSHI (c0075) was very close to meeting all specs, failing only on ripple in S3 (58.6 mV vs 50 mV limit). S3 is the case with strong excitation and light load, where the storage capacitor C1 must buffer larger charge pulses from the SSHI. By adding a capacitor (C2) at the rectifier output (n_rect) before the inductor (L1), I create a Pi-filter (C-L-C). This provides significantly better ripple rejection and should bring the peak-to-peak voltage on 'out' below 50 mV without compromising the cold-start time, as S3 has fast startup (38 ms).",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 4.2638121261138286e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0012371268371946305
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.3507476453521065e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.00019020378392389082
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.871048358654844e-05,
+   "phase": 0.05061063875290258,
+   "edges": "both"
+  },
+  {
+   "id": "Z1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

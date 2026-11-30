@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "sshi_full_bridge",
+ "rationale": "The open-circuit voltage of the piezo (0.76V) is too low to overcome diode drops and reach the 1.8V target. I am implementing a Parallel-SSHI (Synchronous Switch Harvesting on Inductor) circuit. By using an inductor and a synchronous switch to flip the voltage across the piezo capacitance (Cp) at its extrema, the effective voltage swing is increased, allowing a full-bridge rectifier to charge the storage capacitor to the required 1.8V-3.6V range. A Zener diode is added to clamp the output and prevent it from exceeding 3.6V.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.223250231580779e-05,
+   "phase": 0.004373905386035402,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 6.655214274284182e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

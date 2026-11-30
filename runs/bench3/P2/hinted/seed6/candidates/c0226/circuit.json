@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "parallel_sshi_clamped",
+ "rationale": "The previous best design 'parallel_sshi_bleed_cap' suffered from poor performance in S4 (weak excitation) due to the bleed resistor consuming too much relative power, and in S3 (strong excitation) due to Vout exceeding 5.5 V. I propose a parallel SSHI structure with a full-bridge rectifier for maximum energy harvest, but replacing the passive bleeder with a Zener clamp. Since only 3.3V Zeners (DZ33) are available, I will use two Zeners in series to provide a clamp around 6.6V. This prevents S3 from reaching 11V while avoiding the constant power drain of a bleeder resistor, which should allow S4 and S6 to settle closer to the required 4.5V. I also ensure a sufficiently large storage capacitor to buffer the charge and minimize ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0010983230797739817
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.919578517552138e-05,
+   "phase": -0.05981672861697693,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.49500926418977e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DZ2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

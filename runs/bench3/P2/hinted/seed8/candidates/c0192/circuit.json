@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FullBridge_4_8V_Clamp",
+ "rationale": "The previous best design (SSHI_FullBridge_ZClamp) succeeded in lifting the voltage but failed vout_max (clamped at 6.6V) and ripple. I will replace the two-zener clamp (6.6V) with a series combination of one Zener (3.3V) and three silicon diodes (approx. 3 x 0.5V), resulting in a clamp voltage of approximately 4.8V. This is within the required 4.5V-5.5V window. Additionally, I will increase the storage capacitor C1 to significantly reduce output ripple, while ensuring the startup time (tup) remains below 0.4s.",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "nc1"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "DC1",
+   "type": "D",
+   "nodes": [
+    "nc1",
+    "nc2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DC2",
+   "type": "D",
+   "nodes": [
+    "nc2",
+    "nc3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "DC3",
+   "type": "D",
+   "nodes": [
+    "nc3",
+    "out"
+   ],
+   "model": "DSI"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+[00:00:00] [setup  ] output in runs/bench3/P5/template/seed8; mode search; spec P5 (Fast start, low ripple, 1.8-3.6 V) (baseline template); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 35.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score 0.11, 0/6 conditions, 12/30 checks pass (6.4 s)
+[00:00:10] [screen ] reference: fail, worst -3 % of the power needed (1 presets, 3.6 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:10] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:10] [eval   ] round 1 design 1: new_topology 'S-SSHI+Z' (9 parts)
+[00:00:15] [screen ] r01d1: fail, worst -32 % of the power needed (4 presets, 5.3 s)
+[00:00:15] [eval   ] round 1 design 2: new_topology 'SECE' (10 parts)
+[00:00:52] [screen ] r01d2: fail, worst -33 % of the power needed (4 presets, 37.2 s)
+[00:00:52] [eval   ] round 1 design 3: new_topology 'P-SSHI' (8 parts)
+[00:00:57] [screen ] r01d3: PASS, worst 251 % of the power needed (4 presets, 5.2 s)
+[00:00:57] [sim    ] r01d3: simulating 6 conditions
+[00:01:04] [eval   ] r01d3: score -8.36, 0/6 conditions, 8/30 checks pass (7.1 s)
+[00:01:04] [model  ] round 2: asking the model (thinking on)
+[00:01:48] [eval   ] new best c0002 (P-SSHI): score 5.38, 0/6 conditions pass
+[00:01:48] [eval   ] new best c0006 (P-SSHI): score 14.63, 0/6 conditions pass
+[00:01:48] [size   ] c0001 (P-SSHI) generation 1: best score -8.36 -> 14.63, 8/48 evaluations (44 s)
+[00:01:48] [model  ] reply after 0 s (0 in / 0 out)
+[00:01:48] [eval   ] round 2 design 1: new_topology 'FBR+Z' (6 parts)
+[00:01:53] [screen ] r02d1: fail, worst -3 % of the power needed (4 presets, 5.2 s)
+[00:01:53] [eval   ] round 2 design 2: new_topology 'SECE+Z' (11 parts)
+[00:02:24] [screen ] r02d2: fail, worst -32 % of the power needed (4 presets, 30.3 s)
+[00:02:24] [eval   ] round 2 design 3: new_topology 'FBR' (5 parts)
+[00:02:29] [screen ] r02d3: fail, worst -3 % of the power needed (4 presets, 5.0 s)
+[00:02:29] [model  ] round 3: asking the model (thinking on)
+[00:03:18] [eval   ] new best c0013 (P-SSHI): score 17.31, 0/6 conditions pass
+[00:03:18] [size   ] c0001 (P-SSHI) generation 2: best score 14.63 -> 17.31, 16/48 evaluations (49 s)
+[00:03:18] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:18] [eval   ] round 3 design 1: new_topology 'SSHC' (8 parts)
+[00:03:24] [screen ] r03d1: PASS, worst 146 % of the power needed (4 presets, 5.6 s)
+[00:03:24] [sim    ] r03d1: simulating 6 conditions
+[00:03:31] [eval   ] r03d1: score -4.10, 0/6 conditions, 12/30 checks pass (7.6 s)
+[00:03:31] [eval   ] round 3 design 2: new_topology 'SSHC+Z' (9 parts)
+[00:03:41] [screen ] r03d2: PASS, worst 157 % of the power needed (4 presets, 9.6 s)
+[00:03:41] [sim    ] r03d2: simulating 6 conditions
+[00:03:48] [eval   ] r03d2: score 17.21, 0/6 conditions, 22/30 checks pass (6.7 s)
+[00:03:48] [eval   ] round 3 design 3: new_topology 'doubler' (4 parts)
+[00:03:53] [screen ] r03d3: PASS, worst 89 % of the power needed (4 presets, 5.1 s)
+[00:03:53] [sim    ] r03d3: simulating 6 conditions
+[00:03:59] [eval   ] r03d3: score -13.11, 0/6 conditions, 6/30 checks pass (6.6 s)
+[00:03:59] [model  ] round 4: asking the model (thinking on)
+[00:04:52] [size   ] c0001 (P-SSHI) generation 3: best score 17.31 -> 17.31, 24/48 evaluations (53 s)
+[00:04:52] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:52] [eval   ] round 4 design 1: new_topology 'S-SSHI' (8 parts)
+[00:05:00] [screen ] r04d1: fail, worst -32 % of the power needed (4 presets, 7.7 s)
+[00:05:00] [eval   ] round 4 design 2: new_topology 'P-SSHI+Z' (9 parts)
+[00:05:05] [screen ] r04d2: PASS, worst 251 % of the power needed (4 presets, 5.4 s)
+[00:05:05] [sim    ] r04d2: simulating 6 conditions
+[00:05:15] [eval   ] r04d2: score 33.96, 1/6 conditions, 25/30 checks pass (10.2 s)
+[00:05:15] [eval   ] new best c0029 (P-SSHI+Z): score 33.96, 1/6 conditions pass
+[00:05:15] [eval   ] round 4 design 3: new_topology 'doubler+Z' (5 parts)
+[00:05:21] [screen ] r04d3: PASS, worst 89 % of the power needed (4 presets, 5.3 s)
+[00:05:21] [sim    ] r04d3: simulating 6 conditions
+[00:05:28] [eval   ] r04d3: score -11.77, 0/6 conditions, 7/30 checks pass (7.1 s)
+[00:05:28] [model  ] round 5: asking the model (thinking on)
+[00:06:12] [size   ] c0029 (P-SSHI+Z) generation 1: best score 33.96 -> 33.96, 8/48 evaluations (44 s)
+[00:06:12] [model  ] reply after 0 s (0 in / 0 out)
+[00:06:12] [eval   ] round 5 design 1 'S-SSHI+Z' repeats structure S-SSHI+Z; not simulated
+[00:06:12] [size   ] finishing the sizing of c0029 (P-SSHI+Z)
+[00:07:04] [size   ] c0029 (P-SSHI+Z) generation 2: best score 33.96 -> 33.96, 16/48 evaluations (52 s)
+[00:07:49] [size   ] c0029 (P-SSHI+Z) generation 3: best score 33.96 -> 33.96, 24/48 evaluations (46 s)
+[00:08:42] [size   ] c0029 (P-SSHI+Z) generation 4: best score 33.96 -> 33.96, 32/48 evaluations (52 s)
+[00:09:32] [size   ] c0029 (P-SSHI+Z) generation 5: best score 33.96 -> 33.96, 40/48 evaluations (50 s)
+[00:10:23] [size   ] c0029 (P-SSHI+Z) generation 6: best score 33.96 -> 33.96, 48/48 evaluations (51 s); budget
+[00:10:23] [size   ] finishing the sizing of c0001 (P-SSHI)
+[00:11:09] [size   ] c0001 (P-SSHI) generation 4: best score 17.31 -> 17.31, 32/48 evaluations (45 s)
+[00:11:57] [size   ] c0001 (P-SSHI) generation 5: best score 17.31 -> 17.31, 40/48 evaluations (48 s)
+[00:12:43] [size   ] c0001 (P-SSHI) generation 6: best score 17.31 -> 17.65, 48/48 evaluations (47 s); budget
+[00:12:43] [size   ] finishing the sizing of c0019 (SSHC+Z)
+[00:13:29] [size   ] c0019 (SSHC+Z) generation 1: best score 17.21 -> 19.27, 8/48 evaluations (46 s)
+[00:14:15] [size   ] c0019 (SSHC+Z) generation 2: best score 19.27 -> 19.27, 16/48 evaluations (46 s)
+[00:15:03] [size   ] c0019 (SSHC+Z) generation 3: best score 19.27 -> 30.47, 24/48 evaluations (47 s)
+[00:15:47] [size   ] c0019 (SSHC+Z) generation 4: best score 30.47 -> 30.47, 32/48 evaluations (45 s)
+[00:16:38] [size   ] c0019 (SSHC+Z) generation 5: best score 30.47 -> 30.47, 40/48 evaluations (51 s)
+[00:17:24] [size   ] c0019 (SSHC+Z) generation 6: best score 30.47 -> 30.47, 48/48 evaluations (46 s); budget
+[00:17:24] [size   ] finishing the sizing of c0018 (SSHC)
+[00:18:09] [size   ] c0018 (SSHC) generation 1: best score -4.10 -> 8.22, 8/48 evaluations (45 s)
+[00:18:58] [size   ] c0018 (SSHC) generation 2: best score 8.22 -> 17.37, 16/48 evaluations (48 s)
+[00:19:41] [size   ] c0018 (SSHC) generation 3: best score 17.37 -> 17.37, 24/48 evaluations (43 s)
+[00:20:23] [size   ] c0018 (SSHC) generation 4: best score 17.37 -> 28.94, 32/48 evaluations (42 s)
+[00:21:07] [size   ] c0018 (SSHC) generation 5: best score 28.94 -> 28.94, 40/48 evaluations (44 s)
+[00:21:57] [size   ] c0018 (SSHC) generation 6: best score 28.94 -> 28.94, 48/48 evaluations (50 s); budget
+[00:21:57] [size   ] finishing the sizing of c0030 (doubler+Z)
+[00:22:45] [size   ] c0030 (doubler+Z) generation 1: best score -11.77 -> -5.06, 8/48 evaluations (48 s)
+[00:23:28] [size   ] c0030 (doubler+Z) generation 2: best score -5.06 -> 0.05, 16/48 evaluations (43 s)
+[00:24:14] [size   ] c0030 (doubler+Z) generation 3: best score 0.05 -> 15.34, 24/48 evaluations (46 s)
+[00:24:56] [size   ] c0030 (doubler+Z) generation 4: best score 15.34 -> 17.35, 32/48 evaluations (42 s)
+[00:25:41] [size   ] c0030 (doubler+Z) generation 5: best score 17.35 -> 17.35, 40/48 evaluations (46 s)
+[00:26:29] [size   ] c0030 (doubler+Z) generation 6: best score 17.35 -> 17.37, 48/48 evaluations (47 s); budget
+[00:26:29] [size   ] finishing the sizing of c0020 (doubler)
+[00:27:10] [size   ] c0020 (doubler) generation 1: best score -13.11 -> -4.46, 8/48 evaluations (41 s)
+[00:27:55] [size   ] c0020 (doubler) generation 2: best score -4.46 -> -4.46, 16/48 evaluations (45 s)
+[00:28:34] [size   ] c0020 (doubler) generation 3: best score -4.46 -> 5.64, 24/48 evaluations (39 s)
+[00:29:17] [size   ] c0020 (doubler) generation 4: best score 5.64 -> 11.30, 32/48 evaluations (44 s)
+[00:29:57] [size   ] c0020 (doubler) generation 5: best score 11.30 -> 15.36, 40/48 evaluations (40 s)
+[00:30:37] [size   ] c0020 (doubler) generation 6: best score 15.36 -> 15.36, 48/48 evaluations (40 s); budget
+[00:30:37] [done   ] search stopped: model_done; selected c0029 (P-SSHI+Z)
+[00:30:37] [heldout] checking c0029 and the reference on 4 held-out conditions
+[00:30:47] [heldout] c0029: 1/4 held-out conditions pass; reference: 0/4
+[00:30:47] [robust ] Monte Carlo: 16 samples of c0029 on all 10 conditions
+[00:33:20] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[00:33:20] [done   ] spec met on search conditions: False; on all conditions: False
+[00:33:20] [done   ] report: runs/bench3/P5/template/seed8/report.md

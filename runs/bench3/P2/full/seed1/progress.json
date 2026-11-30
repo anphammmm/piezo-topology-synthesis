@@ -1,14 +1,14 @@
 {
-  "phase": "model",
-  "stop_reason": null,
-  "elapsed_s": 11.4,
-  "iteration": 0,
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 4001.3,
+  "iteration": 11,
   "max_rounds": 12,
-  "best_id": "c0000",
-  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
-  "best_scalar": -3.042,
-  "best_cond_pass": 0,
-  "n_candidates": 1,
-  "n_sims": 6,
-  "model_wait_s": 0
+  "best_id": "c0162",
+  "best_name": "SSHI_Full_Bridge_Clamped",
+  "best_scalar": 79.365,
+  "best_cond_pass": 5,
+  "n_candidates": 189,
+  "n_sims": 1233,
+  "model_wait_s": 204
 }

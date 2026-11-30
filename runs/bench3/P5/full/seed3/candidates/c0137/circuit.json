@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_clc_zener_mid",
+ "rationale": "Moving the Zener diode from the output node 'out' to the rectifier output 'n_rect' may reduce the voltage peaks entering the LC filter, potentially damping the ringing and reducing ripple on S3. This allows the output capacitor C2 to be sized more aggressively for ripple without as much risk of overvoltage, while C1 can be reduced to speed up the initial charging of C2 (improving startup tup on S2, S4, S5).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n_flip"
+   ],
+   "value": 0.0009290498169814121
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n_flip",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.785353320051961e-05,
+   "phase": 0.04633353583330203,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 9.715286963609917e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_rect"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.009215943219348937
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0520147222269092e-06
+  }
+ ]
+}

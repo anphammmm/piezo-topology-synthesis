@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "sync_boost_clamp",
+ "rationale": "The previous boost failure was likely due to the reference node (pzn) and the load current path. I am redesigning the boost to use a clear ground (0) and adding a Zener-resistor shunt regulator to limit the output voltage to approx 5.5 V (3.3 V Zener + I*R drop). This should solve the overvoltage on S3 and the underpower on S4 by efficiently extracting energy using the LC resonance of the piezo's capacitance.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0010150808938379895
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 9.205924389281552e-07
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5088350757715552e-05,
+   "phase": -0.015108435878268545,
+   "edges": "both"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 17.6501510676852
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "n_z",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n_z",
+    "0"
+   ],
+   "value": 302223.3677579461
+  }
+ ]
+}

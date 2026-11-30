@@ -1,0 +1,34 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.0108,0,16,False
+c0001,1,llm,,new_topology,SSHC+Z,1a1f2e2d3b6b,03a67b7262a2,9,search,41.2458,2,24,False
+c0002,1,llm,,new_topology,doubler+Z,f19786fd1b44,1233f6ae883a,5,search,-0.4215,0,13,False
+c0003,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,3ec94a61e9fb,9,search,1.5287,0,12,False
+c0004,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,dfc9adf55393,9,search,12.0541,0,19,False
+c0005,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,bdd44615c435,9,search,41.3388,2,24,False
+c0006,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,f4957c56e2f5,9,search,53.4051,3,25,False
+c0007,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,e207b6c1e8a1,9,search,67.7597,4,28,False
+c0008,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,c1c1fb415935,9,search,4.8216,0,14,False
+c0009,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,e596992df375,9,search,11.1854,1,14,False
+c0010,2,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,7ecc54db3bc6,9,search,67.7624,4,28,False
+c0011,2,llm,,new_topology,SSHC,10f63d854a6d,74324998c090,8,search,40.9489,2,23,False
+c0012,2,llm,,new_topology,P-SSHI,6e6749432f4c,9835bd890179,8,search,-5.6724,0,12,False
+c0013,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,409a54b1806a,9,search,45.47,2,26,False
+c0014,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,a686b8b19666,9,search,56.7384,3,27,False
+c0015,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,98785b10b3c2,9,search,30.0374,1,23,False
+c0016,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,41825406469a,9,search,31.8064,1,24,False
+c0017,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,a888059e0c2f,9,search,67.7538,4,28,False
+c0018,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,bea1c99fbc57,9,search,5.9196,1,11,False
+c0019,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,c28c7517d41a,9,search,43.0554,2,25,False
+c0020,3,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,390e58ddee81,9,search,44.7788,2,26,False
+c0021,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,b8fc69de8a06,9,search,64.1081,4,26,False
+c0022,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,77c38a5b12d2,9,search,31.6312,1,25,False
+c0023,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,fa9034441ff7,9,search,25.9361,1,21,False
+c0024,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,66a015d92d44,9,search,65.9161,4,27,False
+c0025,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,235eae79b99f,9,search,54.8656,3,26,False
+c0026,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,b8ad3ba1c8c0,9,search,45.3106,2,26,False
+c0027,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,003fa8249db6,9,search,67.6769,4,28,False
+c0028,4,size,c0001,size,SSHC+Z,1a1f2e2d3b6b,fb5f5efd8ec9,9,search,64.9009,4,26,False
+c0029,4,llm,,new_topology,doubler,e107a72a71a0,f4ab90e7289f,4,search,-12.9011,0,6,False
+c0030,4,llm,,new_topology,P-SSHI+Z,40eae91a637a,324182f47bc3,9,search,90.5189,6,30,True
+c0030,4,llm,,new_topology,P-SSHI+Z,40eae91a637a,324182f47bc3,9,heldout,60.3483,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,3.886,0,10,False

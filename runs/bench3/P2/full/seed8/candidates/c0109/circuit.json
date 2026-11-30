@@ -1,0 +1,141 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_pi_filter",
+ "rationale": "The previous best design 'SSHI_with_Zener_Clamp' failed only on the startup time for S4 (0.432s vs 0.4s). To speed up startup, we need a smaller storage capacitor, but reducing C_out increases voltage ripple, especially during strong excitation (S3). The 'SSHI_with_LC_Filter' succeeded in speeding up startup but failed on S3 ripple (70mV). By introducing a pi-filter (C_mid, L_filt, C_out), we can provide much better ripple suppression for S3 while allowing C_out to remain small enough to meet the startup requirement for S4. The Zener clamp is retained to ensure the voltage never exceeds 5.5V.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 6.96850907782094e-05,
+   "phase": 0.03654283570237318,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C_mid",
+   "type": "C",
+   "nodes": [
+    "n_rect",
+    "0"
+   ],
+   "value": 8.871661506230956e-07
+  },
+  {
+   "id": "L_filt",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0006032020729917795
+  },
+  {
+   "id": "C_out",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.006343027323641e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "out",
+    "n2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D7",
+   "type": "D",
+   "nodes": [
+    "n3",
+    "n4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D8",
+   "type": "D",
+   "nodes": [
+    "n4",
+    "n5"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D9",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n5"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

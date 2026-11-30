@@ -1,0 +1,72 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/oneshot/seed2; mode search; spec P2 (High-voltage rail 4.5-5.5 V) (baseline oneshot); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 44.6 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (8.3 s)
+[00:00:11] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 3.6 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:26] [model  ] waiting 15 s (round 1)
+[00:00:41] [model  ] waiting 30 s (round 1)
+[00:00:56] [model  ] waiting 45 s (round 1)
+[00:01:11] [model  ] waiting 60 s (round 1)
+[00:01:26] [model  ] waiting 75 s (round 1)
+[00:01:41] [model  ] waiting 90 s (round 1)
+[00:01:56] [model  ] waiting 105 s (round 1)
+[00:02:11] [model  ] waiting 120 s (round 1)
+[00:02:26] [model  ] waiting 135 s (round 1)
+[00:02:41] [model  ] waiting 150 s (round 1)
+[00:02:57] [model  ] waiting 165 s (round 1)
+[00:03:12] [model  ] waiting 180 s (round 1)
+[00:03:27] [model  ] waiting 195 s (round 1)
+[00:03:42] [model  ] waiting 210 s (round 1)
+[00:03:57] [model  ] waiting 225 s (round 1)
+[00:04:05] [model  ] reply after 234 s (2414 in / 8880 out)
+[00:04:05] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Both' (8 parts)
+[00:04:10] [screen ] r01d1: PASS, worst 764 % of the power needed (4 presets, 4.6 s)
+[00:04:10] [sim    ] r01d1: simulating 6 conditions
+[00:04:18] [eval   ] r01d1: score -1.65, 0/6 conditions, 14/30 checks pass (7.9 s)
+[00:04:18] [eval   ] new best c0001 (SSHI_FBR_Both): score -1.65, 0/6 conditions pass
+[00:04:18] [eval   ] round 1 design 2: new_topology 'SSHI_FBR_Pos' (8 parts)
+[00:04:23] [screen ] r01d2: PASS, worst 122 % of the power needed (4 presets, 5.5 s)
+[00:04:23] [sim    ] r01d2: simulating 6 conditions
+[00:04:34] [eval   ] r01d2: score -1.11, 0/6 conditions, 12/30 checks pass (10.4 s)
+[00:04:34] [eval   ] new best c0002 (SSHI_FBR_Pos): score -1.11, 0/6 conditions pass
+[00:04:34] [eval   ] round 1 design 3: new_topology 'SSHI_HalfBridge' (5 parts)
+[00:04:39] [screen ] r01d3: fail, worst -53 % of the power needed (4 presets, 5.5 s)
+[00:04:39] [model  ] round 2: asking the model (thinking on)
+[00:05:30] [eval   ] new best c0003 (SSHI_FBR_Pos): score 7.06, 0/6 conditions pass
+[00:05:30] [eval   ] new best c0004 (SSHI_FBR_Pos): score 11.09, 0/6 conditions pass
+[00:05:30] [size   ] c0002 (SSHI_FBR_Pos) generation 1: best score -1.11 -> 11.09, 8/48 evaluations (50 s)
+[00:05:30] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:30] [eval   ] round 2 design 1 'SSHI_FBR_Both' repeats structure c0001; not simulated
+[00:05:30] [eval   ] round 2 design 2 'SSHI_FBR_Pos' repeats structure c0002; not simulated
+[00:05:30] [eval   ] round 2 design 3 'SSHI_HalfBridge' repeats structure SSHI_HalfBridge; not simulated
+[00:05:30] [model  ] round 3: asking the model (thinking on)
+[00:06:19] [eval   ] new best c0018 (SSHI_FBR_Pos): score 16.84, 0/6 conditions pass
+[00:06:19] [size   ] c0002 (SSHI_FBR_Pos) generation 2: best score 11.09 -> 16.84, 16/48 evaluations (50 s)
+[00:06:19] [model  ] reply after 0 s (0 in / 0 out)
+[00:06:19] [eval   ] round 3 design 1 'SSHI_FBR_Both' repeats structure c0001; not simulated
+[00:06:19] [eval   ] round 3 design 2 'SSHI_FBR_Pos' repeats structure c0002; not simulated
+[00:06:19] [eval   ] round 3 design 3 'SSHI_HalfBridge' repeats structure SSHI_HalfBridge; not simulated
+[00:06:19] [size   ] finishing the sizing of c0002 (SSHI_FBR_Pos)
+[00:07:12] [size   ] c0002 (SSHI_FBR_Pos) generation 3: best score 16.84 -> 16.84, 24/48 evaluations (52 s)
+[00:08:02] [size   ] c0002 (SSHI_FBR_Pos) generation 4: best score 16.84 -> 16.84, 32/48 evaluations (50 s)
+[00:08:54] [eval   ] new best c0036 (SSHI_FBR_Pos): score 19.83, 1/6 conditions pass
+[00:08:54] [size   ] c0002 (SSHI_FBR_Pos) generation 5: best score 16.84 -> 19.83, 40/48 evaluations (52 s)
+[00:09:49] [size   ] c0002 (SSHI_FBR_Pos) generation 6: best score 19.83 -> 19.83, 48/48 evaluations (55 s); budget
+[00:09:49] [size   ] finishing the sizing of c0001 (SSHI_FBR_Both)
+[00:10:42] [size   ] c0001 (SSHI_FBR_Both) generation 1: best score -1.65 -> 12.76, 8/48 evaluations (52 s)
+[00:11:37] [size   ] c0001 (SSHI_FBR_Both) generation 2: best score 12.76 -> 12.76, 16/48 evaluations (55 s)
+[00:12:30] [size   ] c0001 (SSHI_FBR_Both) generation 3: best score 12.76 -> 14.81, 24/48 evaluations (53 s)
+[00:13:28] [eval   ] new best c0077 (SSHI_FBR_Both): score 26.80, 1/6 conditions pass
+[00:13:28] [size   ] c0001 (SSHI_FBR_Both) generation 4: best score 14.81 -> 26.80, 32/48 evaluations (59 s)
+[00:14:26] [eval   ] new best c0087 (SSHI_FBR_Both): score 38.60, 2/6 conditions pass
+[00:14:26] [size   ] c0001 (SSHI_FBR_Both) generation 5: best score 26.80 -> 38.60, 40/48 evaluations (58 s)
+[00:15:25] [size   ] c0001 (SSHI_FBR_Both) generation 6: best score 38.60 -> 38.60, 48/48 evaluations (59 s); budget
+[00:15:25] [done   ] search stopped: model_done; selected c0087 (SSHI_FBR_Both)
+[00:15:25] [heldout] checking c0087 and the reference on 4 held-out conditions
+[00:15:39] [heldout] c0087: 1/4 held-out conditions pass; reference: 0/4
+[00:15:39] [robust ] Monte Carlo: 16 samples of c0087 on all 10 conditions
+[00:18:36] [robust ] 0 % of samples meet the spec on every condition; weakest: S3
+[00:18:36] [done   ] spec met on search conditions: False; on all conditions: False
+[00:18:36] [done   ] report: runs/bench3/P2/oneshot/seed2/report.md

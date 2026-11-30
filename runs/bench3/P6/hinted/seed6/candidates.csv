@@ -1,0 +1,13 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.0108,0,16,False
+c0001,1,llm,,new_topology,SSHI_Bridge_Zener,40eae91a637a,ff7408cfb6ac,9,search,61.861,4,25,False
+c0002,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,fd4723f10e58,9,search,11.5838,1,14,False
+c0003,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,35310027cd6e,9,search,14.2859,1,15,False
+c0004,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,5c6987870ca1,9,search,35.2332,2,21,False
+c0005,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,815468f1a777,9,search,-12.9817,0,7,False
+c0006,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,41076ef32d32,9,search,23.8323,1,20,False
+c0007,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,3231ea390bf7,9,search,9.9166,1,13,False
+c0008,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,685205e7fe60,9,search,90.485,6,30,True
+c0009,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,c63b93eb76d6,9,search,3.9801,1,10,False
+c0008,2,size,c0001,size,SSHI_Bridge_Zener,40eae91a637a,685205e7fe60,9,heldout,60.3328,4,20,True
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,3.886,0,10,False

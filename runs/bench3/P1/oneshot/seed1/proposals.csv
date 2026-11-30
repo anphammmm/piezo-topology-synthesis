@@ -1,0 +1,10 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,DualPath_SECE,new_topology,5900617e8561,screen_failed,,,-0.5563357417333333,-0.08345016120166666,-0.5563357417333333,-0.18359733853083332,-0.07116077476231941,-0.1976692926634063,-0.08539617811302903,4,underpower,
+1,2,Voltage_Doubler,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+1,3,Sync_Rectifier,new_topology,1fd12fe552d3,screen_failed,,,-0.5562720463666665,-0.08343273050083334,-0.5562720463666665,-0.18355783478083332,-0.0711459110142081,-0.1976466613328437,-0.0853778038310371,4,underpower,
+2,1,DualPath_SECE,new_topology,5900617e8561,duplicate,,DualPath_SECE,,,,,,,,,,
+2,2,Voltage_Doubler,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+2,3,Sync_Rectifier,new_topology,1fd12fe552d3,duplicate,,Sync_Rectifier,,,,,,,,,,
+3,1,DualPath_SECE,new_topology,5900617e8561,duplicate,,DualPath_SECE,,,,,,,,,,
+3,2,Voltage_Doubler,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+3,3,Sync_Rectifier,new_topology,1fd12fe552d3,duplicate,,Sync_Rectifier,,,,,,,,,,

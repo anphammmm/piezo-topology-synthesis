@@ -1,0 +1,108 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/hinted/seed9; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 35.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:05] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (5.4 s)
+[00:00:08] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 3.5 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:23] [model  ] waiting 15 s (round 1)
+[00:00:38] [model  ] waiting 30 s (round 1)
+[00:00:53] [model  ] waiting 45 s (round 1)
+[00:01:08] [model  ] waiting 60 s (round 1)
+[00:01:23] [model  ] waiting 75 s (round 1)
+[00:01:38] [model  ] waiting 90 s (round 1)
+[00:01:53] [model  ] waiting 105 s (round 1)
+[00:02:08] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] waiting 135 s (round 1)
+[00:02:38] [model  ] waiting 150 s (round 1)
+[00:02:53] [model  ] waiting 165 s (round 1)
+[00:03:08] [model  ] waiting 180 s (round 1)
+[00:03:23] [model  ] waiting 195 s (round 1)
+[00:03:38] [model  ] waiting 210 s (round 1)
+[00:03:53] [model  ] waiting 225 s (round 1)
+[00:04:08] [model  ] waiting 240 s (round 1)
+[00:04:23] [model  ] waiting 255 s (round 1)
+[00:04:38] [model  ] waiting 270 s (round 1)
+[00:04:51] [model  ] reply after 282 s (2303 in / 11497 out)
+[00:04:51] [eval   ] round 1 design 1: new_topology 'dual_sece_boost' (8 parts)
+[00:04:54] [screen ] r01d1: fail, worst -inf % of the power needed (4 presets, 3.3 s)
+[00:04:54] [model  ] round 2: asking the model (thinking on)
+[00:05:09] [model  ] waiting 15 s (round 2)
+[00:05:24] [model  ] waiting 30 s (round 2)
+[00:05:39] [model  ] waiting 45 s (round 2)
+[00:05:54] [model  ] waiting 60 s (round 2)
+[00:06:09] [model  ] waiting 75 s (round 2)
+[00:06:24] [model  ] waiting 90 s (round 2)
+[00:06:39] [model  ] waiting 105 s (round 2)
+[00:06:54] [model  ] waiting 120 s (round 2)
+[00:07:09] [model  ] waiting 135 s (round 2)
+[00:07:24] [model  ] waiting 150 s (round 2)
+[00:07:39] [model  ] waiting 165 s (round 2)
+[00:07:54] [model  ] waiting 180 s (round 2)
+[00:08:09] [model  ] waiting 195 s (round 2)
+[00:08:24] [model  ] reply after 210 s (2643 in / 8310 out)
+[00:08:24] [eval   ] round 2 design 1: new_topology 'sshi_rect' (8 parts)
+[00:08:29] [screen ] r02d1: PASS, worst 794 % of the power needed (4 presets, 5.4 s)
+[00:08:29] [sim    ] r02d1: simulating 6 conditions
+[00:08:37] [eval   ] r02d1: score -5.97, 0/6 conditions, 11/30 checks pass (8.2 s)
+[00:08:37] [model  ] round 3: asking the model (thinking on)
+[00:09:23] [eval   ] new best c0005 (sshi_rect): score -1.65, 0/6 conditions pass
+[00:09:23] [size   ] c0001 (sshi_rect) generation 1: best score -5.97 -> -1.65, 8/48 evaluations (46 s)
+[00:10:15] [eval   ] new best c0010 (sshi_rect): score 18.03, 0/6 conditions pass
+[00:10:15] [size   ] c0001 (sshi_rect) generation 2: best score -1.65 -> 18.03, 16/48 evaluations (52 s)
+[00:10:56] [size   ] c0001 (sshi_rect) generation 3: best score 18.03 -> 18.03, 24/48 evaluations (41 s)
+[00:11:40] [eval   ] new best c0027 (sshi_rect): score 30.46, 1/6 conditions pass
+[00:11:40] [eval   ] new best c0030 (sshi_rect): score 43.38, 2/6 conditions pass
+[00:11:40] [size   ] c0001 (sshi_rect) generation 4: best score 18.03 -> 43.38, 32/48 evaluations (44 s)
+[00:11:40] [model  ] reply after 159 s (4405 in / 6248 out)
+[00:11:40] [eval   ] round 3 design 1: new_topology 'sshi_lc_shunt' (10 parts)
+[00:11:55] [screen ] r03d1: PASS, worst 627 % of the power needed (4 presets, 14.7 s)
+[00:11:55] [sim    ] r03d1: simulating 6 conditions
+[00:12:10] [eval   ] r03d1: score -7.55, 0/6 conditions, 10/30 checks pass (15.0 s)
+[00:12:10] [model  ] round 4: asking the model (thinking on)
+[00:12:57] [size   ] c0001 (sshi_rect) generation 5: best score 43.38 -> 43.38, 40/48 evaluations (47 s)
+[00:13:42] [size   ] c0001 (sshi_rect) generation 6: best score 43.38 -> 43.38, 48/48 evaluations (45 s); budget
+[00:17:19] [size   ] c0034 (sshi_lc_shunt) generation 1: best score -7.55 -> 10.41, 8/48 evaluations (217 s)
+[00:17:19] [model  ] reply after 201 s (5321 in / 7946 out)
+[00:17:19] [eval   ] round 4 design 1: new_topology 'sshi_zener_clamp' (10 parts)
+[00:17:25] [screen ] r04d1: fail, worst -1887 % of the power needed (4 presets, 5.4 s)
+[00:17:25] [model  ] round 5: asking the model (thinking on)
+[00:21:55] [size   ] c0034 (sshi_lc_shunt) generation 2: best score 10.41 -> 11.92, 16/48 evaluations (271 s)
+[00:21:55] [model  ] reply after 175 s (4431 in / 7011 out)
+[00:21:55] [eval   ] round 5 design 1: new_topology 'sshi_zener_piezo' (10 parts)
+[00:22:03] [screen ] r05d1: fail, worst -98 % of the power needed (4 presets, 7.6 s)
+[00:22:03] [model  ] round 6: asking the model (thinking on)
+[00:25:44] [size   ] c0034 (sshi_lc_shunt) generation 3: best score 11.92 -> 12.05, 24/48 evaluations (221 s)
+[00:25:44] [model  ] reply after 163 s (4510 in / 6418 out)
+[00:25:44] [eval   ] round 6 design 1: modify_topology 'sshi_zener_shunt' (10 parts)
+[00:25:50] [screen ] r06d1: PASS, worst 672 % of the power needed (4 presets, 5.6 s)
+[00:25:50] [sim    ] r06d1: simulating 6 conditions
+[00:25:57] [eval   ] r06d1: score -8.29, 0/6 conditions, 8/30 checks pass (7.1 s)
+[00:25:57] [model  ] round 7: asking the model (thinking on)
+[00:31:47] [size   ] c0034 (sshi_lc_shunt) generation 4: best score 12.05 -> 12.05, 32/48 evaluations (351 s)
+[00:31:47] [model  ] reply after 167 s (6415 in / 6541 out)
+[00:31:47] [eval   ] round 7 design 1: new_topology 'sshi_rect_shunt' (9 parts)
+[00:31:53] [screen ] r07d1: PASS, worst 608 % of the power needed (4 presets, 5.4 s)
+[00:31:53] [sim    ] r07d1: simulating 6 conditions
+[00:32:03] [eval   ] r07d1: score -3.67, 0/6 conditions, 13/30 checks pass (9.6 s)
+[00:32:03] [model  ] round 8: asking the model (thinking on)
+[00:35:51] [size   ] c0034 (sshi_lc_shunt) generation 5: best score 12.05 -> 12.05, 40/48 evaluations (229 s)
+[00:35:51] [model  ] reply after 141 s (7266 in / 5539 out)
+[00:35:51] [eval   ] round 8 design 1 'sshi_zener_shunt' repeats structure c0075; not simulated
+[00:35:51] [size   ] finishing the sizing of c0034 (sshi_lc_shunt)
+[00:43:02] [size   ] c0034 (sshi_lc_shunt) generation 6: best score 12.05 -> 12.05, 48/48 evaluations (430 s); budget
+[00:43:02] [size   ] finishing the sizing of c0084 (sshi_rect_shunt)
+[00:43:48] [size   ] c0084 (sshi_rect_shunt) generation 1: best score -3.67 -> 28.21, 8/48 evaluations (46 s)
+[00:44:41] [size   ] c0084 (sshi_rect_shunt) generation 2: best score 28.21 -> 28.21, 16/48 evaluations (53 s)
+[00:45:26] [eval   ] new best c0117 (sshi_rect_shunt): score 52.18, 3/6 conditions pass
+[00:45:26] [size   ] c0084 (sshi_rect_shunt) generation 3: best score 28.21 -> 52.18, 24/48 evaluations (45 s)
+[00:46:12] [size   ] c0084 (sshi_rect_shunt) generation 4: best score 52.18 -> 52.18, 32/48 evaluations (46 s)
+[00:46:58] [size   ] c0084 (sshi_rect_shunt) generation 5: best score 52.18 -> 52.18, 40/48 evaluations (46 s)
+[00:47:40] [size   ] c0084 (sshi_rect_shunt) generation 6: best score 52.18 -> 52.18, 48/48 evaluations (42 s); budget
+[00:47:40] [done   ] search stopped: stagnation; selected c0117 (sshi_rect_shunt)
+[00:47:40] [heldout] checking c0117 and the reference on 4 held-out conditions
+[00:47:51] [heldout] c0117: 0/4 held-out conditions pass; reference: 0/4
+[00:47:51] [robust ] Monte Carlo: 16 samples of c0117 on all 10 conditions
+[00:50:23] [robust ] 0 % of samples meet the spec on every condition; weakest: S3
+[00:50:23] [done   ] spec met on search conditions: False; on all conditions: False
+[00:50:23] [done   ] report: runs/bench3/P2/hinted/seed9/report.md

@@ -1,0 +1,37 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.7704,0,19,False
+c0001,1,llm,,new_topology,SSHI_Bridge,c364d0f2b6ab,7a6874c80736,9,search,7.5787,1,12,False
+c0002,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,5f0f50fea728,9,search,19.9922,1,18,False
+c0003,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,ec1343452e85,9,search,-7.8811,0,9,False
+c0004,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,02e9bc5debe5,9,search,4.4067,1,10,False
+c0005,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,8f40457138a2,9,search,7.2293,0,17,False
+c0006,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,034eb61636c8,9,search,21.7991,1,20,False
+c0007,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,b5ef9ca4a53c,9,search,10.8086,1,14,False
+c0008,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,9ccfe2af74dc,9,search,7.0329,1,11,False
+c0009,2,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,f9a395fe80ba,9,search,-0.8061,0,13,False
+c0010,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,a8d2fd982a3a,9,search,21.7597,1,20,False
+c0011,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,a9de71bb5059,9,search,22.0531,1,20,False
+c0012,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,8a3c928f18cb,9,search,21.4414,1,19,False
+c0013,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,64d9c68b7369,9,search,21.7791,1,20,False
+c0014,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,c4a5a26f4257,9,search,21.8193,1,20,False
+c0015,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,f369abe28a71,9,search,-1.677,0,12,False
+c0016,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,0159f7e037ac,9,search,21.8219,1,20,False
+c0017,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,28c03afb29ef,9,search,3.82,1,10,False
+c0018,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,0ac0ce67a31f,9,search,21.7178,1,20,False
+c0019,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,8b6c7b93749a,9,search,21.7475,1,20,False
+c0020,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,12da7982361c,9,search,67.2894,4,28,False
+c0021,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,0761cfd5b44a,9,search,21.8022,1,20,False
+c0022,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,85da69775e13,9,search,22.5329,1,20,False
+c0023,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,54c8e4d07960,9,search,21.7821,1,20,False
+c0024,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,99e3190a5923,9,search,21.7664,1,20,False
+c0025,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,b24c7ee8ca7b,9,search,21.8245,1,20,False
+c0026,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,7c1b805cf947,9,search,21.9069,1,20,False
+c0027,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,9e2857e1a29b,9,search,79.1395,5,29,False
+c0028,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,f1e63d8ffed4,9,search,90.5802,6,30,True
+c0029,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,fcb939800d8b,9,search,32.8984,1,25,False
+c0030,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,c828445b73d2,9,search,22.5559,1,20,False
+c0031,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,5e32199b42c0,9,search,21.7733,1,20,False
+c0032,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,a7757e337f29,9,search,5.8704,0,17,False
+c0033,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,d948200d2d45,9,search,-0.6866,0,14,False
+c0028,3,size,c0001,size,SSHI_Bridge,c364d0f2b6ab,f1e63d8ffed4,9,heldout,48.3602,3,19,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,7.1612,0,13,False

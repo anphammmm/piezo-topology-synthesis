@@ -1,0 +1,30 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/hinted/seed8; mode search; spec P6 (Low-frequency supply 2.5-3.6 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 41.8 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:09] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (9.2 s)
+[00:00:12] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 3.5 s)
+[00:00:12] [model  ] round 1: asking the model (thinking on)
+[00:00:27] [model  ] waiting 15 s (round 1)
+[00:00:42] [model  ] waiting 30 s (round 1)
+[00:00:57] [model  ] waiting 45 s (round 1)
+[00:01:12] [model  ] waiting 60 s (round 1)
+[00:01:27] [model  ] waiting 75 s (round 1)
+[00:01:42] [model  ] waiting 90 s (round 1)
+[00:01:57] [model  ] waiting 105 s (round 1)
+[00:02:12] [model  ] waiting 120 s (round 1)
+[00:02:27] [model  ] waiting 135 s (round 1)
+[00:02:42] [model  ] waiting 150 s (round 1)
+[00:02:45] [model  ] reply after 152 s (2313 in / 5974 out)
+[00:02:45] [eval   ] round 1 design 1: new_topology 'SSHI_FBR_Zener' (9 parts)
+[00:02:54] [screen ] r01d1: PASS, worst 663 % of the power needed (4 presets, 8.8 s)
+[00:02:54] [sim    ] r01d1: simulating 6 conditions
+[00:03:09] [eval   ] r01d1: score 90.52, 6/6 conditions, 30/30 checks pass (15.1 s)
+[00:03:09] [eval   ] new best c0001 (SSHI_FBR_Zener): score 90.52, 6/6 conditions pass
+[00:03:09] [done   ] search stopped: search_spec_met; selected c0001 (SSHI_FBR_Zener)
+[00:03:09] [heldout] checking c0001 and the reference on 4 held-out conditions
+[00:03:23] [heldout] c0001: 4/4 held-out conditions pass; reference: 0/4
+[00:03:23] [robust ] Monte Carlo: 16 samples of c0001 on all 10 conditions
+[00:06:42] [robust ] 100 % of samples meet the spec on every condition; weakest: S1
+[00:06:42] [done   ] spec met on search conditions: True; on all conditions: True
+[00:06:42] [done   ] report: runs/bench3/P6/hinted/seed8/report.md

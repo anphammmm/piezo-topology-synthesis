@@ -1,0 +1,123 @@
+{"t": 6.94, "kind": "candidate", "id": "c0000", "origin": "reference", "parent": null, "name": "FBR reference (4x Schottky, 2.2 uF)", "topo_hash": "3b1b75bd21b9", "scalar": 9.3332, "cond_pass": 0, "checks_pass": 16, "all_pass": false, "n_sims": 6}
+{"t": 10.01, "kind": "screen", "label": "reference", "passed": true, "worst_ratio": 0.6095806754944445, "ratio": {"S2": 2.227007109048667, "S4": 1.6093827630055555, "S6": 0.6095806754944445}, "gain": {"S2": 0.8378136528671272, "S4": 0.5352262935820552, "S6": 0.3898575436255989}, "p_net": {"S2": 1.0611033872526e-05, "S4": 5.2144001521380004e-06, "S6": 9.875206943010001e-06}, "n_presets": 1, "sim_failed": false}
+{"t": 10.01, "kind": "model_call", "phase": "start", "iteration": 1, "attempt": 1}
+{"t": 220.66, "kind": "model_call", "phase": "end", "iteration": 1, "attempt": 1}
+{"t": 220.66, "kind": "model_reply", "iteration": 1, "attempt": 1, "seconds": 210.6, "prompt_tokens": 2443, "completion_tokens": 8348, "reasoning_tokens": null, "finish": "stop", "error": null}
+{"t": 220.66, "kind": "proposal_rejected", "iteration": 1, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.66, "kind": "model_call", "phase": "start", "iteration": 1, "attempt": 2}
+{"t": 220.66, "kind": "model_call", "phase": "end", "iteration": 1, "attempt": 2}
+{"t": 220.66, "kind": "model_reply", "iteration": 1, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.66, "kind": "proposal_invalid", "iteration": 1, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.66, "kind": "proposal_invalid", "iteration": 1, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.66, "kind": "proposal_invalid", "iteration": 1, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.67, "kind": "model_call", "phase": "start", "iteration": 2, "attempt": 1}
+{"t": 220.67, "kind": "model_call", "phase": "end", "iteration": 2, "attempt": 1}
+{"t": 220.67, "kind": "model_reply", "iteration": 2, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.67, "kind": "proposal_rejected", "iteration": 2, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.67, "kind": "model_call", "phase": "start", "iteration": 2, "attempt": 2}
+{"t": 220.67, "kind": "model_call", "phase": "end", "iteration": 2, "attempt": 2}
+{"t": 220.67, "kind": "model_reply", "iteration": 2, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.67, "kind": "proposal_invalid", "iteration": 2, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.67, "kind": "proposal_invalid", "iteration": 2, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.67, "kind": "proposal_invalid", "iteration": 2, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.67, "kind": "model_call", "phase": "start", "iteration": 3, "attempt": 1}
+{"t": 220.67, "kind": "model_call", "phase": "end", "iteration": 3, "attempt": 1}
+{"t": 220.67, "kind": "model_reply", "iteration": 3, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.67, "kind": "proposal_rejected", "iteration": 3, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.67, "kind": "model_call", "phase": "start", "iteration": 3, "attempt": 2}
+{"t": 220.67, "kind": "model_call", "phase": "end", "iteration": 3, "attempt": 2}
+{"t": 220.67, "kind": "model_reply", "iteration": 3, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 3, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 3, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 3, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "model_call", "phase": "start", "iteration": 4, "attempt": 1}
+{"t": 220.68, "kind": "model_call", "phase": "end", "iteration": 4, "attempt": 1}
+{"t": 220.68, "kind": "model_reply", "iteration": 4, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.68, "kind": "proposal_rejected", "iteration": 4, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "model_call", "phase": "start", "iteration": 4, "attempt": 2}
+{"t": 220.68, "kind": "model_call", "phase": "end", "iteration": 4, "attempt": 2}
+{"t": 220.68, "kind": "model_reply", "iteration": 4, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 4, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 4, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 4, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "model_call", "phase": "start", "iteration": 5, "attempt": 1}
+{"t": 220.68, "kind": "model_call", "phase": "end", "iteration": 5, "attempt": 1}
+{"t": 220.68, "kind": "model_reply", "iteration": 5, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.68, "kind": "proposal_rejected", "iteration": 5, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "model_call", "phase": "start", "iteration": 5, "attempt": 2}
+{"t": 220.68, "kind": "model_call", "phase": "end", "iteration": 5, "attempt": 2}
+{"t": 220.68, "kind": "model_reply", "iteration": 5, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 5, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.68, "kind": "proposal_invalid", "iteration": 5, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "proposal_invalid", "iteration": 5, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "model_call", "phase": "start", "iteration": 6, "attempt": 1}
+{"t": 220.69, "kind": "model_call", "phase": "end", "iteration": 6, "attempt": 1}
+{"t": 220.69, "kind": "model_reply", "iteration": 6, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.69, "kind": "proposal_rejected", "iteration": 6, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "model_call", "phase": "start", "iteration": 6, "attempt": 2}
+{"t": 220.69, "kind": "model_call", "phase": "end", "iteration": 6, "attempt": 2}
+{"t": 220.69, "kind": "model_reply", "iteration": 6, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.69, "kind": "proposal_invalid", "iteration": 6, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "proposal_invalid", "iteration": 6, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "proposal_invalid", "iteration": 6, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "model_call", "phase": "start", "iteration": 7, "attempt": 1}
+{"t": 220.69, "kind": "model_call", "phase": "end", "iteration": 7, "attempt": 1}
+{"t": 220.69, "kind": "model_reply", "iteration": 7, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.69, "kind": "proposal_rejected", "iteration": 7, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.69, "kind": "model_call", "phase": "start", "iteration": 7, "attempt": 2}
+{"t": 220.69, "kind": "model_call", "phase": "end", "iteration": 7, "attempt": 2}
+{"t": 220.7, "kind": "model_reply", "iteration": 7, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 7, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 7, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 7, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "model_call", "phase": "start", "iteration": 8, "attempt": 1}
+{"t": 220.7, "kind": "model_call", "phase": "end", "iteration": 8, "attempt": 1}
+{"t": 220.7, "kind": "model_reply", "iteration": 8, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.7, "kind": "proposal_rejected", "iteration": 8, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "model_call", "phase": "start", "iteration": 8, "attempt": 2}
+{"t": 220.7, "kind": "model_call", "phase": "end", "iteration": 8, "attempt": 2}
+{"t": 220.7, "kind": "model_reply", "iteration": 8, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 8, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 8, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 8, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "model_call", "phase": "start", "iteration": 9, "attempt": 1}
+{"t": 220.7, "kind": "model_call", "phase": "end", "iteration": 9, "attempt": 1}
+{"t": 220.7, "kind": "model_reply", "iteration": 9, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.7, "kind": "proposal_rejected", "iteration": 9, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "model_call", "phase": "start", "iteration": 9, "attempt": 2}
+{"t": 220.7, "kind": "model_call", "phase": "end", "iteration": 9, "attempt": 2}
+{"t": 220.7, "kind": "model_reply", "iteration": 9, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 9, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 9, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.7, "kind": "proposal_invalid", "iteration": 9, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "model_call", "phase": "start", "iteration": 10, "attempt": 1}
+{"t": 220.71, "kind": "model_call", "phase": "end", "iteration": 10, "attempt": 1}
+{"t": 220.71, "kind": "model_reply", "iteration": 10, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.71, "kind": "proposal_rejected", "iteration": 10, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "model_call", "phase": "start", "iteration": 10, "attempt": 2}
+{"t": 220.71, "kind": "model_call", "phase": "end", "iteration": 10, "attempt": 2}
+{"t": 220.71, "kind": "model_reply", "iteration": 10, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.71, "kind": "proposal_invalid", "iteration": 10, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "proposal_invalid", "iteration": 10, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "proposal_invalid", "iteration": 10, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "model_call", "phase": "start", "iteration": 11, "attempt": 1}
+{"t": 220.71, "kind": "model_call", "phase": "end", "iteration": 11, "attempt": 1}
+{"t": 220.71, "kind": "model_reply", "iteration": 11, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.71, "kind": "proposal_rejected", "iteration": 11, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "model_call", "phase": "start", "iteration": 11, "attempt": 2}
+{"t": 220.71, "kind": "model_call", "phase": "end", "iteration": 11, "attempt": 2}
+{"t": 220.71, "kind": "model_reply", "iteration": 11, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.71, "kind": "proposal_invalid", "iteration": 11, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "proposal_invalid", "iteration": 11, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.71, "kind": "proposal_invalid", "iteration": 11, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.72, "kind": "model_call", "phase": "start", "iteration": 12, "attempt": 1}
+{"t": 220.72, "kind": "model_call", "phase": "end", "iteration": 12, "attempt": 1}
+{"t": 220.72, "kind": "model_reply", "iteration": 12, "attempt": 1, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.72, "kind": "proposal_rejected", "iteration": 12, "problems": ["design 1 (SSHI_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 2 (Improved_FBR_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage", "design 3 (SSHI_Doubler_Zener): Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.72, "kind": "model_call", "phase": "start", "iteration": 12, "attempt": 2}
+{"t": 220.72, "kind": "model_call", "phase": "end", "iteration": 12, "attempt": 2}
+{"t": 220.72, "kind": "model_reply", "iteration": 12, "attempt": 2, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "finish": "stop", "error": null}
+{"t": 220.72, "kind": "proposal_invalid", "iteration": 12, "k": 1, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.72, "kind": "proposal_invalid", "iteration": 12, "k": 2, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.72, "kind": "proposal_invalid", "iteration": 12, "k": 3, "problems": ["Z1: nodes [\"out\", \"0\"] put the anode on out, so the diode is forward-biased, holds out near 0.3-0.7 V and drains the storage"]}
+{"t": 220.72, "kind": "stop", "reason": "round_budget", "selected": "c0000"}

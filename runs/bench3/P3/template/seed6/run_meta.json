@@ -1,0 +1,14 @@
+{
+  "label": "template",
+  "baseline": "template",
+  "fake": false,
+  "smoke": false,
+  "seed": 6,
+  "spec": "P3",
+  "controller": "ideal",
+  "size_cap": 48,
+  "size_budget": 48,
+  "prompt": "neutral-2",
+  "uses_model": false,
+  "argv": null
+}

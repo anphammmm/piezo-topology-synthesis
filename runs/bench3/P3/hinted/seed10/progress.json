@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "stagnation",
+  "elapsed_s": 1958.2,
+  "iteration": 7,
+  "max_rounds": 12,
+  "best_id": "c0045",
+  "best_name": "sshi_full_bridge",
+  "best_scalar": 10.243,
+  "best_cond_pass": 1,
+  "n_candidates": 50,
+  "n_sims": 387,
+  "model_wait_s": 240
+}

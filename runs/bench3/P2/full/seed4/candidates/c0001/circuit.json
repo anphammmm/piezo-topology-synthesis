@@ -1,0 +1,60 @@
+{
+ "move": "new_topology",
+ "name": "Sync_Boost_Inductive",
+ "rationale": "The open-circuit voltage of the piezo (Voc ~ 2.5-7.6 V) is often lower than the target output voltage (4.5-5.5 V), meaning a passive rectifier cannot work. A synchronous boost converter is needed. In this topology, the piezo is connected to an inductor and a switch. When the switch S1 closes at the voltage peaks (via G1), energy from the piezo capacitance Cp is stored in the inductor L1. When S1 opens, this energy is boosted and transferred through the Schottky diode D1 into the storage capacitor Cout. I connect pzn to ground via a small resistor R_gnd to provide a return path for the current. This structure is capable of stepping up the voltage to the required range even under weak excitation (S4).",
+ "done": false,
+ "components": [
+  {
+   "id": "R_gnd",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 1.0
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.2e-06
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.9672941328980504e-05,
+   "phase": 0.0,
+   "edges": "both"
+  }
+ ]
+}

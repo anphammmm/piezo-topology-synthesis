@@ -1,0 +1,112 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0022",
+  "selected_name": "SSHI_Bridge",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "ripple",
+      "measured": 0.0481803417206,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.4090170860299998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 0.0618817806244,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -2.09408903122,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 0.0735001564026,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -2.67500782013,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "ripple",
+      "measured": 0.0462267398834,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.31133699417,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0473806858063,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.369034290315,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": 0.0287208557129,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -0.43604278564499993,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.055878162384,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.7939081192000002,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 0.0682532787323,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -2.4126639366149996,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.0671937465668,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -2.3596873283399993,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": 0.244148456211,
+      "limit": 0.15,
+      "op": "<=",
+      "margin": -0.6276563747400001,
+      "passed": false
+    }
+  ]
+}

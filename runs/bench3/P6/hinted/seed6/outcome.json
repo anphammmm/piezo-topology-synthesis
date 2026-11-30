@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0008",
+  "selected_name": "SSHI_Bridge_Zener",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 241.67,
+    "n_sims": 75,
+    "id": "c0008"
+  },
+  "failed_checks": []
+}

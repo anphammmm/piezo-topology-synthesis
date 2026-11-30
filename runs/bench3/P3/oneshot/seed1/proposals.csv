@@ -1,0 +1,10 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SSHI_Bridge,new_topology,c364d0f2b6ab,evaluated,c0001,,23.63839399551778,23.63839399551778,45.41802655072222,23.828707981555553,7.719538149689776,10.315026799272134,6.349857871509913,4,underpower | slow_start | not_settled | ripple,
+1,2,SECE_Dual,new_topology,b12ad9074039,screen_failed,,,-12.326240539555554,-3.809928894044444,-12.326240539555554,-5.602836608888888,-1.244200069207673,-2.799450155717264,-1.4930400830492074,4,underpower,
+1,3,Boost_Current,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+2,1,SSHI_Bridge,new_topology,c364d0f2b6ab,duplicate,,c0001,,,,,,,,,,
+2,2,SECE_Dual,new_topology,b12ad9074039,duplicate,,SECE_Dual,,,,,,,,,,
+2,3,Boost_Current,,,invalid,,,,,,,,,,,,node pzn is not connected to any component
+3,1,SSHI_Bridge,new_topology,c364d0f2b6ab,duplicate,,c0001,,,,,,,,,,
+3,2,SECE_Dual,new_topology,b12ad9074039,duplicate,,SECE_Dual,,,,,,,,,,
+3,3,Boost_Current,,,invalid,,,,,,,,,,,,node pzn is not connected to any component

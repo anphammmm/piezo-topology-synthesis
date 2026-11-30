@@ -1,0 +1,94 @@
+{
+ "move": "new_topology",
+ "name": "SSHI-FBR-SyncRect",
+ "rationale": "To fix the startup time (tup), we need more power delivery. Replacing one of the bridge diodes with a synchronous switch (S2) reduces the voltage drop in the rectification path by approximately 0.25V. This increase in harvested energy per cycle should allow the output capacitor to reach 1.8V faster, while also permitting a larger Cout to resolve the ripple failures in S3 and S6.",
+ "done": false,
+ "components": [
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.3395435184774497e-06,
+   "phase": 0.04060815241312629,
+   "edges": "both"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 7.336210785796816e-05
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 0.00037967001565402834,
+   "phase": -0.012207673991087381,
+   "edges": "pos"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.0373747006806637e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

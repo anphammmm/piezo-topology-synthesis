@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "round_budget",
+  "elapsed_s": 3955.7,
+  "iteration": 12,
+  "max_rounds": 12,
+  "best_id": "c0156",
+  "best_name": "sshi_fbr_pi_filter",
+  "best_scalar": 21.333,
+  "best_cond_pass": 0,
+  "n_candidates": 182,
+  "n_sims": 1239,
+  "model_wait_s": 0
+}

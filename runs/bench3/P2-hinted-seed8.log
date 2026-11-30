@@ -1,0 +1,145 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/hinted/seed8; mode search; spec P2 (High-voltage rail 4.5-5.5 V); 8 parallel simulations
+[00:00:00] [setup  ] free disk where results go: 38.2 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:08] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (8.1 s)
+[00:00:10] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 2.1 s)
+[00:00:10] [model  ] round 1: asking the model (thinking on)
+[00:00:25] [model  ] waiting 15 s (round 1)
+[00:00:40] [model  ] waiting 30 s (round 1)
+[00:00:55] [model  ] waiting 45 s (round 1)
+[00:01:10] [model  ] waiting 60 s (round 1)
+[00:01:25] [model  ] waiting 75 s (round 1)
+[00:01:40] [model  ] waiting 90 s (round 1)
+[00:01:55] [model  ] waiting 105 s (round 1)
+[00:02:10] [model  ] waiting 120 s (round 1)
+[00:02:23] [model  ] reply after 133 s (2303 in / 5609 out)
+[00:02:23] [eval   ] round 1 design 1: new_topology 'SSHI_FullBridge' (8 parts)
+[00:02:28] [screen ] r01d1: PASS, worst 764 % of the power needed (4 presets, 4.9 s)
+[00:02:28] [sim    ] r01d1: simulating 6 conditions
+[00:02:36] [eval   ] r01d1: score -1.65, 0/6 conditions, 14/30 checks pass (8.1 s)
+[00:02:36] [eval   ] new best c0001 (SSHI_FullBridge): score -1.65, 0/6 conditions pass
+[00:02:36] [model  ] round 2: asking the model (thinking on)
+[00:03:27] [eval   ] new best c0003 (SSHI_FullBridge): score 39.05, 2/6 conditions pass
+[00:03:27] [size   ] c0001 (SSHI_FullBridge) generation 1: best score -1.65 -> 39.05, 8/48 evaluations (52 s)
+[00:04:19] [size   ] c0001 (SSHI_FullBridge) generation 2: best score 39.05 -> 39.05, 16/48 evaluations (52 s)
+[00:05:06] [size   ] c0001 (SSHI_FullBridge) generation 3: best score 39.05 -> 39.05, 24/48 evaluations (46 s)
+[00:05:56] [size   ] c0001 (SSHI_FullBridge) generation 4: best score 39.05 -> 39.05, 32/48 evaluations (50 s)
+[00:06:50] [size   ] c0001 (SSHI_FullBridge) generation 5: best score 39.05 -> 39.05, 40/48 evaluations (54 s)
+[00:06:50] [model  ] reply after 212 s (4313 in / 8673 out)
+[00:06:50] [eval   ] round 2 design 1: new_topology 'Greinacher_Doubler' (5 parts)
+[00:06:55] [screen ] r02d1: fail, worst -37 % of the power needed (4 presets, 5.4 s)
+[00:06:55] [eval   ] round 2 design 2: new_topology 'HalfWave_SSHI' (6 parts)
+[00:07:00] [screen ] r02d2: PASS, worst 791 % of the power needed (4 presets, 4.7 s)
+[00:07:00] [sim    ] r02d2: simulating 6 conditions
+[00:07:07] [eval   ] r02d2: score -16.97, 0/6 conditions, 6/30 checks pass (7.4 s)
+[00:07:07] [size   ] not sizing c0042 (HalfWave_SSHI): output never reaches 2.25 V
+[00:07:07] [eval   ] round 2 design 3: new_topology 'SSHI_HalfEdge' (8 parts)
+[00:07:13] [screen ] r02d3: PASS, worst 122 % of the power needed (4 presets, 5.3 s)
+[00:07:13] [sim    ] r02d3: simulating 6 conditions
+[00:07:21] [eval   ] r02d3: score -12.57, 0/6 conditions, 7/30 checks pass (8.5 s)
+[00:07:21] [size   ] not sizing c0043 (SSHI_HalfEdge): output never reaches 2.25 V
+[00:07:21] [model  ] round 3: asking the model (thinking on)
+[00:08:12] [size   ] c0001 (SSHI_FullBridge) generation 6: best score 39.05 -> 39.05, 48/48 evaluations (51 s); budget
+[00:08:27] [model  ] waiting 66 s (round 3)
+[00:08:42] [model  ] waiting 81 s (round 3)
+[00:08:57] [model  ] waiting 96 s (round 3)
+[00:09:12] [model  ] waiting 111 s (round 3)
+[00:09:27] [model  ] waiting 126 s (round 3)
+[00:09:42] [model  ] waiting 141 s (round 3)
+[00:09:57] [model  ] waiting 156 s (round 3)
+[00:10:12] [model  ] waiting 171 s (round 3)
+[00:10:27] [model  ] waiting 186 s (round 3)
+[00:10:42] [model  ] waiting 201 s (round 3)
+[00:10:57] [model  ] waiting 216 s (round 3)
+[00:11:12] [model  ] waiting 231 s (round 3)
+[00:11:27] [model  ] waiting 246 s (round 3)
+[00:11:32] [model  ] reply after 251 s (6756 in / 9863 out)
+[00:11:32] [eval   ] round 3 design 1: new_topology 'SSHI_Doubler_Clamp' (9 parts)
+[00:11:38] [screen ] r03d1: PASS, worst 763 % of the power needed (4 presets, 5.6 s)
+[00:11:38] [sim    ] r03d1: simulating 6 conditions
+[00:11:47] [eval   ] r03d1: score -7.71, 0/6 conditions, 8/30 checks pass (8.5 s)
+[00:11:47] [eval   ] round 3 design 2: modify_topology 'SSHI_FullBridge_ZClamp' (10 parts)
+[00:11:53] [screen ] r03d2: PASS, worst 764 % of the power needed (4 presets, 6.3 s)
+[00:11:53] [sim    ] r03d2: simulating 6 conditions
+[00:12:01] [eval   ] r03d2: score 20.61, 0/6 conditions, 22/30 checks pass (8.5 s)
+[00:12:01] [model  ] round 4: asking the model (thinking on)
+[00:12:50] [size   ] c0053 (SSHI_FullBridge_ZClamp) generation 1: best score 20.61 -> 27.02, 8/48 evaluations (49 s)
+[00:13:40] [size   ] c0053 (SSHI_FullBridge_ZClamp) generation 2: best score 27.02 -> 31.13, 16/48 evaluations (50 s)
+[00:14:35] [size   ] c0053 (SSHI_FullBridge_ZClamp) generation 3: best score 31.13 -> 31.13, 24/48 evaluations (55 s)
+[00:15:22] [size   ] c0053 (SSHI_FullBridge_ZClamp) generation 4: best score 31.13 -> 31.13, 32/48 evaluations (47 s)
+[00:16:12] [size   ] c0053 (SSHI_FullBridge_ZClamp) generation 5: best score 31.13 -> 31.13, 40/48 evaluations (50 s)
+[00:16:12] [model  ] reply after 206 s (8040 in / 8128 out)
+[00:16:12] [eval   ] round 4 design 1: modify_topology 'SSHI_FullBridge_ShuntReg' (10 parts)
+[00:16:17] [screen ] r04d1: PASS, worst 677 % of the power needed (4 presets, 5.5 s)
+[00:16:17] [sim    ] r04d1: simulating 6 conditions
+[00:16:25] [eval   ] r04d1: score -5.00, 0/6 conditions, 12/30 checks pass (7.5 s)
+[00:16:25] [model  ] round 5: asking the model (thinking on)
+[00:17:12] [eval   ] new best c0098 (SSHI_FullBridge_ZClamp): score 39.62, 2/6 conditions pass
+[00:17:12] [eval   ] new best c0101 (SSHI_FullBridge_ZClamp): score 41.41, 2/6 conditions pass
+[00:17:12] [size   ] c0053 (SSHI_FullBridge_ZClamp) generation 6: best score 31.13 -> 41.41, 48/48 evaluations (47 s); budget
+[00:17:57] [size   ] c0094 (SSHI_FullBridge_ShuntReg) generation 1: best score -5.00 -> 7.46, 8/48 evaluations (45 s)
+[00:18:54] [size   ] c0094 (SSHI_FullBridge_ShuntReg) generation 2: best score 7.46 -> 9.71, 16/48 evaluations (58 s)
+[00:19:48] [size   ] c0094 (SSHI_FullBridge_ShuntReg) generation 3: best score 9.71 -> 9.71, 24/48 evaluations (53 s)
+[00:20:46] [size   ] c0094 (SSHI_FullBridge_ShuntReg) generation 4: best score 9.71 -> 13.14, 32/48 evaluations (59 s)
+[00:20:46] [model  ] reply after 209 s (7336 in / 8267 out)
+[00:20:46] [eval   ] round 5 design 1: new_topology 'SSHI_FullBridge_SoftClamp' (11 parts)
+[00:20:51] [screen ] r05d1: PASS, worst 764 % of the power needed (4 presets, 4.7 s)
+[00:20:51] [sim    ] r05d1: simulating 6 conditions
+[00:21:00] [eval   ] r05d1: score -5.27, 0/6 conditions, 12/30 checks pass (8.5 s)
+[00:21:00] [eval   ] round 5 design 2: new_topology 'SSHI_Greinacher' (7 parts)
+[00:21:05] [screen ] r05d2: fail, worst -54 % of the power needed (4 presets, 5.4 s)
+[00:21:05] [model  ] round 6: asking the model (thinking on)
+[00:22:02] [size   ] c0094 (SSHI_FullBridge_ShuntReg) generation 5: best score 13.14 -> 24.90, 40/48 evaluations (57 s)
+[00:22:49] [size   ] c0094 (SSHI_FullBridge_ShuntReg) generation 6: best score 24.90 -> 24.90, 48/48 evaluations (47 s); budget
+[00:23:33] [size   ] c0135 (SSHI_FullBridge_SoftClamp) generation 1: best score -5.27 -> -4.10, 8/48 evaluations (44 s)
+[00:24:22] [size   ] c0135 (SSHI_FullBridge_SoftClamp) generation 2: best score -4.10 -> -0.28, 16/48 evaluations (49 s)
+[00:24:22] [model  ] reply after 174 s (7585 in / 6936 out)
+[00:24:22] [eval   ] round 6 design 1: new_topology 'SSHI_FullBridge_MultiDiodeClamp' (12 parts)
+[00:24:30] [screen ] r06d1: fail, worst -736 % of the power needed (4 presets, 8.0 s)
+[00:24:30] [model  ] round 7: asking the model (thinking on)
+[00:25:23] [size   ] c0135 (SSHI_FullBridge_SoftClamp) generation 3: best score -0.28 -> -0.28, 24/48 evaluations (53 s)
+[00:26:12] [size   ] c0135 (SSHI_FullBridge_SoftClamp) generation 4: best score -0.28 -> 0.17, 32/48 evaluations (48 s)
+[00:27:00] [size   ] c0135 (SSHI_FullBridge_SoftClamp) generation 5: best score 0.17 -> 9.67, 40/48 evaluations (48 s)
+[00:27:00] [model  ] reply after 131 s (6701 in / 5268 out)
+[00:27:00] [eval   ] round 7 design 1: new_topology 'SSHI_FullBridge_4_8V_Clamp' (12 parts)
+[00:27:08] [screen ] r07d1: PASS, worst 763 % of the power needed (4 presets, 7.9 s)
+[00:27:08] [sim    ] r07d1: simulating 6 conditions
+[00:27:17] [eval   ] r07d1: score -13.91, 0/6 conditions, 6/30 checks pass (9.0 s)
+[00:27:17] [model  ] round 8: asking the model (thinking on)
+[00:28:11] [size   ] c0135 (SSHI_FullBridge_SoftClamp) generation 6: best score 9.67 -> 9.67, 48/48 evaluations (55 s); budget
+[00:28:56] [size   ] c0052 (SSHI_Doubler_Clamp) generation 1: best score -7.71 -> 12.06, 8/48 evaluations (45 s)
+[00:29:47] [size   ] c0052 (SSHI_Doubler_Clamp) generation 2: best score 12.06 -> 12.06, 16/48 evaluations (50 s)
+[00:29:47] [model  ] reply after 107 s (7388 in / 4286 out)
+[00:29:47] [eval   ] round 8 design 1: new_topology 'SSHI_FullBridge_DSI_Clamp' (13 parts)
+[00:29:52] [screen ] r08d1: PASS, worst 724 % of the power needed (4 presets, 5.7 s)
+[00:29:52] [sim    ] r08d1: simulating 6 conditions
+[00:30:00] [eval   ] r08d1: score 79.24, 5/6 conditions, 29/30 checks pass (8.0 s)
+[00:30:00] [eval   ] new best c0217 (SSHI_FullBridge_DSI_Clamp): score 79.24, 5/6 conditions pass
+[00:30:00] [model  ] round 9: asking the model (thinking on)
+[00:30:52] [size   ] c0217 (SSHI_FullBridge_DSI_Clamp) generation 1: best score 79.24 -> 79.24, 8/48 evaluations (52 s)
+[00:31:48] [size   ] c0217 (SSHI_FullBridge_DSI_Clamp) generation 2: best score 79.24 -> 79.24, 16/48 evaluations (55 s)
+[00:32:42] [size   ] c0217 (SSHI_FullBridge_DSI_Clamp) generation 3: best score 79.24 -> 79.24, 24/48 evaluations (55 s)
+[00:33:38] [size   ] c0217 (SSHI_FullBridge_DSI_Clamp) generation 4: best score 79.24 -> 79.24, 32/48 evaluations (55 s)
+[00:33:38] [model  ] reply after 199 s (6692 in / 8013 out)
+[00:33:38] [eval   ] round 9 design 1: new_topology 'SSHI_FullBridge_Filtered' (15 parts)
+[00:33:43] [screen ] r09d1: PASS, worst 674 % of the power needed (4 presets, 5.4 s)
+[00:33:43] [sim    ] r09d1: simulating 6 conditions
+[00:33:53] [eval   ] r09d1: score 79.19, 5/6 conditions, 29/30 checks pass (10.3 s)
+[00:33:53] [model  ] round 10: asking the model (thinking on)
+[00:34:49] [eval   ] new best c0251 (SSHI_FullBridge_DSI_Clamp): score 79.29, 5/6 conditions pass
+[00:34:49] [eval   ] new best c0254 (SSHI_FullBridge_DSI_Clamp): score 79.36, 5/6 conditions pass
+[00:34:49] [size   ] c0217 (SSHI_FullBridge_DSI_Clamp) generation 5: best score 79.24 -> 79.36, 40/48 evaluations (56 s)
+[00:35:37] [eval   ] new best c0261 (SSHI_FullBridge_DSI_Clamp): score 79.38, 5/6 conditions pass
+[00:35:37] [size   ] c0217 (SSHI_FullBridge_DSI_Clamp) generation 6: best score 79.36 -> 79.38, 48/48 evaluations (48 s); budget
+[00:36:28] [eval   ] new best c0270 (SSHI_FullBridge_Filtered): score 90.51, 6/6 conditions pass
+[00:36:28] [size   ] c0250 (SSHI_FullBridge_Filtered) generation 1: best score 79.19 -> 90.51, 8/48 evaluations (51 s); spec_met
+[00:36:28] [model  ] spec met while waiting; not waiting for the model's answer
+[00:36:28] [model  ] reply after 155 s (no token counts); ERROR spec_met_during_wait
+[00:36:28] [done   ] search stopped: search_spec_met; selected c0270 (SSHI_FullBridge_Filtered)
+[00:36:28] [heldout] checking c0270 and the reference on 4 held-out conditions
+[00:36:39] [heldout] c0270: 2/4 held-out conditions pass; reference: 0/4
+[00:36:39] [robust ] Monte Carlo: 16 samples of c0270 on all 10 conditions
+[00:39:32] [robust ] 0 % of samples meet the spec on every condition; weakest: H4
+[00:39:32] [done   ] spec met on search conditions: True; on all conditions: False
+[00:39:32] [done   ] report: runs/bench3/P2/hinted/seed8/report.md

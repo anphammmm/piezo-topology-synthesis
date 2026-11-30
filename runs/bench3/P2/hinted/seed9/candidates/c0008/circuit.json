@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "sshi_rect",
+ "rationale": "The reference FBR fails because the piezo's open-circuit voltage (Voc \u2248 3.8V) is too low to push the output to 4.5V through diode drops. I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) topology. By using a switch and inductor across the piezo terminals to flip the voltage at the extrema, the effective voltage seen by the rectifier is significantly increased. This boost allows the circuit to reach the 4.5V-5.5V target range. The full-bridge rectifier then converts this boosted AC voltage to a DC output for the storage capacitor.",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.0015158965875520126
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0221477722751925e-05,
+   "phase": -0.003577494064264202,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.3123362504264485e-06
+  }
+ ]
+}

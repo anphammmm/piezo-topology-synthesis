@@ -1,0 +1,55 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": false,
+  "selected_id": "c0151",
+  "selected_topology": {
+    "name": "sshi_bridge_ladder_filter",
+    "topo_hash": "97036d946b55"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": "0.198699474335",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -2.9739894866999994,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "settled",
+      "measured": "0.27455025055999993",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -12.727512527999995,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 2807.0,
+    "model_s": 1649.4,
+    "model_calls": 8,
+    "model_errors": 0,
+    "prompt_tokens": 44708,
+    "completion_tokens": 62683,
+    "reasoning_tokens": 0,
+    "sim_seconds": 18794.0,
+    "sim_wall_s": 2559.7,
+    "n_sims": 1179,
+    "cache_hits": 0,
+    "sim_failures": 25,
+    "size_s": 1767.9,
+    "screen_s": 74.8,
+    "n_screen_sims": 99,
+    "n_proposals": 10,
+    "n_invalid": 1,
+    "n_duplicate": 1,
+    "n_topologies": 8,
+    "n_screen_pass": 7,
+    "rounds": 8,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

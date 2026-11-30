@@ -1,0 +1,105 @@
+{
+ "move": "modify_topology",
+ "name": "SSHI_FBR_PiFilter",
+ "rationale": "The previous best design (SSHI_FBR_LC_Filter) failed on ripple and settling time for the weakest excitation (S4) and high-capacitance cases (S6). The large dV and slow startup suggest that the storage capacitor C1 is too large for the available power to charge quickly, while the high ripple suggests it is too small to smooth the pulses. To decouple these requirements, I am replacing the LC filter (L2, C1) with a Pi-filter (C_pre, L2, C_out). C_pre will buffer the bridge output pulses, L2 will block the ripple, and a smaller C_out will allow the output voltage to settle and start up much faster without significantly increasing ripple.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 4.2896241896852853e-05,
+   "phase": -0.005691912319319078,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "mid"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "mid",
+    "0"
+   ],
+   "value": 8.217862610712299e-07
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "mid",
+    "out"
+   ],
+   "value": 0.004366551333115001
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.1167830798366428e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

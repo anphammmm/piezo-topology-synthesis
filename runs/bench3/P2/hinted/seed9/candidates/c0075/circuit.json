@@ -1,0 +1,96 @@
+{
+ "move": "modify_topology",
+ "name": "sshi_zener_shunt",
+ "rationale": "The best design so far (sshi_rect) delivers sufficient power to meet vout_min and startup on all conditions, but it fails vout_max on several cases because it lacks voltage regulation. Since a simple Zener clamp at 3.3V is too low and two Zeners in series (6.6V) are too high, I am adding a Zener-resistor shunt regulator. By placing a DZ33 zener in series with a resistor from the output node to ground, the circuit will begin to dissipate excess power once vout exceeds 3.3V + (I_shunt * R_shunt). The evolution strategy will optimize R_shunt to balance the need for a high vout on S4 (weak excitation) with the need to limit vout on S3 (strong excitation, light load).",
+ "done": false,
+ "components": [
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 0.00046
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.0653659024604063e-05,
+   "phase": 0.0769,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.78e-06
+  },
+  {
+   "id": "R_shunt",
+   "type": "R",
+   "nodes": [
+    "out",
+    "n_zener"
+   ],
+   "value": 1000000.0
+  },
+  {
+   "id": "DZ_shunt",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_zener"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

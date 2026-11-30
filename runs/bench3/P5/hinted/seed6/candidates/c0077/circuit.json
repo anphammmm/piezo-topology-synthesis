@@ -1,0 +1,96 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_FullBridge_LCFilter",
+ "rationale": "The previous best design (SSHI_FullBridge_Zener) provided sufficient power to satisfy vout_min and vout_max across all conditions, but failed the ripple check (vpp <= 0.02 V). The tuner was unable to increase Cout to reduce ripple because doing so increased the startup time (tup) beyond the 0.15 s limit for the weak excitation case (S4). By introducing a low-pass LC filter between the rectifier and the storage capacitor, we can suppress the high-frequency ripple pulses from the SSHI cycle while maintaining a smaller storage capacitor value to ensure fast startup. The Zener clamp is moved to the rectifier output node (n_rect) to protect the bridge and maintain the 3.3V ceiling.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0026910225305076924
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.87585122544779e-05,
+   "phase": 0.018880212525627833,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n_rect"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n_rect",
+    "out"
+   ],
+   "value": 0.0025007505100160927
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.262697621666314e-06
+  },
+  {
+   "id": "Dz",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n_rect"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

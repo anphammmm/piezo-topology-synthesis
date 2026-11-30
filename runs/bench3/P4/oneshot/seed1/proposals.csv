@@ -1,0 +1,7 @@
+round,k,name,move,topo_hash,status,candidate,of,worst_ratio,ratio_S2,ratio_S4,ratio_S6,gain_S2,gain_S4,gain_S6,n_presets,hints,problems
+1,1,SECE_Zener,new_topology,2c7f143a90f6,screen_failed,,,-0.5582968393944444,-0.37964033381400003,-0.5582968393944444,-0.11165893198,-0.14282300831283615,-0.1856706527101241,-0.07141151072460032,4,underpower,
+1,2,Sync_Rect_Zener,new_topology,1fd12fe552d3,screen_failed,,,-0.5562618408277777,-0.37824041897,-0.5562618408277777,-0.11123927050222221,-0.1422963518130032,-0.1849938809903576,-0.07114311607323111,4,underpower,
+2,1,SECE_Zener,new_topology,2c7f143a90f6,duplicate,,SECE_Zener,,,,,,,,,,
+2,2,Sync_Rect_Zener,new_topology,1fd12fe552d3,duplicate,,Sync_Rect_Zener,,,,,,,,,,
+3,1,SECE_Zener,new_topology,2c7f143a90f6,duplicate,,SECE_Zener,,,,,,,,,,
+3,2,Sync_Rect_Zener,new_topology,1fd12fe552d3,duplicate,,Sync_Rect_Zener,,,,,,,,,,

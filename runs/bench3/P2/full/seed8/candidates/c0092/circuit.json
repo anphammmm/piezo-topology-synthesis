@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "Half_Bridge_SSHI",
+ "rationale": "The current best design [c0048] fails S4 startup by a small margin (0.43s vs 0.4s). The bottleneck for startup is the cumulative voltage drop of the full-bridge rectifier (2 * V_diode). By switching to a half-bridge topology, we use a bias capacitor (C_bias) at the piezo's negative terminal (pzn) and a single diode (D1) from pzp to 'out'. This reduces the rectification drop to 1 * V_diode, increasing the charging current into the storage capacitor during the cold start phase and significantly speeding up the time to reach 4.5V. The SSHI flip (L1, S1, G1) ensures that energy from both half-cycles is delivered to the output.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 5e-05,
+   "phase": 0.0,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 2e-06
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2e-06
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "out",
+    "n2"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D7",
+   "type": "D",
+   "nodes": [
+    "n3",
+    "n4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D8",
+   "type": "D",
+   "nodes": [
+    "n4",
+    "n5"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D9",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n5"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

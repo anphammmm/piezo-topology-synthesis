@@ -1,0 +1,114 @@
+{
+ "move": "new_topology",
+ "name": "dual_L_pi_sshi",
+ "rationale": "The 'pi_filtered_sshi' was very close but failed on startup time (tup) and ripple for some conditions. This suggests a fundamental trade-off between the storage capacitance needed for 20mV ripple and the low total capacitance needed for a 0.15s startup. To break this, I am increasing the total filter inductance by using two inductors in series (L2a and L2b), effectively doubling the maximum inductance from 10mH to 20mH. A larger L allows the optimizer to find a solution with smaller output capacitance (improving tup) while maintaining the same ripple suppression (improving vpp).",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.006455333102549062
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.5134663230053606e-05,
+   "phase": 0.005056803911123953,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "npre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "npre"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cpre",
+   "type": "C",
+   "nodes": [
+    "npre",
+    "0"
+   ],
+   "value": 1.7187700629865433e-06
+  },
+  {
+   "id": "L2a",
+   "type": "L",
+   "nodes": [
+    "npre",
+    "nfil"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "L2b",
+   "type": "L",
+   "nodes": [
+    "nfil",
+    "out"
+   ],
+   "value": 0.008696361453058505
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.6132835804553516e-07
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "stop_reason": "model_done",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0033",
+  "selected_name": "sshi_fbr_zener",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 489.19,
+    "n_sims": 243,
+    "id": "c0033"
+  },
+  "failed_checks": []
+}

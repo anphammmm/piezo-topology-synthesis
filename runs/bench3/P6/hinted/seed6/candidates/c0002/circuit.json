@@ -1,0 +1,87 @@
+{
+ "move": "new_topology",
+ "name": "SSHI_Bridge_Zener",
+ "rationale": "The reference FBR fails due to low extraction efficiency (S4, S6) and lack of voltage regulation (S3). I am implementing a Synchronous Switch Harvesting on Inductor (SSHI) circuit. By using a switch (S1) and an inductor (L1) to flip the voltage on the piezo capacitance (Cp) at its extrema, we significantly increase the energy extracted per cycle, which should solve the vavg failure in S4 and S6. A full-bridge rectifier (D1-D4) is used to transfer this energy to the storage capacitor. To prevent vout from exceeding the 3.6V limit in high-excitation conditions (S3), a DZ33 Zener diode is added as a clamp on the output node.",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 6.39521582170643e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.1370374324102535e-05,
+   "phase": 0.06571199458669554,
+   "edges": "both"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.6357456268246936e-06
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

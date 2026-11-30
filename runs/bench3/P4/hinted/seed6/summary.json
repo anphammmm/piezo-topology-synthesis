@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0012",
+  "selected_topology": {
+    "name": "SSHI-FBR",
+    "topo_hash": "40eae91a637a"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 608.3,
+    "model_s": 355.5,
+    "model_calls": 2,
+    "model_errors": 0,
+    "prompt_tokens": 2332,
+    "completion_tokens": 8647,
+    "reasoning_tokens": 0,
+    "sim_seconds": 2788.8,
+    "sim_wall_s": 380.3,
+    "n_sims": 315,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 127.7,
+    "screen_s": 30.7,
+    "n_screen_sims": 39,
+    "n_proposals": 3,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 3,
+    "n_screen_pass": 1,
+    "rounds": 2,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

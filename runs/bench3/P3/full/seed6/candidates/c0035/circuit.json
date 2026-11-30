@@ -1,0 +1,103 @@
+{
+ "move": "new_topology",
+ "name": "Dual_Branch_SECE_GND",
+ "rationale": "The previous Dual_Branch_SECE_Boost likely failed because the piezo's negative terminal (pzn) was not explicitly grounded, leading to an unbalanced or floating potential. Additionally, since the open-circuit voltage Voc (0.76V) is lower than the required Vout (1.8V), a boost mechanism is essential. This topology uses two separate boost branches\u2014one for the positive peak and one for the negative peak\u2014grounding pzn to ensure a stable reference. Each branch consists of an inductor and a switch to store energy from the piezo's internal capacitance (Cp) and a diode to boost and transfer that energy to the output capacitor Cout. The SYNC controllers are set to trigger at the voltage extrema (phase=0) on positive and negative edges respectively.",
+ "done": false,
+ "components": [
+  {
+   "id": "R_gnd",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "value": 13.109323576466
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 0.0007644882747083757
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "n2",
+    "0"
+   ],
+   "ctrl": "G2"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "Cout",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "DZ1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 8.334686612793824e-06,
+   "phase": -0.017123533678161953,
+   "edges": "pos"
+  },
+  {
+   "id": "G2",
+   "type": "SYNC",
+   "ton": 9.36241686638008e-06,
+   "phase": 0.19616268240807433,
+   "edges": "neg"
+  }
+ ]
+}

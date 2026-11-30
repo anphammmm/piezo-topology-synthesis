@@ -1,0 +1,82 @@
+{
+  "stop_reason": "model_done",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0048",
+  "selected_topology": {
+    "name": "SSHI_FullBridge",
+    "topo_hash": "f62104c5fd6f"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": "10.9962043762",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -2.054501215611111,
+      "split": "search"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "13.9466991425",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -2.874083095138889,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "1.66742070871",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.07365516182777784,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": "0.0512135028839",
+      "op": "<=",
+      "limit": 0.05,
+      "margin": -0.024270057678,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 737.5,
+    "model_s": 182.7,
+    "model_calls": 3,
+    "model_errors": 0,
+    "prompt_tokens": 2444,
+    "completion_tokens": 6895,
+    "reasoning_tokens": 0,
+    "sim_seconds": 4159.1,
+    "sim_wall_s": 554.6,
+    "n_sims": 483,
+    "cache_hits": 0,
+    "sim_failures": 0,
+    "size_s": 358.0,
+    "screen_s": 11.0,
+    "n_screen_sims": 15,
+    "n_proposals": 3,
+    "n_invalid": 0,
+    "n_duplicate": 2,
+    "n_topologies": 1,
+    "n_screen_pass": 1,
+    "rounds": 3,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

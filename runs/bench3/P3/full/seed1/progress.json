@@ -1,5 +1,14 @@
 {
-  "phase": "sim",
-  "stop_reason": null,
-  "elapsed_s": 0.0
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 1639.5,
+  "iteration": 5,
+  "max_rounds": 12,
+  "best_id": "c0070",
+  "best_name": "sshi_filtered",
+  "best_scalar": 90.59,
+  "best_cond_pass": 6,
+  "n_candidates": 75,
+  "n_sims": 513,
+  "model_wait_s": 0
 }
