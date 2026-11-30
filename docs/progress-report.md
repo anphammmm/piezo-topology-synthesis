@@ -1,6 +1,6 @@
 # Progress report: LLM-guided topology synthesis of piezoelectric harvesting interfaces
 
-Status on 2026-11-28. Every number below comes from runs on Panda (CAIR), published on the `results`
+Status on 2026-11-30. Every number below comes from runs on Panda (CAIR), published on the `results`
 branch of the repository, or from the logs of the first runs.
 
 ## 1. Goal
@@ -11,7 +11,7 @@ between a piezoelectric transducer and a sensor-node load. The circuit must keep
 vary load, excitation, frequency, piezo capacitance and temperature. Four further conditions are
 **held out**: the method never sees them, and they are used only to check the final design.
 
-## 2. Method (implemented, 205 unit tests)
+## 2. Method (implemented, 276 unit tests)
 
 1. **Gemma 4 31B proposes structures**, up to three per round. Each proposal is a JSON component list
    over R, C, L, diodes, switches and an ideal synchronous switch controller. Proposals are validated,
@@ -158,6 +158,47 @@ simulations, 1 h). Search spec met / runs (also held-out), median simulations to
   no_diag variants in `runs/bench2` also used neutral-1 and are **not** valid.
 - The spec check mislabelled P3 as unproven: a textbook SSHI + bridge + zener with other values meets it.
 
+### 3.7 Benchmark v3, main wave (2026-11-30, `runs/bench3`, 300 runs)
+
+Response to an external TCAD-style review (`docs/reviews/2026-11-29-tcad-review.md`). New: spec **P6**
+(2.5-3.6 V at 60 Hz, never used while developing the prompt), stronger baselines, 10 seeds per arm and
+spec, one sizing cap of 48 evaluations per structure in every arm, stratified statistics.
+
+Arms: **full** = the method with the neutral prompt; **hinted** = the method with the original prompt
+(textbook fragments); **oneshot** = one model call, no feedback, then the same screen and sizing;
+**template** = no model, 12 known interface families (full bridge, doubler, parallel and series SSHI,
+SECE, SSHC, each with and without a 3.3 V zener clamp), same screen and sizing; **random** = no model,
+random circuits. Search spec met / 10 (also held-out), median simulations to the first success:
+
+| spec | full | hinted | oneshot | template | random |
+|---|---|---|---|---|---|
+| P1 sensor supply 1.8-3.6 V | 7 (1), 147 | 10 (3), 150 | 1 (0) | 10 (0), 234 | 0 |
+| P2 4.5-5.5 V rail | 3 (0), 867 | 3 (0), 1809 | 0 | 0 | 0 |
+| P3 very weak excitation | 4 (3), 420 | 7 (3), 783 | 1 (0) | 0 | 0 |
+| P4 50-200 Hz, Cp +/-30 % | 8 (7), 198 | 10 (8), 198 | 0 | 7 (6), 897 | 0 |
+| P5 ripple <= 20 mV, start <= 0.15 s | 0 | 0 | 0 | 0 | 0 |
+| P6 low-frequency supply 2.5-3.6 V | 7 (7), 39 | 10 (10), 33 | 4 (4) | 10 (10), 234 | 0 |
+| **total / 60** | **29** | **40** | **6** | **27** | **0** |
+
+Exact conditional test stratified by spec, Holm-adjusted over the six comparisons: full vs random
+p < 0.0001; full vs oneshot p < 0.0001; **full vs template p = 0.80**; full vs hinted p = 0.027;
+hinted vs template p = 0.0001.
+
+- **The template library matches the model where a textbook family suffices** (P1, P4, P6) and **fails
+  where none does** (P2, P3: 0/10 against 3/10 and 4/10 for full). The value of the language model is
+  therefore on specifications outside the known families; the pooled comparison hides this.
+- **The prompt hints help** (40/60 against 29/60, p = 0.027): the earlier P1 campaign (3.5) used the
+  hinted prompt, so its 35/35 overstates what the method does without hints.
+- **oneshot fails mostly on wiring, not on ideas**: 540 of its invalid proposals put the zener clamp
+  backwards (`["out","0"]`), which the neutral prompt no longer explains; 22/60 oneshot runs had no valid
+  proposal at all. full recovers through the validation message in the next round (3 % invalid). The
+  full-vs-oneshot gap therefore measures validation feedback as much as simulation feedback; a
+  "oneshot + validation repair" arm would separate them.
+- **P5 is unsolved by every arm** (0/50 here and in bench2): probably infeasible with this component
+  vocabulary. **P6 is textbook-solvable** (template 10/10).
+- Every arm records prompt version, controller, baseline and sizing cap in `run_meta.json`; no run was
+  left incomplete.
+
 ## 4. Problems found and fixed on the way
 
 | problem | effect | fix |
@@ -187,8 +228,12 @@ simulations, 1 h). Search spec met / runs (also held-out), median simulations to
 5. ~~Benchmark of five specifications~~: done, see 3.6 (P2 4.5-5.5 V rail; P3 very weak excitation; P4
    50-200 Hz and Cp +/-30 %; P5 ripple <= 20 mV with start <= 0.15 s).
 6. **H4 gap**: P4 puts the hot, heavy-load corner in the search set.
-7. ~~Benchmark~~: done, see 3.6. Still to run: no_screen and no_diag with the neutral-2 prompt (50 runs),
-   and more seeds for full and hinted to settle the prompt effect.
+7. ~~Benchmark~~: done, see 3.6 and 3.7.
+8. **Benchmark v3, remaining waves:** ablation (full, no_screen, no_diag, sync_sizing; 20 seeds; on P2, P4
+   and P3 instead of the infeasible P5, pending decision) and the controller arm (full with a UVLO
+   controller model on P1 and P4, after one test run checks LTspice convergence). Then the screen audit
+   (30 rejected structures), H4 with a 3 s transient, and Monte Carlo with 200 samples.
+9. Possibly a "oneshot + validation repair" arm, and a second language model.
 
 ## 6. Open questions for discussion
 
