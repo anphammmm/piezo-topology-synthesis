@@ -29,7 +29,7 @@ ME = "ltspice/claude"                        # <-- thư mục của bạn trong 
 GITHUB_USER = "anphammmm"
 URL = "https://github.com/anphammmm/piezo-topology-synthesis.git"
 BRANCH = "feat/v2-screen-size-paper"
-REPO = Path(f"/work/{ME}/piezo-topology-synthesis")
+REPO = Path(f"/work/{ME}/piezo-topology-synthesis-shallow")   # the working clone on Panda (the plain-named folder is a broken clone)
 SECRETS = Path(f"/work/{ME}/.secrets")
 TOKEN_FILE = SECRETS / "github_token"
 
