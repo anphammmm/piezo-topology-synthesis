@@ -78,3 +78,13 @@ class RootPickTest(unittest.TestCase):
             (odd / "outcome.json").write_text("{}")
             self.assertEqual(sizebench.main([d, "--out", str(Path(d) / "sb"), "--sizers", "es", "--seeds", "1",
                                              "--fake", "--specs", "P1"]), 0)
+
+
+class PowerSignTest(unittest.TestCase):
+    def test_reversed_output_is_no_power(self):
+        from piezo_synth import spec
+        from piezo_synth.evaluate import Evaluation
+        conds = spec.search_conditions()[:2]
+        ev = Evaluation(meas={conds[0].id: {"vavg": -2.0}, conds[1].id: {"vavg": 2.0}},
+                        sim_ok={conds[0].id: True, conds[1].id: True})
+        self.assertEqual(sizebench.worst_pout_uw(ev, conds), 0.0)

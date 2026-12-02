@@ -60,7 +60,8 @@ def worst_pout_uw(ev: Evaluation, conds) -> float:
     ps = []
     for cond in conds:
         v = (ev.meas.get(cond.id) or {}).get("vavg") if ev.sim_ok.get(cond.id) else None
-        ps.append(0.0 if v is None else v * v / cond.rl * 1e6)
+        v = 0.0 if v is None else max(v, 0.0)          # failed simulation or reversed output: no power
+        ps.append(v * v / cond.rl * 1e6)
     return min(ps) if ps else 0.0
 
 

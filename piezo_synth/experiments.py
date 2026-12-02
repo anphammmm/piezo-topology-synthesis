@@ -228,7 +228,7 @@ RUN_FIELDS = ["spec", "variant", "seed", "run", "stop_reason", "met_search", "me
               "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims", "n_screen_sims", "wall_s",
               "model_s", "model_calls", "prompt_tokens", "completion_tokens", "first_met_t", "first_met_sims",
               "heldout_pass", "mc_pass_all", "selected_name", "selected_origin", "sel_scalar", "worst_vout",
-              "worst_pout_uw"]
+              "worst_pout_uw", "ref_selected"]
 
 
 def _json(p: Path, default=None):
@@ -249,18 +249,26 @@ def _heldout_pass(run: Path, cid: str) -> Optional[int]:
     return None
 
 
-def _selected_perf(run: Path, cid: str) -> dict:
-    """The selected design on the search conditions: its scalar, its lowest mean output voltage and its lowest
-    power into the load (vavg^2 / RL, in uW). A failed simulation counts as no output. Runs written before
+def _selected_perf(run: Path, cid: str, origin: Optional[str] = None) -> dict:
+    """The arm's own best design on the search conditions: its scalar, its lowest mean output voltage and its
+    lowest power into the load (vavg^2 / RL, in uW). That is the selected design, unless the run selected the
+    reference circuit (nothing proposed beat it): then the best proposed design, so an arm is not credited with
+    the reference's output. A failed simulation or a reversed output counts as no power. Runs written before
     measurements.csv existed leave the cells empty."""
-    perf = {"sel_scalar": None, "worst_vout": None, "worst_pout_uw": None}
+    perf = {"sel_scalar": None, "worst_vout": None, "worst_pout_uw": None, "ref_selected": origin == "reference"}
     cand = run / "candidates.csv"
     if cand.exists():
         with cand.open(newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                if r.get("id") == cid and r.get("split") == "search":
-                    perf["sel_scalar"] = float(r["scalar"])
-                    break
+            rows = [r for r in csv.DictReader(f) if r.get("split") == "search"]
+        if origin == "reference":
+            own = [r for r in rows if r.get("origin") not in ("reference", "audit")]
+            best = max(own, key=lambda r: float(r.get("scalar") or "-inf"), default=None)
+            cid = best["id"] if best else None
+        row = next((r for r in rows if r.get("id") == cid), None)
+        if row is not None:
+            perf["sel_scalar"] = float(row["scalar"])
+    if cid is None:
+        return perf
     meas, sj = run / "measurements.csv", _json(run / "spec.json", {}) or {}
     rl = {c["id"]: c["rl"] for c in sj.get("conditions", []) if c.get("rl")}
     if not meas.exists() or not rl:
@@ -297,7 +305,7 @@ def _run_row(run: Path) -> Optional[dict]:
            "heldout_pass": _heldout_pass(run, outcome["selected_id"]),
            "mc_pass_all": rob.get("pass_all") if rob else None,
            "selected_name": outcome.get("selected_name"), "selected_origin": outcome.get("selected_origin")}
-    row.update(_selected_perf(run, outcome["selected_id"]))
+    row.update(_selected_perf(run, outcome["selected_id"], outcome.get("selected_origin")))
     for k in ("rounds", "n_proposals", "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims",
               "n_screen_sims", "wall_s", "model_s", "model_calls", "prompt_tokens", "completion_tokens"):
         row[k] = t.get(k)
@@ -661,7 +669,8 @@ def _classic_rows(runs: List[dict]) -> Dict[str, dict]:
                     "wall_min": _min_of(_median(r["wall_s"] for r in rs)),
                     "model_min": _min_of(_median(r["model_s"] for r in rs)),
                     "sims_used": _median(r["n_sims"] for r in rs),
-                    "screen_sims": _median(r["n_screen_sims"] for r in rs), "stops": stops}
+                    "screen_sims": _median(r["n_screen_sims"] for r in rs), "stops": stops,
+                    "ref_selected": sum(bool(r.get("ref_selected")) for r in rs)}
     return out
 
 
@@ -685,6 +694,8 @@ def _classic_table(runs: List[dict]) -> str:
     text += "% stop reasons: " + "; ".join(
         f"{tex(a)}: " + ", ".join(f"{tex(k)} {v}" for k, v in sorted(c["stops"].items()))
         for a, c in rows_by.items()) + "\n"
+    text += ("% reference selected: " + ", ".join(f"{tex(a)} {c['ref_selected']}/{c['n']}" for a, c in rows_by.items())
+             + " (nothing proposed beat the reference; P_out is then that of the arm's best proposed design)\n")
     if "full" in rows_by:
         f = rows_by["full"]
         ps = [f"{tex(a)} p={fisher_two_sided(f['k'], f['n'], rows_by[a]['k'], rows_by[a]['n']):.2g}"
@@ -719,8 +730,11 @@ def write_bench_tables(gen_dir, root, variants=None) -> None:
     gen = Path(gen_dir)
     gen.mkdir(parents=True, exist_ok=True)
     runs, summary = aggregate(Path(root))
-    (gen / "tab_classic.tex").write_text(_classic_table(runs), encoding="utf-8")
-    (gen / "macros_classic.tex").write_text(classic_macros(runs), encoding="utf-8")
+    # only a benchmark with the classical arms (bench3) writes the comparison: aggregating runs/bench2 into the
+    # same paper folder afterwards must not replace it
+    if any(r["variant"] in CLASSIC_VS_FULL[:3] for r in runs):
+        (gen / "tab_classic.tex").write_text(_classic_table(runs), encoding="utf-8")
+        (gen / "macros_classic.tex").write_text(classic_macros(runs), encoding="utf-8")
     (gen / "tab_bench.tex").write_text(_bench_table(summary, variants), encoding="utf-8")
     (gen / "macros_bench.tex").write_text(bench_macros(summary, variants), encoding="utf-8")
 

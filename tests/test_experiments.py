@@ -644,3 +644,53 @@ class ClassicReviewFixesTest(ClassicComparisonTest):
             r = _run_row(self._run(Path(d), "P1", "full", 1, False, vavg=(-2.0, 1.9)))
             self.assertEqual(r["worst_vout"], 0.0)
             self.assertEqual(r["worst_pout_uw"], 0.0)
+
+
+class ClassicReview2Test(ClassicComparisonTest):
+    def test_performance_is_of_the_best_proposed_design_when_the_reference_was_selected(self):
+        """A run that never beats the reference selects it; the arm's performance is what it found."""
+        from piezo_synth.experiments import _run_row
+        with tempfile.TemporaryDirectory() as d:
+            run = self._run(Path(d), "P1", "uct", 1, False, vavg=(2.0, 2.0))
+            oc = json.loads((run / "outcome.json").read_text())
+            oc.update(selected_id="c0000", selected_origin="reference")
+            (run / "outcome.json").write_text(json.dumps(oc))
+            with (run / "candidates.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["id", "split", "scalar", "cond_pass", "origin"])
+                w.writerow(["c0000", "search", "50", "4", "reference"])
+                w.writerow(["c0007", "search", "42.5", "2", "llm"])
+                w.writerow(["c0003", "search", "10", "0", "size"])
+            with (run / "measurements.csv").open("a", newline="") as f:
+                csv.writer(f).writerow(["c0000", "search", "S1", 3.0, "True"])
+            r = _run_row(run)
+            self.assertAlmostEqual(r["worst_pout_uw"], 40.0, places=1)      # c0007, not the reference's 3 V
+            self.assertAlmostEqual(r["sel_scalar"], 42.5)
+            self.assertIs(r["ref_selected"], True)
+
+    def test_reference_selections_are_counted_in_the_table(self):
+        from piezo_synth.experiments import write_bench_tables
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "bench3"
+            self._run(root, "P1", "full", 1, True)
+            run = self._run(root, "P1", "sa", 1, False)
+            oc = json.loads((run / "outcome.json").read_text())
+            oc["selected_origin"] = "reference"
+            (run / "outcome.json").write_text(json.dumps(oc))
+            gen = Path(d) / "gen"
+            write_bench_tables(gen, root)
+            self.assertIn("reference selected: full 0/1, sa 1/1", (gen / "tab_classic.tex").read_text())
+
+    def test_bench_without_classical_arms_leaves_the_classic_table_alone(self):
+        """CLAUDE.md aggregates runs/bench2 into the same paper folder after bench3."""
+        from piezo_synth.experiments import write_bench_tables
+        with tempfile.TemporaryDirectory() as d:
+            b3, b2, gen = Path(d) / "bench3", Path(d) / "bench2", Path(d) / "gen"
+            self._run(b3, "P1", "full", 1, True)
+            self._run(b3, "P1", "uct", 1, False)
+            self._run(b2, "P1", "full", 1, False)
+            write_bench_tables(gen, b3)
+            before = (gen / "tab_classic.tex").read_text()
+            write_bench_tables(gen, b2)
+            self.assertEqual((gen / "tab_classic.tex").read_text(), before)
+            self.assertIn("uct", (gen / "macros_classic.tex").read_text().lower())
