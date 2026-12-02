@@ -195,3 +195,21 @@ class RescoreTest(unittest.TestCase):
         self.assertAlmostEqual(p.root.w - w0, gain)
         p.rescore({hs[0]: 10.0})                            # never lowers a score already credited
         self.assertAlmostEqual(p.root.w - w0, gain)
+
+
+
+class NegativeScreenRatioTest(unittest.TestCase):
+    """Random structures often drain the 1.8 V storage node: worst ratios of -1e4 (Panda trial run, P1). The score
+    must still tell a mildly negative design from a short, or SA/GA/UCT walk at random."""
+
+    def test_screen_failures_with_negative_ratio_are_graded(self):
+        f = [fitness({"kind": "screen_failed", "worst_ratio": r}) for r in (-9778.3, -12.76, -0.5, 0.0, 0.5, 0.99)]
+        self.assertEqual(f, sorted(f))
+        self.assertEqual(len(set(f)), len(f))
+        self.assertTrue(all(-10.0 <= x < -5.0 for x in f))
+        self.assertLess(f[-1], fitness({"kind": "evaluated", "scalar": -5.0}))
+
+    def test_uct_reward_also_separates_them(self):
+        from piezo_synth.uct import reward
+        self.assertLess(reward({"kind": "screen_failed", "worst_ratio": -9778.3}),
+                        reward({"kind": "screen_failed", "worst_ratio": -12.76}))

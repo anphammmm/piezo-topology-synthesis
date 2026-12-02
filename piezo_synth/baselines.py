@@ -77,13 +77,22 @@ class RandomProposer:
 
 def fitness(result: dict) -> float:
     """Score of one design from the search's per-round results (search._process): evaluated designs by their
-    search scalar, screen failures below every evaluated design (graded by their worst power ratio), invalid
-    designs and repeats never count."""
+    search scalar; screen failures in [-10, -5), graded by their worst power ratio (below an evaluated design
+    unless its simulations failed badly); invalid designs and repeats never count.
+
+    Random structures often drain the storage node, with worst ratios down to about -1e4, so the ratio enters
+    through a signed logarithm, sign(r) log10(1 + |r|), clipped to [-5, 0.3]: a ratio of -10 still scores
+    above one of -10000, which a clip at 0 would flatten."""
     kind = (result or {}).get("kind")
     if kind == "evaluated":
         return float(result["scalar"])
     if kind == "screen_failed":
-        return -10.0 + 5.0 * min(1.0, max(0.0, float(result.get("worst_ratio") or 0.0)))
+        try:
+            r = float(result.get("worst_ratio"))
+        except (TypeError, ValueError):
+            r = float("-inf")
+        s = math.copysign(math.log10(1.0 + abs(r)), r) if math.isfinite(r) else -5.0
+        return -10.0 + 4.99 * (min(0.3, max(-5.0, s)) + 5.0) / 5.3
     return float("-inf")
 
 
