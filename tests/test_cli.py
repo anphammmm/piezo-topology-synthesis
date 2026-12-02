@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 
-def run(*args):
-    return subprocess.run([sys.executable, "-m", *args], capture_output=True, text=True, timeout=120)
+def run(*args, env=None):
+    return subprocess.run([sys.executable, "-m", *args], capture_output=True, text=True, timeout=120, env=env)
 
 
 class CLITest(unittest.TestCase):
@@ -19,6 +19,21 @@ class CLITest(unittest.TestCase):
             self.assertIn("[model", p.stdout)
             self.assertIn("[sim", p.stdout)
             self.assertIn("free disk", p.stdout)
+
+    def test_cli_run_with_scratch_leaves_one_archive_not_thousands_of_files(self):
+        import os
+        import tarfile
+        with tempfile.TemporaryDirectory() as d:
+            scratch = Path(d) / "scratch"
+            scratch.mkdir()
+            env = dict(os.environ, PIEZO_SIM_SCRATCH=str(scratch))
+            p = run("piezo_synth.run", "--fake", "--out", str(Path(d) / "r"), env=env)
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+            self.assertFalse((Path(d) / "r" / "sims").exists())
+            with tarfile.open(Path(d) / "r" / "sims.tar.gz") as t:
+                self.assertTrue(any(n.endswith("circuit.net") for n in t.getnames()))
+            self.assertTrue((Path(d) / "r" / "sims_index.txt").exists())
+            self.assertEqual(list(scratch.iterdir()), [])
 
     def test_cli_fake_smoke_and_reproduce(self):
         with tempfile.TemporaryDirectory() as d:

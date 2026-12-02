@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 
 NAMESPACE_FILE = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
+SCRATCH_MOUNT = "/scratch"           # the node's local disk inside a job (gpu.run(..., scratch=...))
+SCRATCH_ENV = "PIEZO_SIM_SCRATCH"    # read by piezo_synth.sim.scratch_from_env
 
 
 def ltspice_image() -> str:
@@ -30,6 +32,10 @@ def main(argv=None) -> int:
     ap.add_argument("--cpus", type=int, default=8)
     ap.add_argument("--memory", default="16Gi")
     ap.add_argument("--timeout", type=int, default=4 * 3600, help="seconds, counted from when the job starts")
+    ap.add_argument("--scratch", default="20Gi",
+                    help="local disk for simulation folders (mounted at /scratch); 0 = none. Millions of small "
+                         "files on /work stop every job from starting, so simulations write there and each run "
+                         "packs them into one runs/<run>/sims.tar.gz")
     ap.add_argument("--follow", action="store_true", help="wait for the job and print its output")
     ap.add_argument("--image", help="default: this namespace's ltspice-cpu image")
     ap.add_argument("--work-root", default="/work", help=argparse.SUPPRESS)
@@ -49,10 +55,13 @@ def main(argv=None) -> int:
     logs = cwd / "runs" / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     logfile = f"runs/logs/{a.name}.log"
-    wrapped = f"bash -o pipefail -c '{cmd} 2>&1 | tee {logfile}'"
+    scratch = a.scratch if a.scratch not in ("", "0") else None
+    prefix = f"export {SCRATCH_ENV}={SCRATCH_MOUNT}; " if scratch else ""
+    wrapped = f"bash -o pipefail -c '{prefix}{cmd} 2>&1 | tee {logfile}'"
+    extra = {"scratch": scratch} if scratch else {}
     from gpu import run, log   # the platform's job API, available in the notebook and its terminal
     job = run(wrapped, image=a.image or ltspice_image(), gpus=0, cpus=a.cpus, memory=a.memory,
-              timeout=a.timeout, name=a.name, subdir=subdir)
+              timeout=a.timeout, name=a.name, subdir=subdir, **extra)
     with (cwd / "runs" / "jobs.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "job": job, "name": a.name,
                             "command": cmd, "log": logfile}) + "\n")

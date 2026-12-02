@@ -111,3 +111,77 @@ class RawCleanupTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             res = Simulator(writes_raw, Path(d), keep_raw=True).run([("a", "net a")])[0]
             self.assertTrue((Path(res.folder) / "circuit.raw").exists())
+
+
+class ScratchTest(unittest.TestCase):
+    """Simulation folders on fast local disk (/scratch in Panda jobs), packed into one archive at the end, so
+    the shared /work volume does not collect millions of small files."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.run_dir = Path(self.tmp.name) / "work" / "runs" / "r1"
+        self.scratch = Path(self.tmp.name) / "scratch"
+        self.scratch.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_sim_folders_go_to_scratch_not_the_run_folder(self):
+        s = Simulator(writes_raw, self.run_dir, scratch=self.scratch)
+        res = s.run([("a", "net a"), ("b", "net b")])
+        self.assertTrue(all(Path(r.folder).is_relative_to(self.scratch) for r in res))
+        self.assertFalse((self.run_dir / "sims").exists())
+        self.assertTrue((self.run_dir / "sim_cache.jsonl").exists())   # resume still works from /work
+
+    def test_close_packs_one_archive_and_index_then_clears_scratch(self):
+        import tarfile
+        s = Simulator(writes_raw, self.run_dir, scratch=self.scratch)
+        s.run([("a", "net a"), ("b", "net b")])
+        s.close()
+        with tarfile.open(self.run_dir / "sims.tar.gz") as t:
+            names = t.getnames()
+        self.assertEqual(len([n for n in names if n.endswith("circuit.net")]), 2)
+        self.assertFalse(any(n.endswith(".raw") for n in names))
+        self.assertTrue(all(n.startswith("sims/") for n in names))
+        index = (self.run_dir / "sims_index.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(index[0], "file\tbytes")
+        self.assertEqual(len(index) - 1, 4)                  # net + log in each of the two folders
+        self.assertEqual(list(self.scratch.iterdir()), [])  # scratch space given back
+        self.assertEqual([p.name for p in self.run_dir.iterdir() if p.is_dir()], [])
+        s.close()                                            # a second close is harmless
+
+    def test_resumed_run_keeps_the_earlier_archive(self):
+        Simulator(writes_raw, self.run_dir, scratch=self.scratch).run([("a", "net a")])
+        first = Simulator(writes_raw, self.run_dir, scratch=self.scratch)
+        first.run([("b", "net b")])
+        first.close()
+        second = Simulator(writes_raw, self.run_dir, scratch=self.scratch)
+        second.run([("c", "net c")])
+        second.close()
+        self.assertTrue((self.run_dir / "sims.tar.gz").exists())
+        self.assertTrue((self.run_dir / "sims.1.tar.gz").exists())
+
+    def test_two_runs_share_scratch_without_mixing(self):
+        other = Path(self.tmp.name) / "work" / "runs" / "r2"
+        a = Simulator(writes_raw, self.run_dir, scratch=self.scratch)
+        b = Simulator(writes_raw, other, scratch=self.scratch)
+        ra = a.run([("x", "net same")])[0]
+        rb = b.run([("x", "net same")])[0]
+        self.assertNotEqual(Path(ra.folder).parent, Path(rb.folder).parent)
+
+    def test_missing_scratch_falls_back_to_the_run_folder(self):
+        s = Simulator(writes_raw, self.run_dir, scratch=Path(self.tmp.name) / "no-such-disk")
+        r = s.run([("a", "net a")])[0]
+        self.assertTrue(Path(r.folder).is_relative_to(self.run_dir / "sims"))
+        s.close()                                            # nothing to pack: the folders stay as before
+        self.assertFalse((self.run_dir / "sims.tar.gz").exists())
+        self.assertTrue((self.run_dir / "sims").exists())
+
+    def test_scratch_from_environment(self):
+        import os
+        from unittest import mock
+        from piezo_synth.sim import scratch_from_env
+        with mock.patch.dict(os.environ, {"PIEZO_SIM_SCRATCH": str(self.scratch)}):
+            self.assertEqual(scratch_from_env(), self.scratch)
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(scratch_from_env())

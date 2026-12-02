@@ -53,6 +53,19 @@ class PandaSubmitTest(unittest.TestCase):
         self.assertEqual(rec["job"], "piezo-smoke-abc12")
         self.assertTrue((self.repo / "runs" / "logs").is_dir())
 
+    def test_jobs_get_scratch_disk_for_simulation_folders(self):
+        """Millions of simulation files on /work stop every job from starting (the node walks the volume)."""
+        self.submit("--name", "piezo-smoke", "--", "python3 -u -m piezo_synth.run --smoke --out runs/smoke")
+        cmd, kw = self.gpu.calls[0]
+        self.assertEqual(kw["scratch"], "20Gi")
+        self.assertTrue(cmd.startswith("bash -o pipefail -c 'export PIEZO_SIM_SCRATCH=/scratch; python3"))
+
+    def test_scratch_can_be_switched_off(self):
+        self.submit("--name", "x", "--scratch", "0", "--", "echo hi")
+        cmd, kw = self.gpu.calls[0]
+        self.assertNotIn("scratch", kw)
+        self.assertNotIn("PIEZO_SIM_SCRATCH", cmd)
+
     def test_follow_calls_log(self):
         self.submit("--name", "x", "--follow", "--", "echo hi")
         self.assertEqual(self.gpu.logged, ["piezo-smoke-abc12"])

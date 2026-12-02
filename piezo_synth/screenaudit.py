@@ -24,7 +24,7 @@ from typing import List, Optional
 from . import spec
 from .circuit import parse_circuit, topology_hash
 from .screen import screen
-from .sim import Simulator, ltspice_backend
+from .sim import Simulator, ltspice_backend, scratch_from_env
 from .speccheck import _size
 from .stats import clopper_pearson
 
@@ -232,7 +232,14 @@ def main(argv=None) -> int:
         backend = ltspice_backend()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    sim = Simulator(backend, out, workers=a.workers)
+    sim = Simulator(backend, out, workers=a.workers, scratch=scratch_from_env())
+    try:
+        return _audit_main(a, items, chosen, out, sim)
+    finally:
+        sim.close()
+
+
+def _audit_main(a, items, chosen, out, sim) -> int:
     previous = (_read_json(out / "audit.json", {}) or {}).get("items") or []
     if previous:
         print(f"[resume] {len(previous)} audited items found in {out / 'audit.json'}", flush=True)

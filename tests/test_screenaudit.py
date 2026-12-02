@@ -101,6 +101,19 @@ class ScreenAuditTest(unittest.TestCase):
         self.assertTrue((out / "audit.md").exists())
         self.assertIn("monotone", data["items"][0])
 
+    def test_fake_audit_cli_with_scratch_packs_sim_folders(self):
+        import os
+        from unittest import mock
+        a = hand_run(self.dir / "a", "a", {"ref": to_dict(reference_circuit()), "clamp": BRIDGE_CLAMP})
+        out, scratch = self.dir / "audit", self.dir / "scratch"
+        scratch.mkdir()
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.dict(os.environ, {"PIEZO_SIM_SCRATCH": str(scratch)}):
+            rc = screenaudit.main(["--roots", str(a), "--n", "2", "--seed", "1", "--out", str(out), "--fake"])
+        self.assertEqual(rc, 0)
+        self.assertFalse((out / "sims").exists())
+        self.assertTrue((out / "sims.tar.gz").exists())
+        self.assertEqual(list(scratch.iterdir()), [])
+
     def test_audit_screens_at_the_active_spec_vstore_and_06_above(self):
         item = {"run": "r", "spec": "P2", "name": "ref", "circuit": to_dict(reference_circuit()),
                 "worst_ratio": 0.1}

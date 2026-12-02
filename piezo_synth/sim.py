@@ -3,13 +3,24 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
+import tarfile
 import threading
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+SCRATCH_ENV = "PIEZO_SIM_SCRATCH"
+
+
+def scratch_from_env() -> Optional[Path]:
+    """Fast local disk for simulation folders, set by tools/panda_submit.py in Panda jobs (/scratch)."""
+    v = os.environ.get(SCRATCH_ENV, "").strip()
+    return Path(v) if v else None
 
 
 @dataclass
@@ -38,13 +49,26 @@ class Simulator:
     """backend(netlist_text, folder, timeout) -> object with .ok, .meas, .error (ltspice_run.simulate)."""
 
     def __init__(self, backend: Callable[[str, str, float], Any], root: Path, workers: int = 8,
-                 timeout: float = 120.0, keep_raw: bool = False):
+                 timeout: float = 120.0, keep_raw: bool = False, scratch: Optional[Path] = None):
         self.backend = backend
         self.keep_raw = keep_raw     # waveform files are deleted once the measurements are read
         self.root = Path(root)
         self.workers = max(1, int(workers))
         self.timeout = timeout
         self.root.mkdir(parents=True, exist_ok=True)
+        # Simulation folders (netlist and log per simulation, thousands per run) go to fast local disk when a
+        # scratch folder is given, and close() packs them into one archive in the run folder: millions of small
+        # files on the shared /work volume stop jobs from starting. Without scratch they stay in root/sims.
+        self._scratch = None
+        if scratch is not None:
+            scratch = Path(scratch)
+            if scratch.is_dir() and os.access(scratch, os.W_OK):
+                tag = hashlib.sha1(str(self.root.resolve()).encode()).hexdigest()[:12]
+                self._scratch = scratch / "piezo-sims" / f"{self.root.name}-{tag}"
+            else:
+                print(f"WARNING: scratch folder {scratch} is missing or not writable; simulation folders go to "
+                      f"{self.root / 'sims'} on /work instead", flush=True)
+        self.sims_dir = (self._scratch / "sims") if self._scratch else (self.root / "sims")
         self._cache_file = self.root / "sim_cache.jsonl"
         self._cache: Dict[str, SimResult] = {}
         self._lock = threading.Lock()
@@ -62,7 +86,7 @@ class Simulator:
         return hashlib.sha256(text.encode()).hexdigest()
 
     def _one(self, key: str, text: str) -> SimResult:
-        folder = self.root / "sims" / key[:16]
+        folder = self.sims_dir / key[:16]
         t = time.time()
         try:
             r = self.backend(text, str(folder), self.timeout)
@@ -97,6 +121,32 @@ class Simulator:
                 f.unlink()
             except OSError:
                 pass
+
+    def close(self) -> None:
+        """Pack the simulation folders kept on scratch into root/sims.tar.gz (sims.1.tar.gz, ... when a resumed
+        run already has one), write root/sims_index.txt and give the scratch space back. Waveforms (.raw) are
+        left out. Nothing to do without scratch, or when called again."""
+        if self._scratch is None or not self.sims_dir.exists():
+            return
+        files = sorted(f for f in self.sims_dir.rglob("*") if f.is_file() and f.suffix != ".raw")
+        if files:
+            name, k = "sims.tar.gz", 0
+            while (self.root / name).exists():
+                k += 1
+                name = f"sims.{k}.tar.gz"
+            tmp = self.root / (name + ".part")
+            with tarfile.open(tmp, "w:gz") as t:
+                for f in files:
+                    t.add(f, arcname=(Path("sims") / f.relative_to(self.sims_dir)).as_posix())
+            tmp.replace(self.root / name)
+            index = self.root / "sims_index.txt"
+            old = index.read_text(encoding="utf-8").splitlines()[1:] if index.exists() else []
+            lines = old + [f"{f.relative_to(self.sims_dir).as_posix()}\t{f.stat().st_size}" for f in files]
+            index.write_text("file\tbytes\n" + "\n".join(lines) + "\n", encoding="utf-8")
+        shutil.rmtree(self._scratch, ignore_errors=True)
+        parent = self._scratch.parent
+        if parent.exists() and not any(parent.iterdir()):
+            parent.rmdir()
 
     def run(self, jobs: List[Tuple[str, str]]) -> List[SimResult]:
         """jobs: (label, netlist_text). Results come back in input order."""

@@ -29,7 +29,7 @@ from .records import Candidate, RunRecorder
 from .report import build_report
 from .screen import screen
 from .search import SearchConfig, evaluate_circuit, run_search
-from .sim import Simulator, ltspice_backend
+from .sim import Simulator, ltspice_backend, scratch_from_env
 
 
 # ---------------------------------------------------------------- dry-run stand-ins
@@ -182,7 +182,7 @@ def _main(a, argv) -> int:
     if a.fake:
         cfg.heartbeat_s = min(cfg.heartbeat_s, 1.0)
     backend = analytic_backend if a.fake else ltspice_backend()
-    sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout)
+    sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout, scratch=scratch_from_env())
     rec = RunRecorder(out)
     rec.write_json("run_meta.json", {"label": a.label, "baseline": a.baseline, "fake": a.fake, "smoke": a.smoke,
                                      "seed": cfg.seed, "spec": a.spec, "controller": a.controller, "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
@@ -193,6 +193,7 @@ def _main(a, argv) -> int:
     rec.log("setup", f"output in {out}; mode {'smoke' if a.smoke else 'search'}{' (fake)' if a.fake else ''}; spec {a.spec} ({spec.SPECS[a.spec].title})"
                      f"{' (baseline ' + a.baseline + ')' if a.baseline else ''}; "
                      f"{a.workers} parallel simulations")
+    rec.log("setup", f"simulation folders: {sim.sims_dir}")
     free = shutil.disk_usage(out).free / 2**30
     rec.log("setup", f"free disk where results go: {free:.1f} GiB")
     if free < 2:
@@ -212,8 +213,11 @@ def _main(a, argv) -> int:
                     llm = OneShotLLM(llm)
             run_search(cfg, llm, sim, rec)
     finally:
-        build_report(out)
-        rec.log("done", f"report: {out / 'report.md'}")
+        try:
+            sim.close()             # simulation folders kept on scratch become runs/<run>/sims.tar.gz
+        finally:
+            build_report(out)
+            rec.log("done", f"report: {out / 'report.md'}")
     return 0
 
 
