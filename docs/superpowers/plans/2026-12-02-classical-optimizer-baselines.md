@@ -267,7 +267,9 @@ Design:
 - [ ] **Step 4:** Run the full suite and `build_notebook.py`. Expected: all OK.
 - [ ] **Step 5:** Commit `Selected-design performance and runtime columns; SA/GA comparison table`.
 
-### Task 5: Sizing comparison on fixed LLM topologies (ES against SA and GA)
+### Task 5: Sizing comparison on fixed LLM topologies (ES against SA and GA) — DROPPED 2026-12-02
+
+Removed at the user's request (implemented, then deleted in the commit that drops experiment 2): the comparison is about structure search only. Kept below for the record.
 
 This answers the narrower reading of the advisor's question: given a structure the LLM found, how do classical
 optimisers do at sizing it? It runs no model calls, so it can run while the model server is busy.
