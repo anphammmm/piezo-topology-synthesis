@@ -605,3 +605,42 @@ class ClassicComparisonTest(unittest.TestCase):
             self.assertIn(r"\newcommand{\ClassicSuccessFull}{2/2}", m)
             self.assertIn(r"\newcommand{\ClassicSuccessSa}{1/2}", m)
             self.assertIn(r"\ClassicFullVsGaP", m)
+
+
+class ClassicReviewFixesTest(ClassicComparisonTest):
+    def test_classic_table_uses_shared_seeds_only(self):
+        """The ablation wave writes full runs with seeds 11-30 on P2/P4/P5; they must not enter the comparison."""
+        from piezo_synth.experiments import write_bench_tables
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "bench3"
+            for seed in (1, 2):
+                self._run(root, "P1", "full", seed, True)
+                self._run(root, "P1", "sa", seed, False)
+            self._run(root, "P2", "full", 11, False)
+            gen = Path(d) / "gen"
+            write_bench_tables(gen, root)
+            m = (gen / "macros_classic.tex").read_text()
+            self.assertIn(r"\newcommand{\ClassicSuccessFull}{2/2}", m)
+            self.assertIn("seeds 1-10", (gen / "tab_classic.tex").read_text())
+
+    def test_classic_table_shows_budget_used_and_stop_reasons(self):
+        from piezo_synth.experiments import write_bench_tables
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "bench3"
+            self._run(root, "P1", "full", 1, True, n_sims=1500)
+            self._run(root, "P1", "sa", 1, False, n_sims=3000)
+            gen = Path(d) / "gen"
+            write_bench_tables(gen, root)
+            t = (gen / "tab_classic.tex").read_text()
+            self.assertIn("Sims used", t)
+            self.assertIn("1500", t)
+            self.assertIn("3000", t)
+            self.assertIn("stop reasons", t)
+            self.assertIn(r"sim\_budget", t)        # LaTeX-escaped
+
+    def test_negative_output_is_no_power(self):
+        from piezo_synth.experiments import _run_row
+        with tempfile.TemporaryDirectory() as d:
+            r = _run_row(self._run(Path(d), "P1", "full", 1, False, vavg=(-2.0, 1.9)))
+            self.assertEqual(r["worst_vout"], 0.0)
+            self.assertEqual(r["worst_pout_uw"], 0.0)

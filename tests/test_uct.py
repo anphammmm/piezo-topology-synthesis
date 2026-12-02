@@ -67,3 +67,22 @@ class RewardScaleTest(unittest.TestCase):
         self.assertLessEqual(r[-1], 1.0)
         self.assertGreater(reward({"kind": "screen_failed", "worst_ratio": 0.5}), 0.0)
         self.assertEqual(reward({"kind": "invalid"}), 0.0)
+
+
+class ExplorationScaleTest(unittest.TestCase):
+    def test_default_exploration_beats_c1_on_toy_score(self):
+        """Rewards span a narrow band of [0, 1]; c=1 makes the tree search close to random."""
+        def late_mean(c):
+            tot = 0.0
+            for seed in (1, 2, 3):
+                p = UCTProposer(seed=seed, **({} if c is None else {"c": c}))
+                sc = []
+                for _ in range(60):
+                    props = _props(p)
+                    res = [{"kind": "evaluated", "scalar": 10.0 * sum(x["type"] == "D" for x in d["components"])}
+                           for d in props]
+                    sc.append(sum(r["scalar"] for r in res) / 3)
+                    p.tell(res)
+                tot += sum(sc[40:]) / 20
+            return tot / 3
+        self.assertGreater(late_mean(None), late_mean(1.0))

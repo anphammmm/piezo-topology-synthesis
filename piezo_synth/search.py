@@ -503,6 +503,10 @@ class _Search:
                         last.append(self._process(k, obj, circuit, probs))
                         if self.best_found is not None and self.best_found.evaluation.all_pass:
                             break
+            if not reply.error and hasattr(self.llm, "rescore"):
+                # the scores after sizing, which the model sees in its prompt (_top, _explored)
+                self.llm.rescore({t.topo_hash: t.best.evaluation.scalar for t in self.topos.values()
+                                  if t.best is not None})
             if not reply.error and hasattr(self.llm, "tell"):
                 self.llm.tell(list(last or []))     # model-free optimisers (baselines.py) learn from the scores
             if not cfg.async_sizing and not reply.error:

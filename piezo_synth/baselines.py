@@ -103,6 +103,8 @@ class _StructureSearch:
         self.sent: set = set()
         self.pending: List[Circuit] = []
         self.n = 0
+        self.known: dict = {}           # topology hash -> fitness credited so far
+        self.by_hash: dict = {}         # topology hash -> circuit sent
 
     def _new(self, make, rationale: str, max_tries: int = 50) -> Circuit:
         from .circuit import topology_hash
@@ -126,9 +128,28 @@ class _StructureSearch:
         return self._new(lambda: random_circuit(self.rng), "random initialisation")
 
     def _scored(self, results: List[dict]):
-        out = [(fitness(r), c) for c, r in zip(self.pending, results)]
+        from .circuit import topology_hash
+        out = []
+        for c, r in zip(self.pending, results):
+            f = fitness(r)
+            h = (r or {}).get("topo_hash") or topology_hash(c)
+            if f > float("-inf"):
+                self.known[h], self.by_hash[h] = f, c
+            out.append((f, c))
         self.pending = []
         return out
+
+    def rescore(self, scores: dict) -> None:
+        """Best search scalar per structure after sizing (topology hash -> scalar), sent every round as the model
+        gets it in its prompt. Only raises a structure's credited score; unknown structures are ignored."""
+        for h, v in scores.items():
+            old = self.known.get(h)
+            if old is not None and v > old:
+                self.known[h] = v
+                self._rescored(h, old, v)
+
+    def _rescored(self, h: str, old: float, new: float) -> None:
+        pass
 
 
 class AnnealingProposer(_StructureSearch):
@@ -176,6 +197,13 @@ class AnnealingProposer(_StructureSearch):
         if self.since_accept >= self.restart_after:
             self.current, self.f_cur, self.T, self.since_accept = self.best, self.f_best, self.t0, 0
 
+    def _rescored(self, h: str, old: float, new: float) -> None:
+        from .circuit import topology_hash
+        if self.current is not None and topology_hash(self.current) == topology_hash(self.by_hash[h]):
+            self.f_cur = new
+        if new > self.f_best:
+            self.best, self.f_best = self.by_hash[h], new
+
 
 class GeneticProposer(_StructureSearch):
     """Steady-state elitist genetic algorithm over circuit structure. Random structures until the population
@@ -210,6 +238,15 @@ class GeneticProposer(_StructureSearch):
 
     def tell(self, results: List[dict]) -> None:
         self.pop += [x for x in self._scored(results) if x[0] > float("-inf")]
+        self.pop.sort(key=lambda x: -x[0])
+        del self.pop[self.pop_size:]
+
+    def _rescored(self, h: str, old: float, new: float) -> None:
+        c = self.by_hash[h]
+        if any(m is c for _, m in self.pop):
+            self.pop = [(new if m is c else f, m) for f, m in self.pop]
+        elif len(self.pop) < self.pop_size or new > self.pop[-1][0]:
+            self.pop.append((new, c))
         self.pop.sort(key=lambda x: -x[0])
         del self.pop[self.pop_size:]
 

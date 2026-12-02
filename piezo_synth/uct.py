@@ -44,21 +44,30 @@ def max_scalar() -> float:
     return 10.0 * len(spec.search_conditions()) + 1.025 * n_checks
 
 
-def reward(result: dict) -> float:
-    """fitness mapped onto [0, 1]: screen failures (-10..-5) near 0, the best possible design at 1."""
-    f = fitness(result)
+def scaled(f: float) -> float:
+    """A fitness mapped onto [0, 1]: screen failures (-10..-5) near 0, the best possible design at 1."""
     return 0.0 if f == float("-inf") else min(1.0, max(0.0, (f + 10.0) / (max_scalar() + 10.0)))
+
+
+def reward(result: dict) -> float:
+    return scaled(fitness(result))
 
 
 class UCTProposer(_StructureSearch):
     tag = "uct"
 
-    def __init__(self, seed: int = 1, per_round: int = 3, c: float = 1.0, max_parts: int = 10,
-                 widen_k: float = 4.0, widen_alpha: float = 0.5):
+    # rewards of real designs fall in a band about 0.4 wide, so c = 1 would let the exploration term swamp
+    # the differences in mean reward (an almost random search). Wide progressive widening (4 sqrt(N) children)
+    # keeps a run's few hundred passes at depth 1-2, where c does not matter. c = 0.1 with widen_k = 1 lets the
+    # tree deepen to 5-9 parts; on the toy score of tests/test_uct.py it nearly doubles the late-round score of
+    # c = 1, widen_k = 4. Hyperparameters chosen on that toy problem, not on circuits: report them as such.
+    def __init__(self, seed: int = 1, per_round: int = 3, c: float = 0.1, max_parts: int = 10,
+                 widen_k: float = 1.0, widen_alpha: float = 0.5):
         super().__init__(seed, per_round)
         self.c, self.max_parts, self.widen_k, self.widen_alpha = c, max_parts, widen_k, widen_alpha
         self.root = Node()
         self.paths: List[List[Node]] = []
+        self.path_of: Dict[str, List[Node]] = {}     # topology hash -> tree path that produced it
 
     # ---------------------------------------------------------------- actions
     def _action(self, parts: List[Action]) -> Action:
@@ -143,8 +152,16 @@ class UCTProposer(_StructureSearch):
         return _reply(self.pending)
 
     def tell(self, results: List[dict]) -> None:
-        for path, r in zip(self.paths, results):
+        for path, c, r in zip(self.paths, self.pending, results):
             g = reward(r)
             for node in path:
                 node.w += g
-        self.paths, self.pending = [], []
+            self.path_of[(r or {}).get("topo_hash") or topology_hash(c)] = path
+        self._scored(results)
+        self.paths = []
+
+    def _rescored(self, h: str, old: float, new: float) -> None:
+        """Sizing raised a structure's score: credit its tree path with the difference."""
+        delta = scaled(new) - scaled(old)
+        for node in self.path_of.get(h, []):
+            node.w += delta

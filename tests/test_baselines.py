@@ -160,3 +160,38 @@ class ClassicProposerTest(unittest.TestCase):
             props = _props(p)
             p.tell([_toy(props[0])])
             _props(p)
+
+
+class RescoreTest(unittest.TestCase):
+    """Sizing improves a structure after it was scored: the optimisers get the improved score, like the model."""
+
+    def _round(self, p, scores):
+        props = _props(p)
+        hs = [topology_hash(parse_circuit(d)) for d in props]
+        p.tell([{"kind": "evaluated", "scalar": s, "topo_hash": h} for s, h in zip(scores, hs)])
+        return hs
+
+    def test_annealing_best_follows_rescore(self):
+        p = AnnealingProposer(seed=1)
+        hs = self._round(p, [3.0, 2.0, 1.0])
+        p.rescore({hs[2]: 50.0})
+        self.assertEqual(topology_hash(p.best), hs[2])
+        self.assertEqual(p.f_best, 50.0)
+
+    def test_genetic_population_follows_rescore(self):
+        p = GeneticProposer(seed=1)
+        hs = self._round(p, [3.0, 2.0, 1.0])
+        p.rescore({hs[2]: 50.0, "unknown": 99.0})
+        self.assertEqual(p.pop[0][0], 50.0)
+        self.assertEqual(topology_hash(p.pop[0][1]), hs[2])
+
+    def test_uct_credits_the_path_with_the_improvement(self):
+        from piezo_synth.uct import UCTProposer, reward
+        p = UCTProposer(seed=1)
+        hs = self._round(p, [3.0, 2.0, 1.0])
+        w0 = p.root.w
+        gain = reward({"kind": "evaluated", "scalar": 50.0}) - reward({"kind": "evaluated", "scalar": 3.0})
+        p.rescore({hs[0]: 50.0})
+        self.assertAlmostEqual(p.root.w - w0, gain)
+        p.rescore({hs[0]: 10.0})                            # never lowers a score already credited
+        self.assertAlmostEqual(p.root.w - w0, gain)

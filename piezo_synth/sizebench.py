@@ -1,7 +1,7 @@
 """Sizing benchmark: the evolution strategy against simulated annealing and a genetic algorithm, on the structures
-the model found. For every benchmark run of the `full` arm, the unsized root of its selected structure (the first
-full evaluation, origin llm) is sized from scratch by each optimiser and seed, with the per-structure cap
-(spec.SIZE_CAP) and the same simulator. No model calls: run it in a CPU job while the model server is busy.
+the model found. For every benchmark run of the `full` arm, its --top model-proposed structures with the best
+unsized score (first full evaluation, origin llm; not the selected structure, which won through ES sizing) are
+sized from scratch by each optimiser and seed, with the per-structure cap (spec.SIZE_CAP) and the same simulator. No model calls: run it in a CPU job while the model server is busy.
 
     python3 -u -m piezo_synth.sizebench runs/bench3 --out runs/sizebench --sizers es,sa,ga --seeds 1-5 \\
         --paper paper/generated
@@ -31,26 +31,29 @@ FIELDS = ["spec", "run", "root_id", "sizer", "seed", "met_search", "met_all", "e
           "best_scalar", "worst_pout_uw", "wall_s", "reason"]
 
 
-def root_of(run: Path) -> Optional[Circuit]:
-    """The first full evaluation (origin llm) of the structure the run selected, or None (reference selected,
-    files missing)."""
+def roots_of(run: Path, k: int = 2) -> List[Circuit]:
+    """The k model-proposed structures of a run with the best unsized score: for each structure its first full
+    evaluation (origin llm, the screen's preset values), ranked by that scalar. Not the run's selected structure:
+    that one won through ES sizing, so re-sizing it would favour the ES. Empty when files are missing."""
     try:
-        sel = json.loads((run / "outcome.json").read_text(encoding="utf-8"))["selected_id"]
         with (run / "candidates.csv").open(newline="", encoding="utf-8") as f:
-            rows = [r for r in csv.DictReader(f) if r.get("split") == "search"]
-    except (OSError, ValueError, KeyError):
-        return None
-    th = next((r["topo_hash"] for r in rows if r["id"] == sel), None)
-    roots = sorted((r for r in rows if r.get("topo_hash") == th and r.get("origin") == "llm"),
-                   key=lambda r: int(r.get("iteration") or 0))
-    if not roots:
-        return None
-    path = run / "candidates" / roots[0]["id"] / "circuit.json"
-    if not path.exists():
-        return None
-    c = parse_circuit(json.loads(path.read_text(encoding="utf-8")))
-    c.name = roots[0]["id"]
-    return c
+            rows = [r for r in csv.DictReader(f) if r.get("split") == "search" and r.get("origin") == "llm"]
+        first: Dict[str, dict] = {}
+        for r in sorted(rows, key=lambda r: int(r.get("iteration") or 0)):
+            first.setdefault(r.get("topo_hash", ""), r)
+        ranked = sorted(first.values(), key=lambda r: -float(r.get("scalar") or "-inf"))
+        out = []
+        for r in ranked:
+            if len(out) >= k:
+                break
+            path = run / "candidates" / r["id"] / "circuit.json"
+            if path.exists():
+                c = parse_circuit(json.loads(path.read_text(encoding="utf-8")))
+                c.name = r["id"]
+                out.append(c)
+        return out
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
 
 
 def worst_pout_uw(ev: Evaluation, conds) -> float:
@@ -113,6 +116,7 @@ def main(argv=None) -> int:
     ap.add_argument("--sizers", default="es,sa,ga")
     ap.add_argument("--seeds", default="1-5", help="sizing seeds per structure (e.g. 1-5 or 1,2)")
     ap.add_argument("--runs", default="1-10", help="which full-arm seeds supply structures")
+    ap.add_argument("--top", type=int, default=2, help="structures per run: the best by unsized score")
     ap.add_argument("--specs", default=",".join(spec.SPECS))
     ap.add_argument("--paper", help="also write tab_sizers.tex into this folder")
     ap.add_argument("--fake", action="store_true", help="analytic stand-in for LTspice (tests)")
@@ -130,7 +134,7 @@ def main(argv=None) -> int:
     done = set()
     if csv_path.exists():
         with csv_path.open(newline="", encoding="utf-8") as f:
-            done = {(r["spec"], r["run"], r["sizer"], r["seed"]) for r in csv.DictReader(f)}
+            done = {(r["spec"], r["run"], r["root_id"], r["sizer"], r["seed"]) for r in csv.DictReader(f)}
     if a.fake:
         from .run import analytic_backend as backend
     else:
@@ -138,33 +142,25 @@ def main(argv=None) -> int:
     root = Path(a.root)
     for sp in [s.strip() for s in a.specs.split(",") if s.strip()]:
         with spec.using(sp):
-            runs = [r for r in _runs(root, sp) if int(r.name[4:]) in run_seeds]
+            runs = [r for r in _runs(root, sp) if _seed_num(r) in run_seeds]
             if not runs:
                 continue
             conds = spec.search_conditions()
             sim = Simulator(backend, out / sp, workers=a.workers, timeout=a.sim_timeout, scratch=scratch_from_env())
             try:
                 for run in runs:
-                    todo = [(k, s) for k in kinds for s in seeds if (sp, str(run), k, str(s)) not in done]
-                    if not todo:
+                    structures = roots_of(run, a.top)
+                    if not structures:
+                        print(f"[sizebench] {run}: no model-proposed structure; skipped", flush=True)
                         continue
-                    c = root_of(run)
-                    if c is None:
-                        print(f"[sizebench] {run}: no model-proposed root structure; skipped", flush=True)
-                        continue
-                    tag = f"{sp}-{run.name}"
-                    ev0 = evaluate_circuit(c, conds, sim, f"{tag}-root")
-                    for k, s in todo:
-                        row = {"spec": sp, "run": str(run), "root_id": c.name,
-                               **size_once(k, c, ev0, conds, sim, s, tag)}
-                        new = not csv_path.exists()
-                        with csv_path.open("a", newline="", encoding="utf-8") as f:
-                            w = csv.DictWriter(f, fieldnames=FIELDS)
-                            if new:
-                                w.writeheader()
-                            w.writerow(row)
-                        print(f"[sizebench] {sp} {run.name} {k} seed {s}: met {row['met_search']} after "
-                              f"{row['evals_to_met']} evaluations; best {row['best_scalar']}", flush=True)
+                    for c in structures:
+                        todo = [(k, s) for k in kinds for s in seeds
+                                if (sp, str(run), c.name, k, str(s)) not in done]
+                        if not todo:
+                            continue
+                        tag = f"{sp}-{run.name}-{c.name}"
+                        ev0 = evaluate_circuit(c, conds, sim, f"{tag}-root")
+                        _size_all(todo, sp, run, c, ev0, conds, sim, tag, csv_path)
             finally:
                 sim.close()
     if a.paper and csv_path.exists():
@@ -174,6 +170,25 @@ def main(argv=None) -> int:
         gen.mkdir(parents=True, exist_ok=True)
         (gen / "tab_sizers.tex").write_text(sizers_table(rows), encoding="utf-8")
     return 0
+
+
+def _seed_num(run: Path) -> Optional[int]:
+    tail = run.name[4:]
+    return int(tail) if tail.isdigit() else None
+
+
+def _size_all(todo, sp, run, c, ev0, conds, sim, tag, csv_path) -> None:
+    """Size one structure with every (sizer, seed) still to do; one csv row each, written at once (resumable)."""
+    for k, s in todo:
+        row = {"spec": sp, "run": str(run), "root_id": c.name, **size_once(k, c, ev0, conds, sim, s, tag)}
+        new = not csv_path.exists()
+        with csv_path.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=FIELDS)
+            if new:
+                w.writeheader()
+            w.writerow(row)
+        print(f"[sizebench] {sp} {run.name} {c.name} {k} seed {s}: met {row['met_search']} after "
+              f"{row['evals_to_met']} evaluations; best {row['best_scalar']}", flush=True)
 
 
 if __name__ == "__main__":

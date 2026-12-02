@@ -307,10 +307,13 @@ class SearchTest(unittest.TestCase):
         class Telling(RandomProposer):
             def __init__(self):
                 super().__init__(seed=5)
-                self.told = []
+                self.told, self.rescored = [], []
 
             def tell(self, results):
                 self.told.append(list(results))
+
+            def rescore(self, scores):
+                self.rescored.append(dict(scores))
         never = FakeBackend(lambda t: None if uses(t, "DSI") else
                             screen_meas(t, 0.3 if uses(t, "DZ33") else 2.0) if "Vst vsn" in t
                             else dict(GOOD, vmax=4.0))
@@ -325,6 +328,9 @@ class SearchTest(unittest.TestCase):
             for r in res:
                 if r["kind"] == "screen_failed":
                     self.assertIn("worst_ratio", r)
+        self.assertEqual(len(p.rescored), 2)
+        evaluated = {r["topo_hash"] for res in p.told for r in res if r["kind"] == "evaluated"}
+        self.assertEqual(set(p.rescored[-1]), evaluated)       # best scalar after sizing, per structure
 
     def test_timing_has_tokens(self):
         run_search(self.cfg(), FakeLLM([multi(WITNESS)]), self.sim, self.rec)

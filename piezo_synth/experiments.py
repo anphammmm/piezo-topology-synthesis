@@ -274,7 +274,7 @@ def _selected_perf(run: Path, cid: str) -> dict:
                 v = float(r.get("vavg") or "nan") if str(r.get("sim_ok", "True")) == "True" else 0.0
             except ValueError:
                 v = 0.0
-            v = v if v == v else 0.0                                   # NaN: not measured
+            v = max(v, 0.0) if v == v else 0.0                         # NaN: not measured; reversed: no power
             vs.append(v)
             ps.append(v * v / rl[r["condition"]] * 1e6)
     if vs:
@@ -637,23 +637,31 @@ def bench_macros(summary: List[dict], variants=None) -> str:
 
 CLASSIC_ORDER = ["full", "hinted", "oneshot", "uct", "sa", "ga", "random", "template"]
 CLASSIC_VS_FULL = ["uct", "sa", "ga", "random"]
+# the seeds every compared arm has (bench3 main and classic waves); the ablation wave adds full runs with seeds
+# 11-30 on P2/P4/P5 only, which would weight those specs twice in the full row
+CLASSIC_SEEDS = range(1, 11)
 
 
 def _classic_rows(runs: List[dict]) -> Dict[str, dict]:
     """Per arm, pooled over specs: successes, performance of the selected designs, runtime."""
     out = {}
     for arm in CLASSIC_ORDER:
-        rs = [r for r in runs if r["variant"] == arm]
+        rs = [r for r in runs if r["variant"] == arm and (r.get("seed") or 0) in CLASSIC_SEEDS]
         if not rs:
             continue
         k = sum(r["met_search"] for r in rs)
+        stops: Dict[str, int] = {}
+        for r in rs:
+            stops[r["stop_reason"]] = stops.get(r["stop_reason"], 0) + 1
         pout = [r["worst_pout_uw"] for r in rs if r["worst_pout_uw"] is not None]
         out[arm] = {"n": len(rs), "k": k, "all": sum(r["met_all"] for r in rs),
                     "pout": _median(pout), "pout_lo": _min(pout), "pout_hi": _max(pout),
                     "sims_to_success": _median(r["first_met_sims"] for r in rs if r["met_search"]),
                     "sims_per_success": (sum(r["n_sims"] or 0 for r in rs) / k) if k else None,
                     "wall_min": _min_of(_median(r["wall_s"] for r in rs)),
-                    "model_min": _min_of(_median(r["model_s"] for r in rs))}
+                    "model_min": _min_of(_median(r["model_s"] for r in rs)),
+                    "sims_used": _median(r["n_sims"] for r in rs),
+                    "screen_sims": _median(r["n_screen_sims"] for r in rs), "stops": stops}
     return out
 
 
@@ -666,11 +674,17 @@ def _classic_table(runs: List[dict]) -> str:
     for arm, c in rows_by.items():
         rng = "" if c["pout"] is None else f" ({c['pout_lo']:.1f}--{c['pout_hi']:.1f})"
         rows.append([tex(arm), f"{c['k']}/{c['n']}", f"{c['all']}/{c['n']}",
-                     _num(c["pout"], "{:.1f}") + rng, _num(c["sims_to_success"]), _num(c["sims_per_success"]),
+                     _num(c["pout"], "{:.1f}") + rng, _num(c["sims_used"]), _num(c["screen_sims"]),
+                     _num(c["sims_to_success"]), _num(c["sims_per_success"]),
                      _num(c["wall_min"], "{:.1f}"), _num(c["model_min"], "{:.1f}")])
-    head = ["Arm", "Spec met", "Also held-out", r"Worst $P_{out}$ [$\mu$W]", "Sims to 1st success",
-            "Sims per success", "Wall [min]", "Model [min]"]
-    text = _tabular("lrrrrrrr", head, rows, 8)
+    head = ["Arm", "Spec met", "Also held-out", r"Worst $P_{out}$ [$\mu$W]", "Sims used", "Screen sims",
+            "Sims to 1st success", "Sims per success", "Wall [min]", "Model [min]"]
+    text = _tabular("lrrrrrrrrr", head, rows, 10)
+    text += (f"% seeds {CLASSIC_SEEDS.start}-{CLASSIC_SEEDS.stop - 1} of every arm, pooled over specs (the ablation "
+             f"seeds of full are left out). Sims used and screen sims are medians per run.\n")
+    text += "% stop reasons: " + "; ".join(
+        f"{tex(a)}: " + ", ".join(f"{tex(k)} {v}" for k, v in sorted(c["stops"].items()))
+        for a, c in rows_by.items()) + "\n"
     if "full" in rows_by:
         f = rows_by["full"]
         ps = [f"{tex(a)} p={fisher_two_sided(f['k'], f['n'], rows_by[a]['k'], rows_by[a]['n']):.2g}"

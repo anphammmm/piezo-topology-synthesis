@@ -140,7 +140,8 @@ than 20 % invalid proposals. Notebook task `"bench2_full_rerun"` moves the neutr
   crossover), and UCT Monte Carlo tree search (`piezo_synth/uct.py`, our re-implementation after Fan et al.,
   ICCAD 2021). Their designs go through the same screen, ES sizing, held-out check and Monte Carlo as the model's,
   with the same budget; they start from random structures and record `"uses_model": false`.
-- **Sizing optimisers** (no model, CPU job): `python3 -u -m piezo_synth.sizebench runs/bench3 --out runs/sizebench --sizers es,sa,ga --seeds 1-5 --paper paper/generated` re-sizes the unsized root of every `full` run's selected structure with the evolution strategy, simulated annealing and a genetic algorithm (`piezo_synth/classic_sizers.py`, same cap and stopping rules); `runs/sizebench/sizebench.csv`, `tab_sizers.tex`. `"sizer": "sa"` or `"ga"` in a config uses them inside a search too.
+- **Sizing optimisers** (no model, CPU job): `python3 -u -m piezo_synth.sizebench runs/bench3 --out runs/sizebench --sizers es,sa,ga --seeds 1-5 --paper paper/generated` re-sizes the two model-proposed structures of every `full` run with the best unsized score (`--top 2`; not the
+  selected structure, which won through ES sizing and would favour the ES) with the evolution strategy, simulated annealing and a genetic algorithm (`piezo_synth/classic_sizers.py`, same cap and stopping rules); `runs/sizebench/sizebench.csv`, `tab_sizers.tex`. `"sizer": "sa"` or `"ga"` in a config uses them inside a search too.
 - **One sizing cap** per structure for every arm: `spec.SIZE_CAP` (48), recorded as `"size_cap"`.
 - **Waves:** many parallel jobs slow Gemma, so submit `main` first, then `ablation`, then `uvlo`. Re-running a
   task resumes: finished runs are skipped and a seed folder without `outcome.json` is moved aside to
