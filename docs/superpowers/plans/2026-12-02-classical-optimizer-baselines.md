@@ -156,10 +156,51 @@ the scored children, and the population keeps the best `pop_size` by fitness (`-
 - [ ] **Step 4:** Run the full suite. Expected: all OK.
 - [ ] **Step 5:** Commit `Simulated-annealing and genetic-algorithm structure proposers with score feedback`.
 
+### Task 2b: UCT (Monte Carlo tree search) structure proposer (added 2026-12-02 at the user's request)
+
+The reinforcement-learning representative: our re-implementation of UCT topology search as in Fan et al.,
+"From Specification to Topology", ICCAD 2021, and the parallel MCTS journal version (TODAES 2022, DOI
+10.1145/3549538). No code from the authors is public, so the paper must say "our re-implementation".
+
+**Files:**
+- Create: `piezo_synth/uct.py`
+- Modify: `piezo_synth/baselines.py`: nothing. `UCTProposer` lives in `uct.py` and reuses `_StructureSearch`,
+  `fitness` and `_reply` from `baselines.py`.
+- Test: `tests/test_uct.py`
+
+**Interfaces:**
+- Consumes: `_StructureSearch`, `fitness`, `_reply` (Task 2); `_finish`, `_prune` (Task 1).
+- Produces: `class UCTProposer(seed=1, per_round=3, c=1.0, max_parts=10, widen_k=4.0, widen_alpha=0.5)`, with
+  `ask` and `tell` as in Task 2.
+
+Design:
+- A tree state is a multiset of parts. An action is `(type, model, a, b)`: type is R, C, L, D or S, model only
+  for D, and nodes are drawn from `0, pzp, pzn, out, n1, n2, n3`, ordered for D and S. "stop" is also an action.
+  Values are not part of the state: they are drawn log-uniform when a circuit is built, and sizing is the ES's job.
+- Selection uses UCB1, `W/N + c*sqrt(ln N_parent / N)`, with progressive widening: a node may have at most
+  `ceil(widen_k * N**widen_alpha)` children, and new actions are sampled at random.
+- Rollout: add random actions until "stop" or `max_parts`, prune dangling parts (`_prune`), then `_finish`.
+  Retry up to 200 times until the circuit is valid and its topology was never sent; after that, a random circuit
+  (rationale "random initialisation (no new structure nearby)").
+- `ask` runs `per_round` select/expand/rollout passes, with a virtual loss of 1 visit on each path, so the
+  proposals of one round differ. `tell` backs up `reward = clip((fitness + 10) / 45, 0, 1)` along each path
+  (`-inf` gives 0) and removes the virtual loss.
+- [ ] **Step 1: Write the failing tests** in `tests/test_uct.py`:
+  - `test_uct_proposals_valid_and_never_repeated`: 30 rounds with the toy score of Task 2 (the number of diodes).
+    Every proposal is valid, and no topology is repeated.
+  - `test_uct_moves_uphill_on_a_toy_score`: seed 1. The mean toy score of rounds 21-30 is above that of rounds 1-10.
+  - `test_uct_tree_grows_and_visits_add_up`: after 10 rounds, the root's visit count is 30 and equals the sum of
+    its children's visits plus the rollouts that stopped at the root.
+  - `test_short_tell_is_safe`: `tell([])` after an ask raises nothing, and the next ask still works.
+- [ ] **Step 2:** Run `python -m unittest tests.test_uct -v`. Expected: ImportError.
+- [ ] **Step 3:** Implement `piezo_synth/uct.py`.
+- [ ] **Step 4:** Run the full suite and `build_notebook.py`. Expected: all OK.
+- [ ] **Step 5:** Commit `UCT (Monte Carlo tree search) structure proposer, re-implemented after Fan et al. 2021`.
+
 ### Task 3: CLI, variants and the benchmark wave
 
 **Files:**
-- Modify: `piezo_synth/run.py` (`--baseline` choices add `sa`, `ga`; `uses_model` excludes them; build the
+- Modify: `piezo_synth/run.py` (`--baseline` choices add `sa`, `ga`, `uct`; `uses_model` excludes them; build the
   proposers with `seed=cfg.seed, per_round=cfg.proposals_per_round`)
 - Modify: `piezo_synth/experiments.py` (`VARIANTS`, `BENCH_ONLY_VARIANTS`, new `BENCH3_CLASSIC_ARMS`, new `bench3_jobs` part)
 - Modify: `tools/panda_campaign.py` (`--bench3-part classic`)
@@ -170,9 +211,11 @@ the scored children, and the population keeps the best `pop_size` by fitness (`-
 - Produces:
   - `VARIANTS["sa"] = ({"stagnation": 10**6, "max_rounds": 10**4}, "--baseline sa")`, and the same for `"ga"`
     with `--baseline ga`. Like `random`, they stop only at the simulation or time budget, or when the spec is met.
-  - `BENCH3_CLASSIC_ARMS = {"sa": 10, "ga": 10}`.
+  - `VARIANTS["uct"]` likewise with `--baseline uct`.
+  - `BENCH3_CLASSIC_ARMS = {"sa": 10, "ga": 10, "uct": 10}`.
   - `BENCH3_PARTS` gains `"classic"`. `bench3_jobs("classic")` returns 6 jobs named `piezo-bench3-classic-p1` …
-    `-p6`. Each one is `_bench3_seed_major(spec, ["sa", "ga"], range(1, 11))`, so the runs land in
+    `-p6`. Each one is `_bench3_seed_major(spec, ["sa", "ga", "uct"], range(1, 11))` (30 runs per job; a job
+    stopped by its 36 h timeout resumes when the same wave is submitted again, finished runs are skipped), so the runs land in
     `runs/bench3/<spec>/{sa,ga}/seed<N>` next to the existing arms. `"all"` keeps its old 14 jobs.
 - [ ] **Step 1: Write the failing tests.**
   - `test_cli.py::test_sa_and_ga_run_without_model`: `run.main(["--fake", "--baseline", b, "--out", tmp,
@@ -204,10 +247,10 @@ the scored children, and the population keeps the best `pop_size` by fitness (`-
   - `sims_per_success`: computed per arm as total `n_sims` / successes, or None when there are no successes.
 - Summary per (spec, variant): `median_worst_vout`, `median_worst_pout_uw` (over all runs, the failed ones too),
   `median_wall_min`, `median_model_min`, `median_sims`, `sims_per_success`.
-- `paper/generated/tab_classic.tex` has one row per arm in the order full, hinted, oneshot, sa, ga, random,
+- `paper/generated/tab_classic.tex` has one row per arm in the order full, hinted, oneshot, uct, sa, ga, random,
   template. Its columns are: specs met (x/60), all conditions incl. held-out (x/60), median worst-case P_out
   [µW] (range), median sims to first success, sims per success, median wall [min], median model [min]. Macros in
-  `bench_macros` are named `\classicSuccess<Arm>` etc. A two-sided Fisher test, full against each of sa, ga and
+  `bench_macros` are named `\classicSuccess<Arm>` etc. A two-sided Fisher test, full against each of uct, sa, ga and
   random, goes in the table note.
 - [ ] **Step 1: Write the failing tests** in `test_experiments.py`, using a tmp run tree built by the existing
   fixture helpers:
@@ -273,10 +316,10 @@ No code. Each step names the check that has to pass before the next one.
   `python3 tools/panda_submit.py --name piezo-sa-one -- "python3 -u -m piezo_synth.run --spec P1 --config runs/bench3/sa.json --label sa --seed 1 --baseline sa --out runs/bench3/P1/sa/seed1"`.
   Check: `runs/logs/piezo-sa-one.log` ends with `[done]`, `proposals.csv` shows evaluated rows with rising
   scalars, and `timing.json` has `model_calls` 0. About 1 h.
-- [ ] **Step 2:** `python3 tools/panda_campaign.py --bench3 --bench3-part classic` (6 jobs, 120 runs, each ≤ 1 h;
-  the jobs finish in about 20 h). Progress: `ls runs/bench3/*/{sa,ga}/seed*/outcome.json | wc -l` (120 when done).
+- [ ] **Step 2:** `python3 tools/panda_campaign.py --bench3 --bench3-part classic` (6 jobs, 180 runs, each ≤ 1 h;
+  about 30 h). Progress: `ls runs/bench3/*/{sa,ga,uct}/seed*/outcome.json | wc -l` (180 when done).
 - [ ] **Step 3 (can run at the same time, CPU only):** `python3 tools/panda_submit.py --name piezo-sizebench --timeout 129600 -- "python3 -u -m piezo_synth.sizebench runs/bench3 --out runs/sizebench --sizers es,sa,ga --seeds 1-5"`.
-- [ ] **Step 4:** `python3 -m piezo_synth.experiments runs/bench3 --bench --paper paper/generated --stats full:sa,full:ga,full:random`.
+- [ ] **Step 4:** `python3 -m piezo_synth.experiments runs/bench3 --bench --paper paper/generated --stats full:uct,full:sa,full:ga,full:random`.
   Check: `tab_classic.tex` has 60 runs per arm.
 - [ ] **Step 5:** Publish the results with the notebook's publish cell. Then fill in the advisor summary (LLM against
   SA/GA: specs met, worst-case power, runtime) from `tab_classic.tex` and `tab_sizers.tex` only.
