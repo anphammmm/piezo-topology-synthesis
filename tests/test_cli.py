@@ -138,3 +138,19 @@ class ScreenSignWarningTest(unittest.TestCase):
         self.assertTrue(screen_sign_suspect(flipped))
         witness_neg = {"reference": ok["reference"], "witness": {"p_net": {"S2": 5e-5, "S4": -1e-6, "S6": 5e-5}}}
         self.assertTrue(screen_sign_suspect(witness_neg))
+
+
+class LLMEndpointCLITest(unittest.TestCase):
+    def test_run_meta_records_the_model(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = run("piezo_synth.run", "--fake", "--out", str(Path(d) / "r"))
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+            meta = json.loads((Path(d) / "r" / "run_meta.json").read_text())
+            self.assertEqual(meta["llm_model"], "google/gemma-4-31b")
+
+    def test_missing_endpoint_file_stops_before_any_simulation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = run("piezo_synth.run", "--out", str(Path(d) / "r"), "--llm-endpoint", str(Path(d) / "none.json"))
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("panda_llm_server", p.stderr + p.stdout)
+            self.assertFalse((Path(d) / "r" / "sim_cache.jsonl").exists())

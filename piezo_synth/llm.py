@@ -1,4 +1,5 @@
-"""Client for the cluster's Gemma 4 31B (vLLM, OpenAI-compatible API), and a scripted stand-in."""
+"""Client for an OpenAI-compatible chat endpoint (the cluster's Gemma 4 31B by default, or a model served by
+tools/panda_llm_server.py), and a scripted stand-in."""
 from __future__ import annotations
 
 import json
@@ -38,9 +39,15 @@ class _HTTPError(Exception):
 
 
 class GemmaClient:
+    """reasoning: how reasoning is switched on and off. "template" (Gemma on vLLM) passes
+    chat_template_kwargs.enable_thinking; "effort" (gpt-oss) passes reasoning_effort high / low."""
+
     def __init__(self, url: str = URL, model: str = MODEL, timeout: float = 900, retries: int = 3,
-                 backoff: float = 10.0, post: Callable = _requests_post, sleep: Callable = time.sleep):
-        self.url, self.model, self.timeout = url, model, timeout
+                 backoff: float = 10.0, post: Callable = _requests_post, sleep: Callable = time.sleep,
+                 reasoning: str = "template"):
+        if reasoning not in ("template", "effort"):
+            raise ValueError(f"reasoning must be 'template' or 'effort', not {reasoning!r}")
+        self.url, self.model, self.timeout, self.reasoning = url, model, timeout, reasoning
         self.retries, self.backoff = max(1, retries), backoff
         self.post, self.sleep = post, sleep
 
@@ -55,8 +62,11 @@ class GemmaClient:
             "messages": messages,
             "max_tokens": max_tokens or (THINK_DEFAULTS if think else NO_THINK_DEFAULTS)["max_tokens"],
             "temperature": temperature if temperature is not None else (THINK_DEFAULTS if think else NO_THINK_DEFAULTS)["temperature"],
-            "chat_template_kwargs": {"enable_thinking": bool(think)},
         }
+        if self.reasoning == "effort":
+            body["reasoning_effort"] = "high" if think else "low"
+        else:
+            body["chat_template_kwargs"] = {"enable_thinking": bool(think)}
         t = time.time()
         last = ""
         for attempt in range(1, self.retries + 1):
@@ -91,6 +101,18 @@ class GemmaClient:
             if attempt < self.retries:
                 self.sleep(self.backoff * attempt)
         return LLMReply(seconds=round(time.time() - t, 1), error=last or "unknown error")
+
+
+def client_from_endpoint(path) -> GemmaClient:
+    """The client for a model served by tools/panda_llm_server.py, which writes {"url", "model", "reasoning"}
+    to its endpoint file once the server answers, and removes the file when the server stops."""
+    from pathlib import Path
+    p = Path(path)
+    if not p.exists():
+        raise SystemExit(f"no endpoint file {p}: the model server is not running. Start it with "
+                         f"python3 tools/panda_llm_server.py and wait until it writes this file.")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return GemmaClient(url=d["url"], model=d["model"], reasoning=d.get("reasoning", "template"))
 
 
 class ScriptedLLM:

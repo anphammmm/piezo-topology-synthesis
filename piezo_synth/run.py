@@ -21,7 +21,7 @@ from . import spec
 from .circuit import design_hash, to_dict, topology_hash
 from .evaluate import Evaluation
 from .baselines import OneShotLLM, RandomProposer, TemplateProposer
-from .llm import GemmaClient, ScriptedLLM
+from .llm import MODEL, GemmaClient, ScriptedLLM, client_from_endpoint
 from .netlist import reference_circuit, spec_witness, witness_circuit
 from .prompts import PROMPT_VERSION
 from .prompts import condition_table
@@ -166,6 +166,8 @@ def main(argv=None) -> int:
     ap.add_argument("--label", default="", help="variant name recorded in run_meta.json (for experiments.py)")
     ap.add_argument("--seed", type=int, help="overrides the config's seed")
     ap.add_argument("--spec", default="P1", choices=list(spec.SPECS), help="which specification (spec.SPECS)")
+    ap.add_argument("--llm-endpoint", default=None,
+                    help="endpoint file of a model served by tools/panda_llm_server.py (default: the cluster's Gemma)")
     ap.add_argument("--controller", default="ideal", choices=list(spec.CONTROLLERS), help="synchronous-controller model")
     ap.add_argument("--workers", type=int, default=8, help="parallel LTspice simulations")
     ap.add_argument("--sim-timeout", type=float, default=120.0, help="seconds per simulation")
@@ -181,6 +183,9 @@ def _main(a, argv) -> int:
         cfg.seed = a.seed
     if a.fake:
         cfg.heartbeat_s = min(cfg.heartbeat_s, 1.0)
+    # the model client is made before any simulation, so a missing model server stops the run at once
+    client = client_from_endpoint(a.llm_endpoint) if a.llm_endpoint else None
+    uses_model = a.baseline not in ("template", "random")
     backend = analytic_backend if a.fake else ltspice_backend()
     sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout, scratch=scratch_from_env())
     rec = RunRecorder(out)
@@ -189,7 +194,9 @@ def _main(a, argv) -> int:
                                      "prompt": ("hinted" if cfg.hinted_prompt else PROMPT_VERSION)
                                      + ("+uvlo" if a.controller == "uvlo" else ""),
                                      # template and random never call the model: their "prompt" is unused
-                                     "uses_model": a.baseline not in ("template", "random"), "argv": argv})
+                                     "uses_model": uses_model,
+                                     "llm_model": (client.model if client else MODEL) if uses_model else None,
+                                     "argv": argv})
     rec.log("setup", f"output in {out}; mode {'smoke' if a.smoke else 'search'}{' (fake)' if a.fake else ''}; spec {a.spec} ({spec.SPECS[a.spec].title})"
                      f"{' (baseline ' + a.baseline + ')' if a.baseline else ''}; "
                      f"{a.workers} parallel simulations")
@@ -208,7 +215,7 @@ def _main(a, argv) -> int:
             elif a.baseline == "template":
                 llm = TemplateProposer(seed=cfg.seed, per_round=cfg.proposals_per_round)
             else:
-                llm = ScriptedLLM(_fake_replies()) if a.fake else GemmaClient()
+                llm = ScriptedLLM(_fake_replies()) if a.fake else (client or GemmaClient())
                 if a.baseline == "oneshot":
                     llm = OneShotLLM(llm)
             run_search(cfg, llm, sim, rec)

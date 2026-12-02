@@ -287,3 +287,19 @@ Everything is in `runs/<RUN_ID>/`:
   electrical load).
 - The 0.8 s window measures cold start and early steady state; designs with much longer time constants
   are judged as not settled.
+
+## A second model (self-hosted on Panda's H100)
+
+`tools/panda_llm_server.py` serves an open-weight model from Hugging Face with vLLM in a GPU job; the
+search then uses it instead of the cluster's Gemma. Default: `openai/gpt-oss-120b` (MXFP4, about 65 GB,
+fits one H100). From the repository folder in the notebook's terminal:
+
+1. `python3 tools/panda_llm_server.py --probe`, then `cat runs/logs/piezo-probe-client.log`: `PROBE OK`
+   means a job can reach a port opened by another job. Without it the served model is unreachable.
+2. `python3 tools/panda_llm_server.py --build-venv` once (vLLM in the venv `vllm`, a GPU-free job).
+3. `python3 tools/panda_llm_server.py`: the server job downloads the model to its `/scratch` (72Gi of the
+   team's 100Gi), starts vLLM and writes `runs/llm/endpoint.json` when it answers (`[llm] ready` in
+   `runs/logs/piezo-llm.log`). It holds the GPU until `--timeout` (3 days) or `cancel("piezo-llm-...")`.
+4. Runs: `python3 -m piezo_synth.run ... --llm-endpoint runs/llm/endpoint.json`. `run_meta.json` records the
+   model as `llm_model`. A missing endpoint file stops the run before any simulation.
+

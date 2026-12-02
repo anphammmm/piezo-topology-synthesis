@@ -120,3 +120,37 @@ class LLMTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OtherModelTest(unittest.TestCase):
+    """A second model (gpt-oss) served by vLLM in a Panda GPU job, reached through an endpoint file."""
+
+    def test_reasoning_effort_style_for_gpt_oss(self):
+        calls = []
+        c = GemmaClient(url="http://10.0.0.5:8000/v1/chat/completions", model="gpt-oss-120b",
+                        reasoning="effort", post=post_returning(calls))
+        c.ask([{"role": "user", "content": "x"}], think=True)
+        c.ask([{"role": "user", "content": "x"}], think=False)
+        self.assertEqual([b["reasoning_effort"] for b in calls], ["high", "low"])
+        self.assertTrue(all("chat_template_kwargs" not in b for b in calls))
+        self.assertEqual(calls[0]["model"], "gpt-oss-120b")
+
+    def test_client_from_endpoint_file(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from piezo_synth.llm import client_from_endpoint
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "endpoint.json"
+            p.write_text(json.dumps({"url": "http://10.0.0.5:8000/v1/chat/completions", "model": "gpt-oss-120b",
+                                     "reasoning": "effort"}))
+            c = client_from_endpoint(p)
+            self.assertEqual((c.url, c.model, c.reasoning), ("http://10.0.0.5:8000/v1/chat/completions",
+                                                            "gpt-oss-120b", "effort"))
+            with self.assertRaises(SystemExit) as e:
+                client_from_endpoint(Path(d) / "missing.json")
+            self.assertIn("panda_llm_server", str(e.exception))
+
+    def test_default_client_is_unchanged(self):
+        c = GemmaClient()
+        self.assertEqual((c.model, c.reasoning), ("google/gemma-4-31b", "template"))
