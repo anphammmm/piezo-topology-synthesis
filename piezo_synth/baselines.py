@@ -73,6 +73,147 @@ class RandomProposer:
                         completion_tokens=0, reasoning_tokens=0, finish="stop")
 
 
+# ---------------------------------------------------------------- classical structure search: SA and GA
+
+def fitness(result: dict) -> float:
+    """Score of one design from the search's per-round results (search._process): evaluated designs by their
+    search scalar, screen failures below every evaluated design (graded by their worst power ratio), invalid
+    designs and repeats never count."""
+    kind = (result or {}).get("kind")
+    if kind == "evaluated":
+        return float(result["scalar"])
+    if kind == "screen_failed":
+        return -10.0 + 5.0 * min(1.0, max(0.0, float(result.get("worst_ratio") or 0.0)))
+    return float("-inf")
+
+
+def _reply(circuits: List[Circuit]) -> LLMReply:
+    return LLMReply(answer=json.dumps({"proposals": [to_dict(c) for c in circuits]}), seconds=0.0,
+                    prompt_tokens=0, completion_tokens=0, reasoning_tokens=0, finish="stop")
+
+
+class _StructureSearch:
+    """Shared bookkeeping: never send a structure twice, pair the search's results with what was sent."""
+
+    tag = "x"
+
+    def __init__(self, seed: int, per_round: int):
+        self.rng = random.Random(seed)
+        self.per_round = per_round
+        self.sent: set = set()
+        self.pending: List[Circuit] = []
+        self.n = 0
+
+    def _new(self, make, rationale: str, max_tries: int = 50) -> Circuit:
+        from .circuit import topology_hash
+        for _ in range(max_tries):
+            c = make()
+            if topology_hash(c) not in self.sent:
+                break
+        else:
+            rationale = "random initialisation (no new structure nearby)"
+            while True:
+                c = random_circuit(self.rng)
+                if topology_hash(c) not in self.sent:
+                    break
+        self.sent.add(topology_hash(c))
+        self.n += 1
+        c.name, c.move = f"{self.tag}-{self.n:03d}", "new_topology"
+        c.rationale = rationale if not c.rationale.startswith("mutation") else f"{rationale} ({c.rationale})"
+        return c
+
+    def _random(self) -> Circuit:
+        return self._new(lambda: random_circuit(self.rng), "random initialisation")
+
+    def _scored(self, results: List[dict]):
+        out = [(fitness(r), c) for c, r in zip(self.pending, results)]
+        self.pending = []
+        return out
+
+
+class AnnealingProposer(_StructureSearch):
+    """Simulated annealing over circuit structure, one chain, a batch of per_round neighbours per round.
+    The best neighbour of a round replaces the current structure if it is better, or with probability
+    exp(delta / T); T falls by `cooling` each round; after `restart_after` rounds without an accepted move the
+    chain restarts from the best structure seen, at T0. Starts from random structures (no domain knowledge)."""
+
+    tag = "sa"
+
+    def __init__(self, seed: int = 1, per_round: int = 3, t0: float = 5.0, cooling: float = 0.9,
+                 restart_after: int = 10):
+        super().__init__(seed, per_round)
+        self.t0, self.cooling, self.restart_after = t0, cooling, restart_after
+        self.T = t0
+        self.current: Optional[Circuit] = None
+        self.f_cur = float("-inf")
+        self.best: Optional[Circuit] = None
+        self.f_best = float("-inf")
+        self.since_accept = 0
+
+    def ask(self, messages, think: bool, max_tokens: Optional[int] = None, temperature: Optional[float] = None,
+            timeout: Optional[float] = None) -> LLMReply:
+        from .topo_ops import mutate_topology
+        if self.current is None:
+            self.pending = [self._random() for _ in range(self.per_round)]
+        else:
+            cur = self.current
+            self.pending = [self._new(lambda: mutate_topology(cur, self.rng), "sa neighbour")
+                            for _ in range(self.per_round)]
+        return _reply(self.pending)
+
+    def tell(self, results: List[dict]) -> None:
+        scored = [x for x in self._scored(results) if x[0] > float("-inf")]
+        if not scored:
+            return
+        f, c = max(scored, key=lambda x: x[0])
+        if f > self.f_best:
+            self.best, self.f_best = c, f
+        if self.current is None or f > self.f_cur or self.rng.random() < math.exp((f - self.f_cur) / self.T):
+            self.current, self.f_cur, self.since_accept = c, f, 0
+        else:
+            self.since_accept += 1
+        self.T *= self.cooling
+        if self.since_accept >= self.restart_after:
+            self.current, self.f_cur, self.T, self.since_accept = self.best, self.f_best, self.t0, 0
+
+
+class GeneticProposer(_StructureSearch):
+    """Steady-state elitist genetic algorithm over circuit structure. Random structures until the population
+    holds pop_size scored members; then each child comes from two size-`tournament` tournaments, crossover with
+    probability p_cross (else a copy of the first parent), and one structural mutation."""
+
+    tag = "ga"
+
+    def __init__(self, seed: int = 1, per_round: int = 3, pop_size: int = 12, tournament: int = 2,
+                 p_cross: float = 0.7):
+        super().__init__(seed, per_round)
+        self.pop_size, self.tournament, self.p_cross = pop_size, tournament, p_cross
+        self.pop: List[tuple] = []          # (fitness, circuit), best first
+
+    def _parent(self) -> Circuit:
+        return max(self.rng.sample(self.pop, min(self.tournament, len(self.pop))), key=lambda x: x[0])[1]
+
+    def _child(self) -> Circuit:
+        from .topo_ops import crossover, mutate_topology
+        a = self._parent()
+        if self.rng.random() < self.p_cross:
+            a = crossover(a, self._parent(), self.rng)
+        return mutate_topology(a, self.rng)
+
+    def ask(self, messages, think: bool, max_tokens: Optional[int] = None, temperature: Optional[float] = None,
+            timeout: Optional[float] = None) -> LLMReply:
+        if len(self.pop) < self.pop_size:
+            self.pending = [self._random() for _ in range(self.per_round)]
+        else:
+            self.pending = [self._new(self._child, "ga offspring") for _ in range(self.per_round)]
+        return _reply(self.pending)
+
+    def tell(self, results: List[dict]) -> None:
+        self.pop += [x for x in self._scored(results) if x[0] > float("-inf")]
+        self.pop.sort(key=lambda x: -x[0])
+        del self.pop[self.pop_size:]
+
+
 # ---------------------------------------------------------------- template-library baseline
 
 def _bridge(top: str = "out", pzp: str = "pzp", store: bool = True) -> List[Component]:

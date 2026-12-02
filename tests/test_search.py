@@ -303,6 +303,29 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(out.stop_reason, "round_budget")
         self.assertEqual(len(self.proposals()), 9)
 
+    def test_search_calls_tell_with_round_results(self):
+        class Telling(RandomProposer):
+            def __init__(self):
+                super().__init__(seed=5)
+                self.told = []
+
+            def tell(self, results):
+                self.told.append(list(results))
+        never = FakeBackend(lambda t: None if uses(t, "DSI") else
+                            screen_meas(t, 0.3 if uses(t, "DZ33") else 2.0) if "Vst vsn" in t
+                            else dict(GOOD, vmax=4.0))
+        sim = Simulator(never, self.out / "r", workers=4)
+        p = Telling()
+        run_search(self.cfg(max_rounds=2, stagnation=99), p, sim, self.rec)
+        self.assertEqual(len(p.told), 2)
+        rows = self.proposals()
+        for i, res in enumerate(p.told, 1):
+            status = [r["status"] for r in rows if r["round"] == str(i)]
+            self.assertEqual([r["kind"] for r in res], status)
+            for r in res:
+                if r["kind"] == "screen_failed":
+                    self.assertIn("worst_ratio", r)
+
     def test_timing_has_tokens(self):
         run_search(self.cfg(), FakeLLM([multi(WITNESS)]), self.sim, self.rec)
         t = json.loads((self.out / "timing.json").read_text())

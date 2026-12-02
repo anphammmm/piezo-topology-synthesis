@@ -402,7 +402,7 @@ class _Search:
                 if cfg.screen_audit:
                     self._audit(topo, scr.circuit)
                 return {"kind": "screen_failed", "name": circuit.name, "topo_hash": th,
-                        "screen": scr.summary(), "hints": self._hints(None, scr),
+                        "worst_ratio": scr.worst_ratio, "screen": scr.summary(), "hints": self._hints(None, scr),
                         "circuit_text": describe(circuit)}
             self.t["n_screen_pass"] += 1
             start = scr.circuit
@@ -496,6 +496,8 @@ class _Search:
                         last.append(self._process(k, obj, circuit, probs))
                         if self.best_found is not None and self.best_found.evaluation.all_pass:
                             break
+            if not reply.error and hasattr(self.llm, "tell"):
+                self.llm.tell(list(last or []))     # model-free optimisers (baselines.py) learn from the scores
             if not cfg.async_sizing and not reply.error:
                 self._size_while(lambda: True)       # same sizing work as the async arm, not overlapped with the model
             after = self.best_found.evaluation.scalar if self.best_found else None

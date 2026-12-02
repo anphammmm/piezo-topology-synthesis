@@ -89,3 +89,74 @@ class OneShotTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------- SA and GA structure proposers
+
+import math as _math
+
+from piezo_synth.baselines import AnnealingProposer, GeneticProposer, fitness
+from piezo_synth.circuit import parse_circuit
+
+
+def _props(p):
+    return json.loads(p.ask([], think=False).answer)["proposals"]
+
+
+def _toy(d):
+    """Toy score: number of diodes, so more diodes is better."""
+    return {"kind": "evaluated", "scalar": float(sum(c["type"] == "D" for c in d["components"]))}
+
+
+class ClassicProposerTest(unittest.TestCase):
+    def test_fitness_orders_kinds(self):
+        self.assertGreater(fitness({"kind": "evaluated", "scalar": 0.5}),
+                           fitness({"kind": "screen_failed", "worst_ratio": 0.9}))
+        self.assertGreater(fitness({"kind": "screen_failed", "worst_ratio": 0.9}),
+                           fitness({"kind": "screen_failed", "worst_ratio": 0.1}))
+        self.assertGreater(fitness({"kind": "screen_failed", "worst_ratio": 0.1}), fitness({"kind": "invalid"}))
+        self.assertEqual(fitness({"kind": "duplicate"}), float("-inf"))
+
+    def _drive(self, p, rounds=30):
+        hashes, scores = [], []
+        for _ in range(rounds):
+            props = _props(p)
+            self.assertEqual(len(props), 3)
+            res = []
+            for d in props:
+                c = parse_circuit(d)
+                self.assertEqual(validate(c), [], d)
+                hashes.append(topology_hash(c))
+                res.append(_toy(d))
+            scores.append([r["scalar"] for r in res])
+            p.tell(res)
+        return hashes, scores
+
+    def test_annealing_never_repeats_a_topology(self):
+        hashes, _ = self._drive(AnnealingProposer(seed=2))
+        self.assertEqual(len(hashes), len(set(hashes)))
+
+    def test_annealing_moves_uphill_on_a_toy_score(self):
+        _, scores = self._drive(AnnealingProposer(seed=1))
+        self.assertGreater(max(max(s) for s in scores), max(scores[0]))
+
+    def test_genetic_fills_population_then_breeds(self):
+        p = GeneticProposer(seed=4)
+        hashes = []
+        for r in range(12):
+            props = _props(p)
+            want = "random initialisation" if r < _math.ceil(12 / 3) else "ga offspring"
+            for d in props:
+                self.assertTrue(d["rationale"].startswith(want), (r, d["rationale"]))
+                hashes.append(topology_hash(parse_circuit(d)))
+            p.tell([_toy(d) for d in props])
+        self.assertEqual(len(hashes), len(set(hashes)))
+
+    def test_tell_accepts_short_result_lists(self):
+        for cls in (AnnealingProposer, GeneticProposer):
+            p = cls(seed=1)
+            _props(p)
+            p.tell([])
+            props = _props(p)
+            p.tell([_toy(props[0])])
+            _props(p)
