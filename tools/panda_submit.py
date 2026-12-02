@@ -32,7 +32,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cpus", type=int, default=8)
     ap.add_argument("--memory", default="16Gi")
     ap.add_argument("--timeout", type=int, default=4 * 3600, help="seconds, counted from when the job starts")
-    ap.add_argument("--scratch", default="20Gi",
+    ap.add_argument("--scratch", default="4Gi",
                     help="local disk for simulation folders (mounted at /scratch); 0 = none. Millions of small "
                          "files on /work stop every job from starting, so simulations write there and each run "
                          "packs them into one runs/<run>/sims.tar.gz")
