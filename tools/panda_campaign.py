@@ -6,7 +6,7 @@ running its seeds in turn (finished seeds are skipped, so re-running this resume
     python3 tools/panda_campaign.py --bench                # runs/bench2: every spec x 5 variants (random 3 seeds), one job per spec
     python3 tools/panda_campaign.py --bench --specs P2,P3
     python3 tools/panda_campaign.py --bench3               # runs/bench3: P1-P6, 5 arms x 10 seeds, ablations, uvlo arm (14 jobs, 560 runs)
-    python3 tools/panda_campaign.py --bench3 --bench3-part main      # a wave: main | ablation | uvlo (default all)
+    python3 tools/panda_campaign.py --bench3 --bench3-part main      # a wave: main | ablation | uvlo | classic (default all = the first three)
     python3 tools/panda_campaign.py --bench --variants hinted --specs P1,P3   # one extra variant, own job names
 
 Run it from the repository folder. Then: python3 -m piezo_synth.experiments runs/exp
@@ -36,7 +36,7 @@ def main(argv=None) -> int:
     ap.add_argument("--bench", action="store_true", help="the benchmark: runs/bench2/<spec>/<variant>/seed<n>")
     ap.add_argument("--bench3", action="store_true", help="benchmark 3: runs/bench3, 14 jobs (6 main, 6 ablation seed blocks, 2 uvlo)")
     ap.add_argument("--bench3-part", default="all", choices=list(BENCH3_PARTS),
-                    help="with --bench3: submit one wave only (many parallel jobs slow Gemma): main, ablation or uvlo")
+                    help="with --bench3: submit one wave only (many parallel jobs slow Gemma): main, ablation, uvlo, or classic (sa, ga, uct on P1-P6: 6 jobs, 180 runs, no model)")
     ap.add_argument("--specs", default=",".join(s for s in spec.SPECS if s != "P6"),
                     help="with --bench: which specs (P6 belongs to bench3)")
     ap.add_argument("--image")

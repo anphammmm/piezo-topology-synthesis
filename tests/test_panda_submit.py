@@ -129,6 +129,21 @@ class PandaCampaignTest(PandaSubmitTest):
         self.assertTrue(all(kw["timeout"] == 36 * 3600 for _, kw in self.gpu.calls))
         self.assertTrue((self.repo / "runs" / "bench3" / "no_screen.json").exists())
 
+    def test_bench3_classic_wave(self):
+        from tools import panda_campaign
+        rc = panda_campaign.main(["--work-root", str(self.work), "--cwd", str(self.repo), "--image", "img",
+                                  "--bench3", "--bench3-part", "classic"])
+        self.assertEqual(rc, 0)
+        names = [kw["name"] for _, kw in self.gpu.calls]
+        self.assertEqual(names, [f"piezo-bench3-classic-p{k}" for k in range(1, 7)])
+        self.assertTrue(all(kw["timeout"] == 36 * 3600 for _, kw in self.gpu.calls))
+        cmd = self.gpu.calls[0][0]
+        for arm in ("sa", "ga", "uct"):
+            self.assertIn(f"runs/bench3/P1/{arm}/seed1", cmd)
+            self.assertIn(f"--baseline {arm}", cmd)
+            self.assertTrue((self.repo / "runs" / "bench3" / f"{arm}.json").exists())
+        self.assertIn("runs/bench3/P1/uct/seed10", cmd)
+
     def test_bench3_part_waves(self):
         from tools import panda_campaign
         for part, n in (("main", 6), ("ablation", 6), ("uvlo", 2)):

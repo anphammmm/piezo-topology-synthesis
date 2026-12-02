@@ -122,7 +122,7 @@ than 20 % invalid proposals. Notebook task `"bench2_full_rerun"` moves the neutr
 ## Benchmark v3 (bench3)
 
 `runs/bench3` holds 560 runs in 14 jobs (`piezo-bench3-*`), submitted by the notebook task `"bench3"` or
-`python3 tools/panda_campaign.py --bench3 [--bench3-part main|ablation|uvlo]`.
+`python3 tools/panda_campaign.py --bench3 [--bench3-part main|ablation|uvlo|classic]`.
 
 - **Specs:** P1-P6 (P6 is new). Run the `"speccheck"` task on P6 first and relax it if it is unproven.
 - **Arms** (10 seeds each, seeds 1-10, in the 6 main jobs): `full`, `hinted`, `oneshot`, `template`, `random`.
@@ -133,6 +133,13 @@ than 20 % invalid proposals. Notebook task `"bench2_full_rerun"` moves the neutr
 - **uvlo arm** `full_uvlo` on P1 and P4 (10 seeds): `--controller uvlo` models a synchronous controller that
   switches only above an under-voltage threshold; `run_meta.json` records `"controller"` and the prompt as
   `neutral-2+uvlo`. Baseline runs (template, random) record `"uses_model": false`.
+- **Classical optimisers** (wave `classic`, not part of `all`): `sa`, `ga`, `uct` on P1-P6, seeds 1-10, one job
+  per spec (`piezo-bench3-classic-p<N>`, 30 runs). They replace the model by a structure optimiser that reads the
+  search's scores, never text: simulated annealing and a steady-state genetic algorithm over structure edits
+  (`piezo_synth/topo_ops.py`: add, remove, rewire, retype, diode model or switch edges, series split, diode flip,
+  crossover), and UCT Monte Carlo tree search (`piezo_synth/uct.py`, our re-implementation after Fan et al.,
+  ICCAD 2021). Their designs go through the same screen, ES sizing, held-out check and Monte Carlo as the model's,
+  with the same budget; they start from random structures and record `"uses_model": false`.
 - **One sizing cap** per structure for every arm: `spec.SIZE_CAP` (48), recorded as `"size_cap"`.
 - **Waves:** many parallel jobs slow Gemma, so submit `main` first, then `ablation`, then `uvlo`. Re-running a
   task resumes: finished runs are skipped and a seed folder without `outcome.json` is moved aside to
@@ -202,7 +209,7 @@ sizing converges; (3) `bench3` in waves (main, ablation, uvlo); (4) `audit3`, `l
   proposed design for `stagnation` rounds, after `min_rounds`), `time_budget`, `sim_budget`,
   `round_budget`. A model call that hangs is abandoned `model_grace_s` after the wall-clock budget.
 - **Comparisons for the paper.** `--baseline random` replaces the model by random valid circuits through
-  the same screen and sizing; config switches turn off the screen, the diagnoses, multiple designs per
+  the same screen and sizing; `--baseline sa|ga|uct` by a classical structure optimiser (see bench3 above); config switches turn off the screen, the diagnoses, multiple designs per
   round, the evolution strategy (back to coordinate search) or the model's reasoning. All variants share
   a simulation budget (`max_sims`) so they are compared by simulations used, which does not depend on the
   load on the shared model server. `python -m piezo_synth.experiments runs/exp --paper paper/generated`

@@ -36,6 +36,11 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     "template": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4, "drain_top": 12}, "--baseline template"),
     # one model call, no feedback: its proposals get the same screen and sizing budget
     "oneshot": ({"drain_top": 3, "stagnation": 10 ** 6}, "--baseline oneshot"),
+    # classical structure optimisers with score feedback (simulated annealing, genetic algorithm, UCT tree
+    # search): stopped only by the simulation budget, the wall clock or the spec, like random
+    "sa": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline sa"),
+    "ga": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline ga"),
+    "uct": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline uct"),
     "audit": ({"screen_audit": True}, ""),
     # prompt-leakage control: the original prompt, whose JSON example is the SSHI branch and which gives
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)
@@ -44,7 +49,7 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     "sync_sizing": ({"async_sizing": False}, ""),
 }
 # arms that exist only for the benchmark runs: the default P1 campaign (runs/exp) leaves them out
-BENCH_ONLY_VARIANTS = {"hinted", "template", "oneshot", "sync_sizing"}
+BENCH_ONLY_VARIANTS = {"hinted", "template", "oneshot", "sync_sizing", "sa", "ga", "uct"}
 CAMPAIGN_BASE = {"max_sims": 3000, "wall_clock_s": 3600, "mc_samples": 16,
                  "size_budget": SIZE_CAP}
 
@@ -101,7 +106,9 @@ BENCH3_ABLATION = {"specs": ["P2", "P4", "P5"], "arms": ["full", "no_screen", "n
 BENCH3_UVLO_SPECS = ["P1", "P4"]
 # each ablation spec is two jobs (seed blocks), so one job is 40 serial runs and fits the 36 h timeout
 BENCH3_ABLATION_BLOCKS = {"a": range(11, 21), "b": range(21, 31)}
-BENCH3_PARTS = ("all", "main", "ablation", "uvlo")
+# classical optimisers on every spec (a separate wave; "all" keeps the original 14 jobs)
+BENCH3_CLASSIC_ARMS = {"sa": 10, "ga": 10, "uct": 10}
+BENCH3_PARTS = ("all", "main", "ablation", "uvlo", "classic")
 INCOMPLETE = ".incomplete-"      # marker of a seed folder moved aside by the resume guard
 
 
@@ -142,6 +149,11 @@ def bench3_jobs(part: str = "all") -> List[Tuple[str, str]]:
             for blk, seeds in BENCH3_ABLATION_BLOCKS.items():
                 jobs.append((f"piezo-bench3-abl-{sp.lower()}-{blk}",
                              _bench3_seed_major(sp, list(BENCH3_ABLATION["arms"]), seeds)))
+    if part == "classic":
+        n = max(BENCH3_CLASSIC_ARMS.values())
+        for sp in spec.SPECS:
+            jobs.append((f"piezo-bench3-classic-{sp.lower()}",
+                         _bench3_seed_major(sp, list(BENCH3_CLASSIC_ARMS), range(1, n + 1))))
     if part in ("all", "uvlo"):
         for sp in BENCH3_UVLO_SPECS:
             jobs.append((f"piezo-bench3-uvlo-{sp.lower()}",

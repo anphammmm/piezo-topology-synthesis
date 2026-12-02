@@ -17,6 +17,7 @@ from typing import Dict, List, Optional, Tuple
 from .baselines import TYPE_WEIGHTS, _StructureSearch, _logu, _reply, fitness
 from .circuit import DIODE_MODELS, RESERVED_NODES, Circuit, Component, topology_hash, validate
 from .llm import LLMReply
+from . import spec
 from .spec import LIMITS
 from .topo_ops import _finish, _prune
 
@@ -36,9 +37,17 @@ class Node:
         self.stopped = 0        # passes whose tree path ended here (no child taken)
 
 
+def max_scalar() -> float:
+    """Highest search scalar under the active spec (evaluate.py: 10 per passing condition, 1 per passing check,
+    up to 0.025 per check for margin)."""
+    n_checks = len(spec.search_conditions()) * len(spec.CRITERIA)
+    return 10.0 * len(spec.search_conditions()) + 1.025 * n_checks
+
+
 def reward(result: dict) -> float:
+    """fitness mapped onto [0, 1]: screen failures (-10..-5) near 0, the best possible design at 1."""
     f = fitness(result)
-    return 0.0 if f == float("-inf") else min(1.0, max(0.0, (f + 10.0) / 45.0))
+    return 0.0 if f == float("-inf") else min(1.0, max(0.0, (f + 10.0) / (max_scalar() + 10.0)))
 
 
 class UCTProposer(_StructureSearch):

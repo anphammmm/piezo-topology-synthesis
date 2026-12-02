@@ -56,3 +56,14 @@ class UCTTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RewardScaleTest(unittest.TestCase):
+    def test_reward_separates_designs_across_the_whole_score_range(self):
+        from piezo_synth.uct import reward
+        r = [reward({"kind": "evaluated", "scalar": s}) for s in (0.0, 35.0, 60.0, 90.0)]
+        self.assertEqual(r, sorted(r))
+        self.assertEqual(len(set(r)), 4)                 # 6 search conditions: scores reach about 90
+        self.assertLessEqual(r[-1], 1.0)
+        self.assertGreater(reward({"kind": "screen_failed", "worst_ratio": 0.5}), 0.0)
+        self.assertEqual(reward({"kind": "invalid"}), 0.0)

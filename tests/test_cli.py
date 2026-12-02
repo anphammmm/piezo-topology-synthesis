@@ -154,3 +154,22 @@ class LLMEndpointCLITest(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("panda_llm_server", p.stderr + p.stdout)
             self.assertFalse((Path(d) / "r" / "sim_cache.jsonl").exists())
+
+
+class ClassicBaselineCLITest(unittest.TestCase):
+    def test_sa_ga_uct_run_without_model(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "c.json"
+            cfg.write_text(json.dumps({"max_sims": 60, "max_rounds": 4, "stagnation": 99, "mc_samples": 0,
+                                       "size_budget": 8, "size_lambda": 4}))
+            for b in ("sa", "ga", "uct"):
+                out = Path(d) / b
+                p = run("piezo_synth.run", "--fake", "--baseline", b, "--config", str(cfg), "--out", str(out))
+                self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+                meta = json.loads((out / "run_meta.json").read_text())
+                self.assertIs(meta["uses_model"], False)
+                self.assertIsNone(meta["llm_model"])
+                self.assertEqual(meta["baseline"], b)
+                self.assertTrue((out / "outcome.json").exists())
+                t = json.loads((out / "timing.json").read_text())
+                self.assertEqual((t["prompt_tokens"], t["completion_tokens"]), (0, 0))   # asks are counted, no tokens
