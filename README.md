@@ -226,7 +226,7 @@ Everything is in `runs/<RUN_ID>/`:
 | `events.jsonl` | timeline of the run |
 | `timing.json` | wall time, time in model calls, tokens (prompt, completion, reasoning if reported), simulations, cache hits, simulator time |
 | `sims/<hash>/` | LTspice netlist and log of every simulation (the `.raw` waveform is deleted once measured, to save disk; `reproduce --waveforms` keeps it) |
-| `sims.tar.gz`, `sims_index.txt` | In Panda jobs the simulation folders live on the node's local disk (`/scratch`, requested by `tools/panda_submit.py --scratch`, default 4Gi: the whole team shares 100Gi; one run needs at most about 0.2 GB) and are packed into this one archive when the run ends, because millions of small files on `/work` stop jobs from starting. `sims_index.txt` lists the archive. A run killed before the end loses its folders but not its results (`sim_cache.jsonl` stays on `/work`, so a resumed run does not re-simulate) |
+| `sims.tar.gz`, `sims_index.txt` | In Panda jobs the simulation folders live on the node's local disk (`/scratch`, requested by `tools/panda_submit.py --scratch`, default 10Gi: the team shares 100Gi, so at most 10 jobs at once; one run needs at most about 0.2 GB) and are packed into this one archive when the run ends, because millions of small files on `/work` stop jobs from starting. `sims_index.txt` lists the archive. A run killed before the end loses its folders but not its results (`sim_cache.jsonl` stays on `/work`, so a resumed run does not re-simulate) |
 | `figures/` | PNG and PDF figures produced by the notebook |
 
 - **Unmet requirements** in `report.md` (and `failed_checks` in `summary.json`) list every condition and

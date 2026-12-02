@@ -57,7 +57,7 @@ class PandaSubmitTest(unittest.TestCase):
         """Millions of simulation files on /work stop every job from starting (the node walks the volume)."""
         self.submit("--name", "piezo-smoke", "--", "python3 -u -m piezo_synth.run --smoke --out runs/smoke")
         cmd, kw = self.gpu.calls[0]
-        self.assertEqual(kw["scratch"], "4Gi")   # the whole team shares 100Gi of scratch
+        self.assertEqual(kw["scratch"], "10Gi")   # the team shares 100Gi of scratch: at most 10 such jobs at once
         self.assertTrue(cmd.startswith("bash -o pipefail -c 'export PIEZO_SIM_SCRATCH=/scratch; python3"))
 
     def test_scratch_can_be_switched_off(self):
