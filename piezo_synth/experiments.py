@@ -227,7 +227,8 @@ def longh4_commands(root, spec_name: str, rel_to) -> List[str]:
 RUN_FIELDS = ["spec", "variant", "seed", "run", "stop_reason", "met_search", "met_all", "rounds", "n_proposals",
               "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims", "n_screen_sims", "wall_s",
               "model_s", "model_calls", "prompt_tokens", "completion_tokens", "first_met_t", "first_met_sims",
-              "heldout_pass", "mc_pass_all", "selected_name", "selected_origin"]
+              "heldout_pass", "mc_pass_all", "selected_name", "selected_origin", "sel_scalar", "worst_vout",
+              "worst_pout_uw"]
 
 
 def _json(p: Path, default=None):
@@ -248,6 +249,39 @@ def _heldout_pass(run: Path, cid: str) -> Optional[int]:
     return None
 
 
+def _selected_perf(run: Path, cid: str) -> dict:
+    """The selected design on the search conditions: its scalar, its lowest mean output voltage and its lowest
+    power into the load (vavg^2 / RL, in uW). A failed simulation counts as no output. Runs written before
+    measurements.csv existed leave the cells empty."""
+    perf = {"sel_scalar": None, "worst_vout": None, "worst_pout_uw": None}
+    cand = run / "candidates.csv"
+    if cand.exists():
+        with cand.open(newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("id") == cid and r.get("split") == "search":
+                    perf["sel_scalar"] = float(r["scalar"])
+                    break
+    meas, sj = run / "measurements.csv", _json(run / "spec.json", {}) or {}
+    rl = {c["id"]: c["rl"] for c in sj.get("conditions", []) if c.get("rl")}
+    if not meas.exists() or not rl:
+        return perf
+    vs, ps = [], []
+    with meas.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r.get("candidate") != cid or r.get("split") != "search" or r.get("condition") not in rl:
+                continue
+            try:
+                v = float(r.get("vavg") or "nan") if str(r.get("sim_ok", "True")) == "True" else 0.0
+            except ValueError:
+                v = 0.0
+            v = v if v == v else 0.0                                   # NaN: not measured
+            vs.append(v)
+            ps.append(v * v / rl[r["condition"]] * 1e6)
+    if vs:
+        perf["worst_vout"], perf["worst_pout_uw"] = min(vs), min(ps)
+    return perf
+
+
 def _run_row(run: Path) -> Optional[dict]:
     outcome = _json(run / "outcome.json")
     if not outcome or outcome.get("stop_reason") == "smoke":
@@ -263,6 +297,7 @@ def _run_row(run: Path) -> Optional[dict]:
            "heldout_pass": _heldout_pass(run, outcome["selected_id"]),
            "mc_pass_all": rob.get("pass_all") if rob else None,
            "selected_name": outcome.get("selected_name"), "selected_origin": outcome.get("selected_origin")}
+    row.update(_selected_perf(run, outcome["selected_id"]))
     for k in ("rounds", "n_proposals", "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims",
               "n_screen_sims", "wall_s", "model_s", "model_calls", "prompt_tokens", "completion_tokens"):
         row[k] = t.get(k)
@@ -294,6 +329,10 @@ def fisher_two_sided(a: int, n_a: int, b: int, n_b: int) -> float:
     obs = p(a)
     lo, hi = max(0, k - n_b), min(k, n_a)
     return min(1.0, sum(p(x) for x in range(lo, hi + 1) if p(x) <= obs * (1 + 1e-9)))
+
+
+def _min_of(seconds: Optional[float]) -> Optional[float]:
+    return None if seconds is None else seconds / 60.0
 
 
 def _mean(xs) -> Optional[float]:
@@ -350,6 +389,12 @@ def aggregate(root) -> Tuple[List[dict], List[dict]]:
                                  max(1, sum(r["n_topologies"] or 0 for r in rs))),
             "median_mc_pass": _median(r["mc_pass_all"] for r in rs),
             "mean_heldout_pass": _mean(r["heldout_pass"] for r in rs),
+            "median_worst_vout": _median(r["worst_vout"] for r in rs),
+            "median_worst_pout_uw": _median(r["worst_pout_uw"] for r in rs),
+            "median_wall_min": _min_of(_median(r["wall_s"] for r in rs)),
+            "median_model_min": _min_of(_median(r["model_s"] for r in rs)),
+            "sims_per_success": (sum(r["n_sims"] or 0 for r in rs) / sum(r["met_search"] for r in rs)
+                                 if any(r["met_search"] for r in rs) else None),
         })
     if root.exists():
         with (root / "experiments.csv").open("w", newline="", encoding="utf-8") as f:
@@ -590,10 +635,78 @@ def bench_macros(summary: List[dict], variants=None) -> str:
     return out
 
 
+CLASSIC_ORDER = ["full", "hinted", "oneshot", "uct", "sa", "ga", "random", "template"]
+CLASSIC_VS_FULL = ["uct", "sa", "ga", "random"]
+
+
+def _classic_rows(runs: List[dict]) -> Dict[str, dict]:
+    """Per arm, pooled over specs: successes, performance of the selected designs, runtime."""
+    out = {}
+    for arm in CLASSIC_ORDER:
+        rs = [r for r in runs if r["variant"] == arm]
+        if not rs:
+            continue
+        k = sum(r["met_search"] for r in rs)
+        pout = [r["worst_pout_uw"] for r in rs if r["worst_pout_uw"] is not None]
+        out[arm] = {"n": len(rs), "k": k, "all": sum(r["met_all"] for r in rs),
+                    "pout": _median(pout), "pout_lo": _min(pout), "pout_hi": _max(pout),
+                    "sims_to_success": _median(r["first_met_sims"] for r in rs if r["met_search"]),
+                    "sims_per_success": (sum(r["n_sims"] or 0 for r in rs) / k) if k else None,
+                    "wall_min": _min_of(_median(r["wall_s"] for r in rs)),
+                    "model_min": _min_of(_median(r["model_s"] for r in rs))}
+    return out
+
+
+def _classic_table(runs: List[dict]) -> str:
+    """LLM arms against the classical structure optimisers, the random search and the template library."""
+    rows_by = _classic_rows(runs)
+    if not rows_by:
+        return "% pending: no runs of the compared arms\n\\textbf{[pending]}\n"
+    rows = []
+    for arm, c in rows_by.items():
+        rng = "" if c["pout"] is None else f" ({c['pout_lo']:.1f}--{c['pout_hi']:.1f})"
+        rows.append([tex(arm), f"{c['k']}/{c['n']}", f"{c['all']}/{c['n']}",
+                     _num(c["pout"], "{:.1f}") + rng, _num(c["sims_to_success"]), _num(c["sims_per_success"]),
+                     _num(c["wall_min"], "{:.1f}"), _num(c["model_min"], "{:.1f}")])
+    head = ["Arm", "Spec met", "Also held-out", r"Worst $P_{out}$ [$\mu$W]", "Sims to 1st success",
+            "Sims per success", "Wall [min]", "Model [min]"]
+    text = _tabular("lrrrrrrr", head, rows, 8)
+    if "full" in rows_by:
+        f = rows_by["full"]
+        ps = [f"{tex(a)} p={fisher_two_sided(f['k'], f['n'], rows_by[a]['k'], rows_by[a]['n']):.2g}"
+              for a in CLASSIC_VS_FULL if a in rows_by]
+        if ps:
+            text += "% Two-sided Fisher exact test of spec met against full: " + ", ".join(ps) + "\n"
+    return text
+
+
+def classic_macros(runs: List[dict]) -> str:
+    def m(name, val):
+        return "\\newcommand{\\" + name + "}{" + (val if val is not None else r"\textbf{[pending]}") + "}\n"
+
+    def camel(v):
+        return "".join(w.capitalize() for w in v.split("_"))
+    rows_by = _classic_rows(runs)
+    out = ""
+    for arm, c in rows_by.items():
+        out += (m(f"ClassicSuccess{camel(arm)}", f"{c['k']}/{c['n']}") + m(f"ClassicAll{camel(arm)}", f"{c['all']}/{c['n']}")
+                + m(f"ClassicPout{camel(arm)}", None if c["pout"] is None else f"{c['pout']:.1f}")
+                + m(f"ClassicWall{camel(arm)}", None if c["wall_min"] is None else f"{c['wall_min']:.1f}"))
+    if "full" in rows_by:
+        f = rows_by["full"]
+        for a in CLASSIC_VS_FULL:
+            if a in rows_by:
+                out += m(f"ClassicFullVs{camel(a)}P",
+                         f"{fisher_two_sided(f['k'], f['n'], rows_by[a]['k'], rows_by[a]['n']):.2g}")
+    return out
+
+
 def write_bench_tables(gen_dir, root, variants=None) -> None:
     gen = Path(gen_dir)
     gen.mkdir(parents=True, exist_ok=True)
-    _, summary = aggregate(Path(root))
+    runs, summary = aggregate(Path(root))
+    (gen / "tab_classic.tex").write_text(_classic_table(runs), encoding="utf-8")
+    (gen / "macros_classic.tex").write_text(classic_macros(runs), encoding="utf-8")
     (gen / "tab_bench.tex").write_text(_bench_table(summary, variants), encoding="utf-8")
     (gen / "macros_bench.tex").write_text(bench_macros(summary, variants), encoding="utf-8")
 

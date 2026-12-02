@@ -516,3 +516,92 @@ class BenchPaperTablesTest(unittest.TestCase):
         self.assertIn(r"\newcommand{\BenchFullVsHintedP}{0.08}", mac)
         self.assertIn(r"\newcommand{\BenchFullVsRandomP}{0.03}", mac)
         self.assertIn(r"\newcommand{\BenchHintedVsRandomP}{0.0003}", mac)
+
+
+class ClassicComparisonTest(unittest.TestCase):
+    """Performance of the selected design (worst-case output) and runtime, arm against arm."""
+
+    def _run(self, root, sp, arm, seed, met, vavg=(2.0, 1.9), rl=(100e3, 50e3), n_sims=300, wall=600.0,
+             model_s=0.0, measurements=True):
+        run = root / sp / arm / f"seed{seed}"
+        run.mkdir(parents=True)
+        (run / "outcome.json").write_text(json.dumps({
+            "stop_reason": "search_spec_met" if met else "sim_budget", "met_search": met, "met_all": met,
+            "selected_id": "c0007", "first_met": {"n_sims": n_sims // 2, "t": 1.0} if met else None,
+            "failed_checks": []}))
+        (run / "run_meta.json").write_text(json.dumps({"spec": sp, "label": arm, "seed": seed}))
+        (run / "timing.json").write_text(json.dumps({"n_sims": n_sims, "wall_s": wall, "model_s": model_s}))
+        (run / "spec.json").write_text(json.dumps({"conditions": [
+            {"id": f"S{k + 1}", "split": "search", "rl": r} for k, r in enumerate(rl)]}))
+        with (run / "candidates.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["id", "split", "scalar", "cond_pass"])
+            w.writerow(["c0007", "search", "42.5", "2"])
+            w.writerow(["c0007", "heldout", "30", "3"])
+        if measurements:
+            with (run / "measurements.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["candidate", "split", "condition", "vavg", "sim_ok"])
+                for k, v in enumerate(vavg):
+                    w.writerow(["c0007", "search", f"S{k + 1}", v, "True"])
+                w.writerow(["c0007", "heldout", "H1", 0.1, "True"])
+                w.writerow(["c0001", "search", "S1", 0.01, "True"])
+        return run
+
+    def test_run_row_reads_selected_performance(self):
+        from piezo_synth.experiments import _run_row
+        with tempfile.TemporaryDirectory() as d:
+            r = _run_row(self._run(Path(d), "P1", "full", 1, True))
+            self.assertAlmostEqual(r["worst_vout"], 1.9)
+            self.assertAlmostEqual(r["worst_pout_uw"], 40.0, places=1)    # 2.0 V on 100 kOhm, not 1.9 V on 50 kOhm
+            self.assertAlmostEqual(r["sel_scalar"], 42.5)
+
+    def test_failed_simulation_counts_as_no_output(self):
+        from piezo_synth.experiments import _run_row
+        with tempfile.TemporaryDirectory() as d:
+            r = _run_row(self._run(Path(d), "P1", "full", 1, False, vavg=(2.0, "")))
+            self.assertEqual(r["worst_vout"], 0.0)
+            self.assertEqual(r["worst_pout_uw"], 0.0)
+
+    def test_old_runs_without_measurements_leave_cells_empty(self):
+        from piezo_synth.experiments import _run_row
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            r = _run_row(self._run(root, "P1", "full", 1, True, measurements=False))
+            self.assertIsNone(r["worst_vout"])
+            self.assertIsNone(r["worst_pout_uw"])
+            runs, summary = aggregate(root)
+            self.assertIsNone(summary[0]["median_worst_pout_uw"])
+
+    def test_summary_has_runtime_columns(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self._run(root, "P1", "full", 1, True, wall=1200.0, model_s=600.0, n_sims=400)
+            self._run(root, "P1", "full", 2, False, wall=1800.0, model_s=900.0, n_sims=600)
+            s = aggregate(root)[1][0]
+            self.assertEqual(s["median_wall_min"], 25.0)
+            self.assertEqual(s["median_model_min"], 12.5)
+            self.assertEqual(s["sims_per_success"], 1000.0)
+
+    def test_classic_table_lists_arms_in_order(self):
+        from piezo_synth.experiments import write_bench_tables
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "bench3"
+            for seed in (1, 2):
+                self._run(root, "P1", "full", seed, True, model_s=300.0)
+                self._run(root, "P1", "sa", seed, seed == 1)
+                self._run(root, "P1", "ga", seed, False)
+                self._run(root, "P1", "random", seed, False)
+            gen = Path(d) / "gen"
+            write_bench_tables(gen, root)
+            t = (gen / "tab_classic.tex").read_text()
+            self.assertTrue(t.isascii())
+            pos = [t.index(a) for a in ("full", "sa", "ga", "random")]
+            self.assertEqual(pos, sorted(pos))
+            ga_line = next(l for l in t.splitlines() if l.startswith("ga "))
+            self.assertIn("--", ga_line)                         # no success: no sims to success
+            self.assertIn("Fisher", t)
+            m = (gen / "macros_classic.tex").read_text()
+            self.assertIn(r"\newcommand{\ClassicSuccessFull}{2/2}", m)
+            self.assertIn(r"\newcommand{\ClassicSuccessSa}{1/2}", m)
+            self.assertIn(r"\ClassicFullVsGaP", m)
