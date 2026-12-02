@@ -16,7 +16,7 @@ import shutil
 import threading
 import time
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from . import spec
 from .bench import evaluate_circuit, evaluate_many
@@ -31,11 +31,16 @@ from .refine import refine
 from .robust import monte_carlo
 from .screen import ScreenResult, screen
 from .sim import Simulator
-from .sizer import Sizer
+from .classic_sizers import make_sizer
 
 __all__ = ["SearchConfig", "SearchOutcome", "run_search", "evaluate_circuit"]
 
 SELECTABLE = ("llm", "size", "refine")
+
+
+def _sizer_kind(cfg) -> str:
+    """The value optimiser behind cfg.sizer; coord and none keep an ES object for its status and stop flags."""
+    return cfg.sizer if cfg.sizer in ("sa", "ga") else "es"
 
 
 @dataclass
@@ -50,7 +55,7 @@ class SearchConfig:
     screen_presets: int = 4
     screen_alpha: float = 0.5
     screen_audit: bool = False        # also evaluate and size screen-rejected designs (filter calibration)
-    sizer: str = "es"                 # es | coord | none
+    sizer: str = "es"                 # es | coord | none | sa | ga (classic_sizers.py: annealing, genetic)
     size_budget: int = spec.SIZE_CAP  # full evaluations per structure, on every sizing path
     size_lambda: int = 8              # designs per sizing generation (simulated in parallel)
     size_min_gens: int = 1            # generations per model wait even if the model answers first
@@ -83,7 +88,7 @@ class _Topo:
     name: str
     root: Optional[Candidate] = None          # first full evaluation
     screen: Optional[ScreenResult] = None
-    sizer: Optional[Sizer] = None
+    sizer: Optional[Any] = None                # sizer.Sizer or classic_sizers.AnnealingSizer / GeneticSizer
     best: Optional[Candidate] = None
     order: int = 0
     notes: List[str] = field(default_factory=list)
@@ -414,7 +419,8 @@ class _Search:
         dead = any(h.code == "pinned" for h in hs) or not any(ev.sim_ok.values()) or \
             not any((m.get("vavg") or 0.0) >= dead_v() for m in ev.meas.values())
         if cfg.sizer != "none" and cfg.size_budget > 0 and not ev.all_pass and not dead:
-            topo.sizer = Sizer(start, ev, cfg.size_budget, random.Random(self.rng.random()), lam=cfg.size_lambda)
+            topo.sizer = make_sizer(_sizer_kind(cfg), start, ev, cfg.size_budget, random.Random(self.rng.random()),
+                                    lam=cfg.size_lambda)
         elif dead:
             rec.log("size", f"not sizing {cand.id} ({cand.name}): output never reaches {dead_v():g} V")
         self._row(k, circuit.name, "evaluated", move=circuit.move, topo_hash=th, candidate=cand.id,
@@ -425,7 +431,8 @@ class _Search:
         """Filter calibration: evaluate and size a screen-rejected structure, outside the selection."""
         ev = evaluate_circuit(start, self.conds, self.sim, f"audit-{topo.topo_hash}")
         root = self._new_candidate(start, ev, "audit", None, None)
-        sz = Sizer(start, ev, self.cfg.size_budget, random.Random(self.rng.random()), lam=self.cfg.size_lambda)
+        sz = make_sizer(_sizer_kind(self.cfg), start, ev, self.cfg.size_budget, random.Random(self.rng.random()),
+                        lam=self.cfg.size_lambda)
         tmp = _Topo(topo.topo_hash, topo.name, root=root, sizer=sz)
         while not sz.done and self._budget_left():
             if not self._size_generation(tmp, origin="audit"):
