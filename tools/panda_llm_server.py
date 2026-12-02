@@ -11,8 +11,10 @@ with `python3 -m piezo_synth.run ... --llm-endpoint runs/llm/endpoint.json`. The
 server stops, so a run started without a server stops at once instead of failing every model call.
 Stop the server with cancel("piezo-llm-...") when the runs are done: it holds the team's only GPU.
 
-The default model, openai/gpt-oss-120b (MoE, MXFP4, about 65 GB), fits one 80 GB H100. Its scratch (72Gi)
-comes out of the team's 100Gi, which leaves room for two or three simulation jobs at 10Gi each.
+The default model is Qwen/Qwen3.8-27B-FP8 (Apache 2.0, about 28 GB of FP8 weights; GPQA Diamond 89.2 and
+LiveCodeBench v6 90.3 on its model card): it fits one 80 GB H100 with room for the KV cache, and its 40Gi of
+scratch leaves 60Gi of the team's 100Gi for simulation jobs. --model openai/gpt-oss-120b (MXFP4, about
+65 GB) takes 72Gi of scratch.
 """
 from __future__ import annotations
 
@@ -42,7 +44,7 @@ PY
 df -h /scratch
 echo "[llm] $(date) starting vLLM"
 python3 -m vllm.entrypoints.openai.api_server --model /scratch/model --served-model-name @NAME@ \
-    --host 0.0.0.0 --port @PORT@ --max-model-len @MAXLEN@ --gpu-memory-utilization 0.92 &
+    --host 0.0.0.0 --port @PORT@ --max-model-len @MAXLEN@ --gpu-memory-utilization 0.92 @PARSER@&
 VLLM=$!
 python3 - "$VLLM" <<'PY' || { echo "[llm] vLLM did not come up"; exit 1; }
 import os, sys, time, urllib.request
@@ -114,12 +116,15 @@ def fill(template: str, **values) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="openai/gpt-oss-120b", help="Hugging Face repository of the model")
+    ap.add_argument("--model", default="Qwen/Qwen3.8-27B-FP8", help="Hugging Face repository of the model")
     ap.add_argument("--reasoning", choices=["effort", "template"], default=None,
                     help="how reasoning is switched (default: effort for gpt-oss, template otherwise)")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--max-model-len", type=int, default=65536)
-    ap.add_argument("--scratch", default="72Gi", help="local disk for the weights (the team shares 100Gi)")
+    ap.add_argument("--scratch", default=None,
+                    help="local disk for the weights (the team shares 100Gi); default 72Gi for gpt-oss, else 40Gi")
+    ap.add_argument("--reasoning-parser", default=None,
+                    help="vLLM --reasoning-parser (default qwen3 for Qwen models, none otherwise; 'none' = off)")
     ap.add_argument("--memory", default="64Gi")
     ap.add_argument("--cpus", type=int, default=8)
     ap.add_argument("--timeout", type=int, default=3 * 24 * 3600, help="seconds; the GPU is held until then")
@@ -173,12 +178,15 @@ def main(argv=None) -> int:
         raise SystemExit(f"{ENDPOINT} exists: a server is already running (see jobs()). Cancel it first, or "
                          f"delete the file if that job is gone.")
     name = a.model.rstrip("/").split("/")[-1]
-    reasoning = a.reasoning or ("effort" if "gpt-oss" in a.model else "template")
+    gpt_oss = "gpt-oss" in a.model
+    reasoning = a.reasoning or ("effort" if gpt_oss else "template")
+    parser = a.reasoning_parser or ("qwen3" if "qwen" in a.model.lower() else "none")
+    scratch = a.scratch or ("72Gi" if gpt_oss else "40Gi")
     script = fill(SERVE, MODEL=a.model, NAME=name, PORT=a.port, MAXLEN=a.max_model_len, ENDPOINT=ENDPOINT,
-                  REASONING=reasoning)
+                  REASONING=reasoning, PARSER="" if parser == "none" else f"--reasoning-parser {parser} ")
     (cwd / "runs" / "llm" / "serve.sh").write_text(script, encoding="utf-8", newline="\n")
     env = {"image": a.image} if a.image else {"venv": a.venv}
-    submit("bash runs/llm/serve.sh", a.name, gpus=1, scratch=a.scratch, memory=a.memory, cpus=a.cpus,
+    submit("bash runs/llm/serve.sh", a.name, gpus=1, scratch=scratch, memory=a.memory, cpus=a.cpus,
            timeout=a.timeout, **env)
     print(f"when the log says '[llm] ready', runs can use --llm-endpoint {ENDPOINT}", flush=True)
     return 0
