@@ -106,6 +106,11 @@ TASK_MD = """## 2. Chạy việc
   thư mục seed dở dang sang `seedN.incomplete-<thời gian>`, rồi chạy tiếp từ chỗ còn thiếu. Thứ tự khuyến nghị
   (chi tiết ở README, mục "Benchmark v3 (bench3)"): `"speccheck"` trên P6 trước, một lần chạy `single` với
   `--controller uvlo` để kiểm tra hội tụ, rồi `bench3` theo đợt.
+- `"classic"`: so LLM với các phương pháp tối ưu cổ điển ở khâu chọn cấu trúc mạch: nhánh `sa` (simulated
+  annealing), `ga` (genetic algorithm), `uct` (tìm kiếm cây Monte Carlo, kiểu reinforcement learning) thay Gemma,
+  cùng bộ lọc, cùng ES chỉnh giá trị, cùng ngân sách. 6 spec x 3 nhánh x 10 seed = 180 run (60 mỗi nhánh) trong 6 job
+  `piezo-bench3-classic-p*`, vào `runs/bench3`. Không dùng GPU, không gọi Gemma. Khoảng 30-33 tiếng (6 job song song,
+  60 GiB scratch). Chạy sau khi một run thử `--baseline sa` đã xong; chạy lại thì hủy job cũ của đợt này rồi chạy tiếp.
 - `"audit3"`: kiểm tra bộ lọc công suất (screen) trên `runs/bench2` và `runs/bench3`, 30 mẫu, khoảng 1-2 tiếng.
 - `"longH4"`: sau khi `bench3` xong: mô phỏng dài 3 s ở điều kiện H4 cho mọi thiết kế được chọn trong `runs/bench3`
   (mỗi spec một job `piezo-longh4-p*`; các run `full_uvlo` được mô phỏng lại với bộ điều khiển uvlo), khoảng 2-6 tiếng.
@@ -157,8 +162,9 @@ elif TASK == "bench2_full_rerun":
     dest = f"runs/bench2_superseded/full-neutral1-{stamp}"
     sh(sys.executable, "tools/set_aside.py", "runs/bench2", "full", dest)
     tools.panda_campaign.main(["--cwd", str(REPO), "--bench", "--variants", "full"])
-elif TASK == "bench3":
-    BENCH3_PART = "main"        # wave: main | ablation | uvlo | all (many parallel jobs slow Gemma: main first)
+elif TASK == "bench3" or TASK == "classic":
+    # wave: main | ablation | uvlo | all (many parallel jobs slow Gemma: main first); TASK "classic" = sa, ga, uct
+    BENCH3_PART = "classic" if TASK == "classic" else "main"
     from piezo_synth.experiments import bench3_names_to_cancel
     stopped = set()
     jl = REPO / "runs/jobs.jsonl"
@@ -236,7 +242,8 @@ if b3.exists():
                 and _seed(p) <= 10)
     abl3 = sum(1 for p in done3 if p.parent.name in abl_arms or (p.parent.name == "full" and _seed(p) > 10))
     uvlo3 = sum(1 for p in done3 if p.parent.name == "full_uvlo")
-    print(f"benchmark v3: main {main3} of 300, ablation {abl3} of 240, uvlo {uvlo3} of 20")
+    classic3 = sum(1 for p in done3 if p.parent.name in ("sa", "ga", "uct"))
+    print(f"benchmark v3: main {main3} of 300, ablation {abl3} of 240, uvlo {uvlo3} of 20, classic {classic3} of 180")
     print(f"  post-hoc: runs/audit3 {'done' if (REPO / 'runs/audit3/audit.md').exists() else '-'}; "
           f"longH4 {len(list(b3.glob('*/*/seed*/longH4/reproduce.json')))}; "
           f"mc200 {len(list(b3.glob('*/*/seed*/mc200/robust.json')))}")
@@ -268,6 +275,11 @@ if (REPO / "runs/exp").exists():
 if (REPO / "runs/bench2").exists():
     sh(sys.executable, "-m", "piezo_synth.experiments", "runs/bench2", "--bench", "--paper",
        "runs/paper_generated", check=False)
+if (REPO / "runs/bench3").exists():
+    # after bench2, so the benchmark tables in runs/paper_generated are bench3's (with the classic comparison)
+    sh(sys.executable, "-m", "piezo_synth.experiments", "runs/bench3", "--bench", "--paper", "runs/paper_generated",
+       "--stats", "full:hinted,full:oneshot,full:uct,full:sa,full:ga,full:random", "--stats-seeds", "1-10",
+       check=False)
 if TOKEN_FILE.exists():
     sh(sys.executable, "tools/publish_results.py", "--message", MESSAGE, check=False, timeout=1800)
 else:

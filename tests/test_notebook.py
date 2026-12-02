@@ -37,6 +37,33 @@ class NotebookTest(unittest.TestCase):
                          "run: python tools/build_notebook.py")
 
 
+
+class SyncClassicTaskTest(unittest.TestCase):
+    def test_classic_task_submits_the_classic_wave_after_stopping_its_own_jobs(self):
+        from build_sync_notebook import TASK, TASK_MD
+        self.assertIn('TASK == "classic"', TASK)
+        self.assertIn('"classic"', TASK_MD)
+        for s in ("sa", "ga", "uct", "180", "60"):
+            self.assertIn(s, TASK_MD)
+        seg = TASK[TASK.index('TASK == "bench3"'):TASK.index('TASK == "audit3"')]
+        self.assertIn('"classic" if TASK == "classic"', seg)
+        self.assertLess(seg.index("cancel("), seg.index("--bench3-part"))
+        compile(TASK, "task", "exec")
+
+    def test_status_counts_the_classic_wave(self):
+        from build_sync_notebook import STATUS
+        for s in ("classic", "180", '"sa", "ga", "uct"'):
+            self.assertIn(s, STATUS)
+        compile(STATUS, "status", "exec")
+
+    def test_publish_aggregates_bench3_with_the_classic_comparison(self):
+        from build_sync_notebook import PUBLISH
+        self.assertIn("runs/bench3", PUBLISH)
+        self.assertIn("full:uct,full:sa,full:ga,full:random", PUBLISH)
+        self.assertLess(PUBLISH.index("runs/bench2"), PUBLISH.index("runs/bench3"))   # bench3 tables written last
+        compile(PUBLISH, "publish", "exec")
+
+
 if __name__ == "__main__":
     unittest.main()
 
