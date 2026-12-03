@@ -120,3 +120,50 @@ class PublishRetryTest(PublishTest):
         git(self.repo, "remote", "set-url", "origin", str(self.remote))
         self.assertEqual(publish_results.main(["--repo", str(self.repo)]), 0)      # nothing new, but pushes
         self.assertIn("runs/smoke/report.md", self.published())
+
+
+
+class PublishSizeTest(PublishTest):
+    """bench3 (300+ runs) made a push too large for GitHub over HTTPS (Panda, 2026-12-03): one
+    candidates/<id>/circuit.json per evaluated design, tens of thousands of files."""
+
+    def test_candidate_folders_are_not_published_but_candidates_csv_is(self):
+        run = self.repo / "runs" / "smoke"
+        (run / "candidates" / "c0001").mkdir(parents=True)
+        (run / "candidates" / "c0001" / "circuit.json").write_text("{}")
+        (run / "candidates.csv").write_text("id\nc0001\n")
+        (run / "selected").mkdir()
+        (run / "selected" / "circuit.json").write_text("{}")
+        publish_results.main(["--repo", str(self.repo)])
+        files = self.published()
+        self.assertIn("runs/smoke/candidates.csv", files)
+        self.assertIn("runs/smoke/selected/circuit.json", files)
+        self.assertNotIn("runs/smoke/candidates/c0001/circuit.json", files)
+
+    def test_candidate_folders_published_earlier_are_removed(self):
+        publish_results.main(["--repo", str(self.repo)])
+        wt = self.repo.parent / f"{self.repo.name}-results"
+        (wt / "runs" / "smoke" / "candidates" / "c0001").mkdir(parents=True)
+        (wt / "runs" / "smoke" / "candidates" / "c0001" / "circuit.json").write_text("{}")
+        git(wt, "add", "-A")
+        git(wt, "-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "-m", "old publish")
+        git(wt, "push", "-q", "origin", "results")
+        (self.repo / "runs" / "smoke" / "candidates" / "c0001").mkdir(parents=True)
+        (self.repo / "runs" / "smoke" / "candidates" / "c0001" / "circuit.json").write_text("{}")
+        publish_results.main(["--repo", str(self.repo)])
+        self.assertNotIn("runs/smoke/candidates/c0001/circuit.json", self.published())
+
+    def test_commits_left_by_failed_pushes_are_folded_into_one(self):
+        """A failed push leaves a large commit behind; the next publish must not send it as well."""
+        publish_results.main(["--repo", str(self.repo)])
+        n1 = int(git(self.remote, "rev-list", "--count", "results"))
+        (self.repo / "runs" / "smoke" / "big.json").write_text("{}")
+        git(self.repo, "remote", "set-url", "origin", str(self.remote) + "-missing")
+        self.assertEqual(publish_results.main(["--repo", str(self.repo)]), 1)
+        git(self.repo, "remote", "set-url", "origin", str(self.remote))
+        (self.repo / "runs" / "smoke" / "new.json").write_text("{}")
+        self.assertEqual(publish_results.main(["--repo", str(self.repo)]), 0)
+        files = self.published()
+        self.assertIn("runs/smoke/big.json", files)
+        self.assertIn("runs/smoke/new.json", files)
+        self.assertEqual(int(git(self.remote, "rev-list", "--count", "results")), n1 + 1)

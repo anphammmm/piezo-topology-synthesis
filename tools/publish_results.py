@@ -5,7 +5,8 @@ access to github.com (GIT_ASKPASS supplies the token, see tools/git_askpass.sh).
     python3 tools/publish_results.py --message "smoke test after the diode fix"
 
 Published: reports, JSON, CSV, logs, netlists and LTspice logs (each at most a few MB), plus a listing
-of every simulation folder (sims_index.txt). Never published: .raw waveforms and anything larger.
+of every simulation folder (sims_index.txt). Never published: .raw waveforms, anything larger, and the
+per-design candidates/ folders (candidates.csv and selected/ carry what they hold).
 The results branch is kept in a separate worktree beside the repository (<repo>-results), so the
 repository's own checkout and branch are not touched.
 Inside every top-level run folder that exists here (runs/bench2, runs/logs, ...), the branch mirrors the
@@ -41,6 +42,13 @@ def _ensure_worktree(repo: Path, wt: Path) -> None:
     if wt.exists():
         if remote_has:
             git(wt, "pull", "--quiet", "--ff-only", "origin", BRANCH, check=False)
+            # Commits left by failed pushes are folded into the next one: the branch moves back to what GitHub
+            # has and the files stay, so one commit carries the current state and a large old commit is
+            # never sent (the next publish writes the files again anyway).
+            ahead = git(wt, "rev-list", "--count", f"origin/{BRANCH}..HEAD", check=False).stdout.strip()
+            if ahead.isdigit() and int(ahead) > 0:
+                git(wt, "reset", "--soft", "--quiet", f"origin/{BRANCH}", check=False)
+                print(f"{ahead} unpushed results commit(s) folded into this publish")
         return
     git(repo, "worktree", "prune", check=False)
     if remote_has:
@@ -64,6 +72,10 @@ def _collect(repo: Path):
             continue
         rel = f.relative_to(repo)
         parts = rel.parts
+        if "candidates" in parts[:-1]:
+            # one circuit.json per evaluated design: tens of thousands of files over a benchmark, which made
+            # the push too large for GitHub over HTTPS. candidates.csv holds their numbers, selected/ the winner.
+            continue
         size = f.stat().st_size
         if "sims" in parts:
             k = parts.index("sims")
