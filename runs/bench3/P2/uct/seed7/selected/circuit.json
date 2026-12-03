@@ -1,0 +1,44 @@
+{
+ "move": "new_topology",
+ "name": "uct-091",
+ "rationale": "uct rollout",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 13012.586722012493
+  }
+ ]
+}

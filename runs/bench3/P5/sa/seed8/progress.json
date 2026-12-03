@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "sim_budget",
+  "elapsed_s": 3493.1,
+  "iteration": 71,
+  "max_rounds": 10000,
+  "best_id": "c0071",
+  "best_name": "sa-206",
+  "best_scalar": 0.982,
+  "best_cond_pass": 0,
+  "n_candidates": 74,
+  "n_sims": 3003,
+  "model_wait_s": 0
+}

@@ -1,0 +1,53 @@
+{
+ "move": "new_topology",
+ "name": "uct-151",
+ "rationale": "uct rollout",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 275.2775579738827
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 5.3313306638619155e-05
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "value": 6.245973326106497e-09
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

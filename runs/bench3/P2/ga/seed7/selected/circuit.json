@@ -1,0 +1,80 @@
+{
+ "move": "new_topology",
+ "name": "ga-132",
+ "rationale": "ga offspring (mutation: add)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 2.3946811148343033e-07
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n1",
+    "pzp"
+   ],
+   "value": 6006.111979025546
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "n1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 3.6629028445161866e-10
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "value": 752109.6429202483
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

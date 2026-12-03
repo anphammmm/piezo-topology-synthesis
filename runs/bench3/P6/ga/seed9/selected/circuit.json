@@ -1,0 +1,116 @@
+{
+ "move": "new_topology",
+ "name": "ga-164",
+ "rationale": "ga offspring (mutation: rewire)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 4.927777431626286e-09
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "value": 4.99861312035243e-10
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 2754.5179258434337
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 3.584240297873337e-08
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n3"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "pzp"
+   ],
+   "value": 156.71933121940688
+  },
+  {
+   "id": "C4",
+   "type": "C",
+   "nodes": [
+    "n3",
+    "n2"
+   ],
+   "value": 1.166064002463848e-09
+  }
+ ]
+}

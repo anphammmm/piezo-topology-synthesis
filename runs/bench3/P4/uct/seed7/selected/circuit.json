@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "uct-190",
+ "rationale": "uct rollout",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "pzn"
+   ],
+   "value": 0.00015917439683399111
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "out"
+   ],
+   "value": 4.522760179731403e-05
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 8.224817531627462e-06
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n2",
+    "n3"
+   ],
+   "value": 6.485620797982179e-05
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.5839977074878764e-05,
+   "phase": -0.24351834769300268,
+   "edges": "pos"
+  }
+ ]
+}

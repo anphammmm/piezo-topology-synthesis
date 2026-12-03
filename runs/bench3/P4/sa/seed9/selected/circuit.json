@@ -1,0 +1,62 @@
+{
+ "move": "new_topology",
+ "name": "sa-020",
+ "rationale": "sa neighbour (mutation: add)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.4073953958396748e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 41045.31235322581
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n1",
+    "pzp"
+   ],
+   "value": 47.27765475610742
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

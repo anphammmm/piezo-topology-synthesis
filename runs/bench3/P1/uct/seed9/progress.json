@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "sim_budget",
+  "elapsed_s": 3020.8,
+  "iteration": 84,
+  "max_rounds": 10000,
+  "best_id": "c0000",
+  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
+  "best_scalar": 24.608,
+  "best_cond_pass": 1,
+  "n_candidates": 1,
+  "n_sims": 3000,
+  "model_wait_s": 0
+}

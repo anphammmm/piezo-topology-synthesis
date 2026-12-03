@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "sim_budget",
+  "elapsed_s": 3339.6,
+  "iteration": 40,
+  "max_rounds": 10000,
+  "best_id": "c0018",
+  "best_name": "ga-022",
+  "best_scalar": 21.317,
+  "best_cond_pass": 1,
+  "n_candidates": 269,
+  "n_sims": 3021,
+  "model_wait_s": 0
+}

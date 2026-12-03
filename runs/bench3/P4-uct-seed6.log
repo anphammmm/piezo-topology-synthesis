@@ -680,3 +680,6 @@
 [00:47:10] [heldout] checking c0000 and the reference on 4 held-out conditions
 [00:47:17] [heldout] c0000: 1/4 held-out conditions pass; reference: 1/4
 [00:47:17] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[00:49:55] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[00:49:55] [done   ] spec met on search conditions: False; on all conditions: False
+[00:50:00] [done   ] report: runs/bench3/P4/uct/seed6/report.md

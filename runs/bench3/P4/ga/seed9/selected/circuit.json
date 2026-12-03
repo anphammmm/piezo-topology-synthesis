@@ -1,0 +1,105 @@
+{
+ "move": "new_topology",
+ "name": "ga-022",
+ "rationale": "ga offspring (mutation: diode_model)",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n3",
+    "pzp"
+   ],
+   "value": 17863.459752485698
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "value": 1e-10
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "0"
+   ],
+   "value": 1.0075184159985452e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 6474656.626415278
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "R3",
+   "type": "R",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "value": 67.19220517349966
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n3"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 0.001,
+   "phase": 0.05819716892866944,
+   "edges": "both"
+  }
+ ]
+}

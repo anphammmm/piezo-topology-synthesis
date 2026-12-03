@@ -108,3 +108,23 @@ c0105,29,size,c0054,size,sa-069,b2ec51c292b8,d53a7e2d8655,11,search,2.4234,0,16,
 c0106,29,size,c0054,size,sa-069,b2ec51c292b8,740ea8f0c7fe,11,search,6.45,0,18,False
 c0107,29,size,c0054,size,sa-069,b2ec51c292b8,3ae0410421db,11,search,6.45,0,18,False
 c0108,29,size,c0054,size,sa-069,b2ec51c292b8,fccc8e62e01f,11,search,4.4488,0,17,False
+c0109,29,llm,,new_topology,sa-087,6a2e77c64d50,69cef9668cb1,11,search,-2.9476,0,13,False
+c0110,30,size,c0073,size,sa-074,fd33ede72c2f,07b0f30b43cb,10,search,0.382,0,14,False
+c0111,30,size,c0073,size,sa-074,fd33ede72c2f,b589f7783a42,10,search,-3.087,0,13,False
+c0112,30,size,c0073,size,sa-074,fd33ede72c2f,4d380fbd6970,10,search,5.3854,0,17,False
+c0113,30,size,c0073,size,sa-074,fd33ede72c2f,cdc4c68efd9b,10,search,3.4664,0,15,False
+c0114,30,size,c0073,size,sa-074,fd33ede72c2f,196d5b004bee,10,search,6.4326,0,18,False
+c0115,30,size,c0073,size,sa-074,fd33ede72c2f,4a4d42956926,10,search,-10.2562,0,9,False
+c0116,30,size,c0073,size,sa-074,fd33ede72c2f,afc2ac3392c6,10,search,4.3804,0,17,False
+c0117,30,size,c0073,size,sa-074,fd33ede72c2f,5b9a185b5da6,10,search,-3.26,0,13,False
+c0118,30,llm,,new_topology,sa-088,5cb183006fa9,49b4718778c2,10,search,-2.9959,0,13,False
+c0119,30,llm,,new_topology,sa-090,08a4584a1a2b,f5e150ad107e,10,search,-1.6589,0,14,False
+c0120,31,size,c0073,size,sa-074,fd33ede72c2f,26bee3c20001,10,search,6.4392,0,18,False
+c0121,31,size,c0073,size,sa-074,fd33ede72c2f,edff0de2227d,10,search,6.45,0,18,False
+c0122,31,size,c0073,size,sa-074,fd33ede72c2f,ba44c83b6939,10,search,6.45,0,18,False
+c0123,31,size,c0073,size,sa-074,fd33ede72c2f,8662d9310e1a,10,search,0.5982,0,14,False
+c0124,31,size,c0073,size,sa-074,fd33ede72c2f,9075d2582c9e,10,search,-5.1003,0,12,False
+c0125,31,size,c0073,size,sa-074,fd33ede72c2f,8168b43f326b,10,search,6.45,0,18,False
+c0126,31,size,c0073,size,sa-074,fd33ede72c2f,43b815a883be,10,search,6.4473,0,18,False
+c0127,31,size,c0073,size,sa-074,fd33ede72c2f,d72503a8bf01,10,search,-1.944,0,13,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,7.1612,0,13,False

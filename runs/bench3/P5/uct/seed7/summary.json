@@ -1,0 +1,262 @@
+{
+  "stop_reason": "sim_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0043",
+  "selected_topology": {
+    "name": "uct-065",
+    "topo_hash": "3e4fe0cce811"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S1",
+      "criterion": "vout_min",
+      "measured": "1.63285222695",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.09285987391666664,
+      "split": "search"
+    },
+    {
+      "condition": "S1",
+      "criterion": "vout_max",
+      "measured": "4.38948154449",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.21930042902499988,
+      "split": "search"
+    },
+    {
+      "condition": "S1",
+      "criterion": "ripple",
+      "measured": "4.44210276008",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -221.10513800400003,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": "1.19735489684",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.33480283508888886,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": "3.46491225809",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -172.2456129045,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": "11.3060398102",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -2.1405666139444444,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": "12.4018874168",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -619.09437084,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": "0.959020264286",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.4672109642855556,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "ripple",
+      "measured": "3.23335659504",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -160.667829752,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "vout_min",
+      "measured": "1.67074292761",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.07180948466111108,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "vout_max",
+      "measured": "4.49315357208",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.24809821446666658,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "ripple",
+      "measured": "4.61475083232",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -229.73754161600004,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": "1.42715068644",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.2071385075333333,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "vout_max",
+      "measured": "3.76156973839",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.04488048288611108,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": "3.85085815191",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -191.5429075955,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": "1.10599380861",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.38555899521666664,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": "3.25217163563",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -161.6085817815,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "vout_min",
+      "measured": "1.74983718912",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.027868228266666708,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "vout_max",
+      "measured": "4.74599170685",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.3183310296805555,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": "4.76398460567",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -237.19923028350001,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "14.1173667908",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -2.9214907752222223,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "15.5025733709",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -774.128668545,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "1.44143810743",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.1992010514277778,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_max",
+      "measured": "3.87864136696",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.07740037971111113,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": "3.94848041236",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -196.424020618,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 3144.4,
+    "model_s": 0.0,
+    "model_calls": 76,
+    "model_errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "sim_seconds": 18627.5,
+    "sim_wall_s": 3142.3,
+    "n_sims": 3174,
+    "cache_hits": 0,
+    "sim_failures": 77,
+    "size_s": 332.4,
+    "screen_s": 2615.8,
+    "n_screen_sims": 2700,
+    "n_proposals": 227,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 227,
+    "n_screen_pass": 2,
+    "rounds": 76,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

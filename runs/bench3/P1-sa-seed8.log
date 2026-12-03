@@ -773,3 +773,29 @@
 [00:56:37] [model  ] round 70: asking the model (thinking on)
 [00:56:37] [model  ] reply after 0 s (0 in / 0 out)
 [00:56:37] [eval   ] round 70 design 1: new_topology 'sa-208' (16 parts)
+[00:56:45] [screen ] r70d1: fail, worst 44 % of the power needed (4 presets, 8.5 s)
+[00:56:45] [eval   ] round 70 design 2: new_topology 'sa-209' (16 parts)
+[00:56:57] [screen ] r70d2: PASS, worst 62 % of the power needed (4 presets, 12.0 s)
+[00:56:57] [sim    ] r70d2: simulating 6 conditions
+[00:57:08] [eval   ] r70d2: score 0.81, 0/6 conditions, 14/30 checks pass (10.9 s)
+[00:57:08] [size   ] not sizing c0072 (sa-209): output never reaches 0.9 V
+[00:57:08] [eval   ] round 70 design 3: new_topology 'sa-210' (16 parts)
+[00:57:21] [screen ] r70d3: PASS, worst 61 % of the power needed (4 presets, 12.6 s)
+[00:57:21] [sim    ] r70d3: simulating 6 conditions
+[00:57:33] [eval   ] r70d3: score 0.82, 0/6 conditions, 14/30 checks pass (11.6 s)
+[00:57:33] [size   ] not sizing c0073 (sa-210): output never reaches 0.9 V
+[00:57:33] [model  ] round 71: asking the model (thinking on)
+[00:57:33] [model  ] reply after 0 s (0 in / 0 out)
+[00:57:33] [eval   ] round 71 design 1: new_topology 'sa-211' (16 parts)
+[00:57:41] [screen ] r71d1: fail, worst 48 % of the power needed (4 presets, 8.7 s)
+[00:57:41] [eval   ] round 71 design 2: new_topology 'sa-212' (16 parts)
+[00:57:51] [screen ] r71d2: fail, worst 48 % of the power needed (4 presets, 9.4 s)
+[00:57:51] [eval   ] round 71 design 3: new_topology 'sa-213' (16 parts)
+[00:58:00] [screen ] r71d3: fail, worst 20 % of the power needed (4 presets, 9.1 s)
+[00:58:00] [done   ] search stopped: sim_budget; selected c0000 (FBR reference (4x Schottky, 2.2 uF))
+[00:58:00] [heldout] checking c0000 and the reference on 4 held-out conditions
+[00:58:07] [heldout] c0000: 1/4 held-out conditions pass; reference: 1/4
+[00:58:07] [robust ] Monte Carlo: 16 samples of c0000 on all 10 conditions
+[01:00:55] [robust ] 0 % of samples meet the spec on every condition; weakest: S2
+[01:00:55] [done   ] spec met on search conditions: False; on all conditions: False
+[01:00:59] [done   ] report: runs/bench3/P1/sa/seed8/report.md

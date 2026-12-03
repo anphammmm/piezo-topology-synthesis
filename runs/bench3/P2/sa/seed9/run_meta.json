@@ -1,0 +1,15 @@
+{
+  "label": "sa",
+  "baseline": "sa",
+  "fake": false,
+  "smoke": false,
+  "seed": 9,
+  "spec": "P2",
+  "controller": "ideal",
+  "size_cap": 48,
+  "size_budget": 48,
+  "prompt": "neutral-2",
+  "uses_model": false,
+  "llm_model": null,
+  "argv": null
+}

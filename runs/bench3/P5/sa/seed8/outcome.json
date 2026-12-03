@@ -1,0 +1,282 @@
+{
+  "stop_reason": "sim_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0071",
+  "selected_name": "sa-206",
+  "selected_origin": "llm",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "vout_min",
+      "measured": -0.14286460414,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.0793692245222222,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "vout_max",
+      "measured": 4.02576255798,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.11826737721666672,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "ripple",
+      "measured": 4.12832121551,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -205.4160607755,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": -0.0547701480341,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.0304278600189445,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "vout_max",
+      "measured": 4.09977579117,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.13882660865833327,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 4.04352413863,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -201.1762069315,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "vout_min",
+      "measured": -1.01996873317,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.5666492962055556,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": 7.5017786026,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -1.083827389611111,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 8.57038021088,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -427.519010544,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": -0.484025426977,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.2689030149872222,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "ripple",
+      "measured": 2.42645865679,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -120.3229328395,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "vout_min",
+      "measured": -0.215705101598,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.1198361675544444,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "vout_max",
+      "measured": 3.91348218918,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.08707838588333325,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "ripple",
+      "measured": 4.10934372246,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -204.46718612300003,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": -0.146112248183,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.0811734712127778,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 3.50638094544,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -174.319047272,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": -0.219054563946,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.12169697997,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": 2.84580855072,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -141.290427536,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "vout_min",
+      "measured": -0.0805541387079,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.0447522992821667,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "vout_max",
+      "measured": 4.85168361664,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.34768989351111107,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 4.84465092421,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -241.2325462105,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_min",
+      "measured": -4.58681965024,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -3.548233139022222,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": 6.94407558441,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.9289098845583333,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 11.8065800667,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -589.329003335,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": -0.0783859692786,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -1.0435477607103334,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_max",
+      "measured": 4.19691610336,
+      "limit": 3.6,
+      "op": "<=",
+      "margin": -0.1658100287111112,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 4.21103390306,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -209.551695153,
+      "passed": false
+    }
+  ]
+}

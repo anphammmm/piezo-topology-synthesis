@@ -71,3 +71,6 @@ c0068,66,llm,,new_topology,sa-198,f71080f575e4,1ae008845b68,15,search,0.9808,0,1
 c0069,68,llm,,new_topology,sa-202,d29b3b83779f,aaf3ba9fc081,14,search,-0.5155,0,13,False
 c0070,68,llm,,new_topology,sa-203,8cbd87c8099a,2325b3f1d044,15,search,0.828,0,14,False
 c0071,69,llm,,new_topology,sa-206,3aec9a1367eb,8ef3066df565,16,search,0.9817,0,14,False
+c0072,70,llm,,new_topology,sa-209,6bce78aec90e,0060bb4d00a3,16,search,0.8071,0,14,False
+c0073,70,llm,,new_topology,sa-210,a9c1aff29646,1f0f8e535a25,16,search,0.8217,0,14,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,18.1045,1,13,False

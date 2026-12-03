@@ -1,0 +1,29 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,24.608,1,20,False
+c0001,32,llm,,new_topology,sa-096,21f14ec364c0,8ffbf9a14d52,7,search,-30.0,0,0,False
+c0002,37,llm,,new_topology,sa-111,d3f6a83b26d8,0eea4690ce33,8,search,-5.7,0,12,False
+c0003,38,llm,,new_topology,sa-113,940895da6513,19380c728166,9,search,-5.7,0,12,False
+c0004,39,llm,,new_topology,sa-115,9ee9be770897,68878f8c2d09,8,search,-5.6291,0,12,False
+c0005,39,llm,,new_topology,sa-116,602fad6e923c,b01779039d14,8,search,-5.634,0,12,False
+c0006,40,llm,,new_topology,sa-119,a1fc237bdf4a,d9ab3cf4429f,8,search,-5.6494,0,12,False
+c0007,42,llm,,new_topology,sa-125,25d94f5dc6aa,b22134cb0099,10,search,-5.7,0,12,False
+c0008,43,llm,,new_topology,sa-129,306e452ca1f7,4e0046fb75c6,10,search,-0.9968,0,13,False
+c0009,44,llm,,new_topology,sa-130,e7ff30935841,dce1b781074d,10,search,-0.9977,0,13,False
+c0010,44,llm,,new_topology,sa-131,732715252d82,cee1f66dae8c,11,search,-1.6861,0,13,False
+c0011,46,llm,,new_topology,sa-137,ccd57737aab5,a77ecbce46eb,11,search,-1.074,0,13,False
+c0012,47,llm,,new_topology,sa-139,5b93465116e8,5b166cd86492,10,search,-0.9963,0,13,False
+c0013,47,llm,,new_topology,sa-140,6ccdce697863,f47bf8940104,10,search,-5.0577,0,11,False
+c0014,47,llm,,new_topology,sa-141,42b614a24082,b54c018c9696,11,search,-1.0064,0,13,False
+c0015,48,llm,,new_topology,sa-142,329e4424af18,3093f9e79da7,10,search,-5.7,0,12,False
+c0016,48,llm,,new_topology,sa-143,aae236424d76,97de96f8c04a,11,search,-7.7893,0,10,False
+c0017,49,llm,,new_topology,sa-145,ebc65ca32883,14f809a33385,11,search,-3.6981,0,12,False
+c0018,49,llm,,new_topology,sa-147,ae98956e9dbd,fa726f7621e2,10,search,-5.4733,0,12,False
+c0019,50,llm,,new_topology,sa-150,bb04a4a06e08,5a0ac6d6c6cc,10,search,-5.7,0,12,False
+c0020,51,llm,,new_topology,sa-151,99a21e123515,6bd6c54b53fe,11,search,-5.7,0,12,False
+c0021,52,llm,,new_topology,sa-154,540f9a172d27,da04fccab5c8,10,search,-9.5228,0,10,False
+c0022,52,llm,,new_topology,sa-155,77b1b26c336d,2a3839c92c73,10,search,-5.6843,0,12,False
+c0023,53,llm,,new_topology,sa-158,07db78ce27d5,56bf9e2bc711,11,search,-25.5166,0,2,False
+c0024,53,llm,,new_topology,sa-159,d8e64f14c404,cfcd58f7e03d,10,search,-5.7,0,12,False
+c0025,54,llm,,new_topology,sa-160,e7ee3338fc80,783da8365b3f,11,search,-5.7,0,12,False
+c0026,54,llm,,new_topology,sa-161,b1d59846dc5f,66bda91630ca,9,search,-30.0,0,0,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,18.1045,1,13,False

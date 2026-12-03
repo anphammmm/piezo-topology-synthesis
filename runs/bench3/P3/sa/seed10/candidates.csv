@@ -1,0 +1,9 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.7704,0,19,False
+c0001,62,llm,,new_topology,sa-184,7633e105042d,b784d8175615,15,search,-7.3859,0,11,False
+c0002,69,llm,,new_topology,sa-206,7aad8fc4a708,06fc60920bf7,16,search,-5.7,0,12,False
+c0003,70,llm,,new_topology,sa-209,a523cc5e7083,7e977eb7488c,16,search,-5.7,0,12,False
+c0004,70,llm,,new_topology,sa-210,10dd67d2ee37,fee14a133eb8,16,search,-5.7056,0,12,False
+c0005,74,llm,,new_topology,sa-220,6ab2ba4fa475,d21f3203329b,16,search,-6.7293,0,11,False
+c0006,77,llm,,new_topology,sa-229,583d09c32f5b,628c33328a7f,16,search,-8.0354,0,10,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,7.1612,0,13,False

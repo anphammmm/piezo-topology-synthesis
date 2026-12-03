@@ -1,0 +1,242 @@
+[00:00:00] [setup  ] output in runs/bench3/P6/ga/seed10; mode search; spec P6 (Low-frequency supply 2.5-3.6 V) (baseline ga); 8 parallel simulations
+[00:00:00] [setup  ] simulation folders: /scratch/piezo-sims/seed10-d2b0c4e05b74/sims
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:05] [eval   ] reference: score 9.01, 0/6 conditions, 16/30 checks pass (5.7 s)
+[00:00:08] [screen ] reference: fail, worst -8 % of the power needed (1 presets, 2.8 s)
+[00:00:08] [model  ] round 1: asking the model (thinking on)
+[00:00:08] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:08] [eval   ] round 1 design 1: new_topology 'ga-001' (11 parts)
+[00:00:15] [screen ] r01d1: fail, worst -42919 % of the power needed (4 presets, 7.0 s)
+[00:00:15] [eval   ] round 1 design 2: new_topology 'ga-002' (11 parts)
+[00:00:22] [screen ] r01d2: fail, worst -1484700 % of the power needed (4 presets, 7.0 s)
+[00:00:22] [eval   ] round 1 design 3: new_topology 'ga-003' (12 parts)
+[00:00:28] [screen ] r01d3: fail, worst -509977 % of the power needed (4 presets, 6.2 s)
+[00:00:28] [model  ] round 2: asking the model (thinking on)
+[00:00:28] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:28] [eval   ] round 2 design 1: new_topology 'ga-004' (13 parts)
+[00:00:34] [screen ] r02d1: fail, worst -1957 % of the power needed (4 presets, 5.6 s)
+[00:00:34] [eval   ] round 2 design 2: new_topology 'ga-005' (11 parts)
+[00:00:41] [screen ] r02d2: fail, worst -2990 % of the power needed (4 presets, 7.5 s)
+[00:00:41] [eval   ] round 2 design 3: new_topology 'ga-006' (11 parts)
+[00:00:48] [screen ] r02d3: PASS, worst 162 % of the power needed (4 presets, 6.6 s)
+[00:00:48] [sim    ] r02d3: simulating 6 conditions
+[00:01:00] [eval   ] r02d3: score -0.06, 0/6 conditions, 12/30 checks pass (12.1 s)
+[00:01:00] [model  ] round 3: asking the model (thinking on)
+[00:02:37] [size   ] c0001 (ga-006) generation 1: best score -0.06 -> 2.30, 8/48 evaluations (97 s)
+[00:02:37] [model  ] reply after 0 s (0 in / 0 out)
+[00:02:37] [eval   ] round 3 design 1: new_topology 'ga-007' (10 parts)
+[00:02:46] [screen ] r03d1: fail, worst -2064698 % of the power needed (4 presets, 9.7 s)
+[00:02:46] [eval   ] round 3 design 2: new_topology 'ga-008' (6 parts)
+[00:02:52] [screen ] r03d2: fail, worst -36 % of the power needed (4 presets, 5.8 s)
+[00:02:52] [eval   ] round 3 design 3: new_topology 'ga-009' (8 parts)
+[00:02:58] [screen ] r03d3: fail, worst -111 % of the power needed (4 presets, 5.9 s)
+[00:02:58] [model  ] round 4: asking the model (thinking on)
+[00:04:17] [size   ] c0001 (ga-006) generation 2: best score 2.30 -> 2.54, 16/48 evaluations (79 s)
+[00:04:17] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:17] [eval   ] round 4 design 1: new_topology 'ga-010' (12 parts)
+[00:04:25] [screen ] r04d1: fail, worst -476487 % of the power needed (4 presets, 8.1 s)
+[00:04:25] [eval   ] round 4 design 2: new_topology 'ga-011' (7 parts)
+[00:04:31] [screen ] r04d2: fail, worst -2311 % of the power needed (4 presets, 6.2 s)
+[00:04:31] [eval   ] round 4 design 3: new_topology 'ga-012' (12 parts)
+[00:04:37] [screen ] r04d3: fail, worst -381 % of the power needed (4 presets, 5.8 s)
+[00:04:37] [model  ] round 5: asking the model (thinking on)
+[00:05:44] [size   ] c0001 (ga-006) generation 3: best score 2.54 -> 2.57, 24/48 evaluations (66 s)
+[00:05:44] [model  ] reply after 0 s (0 in / 0 out)
+[00:05:44] [eval   ] round 5 design 1: new_topology 'ga-013' (8 parts)
+[00:05:50] [screen ] r05d1: fail, worst -98 % of the power needed (4 presets, 6.1 s)
+[00:05:50] [eval   ] round 5 design 2: new_topology 'ga-014' (7 parts)
+[00:05:56] [screen ] r05d2: fail, worst -36 % of the power needed (4 presets, 6.5 s)
+[00:05:56] [eval   ] round 5 design 3: new_topology 'ga-015' (8 parts)
+[00:06:04] [screen ] r05d3: fail, worst -102 % of the power needed (4 presets, 8.1 s)
+[00:06:04] [model  ] round 6: asking the model (thinking on)
+[00:07:35] [size   ] c0001 (ga-006) generation 4: best score 2.57 -> 2.58, 32/48 evaluations (90 s)
+[00:07:35] [model  ] reply after 0 s (0 in / 0 out)
+[00:07:35] [eval   ] round 6 design 1: new_topology 'ga-016' (6 parts)
+[00:07:43] [screen ] r06d1: fail, worst -101 % of the power needed (4 presets, 8.1 s)
+[00:07:43] [eval   ] round 6 design 2: new_topology 'ga-017' (11 parts)
+[00:07:51] [screen ] r06d2: fail, worst -51 % of the power needed (4 presets, 8.0 s)
+[00:07:51] [eval   ] round 6 design 3: new_topology 'ga-018' (7 parts)
+[00:09:51] [screen ] r06d3: fail, worst -53 % of the power needed (4 presets, 120.1 s)
+[00:09:51] [model  ] round 7: asking the model (thinking on)
+[00:11:07] [size   ] c0001 (ga-006) generation 5: best score 2.58 -> 2.63, 40/48 evaluations (76 s)
+[00:11:07] [model  ] reply after 0 s (0 in / 0 out)
+[00:11:07] [eval   ] round 7 design 1: new_topology 'ga-019' (11 parts)
+[00:11:15] [screen ] r07d1: PASS, worst 147 % of the power needed (4 presets, 7.9 s)
+[00:11:15] [sim    ] r07d1: simulating 6 conditions
+[00:11:24] [eval   ] r07d1: score -7.50, 0/6 conditions, 8/30 checks pass (9.1 s)
+[00:11:24] [size   ] not sizing c0042 (ga-019): output never reaches 1.25 V
+[00:11:24] [eval   ] round 7 design 2: new_topology 'ga-020' (8 parts)
+[00:11:29] [screen ] r07d2: fail, worst -90 % of the power needed (4 presets, 5.5 s)
+[00:11:29] [eval   ] round 7 design 3: new_topology 'ga-021' (13 parts)
+[00:13:29] [screen ] r07d3: PASS, worst 164 % of the power needed (4 presets, 120.1 s)
+[00:13:29] [sim    ] r07d3: simulating 6 conditions
+[00:13:51] [eval   ] r07d3: score 9.73, 0/6 conditions, 16/30 checks pass (21.6 s)
+[00:13:51] [eval   ] new best c0043 (ga-021): score 9.73, 0/6 conditions pass
+[00:13:51] [model  ] round 8: asking the model (thinking on)
+[00:15:52] [eval   ] new best c0044 (ga-021): score 10.32, 0/6 conditions pass
+[00:15:52] [eval   ] new best c0046 (ga-021): score 11.81, 0/6 conditions pass
+[00:15:52] [eval   ] new best c0049 (ga-021): score 13.14, 0/6 conditions pass
+[00:15:52] [size   ] c0043 (ga-021) generation 1: best score 9.73 -> 13.14, 8/48 evaluations (121 s)
+[00:15:52] [model  ] reply after 0 s (0 in / 0 out)
+[00:15:52] [eval   ] round 8 design 1: new_topology 'ga-022' (10 parts)
+[00:17:53] [screen ] r08d1: fail, worst -66 % of the power needed (4 presets, 120.1 s)
+[00:17:53] [eval   ] round 8 design 2: new_topology 'ga-023' (12 parts)
+[00:18:00] [screen ] r08d2: fail, worst -116 % of the power needed (4 presets, 7.5 s)
+[00:18:00] [eval   ] round 8 design 3: new_topology 'ga-024' (11 parts)
+[00:18:06] [screen ] r08d3: PASS, worst 155 % of the power needed (4 presets, 6.0 s)
+[00:18:06] [sim    ] r08d3: simulating 6 conditions
+[00:18:17] [eval   ] r08d3: score 0.60, 0/6 conditions, 12/30 checks pass (11.2 s)
+[00:18:17] [model  ] round 9: asking the model (thinking on)
+[00:20:17] [eval   ] new best c0055 (ga-021): score 14.14, 0/6 conditions pass
+[00:20:17] [eval   ] new best c0056 (ga-021): score 14.89, 0/6 conditions pass
+[00:20:17] [size   ] c0043 (ga-021) generation 2: best score 13.14 -> 14.89, 16/48 evaluations (120 s)
+[00:20:17] [model  ] reply after 0 s (0 in / 0 out)
+[00:20:17] [eval   ] round 9 design 1: new_topology 'ga-025' (10 parts)
+[00:20:25] [screen ] r09d1: fail, worst -45 % of the power needed (4 presets, 7.5 s)
+[00:20:25] [eval   ] round 9 design 2: new_topology 'ga-026' (11 parts)
+[00:20:31] [screen ] r09d2: fail, worst -44 % of the power needed (4 presets, 6.9 s)
+[00:20:31] [eval   ] round 9 design 3: new_topology 'ga-027' (11 parts)
+[00:22:31] [screen ] r09d3: fail, worst -45 % of the power needed (4 presets, 120.1 s)
+[00:22:31] [model  ] round 10: asking the model (thinking on)
+[00:24:14] [size   ] c0043 (ga-021) generation 3: best score 14.89 -> 14.89, 24/48 evaluations (102 s)
+[00:24:14] [model  ] reply after 0 s (0 in / 0 out)
+[00:24:14] [eval   ] round 10 design 1: new_topology 'ga-028' (14 parts)
+[00:24:19] [screen ] r10d1: PASS, worst 175 % of the power needed (4 presets, 5.7 s)
+[00:24:19] [sim    ] r10d1: simulating 6 conditions
+[00:24:30] [eval   ] r10d1: score 8.80, 0/6 conditions, 16/30 checks pass (10.9 s)
+[00:24:30] [eval   ] round 10 design 2: new_topology 'ga-029' (11 parts)
+[00:24:36] [screen ] r10d2: fail, worst -66 % of the power needed (4 presets, 5.5 s)
+[00:24:36] [eval   ] round 10 design 3: new_topology 'ga-030' (11 parts)
+[00:24:42] [screen ] r10d3: PASS, worst 159 % of the power needed (4 presets, 6.6 s)
+[00:24:42] [sim    ] r10d3: simulating 6 conditions
+[00:24:54] [eval   ] r10d3: score 1.97, 0/6 conditions, 13/30 checks pass (11.7 s)
+[00:24:54] [model  ] round 11: asking the model (thinking on)
+[00:26:35] [size   ] c0043 (ga-021) generation 4: best score 14.89 -> 14.89, 32/48 evaluations (100 s)
+[00:26:35] [model  ] reply after 0 s (0 in / 0 out)
+[00:26:35] [eval   ] round 11 design 1: new_topology 'ga-031' (10 parts)
+[00:26:40] [screen ] r11d1: fail, worst -46 % of the power needed (4 presets, 5.3 s)
+[00:26:40] [eval   ] round 11 design 2: new_topology 'ga-032' (14 parts)
+[00:26:48] [screen ] r11d2: PASS, worst 168 % of the power needed (4 presets, 8.6 s)
+[00:26:48] [sim    ] r11d2: simulating 6 conditions
+[00:27:05] [eval   ] r11d2: score -4.10, 0/6 conditions, 11/30 checks pass (16.7 s)
+[00:27:05] [size   ] not sizing c0079 (ga-032): output never reaches 1.25 V
+[00:27:05] [eval   ] round 11 design 3: new_topology 'ga-033' (14 parts)
+[00:27:10] [screen ] r11d3: fail, worst -40 % of the power needed (4 presets, 5.2 s)
+[00:27:10] [model  ] round 12: asking the model (thinking on)
+[00:29:11] [eval   ] new best c0085 (ga-021): score 14.96, 0/6 conditions pass
+[00:29:11] [size   ] c0043 (ga-021) generation 5: best score 14.89 -> 14.96, 40/48 evaluations (121 s)
+[00:29:11] [model  ] reply after 0 s (0 in / 0 out)
+[00:29:11] [eval   ] round 12 design 1: new_topology 'ga-034' (11 parts)
+[00:29:17] [screen ] r12d1: fail, worst -30 % of the power needed (4 presets, 5.8 s)
+[00:29:17] [eval   ] round 12 design 2: new_topology 'ga-035' (16 parts)
+[00:29:25] [screen ] r12d2: PASS, worst 166 % of the power needed (4 presets, 8.2 s)
+[00:29:25] [sim    ] r12d2: simulating 6 conditions
+[00:29:46] [eval   ] r12d2: score 17.29, 0/6 conditions, 23/30 checks pass (20.7 s)
+[00:29:46] [eval   ] new best c0088 (ga-035): score 17.29, 0/6 conditions pass
+[00:29:46] [eval   ] round 12 design 3: new_topology 'ga-036' (11 parts)
+[00:29:51] [screen ] r12d3: fail, worst -481 % of the power needed (4 presets, 5.3 s)
+[00:29:51] [model  ] round 13: asking the model (thinking on)
+[00:32:12] [size   ] c0088 (ga-035) generation 1: best score 17.29 -> 17.29, 8/48 evaluations (141 s)
+[00:32:12] [model  ] reply after 0 s (0 in / 0 out)
+[00:32:12] [eval   ] round 13 design 1: new_topology 'ga-037' (8 parts)
+[00:32:18] [screen ] r13d1: PASS, worst 193 % of the power needed (4 presets, 5.7 s)
+[00:32:18] [sim    ] r13d1: simulating 6 conditions
+[00:32:33] [eval   ] r13d1: score -6.92, 0/6 conditions, 11/30 checks pass (15.1 s)
+[00:32:33] [size   ] not sizing c0097 (ga-037): output never reaches 1.25 V
+[00:32:33] [eval   ] round 13 design 2: new_topology 'ga-038' (12 parts)
+[00:34:33] [screen ] r13d2: fail, worst -53 % of the power needed (4 presets, 120.1 s)
+[00:34:33] [eval   ] round 13 design 3: new_topology 'ga-039' (10 parts)
+[00:34:40] [screen ] r13d3: PASS, worst 155 % of the power needed (4 presets, 7.2 s)
+[00:34:40] [sim    ] r13d3: simulating 6 conditions
+[00:34:48] [eval   ] r13d3: score 2.05, 0/6 conditions, 13/30 checks pass (8.0 s)
+[00:34:48] [model  ] round 14: asking the model (thinking on)
+[00:36:46] [size   ] c0088 (ga-035) generation 2: best score 17.29 -> 17.29, 16/48 evaluations (118 s)
+[00:36:46] [model  ] reply after 0 s (0 in / 0 out)
+[00:36:46] [eval   ] round 14 design 1: new_topology 'ga-040' (6 parts)
+[00:36:51] [screen ] r14d1: fail, worst -inf % of the power needed (4 presets, 5.4 s)
+[00:36:51] [eval   ] round 14 design 2: new_topology 'ga-041' (15 parts)
+[00:40:52] [screen ] r14d2: fail, worst -inf % of the power needed (4 presets, 240.2 s)
+[00:40:52] [eval   ] round 14 design 3: new_topology 'ga-042' (10 parts)
+[00:40:57] [screen ] r14d3: fail, worst -80 % of the power needed (4 presets, 5.2 s)
+[00:40:57] [model  ] round 15: asking the model (thinking on)
+[00:43:05] [eval   ] new best c0109 (ga-035): score 17.31, 0/6 conditions pass
+[00:43:05] [eval   ] new best c0114 (ga-035): score 17.32, 0/6 conditions pass
+[00:43:05] [size   ] c0088 (ga-035) generation 3: best score 17.29 -> 17.32, 24/48 evaluations (128 s)
+[00:43:05] [model  ] reply after 0 s (0 in / 0 out)
+[00:43:05] [eval   ] round 15 design 1: new_topology 'ga-043' (14 parts)
+[00:43:10] [screen ] r15d1: PASS, worst 164 % of the power needed (4 presets, 5.0 s)
+[00:43:10] [sim    ] r15d1: simulating 6 conditions
+[00:45:10] [eval   ] r15d1: score 0.67, 0/6 conditions, 14/30 checks pass (120.1 s)
+[00:45:10] [eval   ] round 15 design 2: new_topology 'ga-044' (11 parts)
+[00:45:16] [screen ] r15d2: fail, worst -46 % of the power needed (4 presets, 5.5 s)
+[00:45:16] [eval   ] round 15 design 3: new_topology 'ga-045' (10 parts)
+[00:45:21] [screen ] r15d3: PASS, worst 184 % of the power needed (4 presets, 5.5 s)
+[00:45:21] [sim    ] r15d3: simulating 6 conditions
+[00:45:28] [eval   ] r15d3: score 1.75, 0/6 conditions, 12/30 checks pass (6.6 s)
+[00:45:28] [model  ] round 16: asking the model (thinking on)
+[00:47:36] [eval   ] new best c0124 (ga-035): score 17.33, 0/6 conditions pass
+[00:47:36] [size   ] c0088 (ga-035) generation 4: best score 17.32 -> 17.33, 32/48 evaluations (129 s)
+[00:47:36] [model  ] reply after 0 s (0 in / 0 out)
+[00:47:36] [eval   ] round 16 design 1: new_topology 'ga-046' (6 parts)
+[00:47:41] [screen ] r16d1: fail, worst 14 % of the power needed (4 presets, 5.0 s)
+[00:47:41] [eval   ] round 16 design 2: new_topology 'ga-047' (10 parts)
+[00:47:47] [screen ] r16d2: fail, worst -51 % of the power needed (4 presets, 5.6 s)
+[00:47:47] [eval   ] round 16 design 3: new_topology 'ga-048' (12 parts)
+[00:47:53] [screen ] r16d3: PASS, worst 145 % of the power needed (4 presets, 5.7 s)
+[00:47:53] [sim    ] r16d3: simulating 6 conditions
+[00:48:02] [eval   ] r16d3: score 0.15, 0/6 conditions, 12/30 checks pass (9.6 s)
+[00:48:02] [model  ] round 17: asking the model (thinking on)
+[00:49:56] [size   ] c0088 (ga-035) generation 5: best score 17.33 -> 17.33, 40/48 evaluations (114 s)
+[00:49:56] [model  ] reply after 0 s (0 in / 0 out)
+[00:49:56] [eval   ] round 17 design 1: new_topology 'ga-049' (12 parts)
+[00:50:01] [screen ] r17d1: PASS, worst 153 % of the power needed (4 presets, 5.2 s)
+[00:50:01] [sim    ] r17d1: simulating 6 conditions
+[00:50:09] [eval   ] r17d1: score 2.25, 0/6 conditions, 13/30 checks pass (8.0 s)
+[00:50:09] [eval   ] round 17 design 2: new_topology 'ga-050' (9 parts)
+[00:50:17] [screen ] r17d2: PASS, worst 106 % of the power needed (4 presets, 7.6 s)
+[00:50:17] [sim    ] r17d2: simulating 6 conditions
+[00:50:23] [eval   ] r17d2: score -7.55, 0/6 conditions, 8/30 checks pass (6.4 s)
+[00:50:23] [eval   ] round 17 design 3: new_topology 'ga-051' (11 parts)
+[00:50:28] [screen ] r17d3: fail, worst -51 % of the power needed (4 presets, 5.1 s)
+[00:50:28] [model  ] round 18: asking the model (thinking on)
+[00:52:29] [eval   ] new best c0141 (ga-035): score 17.34, 0/6 conditions pass
+[00:52:29] [size   ] c0088 (ga-035) generation 6: best score 17.33 -> 17.34, 48/48 evaluations (121 s); budget
+[00:52:29] [model  ] reply after 0 s (0 in / 0 out)
+[00:52:29] [eval   ] round 18 design 1: new_topology 'ga-052' (13 parts)
+[00:52:35] [screen ] r18d1: PASS, worst 156 % of the power needed (4 presets, 5.9 s)
+[00:52:35] [sim    ] r18d1: simulating 6 conditions
+[00:52:45] [eval   ] r18d1: score 13.99, 0/6 conditions, 20/30 checks pass (10.3 s)
+[00:52:45] [eval   ] round 18 design 2: new_topology 'ga-053' (9 parts)
+[00:52:51] [screen ] r18d2: fail, worst -66 % of the power needed (4 presets, 6.0 s)
+[00:52:51] [eval   ] round 18 design 3: new_topology 'ga-054' (11 parts)
+[00:52:57] [screen ] r18d3: fail, worst -81 % of the power needed (4 presets, 5.8 s)
+[00:52:57] [model  ] round 19: asking the model (thinking on)
+[00:54:36] [size   ] c0043 (ga-021) generation 6: best score 14.96 -> 14.96, 48/48 evaluations (99 s); budget
+[00:54:36] [model  ] reply after 0 s (0 in / 0 out)
+[00:54:36] [eval   ] round 19 design 1: new_topology 'ga-055' (11 parts)
+[00:54:50] [screen ] r19d1: fail, worst -1733096 % of the power needed (4 presets, 14.1 s)
+[00:54:50] [eval   ] round 19 design 2: new_topology 'ga-056' (10 parts)
+[00:56:50] [screen ] r19d2: PASS, worst 157 % of the power needed (4 presets, 120.1 s)
+[00:56:50] [sim    ] r19d2: simulating 6 conditions
+[00:56:57] [eval   ] r19d2: score 14.01, 0/6 conditions, 20/30 checks pass (7.3 s)
+[00:56:57] [eval   ] round 19 design 3: new_topology 'ga-057' (12 parts)
+[00:58:57] [screen ] r19d3: PASS, worst 156 % of the power needed (4 presets, 120.1 s)
+[00:58:57] [sim    ] r19d3: simulating 6 conditions
+[00:59:12] [eval   ] r19d3: score 10.84, 0/6 conditions, 17/30 checks pass (15.2 s)
+[00:59:12] [model  ] round 20: asking the model (thinking on)
+[00:59:58] [size   ] c0153 (ga-056) generation 1: best score 14.01 -> 14.95, 8/48 evaluations (45 s)
+[00:59:58] [model  ] reply after 0 s (0 in / 0 out)
+[00:59:58] [eval   ] round 20 design 1: new_topology 'ga-058' (12 parts)
+[01:00:07] [screen ] r20d1: PASS, worst 187 % of the power needed (4 presets, 9.6 s)
+[01:00:07] [sim    ] r20d1: simulating 6 conditions
+[01:00:16] [eval   ] r20d1: score -5.33, 0/6 conditions, 11/30 checks pass (8.5 s)
+[01:00:16] [size   ] not sizing c0163 (ga-058): output never reaches 1.25 V
+[01:00:16] [done   ] search stopped: time_budget; selected c0141 (ga-035)
+[01:00:16] [heldout] checking c0141 and the reference on 4 held-out conditions
+[01:00:35] [heldout] c0141: 0/4 held-out conditions pass; reference: 0/4
+[01:00:35] [robust ] Monte Carlo: 16 samples of c0141 on all 10 conditions
+[01:07:01] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[01:07:01] [done   ] spec met on search conditions: False; on all conditions: False
+[01:07:04] [done   ] report: runs/bench3/P6/ga/seed10/report.md

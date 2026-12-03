@@ -1,0 +1,305 @@
+candidate,split,condition,vavg,vavg_prev,vpp,vmax,tup,pload,pext,dv,sim_ok,sim_error
+c0000,search,S1,2.23744552943,2.21545809243,0.0262489318848,2.24948811531,0.268561756324,1.51702891086e-05,1.88098152693e-05,0.021987436999999943,True,
+c0000,search,S2,1.76299623785,1.75598008626,0.0203294754028,1.77184271812,,2.07212182779e-05,2.53856675756e-05,0.007016151590000019,True,
+c0000,search,S3,5.68182669653,5.57890988213,0.0843644142151,5.72229480743,0.0779441719268,1.46744067831e-05,2.78345017769e-05,0.10291681440000033,True,
+c0000,search,S4,1.50555368859,1.4815348083,0.0207586288452,1.5154094696,,2.26672113444e-06,3.67128764997e-06,0.0240188802900001,True,
+c0000,search,S5,2.26320188856,2.2192552813,0.043473482132,2.28383517265,0.317832009051,1.08982825521e-05,1.48877201614e-05,0.04394660725999966,True,
+c0000,search,S6,1.93357692136,1.92192115683,0.0187885761261,1.94205760956,0.379000434923,1.13295069474e-05,1.62935612203e-05,0.011655764529999946,True,
+c0001,search,S1,3.37165763609,3.26961239314,0.178626060486,3.48082304001,0.174954538838,3.44515417451e-05,4.99384865152e-05,0.10204524295000006,True,
+c0001,search,S2,2.41694461802,2.39053935366,0.148951292038,2.5170083046,0.204963384378,3.89479948459e-05,5.24686236609e-05,0.026405264360000125,True,
+c0001,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0001,search,S4,2.38894990582,2.2584182486,0.145874023438,2.4686498642,0.404971525203,5.70824421161e-06,1.54064055913e-05,0.13053165722000015,True,
+c0001,search,S5,3.29737175336,3.14787309625,0.218694925308,3.42670941353,0.218693223283,2.31371443137e-05,4.03336408953e-05,0.1494986571100001,True,
+c0001,search,S6,3.0564083468,2.97542928554,0.149908304214,3.1488237381,0.194962999718,2.83098635517e-05,3.98684145266e-05,0.08097906125999987,True,
+c0002,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0002,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0003,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0004,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0005,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0005,search,S2,1.55387992271,1.46711584908,0.129590392113,1.62924182415,,1.61010615142e-05,5.1648368033e-05,0.08676407362999994,True,
+c0005,search,S3,4.60599694095,4.05060266378,0.58616399765,4.91548871994,0.305105189448,9.65423669736e-06,0.000196299931448,0.5553942771699996,True,
+c0005,search,S4,1.1275056742,0.97590172948,0.161076664925,1.21316730976,,1.27305133686e-06,1.81317472446e-05,0.15160394472000005,True,
+c0005,search,S5,1.714963522,1.54161578377,0.201371192932,1.8257778883,0.781369758746,6.26272825322e-06,4.09432449685e-05,0.17334773822999994,True,
+c0005,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0006,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\de78250f2b4968e5\circuit.net Start Time: Thu Dec 3 15:40:54 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0006,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\086eec4b51669329\circuit.net Start Time: Thu Dec 3 15:40:58 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0006,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\acbbf3ffca2dc19b\circuit.net Start Time: Thu Dec 3 15:41:08 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0006,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\7996376f8cf560bf\circuit.net Start Time: Thu Dec 3 15:41:22 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0006,search,S5,2.17636125604,2.09987025979,0.118771314621,2.24801325798,0.394253085474,1.00787995985e-05,3.00347962148e-05,0.07649099625,True,
+c0006,search,S6,1.74174577899,1.72005074017,0.0625348091125,1.78341817856,,9.19322137367e-06,2.38432161733e-05,0.0216950388199999,True,
+c0007,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0007,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0008,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\78c8720a0bb92622\circuit.net Start Time: Thu Dec 3 15:43:22 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0008,search,S2,1.97960187693,1.93339151299,0.133974790573,2.06679463387,0.435892643118,2.61283275807e-05,4.54489903568e-05,0.04621036394,True,
+c0008,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\5ac13d479d1dbf80\circuit.net Start Time: Thu Dec 3 15:43:54 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0008,search,S4,1.84582553596,1.69848809423,0.158481955528,1.93225049973,0.69589858184,3.40861593686e-06,1.43003713683e-05,0.14733744172999996,True,
+c0008,search,S5,2.57625622742,2.40865837228,0.216334342957,2.70178747177,0.382355191932,1.41260689425e-05,3.51463269842e-05,0.16759785513999992,True,
+c0008,search,S6,2.40343893006,2.29570959057,0.154066562653,2.49429225922,0.3658919714,1.75072838823e-05,3.41859289336e-05,0.10772933949000008,True,
+c0009,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0009,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0009,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\84dbf7d168c5b709\circuit.net Start Time: Thu Dec 3 15:44:03 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0009,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\00b491a6bc80a642\circuit.net Start Time: Thu Dec 3 15:44:03 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0009,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\c1f7c321006bb88b\circuit.net Start Time: Thu Dec 3 15:44:03 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0009,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\fbba9f22f3a4460c\circuit.net Start Time: Thu Dec 3 15:44:36 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0010,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0010,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0011,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0012,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0013,search,S1,2.79552042414,2.62909262965,0.206461429596,2.91144585609,0.334897777645,2.36877922004e-05,5.12335006627e-05,0.16642779448999967,True,
+c0013,search,S2,2.12338343244,2.04887463542,0.139773845673,2.20785808563,0.424908950758,3.00622525075e-05,5.23436745633e-05,0.07450879702000002,True,
+c0013,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0013,search,S4,1.80222690843,1.63425947945,0.177240252495,1.89642930031,0.734908181972,3.25008727882e-06,1.79318174536e-05,0.16796742897999994,True,
+c0013,search,S5,2.56782990213,2.37078041193,0.236245632172,2.69968771935,0.418623347502,1.40356073868e-05,4.15519573832e-05,0.19704949019999995,True,
+c0013,search,S6,2.48138218,2.33877813954,0.178416013718,2.58167648315,0.384911737093,1.86628730018e-05,4.12783323079e-05,0.1426040404600002,True,
+c0014,search,S1,2.65100690445,2.49207745485,0.201772928238,2.76578736305,0.355186659309,2.13021549235e-05,5.00434759038e-05,0.1589294496,True,
+c0014,search,S2,1.97377833498,1.90698567486,0.139011740685,2.06102776527,0.495187401144,2.59753832233e-05,5.19758706196e-05,0.06679266011999996,True,
+c0014,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\2b1ddfd7de255de0\circuit.net Start Time: Thu Dec 3 15:51:13 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0014,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\a4160a455f8c423e\circuit.net Start Time: Thu Dec 3 15:51:27 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point. Total elapsed ti
+c0014,search,S5,2.4352712738,2.24648128794,0.230367660522,2.56564259529,0.443981043242,1.26240340467e-05,4.07600412904e-05,0.18878998586000018,True,
+c0014,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\1b7adb1735e79fdf\circuit.net Start Time: Thu Dec 3 15:51:33 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0015,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\5161e44342a46a79\circuit.net Start Time: Thu Dec 3 15:51:43 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0015,search,S2,2.16304738136,2.1138418238,0.142811536789,2.25580072403,0.345218137014,3.11950929291e-05,5.20983292902e-05,0.04920555756000011,True,
+c0015,search,S3,,,,,,,,,False,no .log written (exit -15):
+c0015,search,S4,2.02956446265,1.87219788813,0.169161915779,2.12076687813,0.59521406707,4.12089055193e-06,1.6420773094e-05,0.1573665745199997,True,
+c0015,search,S5,2.81778838818,2.63742218073,0.23277759552,2.95166897774,0.344000358006,1.68987965729e-05,4.04098030641e-05,0.1803662074500001,True,
+c0015,search,S6,2.62114404919,2.50617530964,0.164533615112,2.71771478653,0.315214544424,2.08224301967e-05,3.93614985839e-05,0.11496873955000009,True,
+c0016,search,S1,2.86899657743,2.73620734329,0.172826051712,2.96693944931,0.265680874423,2.49469114067e-05,4.56657194944e-05,0.1327892341400001,True,
+c0016,search,S2,2.16946801298,2.12473600559,0.106826782227,2.23328876495,0.33568359035,3.13796419652e-05,4.71930001221e-05,0.04473200738999994,True,
+c0016,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0016,search,S4,1.89886684736,1.75389218009,0.154419183731,1.98214304447,0.665690468935,3.60722494517e-06,1.57697591105e-05,0.14497466727000008,True,
+c0016,search,S5,2.70904332535,2.54745300946,0.198105573654,2.82023048401,0.3321005598,1.56190447605e-05,3.69506174519e-05,0.16159031589000028,True,
+c0016,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\4e04e749ccbac366\circuit.net Start Time: Thu Dec 3 15:52:54 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0017,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\1c5e1477dfdd1577\circuit.net Start Time: Thu Dec 3 15:53:05 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0017,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\5547eb238f0c2b11\circuit.net Start Time: Thu Dec 3 15:53:17 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0017,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\5b04d12f6db3ac54\circuit.net Start Time: Thu Dec 3 15:53:20 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0017,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\ab983818adcb7b24\circuit.net Start Time: Thu Dec 3 15:53:39 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0017,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\4ca38e29f652d8ec\circuit.net Start Time: Thu Dec 3 15:53:47 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0017,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\aca97fe24360b6f8\circuit.net Start Time: Thu Dec 3 15:54:18 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0018,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0018,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0019,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0019,search,S2,2.34203304284,2.32626604463,0.133332252502,2.43032717705,0.185152576524,3.65711459534e-05,5.06293926566e-05,0.015766998209999716,True,
+c0019,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\2db0ae4603ac3b77\circuit.net Start Time: Thu Dec 3 15:56:26 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0019,search,S4,2.36841995051,2.24602433749,0.138715028763,2.44459557533,0.405148511775,5.61043856746e-06,1.46349728522e-05,0.12239561301999968,True,
+c0019,search,S5,3.24812287688,3.11612403012,0.20095872879,3.36718010902,0.193937677852,2.24505821862e-05,3.83813826798e-05,0.13199884676000018,True,
+c0019,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0020,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0020,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0020,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0020,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0020,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0020,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\827241019171331d\circuit.net Start Time: Thu Dec 3 15:58:01 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0021,search,S1,3.1605947303,3.04455669891,0.184060096741,3.27072906494,0.225106777082,3.02741333198e-05,4.93547867963e-05,0.11603803139000002,True,
+c0021,search,S2,2.25444138579,2.2184220795,0.148584604263,2.3531627655,0.275116519458,3.38869702559e-05,5.23598992702e-05,0.03601930629000005,True,
+c0021,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0021,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0021,search,S5,3.05273534744,2.88806502449,0.226401805878,3.18455815315,0.281382231977,1.98325756809e-05,4.00526368345e-05,0.16467032295000017,True,
+c0021,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0022,search,S1,2.97429453954,2.8383156958,0.194138765335,3.08801031113,0.265047051119,2.68116534847e-05,4.97274656374e-05,0.1359788437399998,True,
+c0022,search,S2,2.14599345426,2.09867191051,0.144603013992,2.24042582512,0.345052858379,3.07052088581e-05,5.23863150602e-05,0.047321543750000306,True,
+c0022,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\7794cc5cbc11d8e7\circuit.net Start Time: Thu Dec 3 15:58:46 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0022,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\827d6d01d5712df6\circuit.net Start Time: Thu Dec 3 15:58:49 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0022,search,S5,2.8179712239,2.63959654324,0.232557058334,2.95176625252,0.331307140668,1.69008796366e-05,4.04564517168e-05,0.17837468065999973,True,
+c0022,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\bf4c9256d8057671\circuit.net Start Time: Thu Dec 3 15:59:42 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0023,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\3dc23f6a85d06ce1\circuit.net Start Time: Thu Dec 3 15:59:47 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0023,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\0bcb582b633e63a3\circuit.net Start Time: Thu Dec 3 16:00:30 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0023,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0023,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0023,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0023,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0024,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0024,search,S2,1.76546682768,1.75649949394,0.174541950226,1.89038467407,0.414874071524,2.0784076508e-05,4.9725301105e-05,0.008967333740000027,True,
+c0024,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0024,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0024,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\05a69f7d2b6e446a\circuit.net Start Time: Thu Dec 3 16:02:11 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0024,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0025,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0025,search,S2,2.24451228082,2.23022899987,0.108241081238,2.31115698814,0.204606815483,3.35886919267e-05,4.76633062175e-05,0.014283280949999977,True,
+c0025,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\a4c58cfec41f8314\circuit.net Start Time: Thu Dec 3 16:02:36 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0025,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\d993259fb8331c59\circuit.net Start Time: Thu Dec 3 16:02:40 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0025,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\cf845dd5106b7283\circuit.net Start Time: Thu Dec 3 16:02:37 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0025,search,S6,2.97882916125,2.90448335718,0.142401456833,3.06658101082,0.184610542827,2.68908415321e-05,3.79587874329e-05,0.07434580407000002,True,
+c0026,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0026,search,S2,1.70507771894,1.65589831409,0.132066369057,1.78936088085,,1.93844823379e-05,5.03865829165e-05,0.04917940484999983,True,
+c0026,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0026,search,S4,1.59816669183,1.4408395053,0.170911431313,1.69018483162,,2.55596313135e-06,1.58982983196e-05,0.15732718652999989,True,
+c0026,search,S5,2.22108330742,2.05290740067,0.217960357666,2.34521913528,0.506453668614,1.05009001887e-05,3.84362089271e-05,0.16817590674999972,True,
+c0026,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0027,search,S1,2.903843458,2.73941293019,0.202041387558,3.01664161682,0.304823718676,2.55585188528e-05,5.17200929732e-05,0.16443052781,True,
+c0027,search,S2,2.25482402655,2.18216638274,0.129413843155,2.33063578606,0.364836315312,3.38984887561e-05,5.21852841046e-05,0.07265764380999995,True,
+c0027,search,S3,7.24237574208,6.64639142957,0.611672401428,7.56400299072,0.144823766036,2.3853786611e-05,0.00019217057602,0.5959843125099997,True,
+c0027,search,S4,1.85893589916,1.69652433893,0.171803832054,1.95031452179,0.694852773518,3.45758532666e-06,1.8366897506e-05,0.16241156023000003,True,
+c0027,search,S5,2.68250051971,2.49208210376,0.226991415024,2.80860376358,0.381029907094,1.53161946922e-05,4.16675051678e-05,0.19041841594999998,True,
+c0027,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\7a59b62072aeee83\circuit.net Start Time: Thu Dec 3 16:06:29 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0028,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\809b01f3453f8b3e\circuit.net Start Time: Thu Dec 3 16:06:32 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0028,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\f9fb0732ddf6e7ff\circuit.net Start Time: Thu Dec 3 16:06:34 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0028,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\293c80b26ba9d199\circuit.net Start Time: Thu Dec 3 16:06:38 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0028,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\6f76bb2450169a8a\circuit.net Start Time: Thu Dec 3 16:06:58 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0028,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0028,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0029,search,S1,3.37852307929,3.3112207139,0.163266420364,3.48220920563,0.134739876546,3.45911446357e-05,4.71000385961e-05,0.06730236538999979,True,
+c0029,search,S2,2.35077457256,2.34128088079,0.143260955811,2.44418931007,0.164738282818,3.68459583327e-05,5.05076224275e-05,0.009493691770000368,True,
+c0029,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0029,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0029,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0029,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0030,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\bfb7f33095deceac\circuit.net Start Time: Thu Dec 3 16:08:40 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0030,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\35a26f836a81a08b\circuit.net Start Time: Thu Dec 3 16:08:57 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0030,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0030,search,S4,2.09224036047,1.94221831393,0.162706136703,2.18038749695,0.555285290633,4.3790437013e-06,1.56313842101e-05,0.15002204653999995,True,
+c0030,search,S5,2.87735034403,2.70786607963,0.227248668671,3.00947833061,0.319091724858,1.76199347731e-05,3.95524986884e-05,0.16948426439999986,True,
+c0030,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0031,search,S1,2.74111136981,2.61192495838,0.187121391296,2.85137486458,0.305349240857,2.27726840042e-05,4.73819350386e-05,0.1291864114300001,True,
+c0031,search,S2,1.93975032621,1.89707029573,0.139005899429,2.03166055679,0.445356523389,2.508713813e-05,5.08371548578e-05,0.04268003047999991,True,
+c0031,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0031,search,S4,1.88792463293,1.73375158211,0.167491674423,1.97884094715,0.675351182326,3.56596256016e-06,1.55373982874e-05,0.15417305081999988,True,
+c0031,search,S5,2.59131261291,2.42199293018,0.223428487778,2.72077178955,0.381682540206,1.42917720832e-05,3.86291609268e-05,0.16931968272999987,True,
+c0031,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\788d841995875685\circuit.net Start Time: Thu Dec 3 16:09:45 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0032,search,S1,3.12617860672,2.99596928371,0.185968160629,3.23519778252,0.23548446131,2.96190656037e-05,4.8504486016e-05,0.13020932300999988,True,
+c0032,search,S2,2.29593529149,2.25114375491,0.134633541107,2.38153719902,0.285494332885,3.51453171137e-05,5.02613444231e-05,0.04479153658000001,True,
+c0032,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\cfa45f5b1fedda4d\circuit.net Start Time: Thu Dec 3 16:10:31 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0032,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\8eac74dff1f6a32d\circuit.net Start Time: Thu Dec 3 16:10:33 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0032,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\dd66bb985ba8964f\circuit.net Start Time: Thu Dec 3 16:10:50 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0032,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\f1d1d46663d731b7\circuit.net Start Time: Thu Dec 3 16:10:57 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0033,search,S1,2.96992939644,2.84878959613,0.16341137886,3.06150102615,0.224653392107,2.67322183282e-05,4.62297135098e-05,0.12113980030999993,True,
+c0033,search,S2,2.2502041841,2.21577074368,0.103291988373,2.31309914589,0.274652516778,3.37582921696e-05,4.84244482844e-05,0.03443344041999996,True,
+c0033,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0033,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0033,search,S5,2.83761712663,2.68832673625,0.187887430191,2.94139242172,0.2808168874,1.71358296763e-05,3.73020897588e-05,0.14929039038000003,True,
+c0033,search,S6,2.82658875571,2.71253251161,0.156063318253,2.91566228867,0.25465419418,2.42138969246e-05,3.98976719769e-05,0.11405624409999993,True,
+c0034,search,S1,3.18263003198,3.05836014944,0.178337097168,3.28572630882,0.204882995367,3.06980206e-05,4.96027499192e-05,0.12426988254000015,True,
+c0034,search,S2,2.34762007127,2.311746764,0.118908166885,2.42120027542,0.244887252068,3.67449610768e-05,5.16132106626e-05,0.035873307270000154,True,
+c0034,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0034,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0034,search,S5,3.0549894081,2.89272388498,0.211631059647,3.17492055893,0.268582386651,1.98617531978e-05,4.0134712264e-05,0.16226552311999987,True,
+c0034,search,S6,2.95497706204,2.84876157896,0.158422708511,3.04835534096,0.234879642161,2.6462932311e-05,4.08863363553e-05,0.10621548308000017,True,
+c0035,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0035,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0035,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\bda1c33c700217da\circuit.net Start Time: Thu Dec 3 16:14:23 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0035,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\d71dc6124cee0893\circuit.net Start Time: Thu Dec 3 16:14:46 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0035,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\2477d3a9e67d8dd7\circuit.net Start Time: Thu Dec 3 16:14:52 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0035,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\09a859969db3b8a2\circuit.net Start Time: Thu Dec 3 16:15:24 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0036,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0036,search,S2,2.1905411716,2.17619104271,0.179083585739,2.31688308716,0.225051781082,3.19951765815e-05,5.22895143994e-05,0.014350128889999869,True,
+c0036,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0036,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0036,search,S5,3.20956735418,3.08805115344,0.215001583099,3.34260177612,0.218806120313,2.19206108228e-05,3.81744636595e-05,0.12151620073999991,True,
+c0036,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0037,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0037,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0037,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\ff8c97914b9daa51\circuit.net Start Time: Thu Dec 3 16:16:12 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0037,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\2186ba78fd387118\circuit.net Start Time: Thu Dec 3 16:16:53 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0037,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0037,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0038,search,S1,3.1413264168,3.03729357621,0.181478500366,3.25216913223,0.214777516393,2.99057375276e-05,4.82673405818e-05,0.10403284058999995,True,
+c0038,search,S2,2.20269707479,2.17379959578,0.155080080032,2.30838727951,0.274782523146,3.23496729833e-05,5.18430454699e-05,0.028897479010000282,True,
+c0038,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0038,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0038,search,S5,3.05938235084,2.90568740001,0.223827838898,3.19148945808,0.268469566827,1.99185330269e-05,3.90665532575e-05,0.15369495082999984,True,
+c0038,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0039,search,S1,3.42839907907,3.34652623281,0.174278259277,3.53881716728,0.155095682517,3.56202471513e-05,4.92772593121e-05,0.08187284626000002,True,
+c0039,search,S2,2.41553937434,2.39842170637,0.162571907043,2.52768516541,0.175110328487,3.89035921474e-05,5.24046566916e-05,0.017117667970000028,True,
+c0039,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\bdb5e9586a7185f2\circuit.net Start Time: Thu Dec 3 16:18:35 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0039,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\999255766bdcb9a0\circuit.net Start Time: Thu Dec 3 16:18:49 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0039,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\d6bf0958e31d567d\circuit.net Start Time: Thu Dec 3 16:19:24 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0039,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0040,search,S1,3.16185825725,3.02850203231,0.191727399826,3.27388906479,0.234980059384,3.02991316115e-05,5.04052653174e-05,0.13335622494,True,
+c0040,search,S2,2.30798680358,2.26149646428,0.142637968063,2.39964795113,0.28498784785,3.55154517795e-05,5.24460196107e-05,0.046490339300000016,True,
+c0040,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0040,search,S4,2.16869066896,2.01586227389,0.164228439331,2.25685214996,0.524985856083,4.70485563772e-06,1.64677057478e-05,0.15282839507000023,True,
+c0040,search,S5,3.01583799248,2.83809035105,0.231716156006,3.14863562584,0.293724314225,1.93568205146e-05,4.09232294242e-05,0.17774764142999988,True,
+c0040,search,S6,2.81265019113,2.70229014146,0.162328481674,2.90803527832,0.264991076097,2.39755826525e-05,4.02311403675e-05,0.11036004967000013,True,
+c0041,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\d85c9814524d0177\circuit.net Start Time: Thu Dec 3 16:19:28 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0041,search,S2,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\3a41b8085f8854a6\circuit.net Start Time: Thu Dec 3 16:19:39 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0041,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\cab93023d1057df3\circuit.net Start Time: Thu Dec 3 16:20:14 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0041,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\93a84410e8b3e1a9\circuit.net Start Time: Thu Dec 3 16:20:25 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0041,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\0a1d72c4396942ab\circuit.net Start Time: Thu Dec 3 16:20:38 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0041,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\67e954556a2bc69a\circuit.net Start Time: Thu Dec 3 16:20:58 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0042,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0042,search,S2,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0042,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0042,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0042,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0042,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S2,2.00111023923,1.96114219103,0.14122235775,2.09452843666,0.394547558338,2.66993068597e-05,4.99090014634e-05,0.039968048199999995,True,
+c0043,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\d0f2d0a27022b18b\circuit.net Start Time: Thu Dec 3 16:23:01 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0043,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S5,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0043,search,S6,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0044,search,S1,3.37740009205,3.27709179115,0.178534030914,3.48671245575,0.174877401187,3.45689339463e-05,4.9685179768e-05,0.10030830089999965,True,
+c0044,search,S2,2.414274205,2.38764047591,0.15096116066,2.51539850235,0.214875056767,3.886214374e-05,5.22927030698e-05,0.026633729089999836,True,
+c0044,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0044,search,S4,2.39912347781,2.26966635365,0.144972801208,2.47827959061,0.404883992759,5.7569306076e-06,1.52361722324e-05,0.12945712416,True,
+c0044,search,S5,3.30685833809,3.15785165332,0.219450950623,3.4366402626,0.218595978123,2.32704268638e-05,4.01201038955e-05,0.14900668477000023,True,
+c0044,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\9c6f88a2bea20adf\circuit.net Start Time: Thu Dec 3 16:23:59 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0045,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\aa7819a605096616\circuit.net Start Time: Thu Dec 3 16:24:41 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0045,search,S2,2.38816157963,2.36629800354,0.140160560608,2.48060727119,0.204877123404,3.80259435231e-05,5.20396950917e-05,0.021863576090000336,True,
+c0045,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\4760fea135704024\circuit.net Start Time: Thu Dec 3 16:25:21 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0045,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\1153e7d5a9dd1add\circuit.net Start Time: Thu Dec 3 16:25:29 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0045,search,S5,3.2921357075,3.15010426304,0.211977481842,3.41745066643,0.206104101016,2.30634298446e-05,3.96635298593e-05,0.14203144446000016,True,
+c0045,search,S6,3.06906013521,2.99320865667,0.148416280746,3.16151046753,0.184886609956,2.85445820495e-05,3.97251258736e-05,0.07585147854000018,True,
+c0046,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0046,search,S2,2.35346859921,2.33970257815,0.126778841019,2.43476390839,0.185179317286,3.69292945509e-05,5.04116322382e-05,0.013766021060000355,True,
+c0046,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0046,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0046,search,S5,3.28109881018,3.15389730263,0.196087598801,3.39684700966,0.193969754,2.29085157075e-05,3.80631443154e-05,0.12720150755000015,True,
+c0046,search,S6,3.09320885525,3.0264961126,0.143618822098,3.1840531826,0.165195562428,2.89953272731e-05,3.92726718602e-05,0.06671274265000005,True,
+c0047,search,S1,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\e27e62e177b986cd\circuit.net Start Time: Thu Dec 3 16:27:01 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0047,search,S2,2.41742580565,2.39333426792,0.153624773026,2.5206797123,0.204915032226,3.89639023156e-05,5.23638147921e-05,0.02409153773000039,True,
+c0047,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\9e71f15b364d60fd\circuit.net Start Time: Thu Dec 3 16:27:16 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0047,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\ca95c798fe866713\circuit.net Start Time: Thu Dec 3 16:27:18 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0047,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\d317f3f80f568caf\circuit.net Start Time: Thu Dec 3 16:27:28 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0047,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\32ade865822c9c75\circuit.net Start Time: Thu Dec 3 16:27:40 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0048,search,S1,3.37555862881,3.27679177191,0.177863836288,3.48476672173,0.174839160385,3.4531198388e-05,4.96031357578e-05,0.09876685689999976,True,
+c0048,search,S2,2.41138221928,2.38606448691,0.153075695038,2.51509976387,0.204846891937,3.87690936611e-05,5.22013752329e-05,0.025317732370000012,True,
+c0048,search,S3,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0048,search,S4,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0048,search,S5,3.30827106936,3.16137901087,0.218184232712,3.43761587143,0.218548322087,2.32902225519e-05,4.0037780928e-05,0.14689205848999976,True,
+c0048,search,S6,3.04696412064,2.96873248463,0.149142742157,3.13930487633,0.194847033957,2.81351265967e-05,3.95216578202e-05,0.07823163601000038,True,
+c0049,search,S1,,,,,,,,,False,LTspice didn't finish within 120.0 s
+c0049,search,S2,2.27266988947,2.25342521969,0.102319955826,2.3351957798,0.22497412452,3.44361242901e-05,4.87852977155e-05,0.019244669779999946,True,
+c0049,search,S3,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\496f180e1d34c307\circuit.net Start Time: Thu Dec 3 16:27:53 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0049,search,S4,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\28d32bd4a053ab99\circuit.net Start Time: Thu Dec 3 16:28:48 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0049,search,S5,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\c68e3e9a6815e8cb\circuit.net Start Time: Thu Dec 3 16:29:09 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 27 method = trap Direct Newton iteration succeeded in finding operating point.
+c0049,search,S6,,,,,,,,,False,LTspice 26.1.1 for Windows Circuit: Z:\scratch\piezo-sims\seed8-ac5cd54daf5d\sims\cdb5bf76662793b5\circuit.net Start Time: Thu Dec 3 16:29:25 2026 solver = Normal Maximum thread count: 64 tnom = 27 temp = 60 method = trap Direct Newton iteration succeeded in finding operating point.
+c0000,heldout,H1,1.62942306414,1.60952507824,0.0201953649521,1.63886094093,,5.6490240105e-06,7.63922392953e-06,0.019897985900000137,True,
+c0000,heldout,H2,2.40854436131,2.39301343861,0.0239386558533,2.41922831535,0.202845134836,2.63686981234e-05,3.14089720634e-05,0.015530922700000005,True,
+c0000,heldout,H3,6.90297057168,6.76725372815,0.107121944427,6.95464229584,0.0633308160897,4.76519539517e-06,2.40886368049e-05,0.13571684353000002,True,
+c0000,heldout,H4,1.55188091903,1.54250049283,0.0253763198853,1.56278347969,,1.20418766897e-05,2.78821604963e-05,0.009380426200000125,True,
