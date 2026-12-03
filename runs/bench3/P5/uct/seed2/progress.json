@@ -1,14 +1,14 @@
 {
-  "phase": "size",
-  "stop_reason": null,
-  "elapsed_s": 1038.0,
-  "iteration": 15,
+  "phase": "done",
+  "stop_reason": "time_budget",
+  "elapsed_s": 3759.6,
+  "iteration": 67,
   "max_rounds": 10000,
-  "best_id": "c0018",
+  "best_id": "c0027",
   "best_name": "uct-043",
-  "best_scalar": 6.667,
+  "best_scalar": 8.997,
   "best_cond_pass": 0,
-  "n_candidates": 19,
-  "n_sims": 657,
+  "n_candidates": 99,
+  "n_sims": 2976,
   "model_wait_s": 0
 }

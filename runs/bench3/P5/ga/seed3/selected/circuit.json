@@ -1,0 +1,51 @@
+{
+ "move": "new_topology",
+ "name": "ga-196",
+ "rationale": "ga offspring (mutation: series_split)",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 4.530945231136685e-05
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 1.8583004431723602e-05,
+   "phase": -0.09984838231795684,
+   "edges": "both"
+  }
+ ]
+}

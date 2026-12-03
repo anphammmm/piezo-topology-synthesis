@@ -1,0 +1,102 @@
+{
+  "stop_reason": "sim_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0217",
+  "selected_name": "sa-100",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "ripple",
+      "measured": 0.10563826561,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.1127653121999999,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": 1.54482685718,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.1417628571222223,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 0.129234552383,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.5846910476599998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": null,
+      "limit": 0.4,
+      "op": "<=",
+      "margin": -1.0,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "ripple",
+      "measured": 0.106905698776,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.1381139755199998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.0983710289001,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.9674205780019998,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": 0.0635983943939,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -0.2719678878779999,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.119992017746,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.39984035492,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 0.126701831818,
+      "limit": 0.05,
+      "op": "<=",
+      "margin": -1.5340366363599995,
+      "passed": false
+    }
+  ]
+}

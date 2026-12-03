@@ -1,0 +1,123 @@
+{
+ "move": "new_topology",
+ "name": "sa-128",
+ "rationale": "sa neighbour (mutation: diode_model)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "n5"
+   ],
+   "value": 1.3467357736582267e-08
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "value": 12544.865788102272
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n3"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzp"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "n4",
+    "n3"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D6",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D7",
+   "type": "D",
+   "nodes": [
+    "n2",
+    "n4"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "n5",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "value": 0.0007121415784010335
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n3",
+    "pzp"
+   ],
+   "value": 11.547591617332614
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 3.120684139458493e-05,
+   "phase": 0.10701010314730551,
+   "edges": "pos"
+  }
+ ]
+}

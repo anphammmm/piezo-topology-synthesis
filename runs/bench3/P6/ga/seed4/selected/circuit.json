@@ -1,0 +1,80 @@
+{
+ "move": "new_topology",
+ "name": "ga-120",
+ "rationale": "ga offspring (mutation: remove)",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 71406.57972937464
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n1"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "n3",
+    "out"
+   ],
+   "value": 5.789740745482773e-06
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n3"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n4",
+    "n3"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "n4"
+   ],
+   "value": 418876.2449275676
+  },
+  {
+   "id": "R3",
+   "type": "R",
+   "nodes": [
+    "0",
+    "n4"
+   ],
+   "value": 19501010.23991677
+  }
+ ]
+}

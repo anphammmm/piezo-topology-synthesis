@@ -1,0 +1,12 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.3332,0,16,False
+c0001,56,llm,,new_topology,ga-167,ed12dc6a22af,c536c85ba43a,11,search,-9.2557,0,8,False
+c0002,57,size,c0001,size,ga-167,ed12dc6a22af,cc0b55b50ee5,11,search,-6.1011,0,10,False
+c0003,57,size,c0001,size,ga-167,ed12dc6a22af,957387ceee89,11,search,-12.1353,0,6,False
+c0004,57,size,c0001,size,ga-167,ed12dc6a22af,e7d18d46bf10,11,search,-9.8814,0,8,False
+c0005,57,size,c0001,size,ga-167,ed12dc6a22af,8e02410ef7bf,11,search,-2.418,0,12,False
+c0006,57,size,c0001,size,ga-167,ed12dc6a22af,a6e2205bf8a5,11,search,-7.78,0,9,False
+c0007,57,size,c0001,size,ga-167,ed12dc6a22af,39f6eb82b729,11,search,-9.9653,0,8,False
+c0008,57,size,c0001,size,ga-167,ed12dc6a22af,317dfa02b33e,11,search,-7.8705,0,9,False
+c0009,57,size,c0001,size,ga-167,ed12dc6a22af,20c7b36d92d6,11,search,-9.0252,0,8,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,19.1564,1,13,False

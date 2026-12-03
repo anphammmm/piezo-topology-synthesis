@@ -1,0 +1,71 @@
+{
+ "move": "new_topology",
+ "name": "sa-096",
+ "rationale": "sa neighbour (mutation: diode_model)",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "value": 0.01
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "pzp"
+   ],
+   "value": 173398.54703282894
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "n1"
+   ],
+   "value": 4.0414453407438434e-08
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "0",
+    "n3"
+   ],
+   "value": 0.0007192957828430112
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n3",
+    "n1"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

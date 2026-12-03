@@ -518,3 +518,6 @@
 [00:48:36] [heldout] checking c0176 and the reference on 4 held-out conditions
 [00:48:51] [heldout] c0176: 0/4 held-out conditions pass; reference: 1/4
 [00:48:51] [robust ] Monte Carlo: 16 samples of c0176 on all 10 conditions
+[00:52:04] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[00:52:04] [done   ] spec met on search conditions: False; on all conditions: False
+[00:52:08] [done   ] report: runs/bench3/P4/sa/seed2/report.md

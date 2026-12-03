@@ -1,0 +1,36 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0232",
+  "selected_topology": {
+    "name": "sa-108",
+    "topo_hash": "78b92071097b"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [],
+  "timing": {
+    "wall_s": 3047.9,
+    "model_s": 0.0,
+    "model_calls": 42,
+    "model_errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "sim_seconds": 20014.4,
+    "sim_wall_s": 3045.1,
+    "n_sims": 3075,
+    "cache_hits": 0,
+    "sim_failures": 1,
+    "size_s": 1287.7,
+    "screen_s": 1082.7,
+    "n_screen_sims": 1479,
+    "n_proposals": 123,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 123,
+    "n_screen_pass": 45,
+    "rounds": 42,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

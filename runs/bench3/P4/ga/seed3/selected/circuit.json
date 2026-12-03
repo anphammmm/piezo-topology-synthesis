@@ -1,0 +1,80 @@
+{
+ "move": "new_topology",
+ "name": "ga-138",
+ "rationale": "ga offspring (mutation: retype)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 2.2422423373132915e-05
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "value": 1.842446157980692e-06
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "C4",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 1.8583905332839134e-05
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 8.832751018551738
+  },
+  {
+   "id": "C5",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 7.894413254229576e-06
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

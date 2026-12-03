@@ -1,0 +1,107 @@
+{
+ "move": "new_topology",
+ "name": "ga-249",
+ "rationale": "ga offspring (mutation: flip)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "value": 5.229086844258424e-10
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "n5"
+   ],
+   "value": 1.3252318977128287e-08
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "0",
+    "n5"
+   ],
+   "value": 2109445.1940061194
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "0"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n5"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 3.646161857449726e-08
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "0"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "out"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "0",
+    "n5"
+   ],
+   "value": 4057594.1905387603
+  },
+  {
+   "id": "C4",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "n5"
+   ],
+   "value": 2.4733025533483715e-05
+  }
+ ]
+}

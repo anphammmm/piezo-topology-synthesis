@@ -1,0 +1,14 @@
+{
+  "phase": "done",
+  "stop_reason": "search_spec_met",
+  "elapsed_s": 3047.9,
+  "iteration": 42,
+  "max_rounds": 10000,
+  "best_id": "c0232",
+  "best_name": "sa-108",
+  "best_scalar": 90.481,
+  "best_cond_pass": 6,
+  "n_candidates": 238,
+  "n_sims": 2907,
+  "model_wait_s": 0
+}

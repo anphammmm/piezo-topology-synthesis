@@ -1,0 +1,80 @@
+{
+ "move": "new_topology",
+ "name": "ga-201",
+ "rationale": "ga offspring (mutation: add)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 9.90414996835309e-06
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 201062.61277310285
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "model": "DZ33"
+  }
+ ]
+}

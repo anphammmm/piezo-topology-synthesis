@@ -1,0 +1,69 @@
+{
+ "move": "new_topology",
+ "name": "ga-177",
+ "rationale": "ga offspring (mutation: add)",
+ "done": false,
+ "components": [
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzn"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "n2"
+   ],
+   "value": 5.753005731894957e-06
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzp"
+   ],
+   "value": 2.2636861233805717e-06
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n2",
+    "pzn"
+   ],
+   "value": 5174386.481070791
+  },
+  {
+   "id": "S2",
+   "type": "S",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.916748883955692e-06,
+   "phase": -0.02285542257110506,
+   "edges": "neg"
+  }
+ ]
+}

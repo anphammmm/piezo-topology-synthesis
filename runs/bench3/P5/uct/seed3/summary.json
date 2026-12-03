@@ -1,0 +1,262 @@
+{
+  "stop_reason": "time_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0022",
+  "selected_topology": {
+    "name": "uct-136",
+    "topo_hash": "54c4b8ec0a8d"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S1",
+      "criterion": "vout_min",
+      "measured": "1.52391438861",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.15338089521666673,
+      "split": "search"
+    },
+    {
+      "condition": "S1",
+      "criterion": "vout_max",
+      "measured": "3.97765231133",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.10490341981388886,
+      "split": "search"
+    },
+    {
+      "condition": "S1",
+      "criterion": "ripple",
+      "measured": "4.65858161449",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -231.9290807245,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": "1.09728411279",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.3903977151166667,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": "3.6745044589",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -182.72522294499998,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "vout_max",
+      "measured": "10.197265625",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -1.8325737847222223,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": "11.7094707489",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -584.473537445,
+      "split": "search"
+    },
+    {
+      "condition": "S3",
+      "criterion": "settled",
+      "measured": "0.011021352480000246",
+      "op": "<=",
+      "limit": 0.01,
+      "margin": -0.10213524800002458,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": "0.729608820024",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.5946617666533335,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "ripple",
+      "measured": "3.47699701786",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -172.849850893,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "vout_min",
+      "measured": "1.53771838252",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.14571200971111112,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "vout_max",
+      "measured": "4.04836463928",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.12454573313333328,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "ripple",
+      "measured": "4.72023367882",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -235.011683941,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": "1.28713571807",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.28492460107222223,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": "3.63229957223",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -180.6149786115,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": "0.996396682748",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.44644628736222225,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": "3.51893055439",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -174.94652771949998,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "vout_min",
+      "measured": "1.63319971245",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.09266682641666672,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "vout_max",
+      "measured": "4.27927207947",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -0.18868668874166666,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": "4.98879593611",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -248.4397968055,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "vout_max",
+      "measured": "9.54858970642",
+      "op": "<=",
+      "limit": 3.6,
+      "margin": -1.652386029561111,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": "14.8369355202",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -740.8467760100001,
+      "split": "heldout"
+    },
+    {
+      "condition": "H3",
+      "criterion": "settled",
+      "measured": "0.023074788599999785",
+      "op": "<=",
+      "limit": 0.01,
+      "margin": -1.3074788599999785,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "1.10355307283",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.3869149595388889,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": "2.40283077955",
+      "op": "<=",
+      "limit": 0.02,
+      "margin": -119.14153897749999,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 5019.5,
+    "model_s": 0.0,
+    "model_calls": 51,
+    "model_errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "sim_seconds": 34504.4,
+    "sim_wall_s": 5018.0,
+    "n_sims": 2223,
+    "cache_hits": 0,
+    "sim_failures": 169,
+    "size_s": 1994.8,
+    "screen_s": 1639.2,
+    "n_screen_sims": 1803,
+    "n_proposals": 150,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 150,
+    "n_screen_pass": 1,
+    "rounds": 51,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}

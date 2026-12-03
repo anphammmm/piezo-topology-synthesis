@@ -1,0 +1,116 @@
+{
+ "move": "new_topology",
+ "name": "sa-179",
+ "rationale": "sa neighbour (mutation: rewire)",
+ "done": false,
+ "components": [
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "n3"
+   ],
+   "value": 4.7e-05
+  },
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "pzp",
+    "n4"
+   ],
+   "value": 0.0005431161762444821
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n2"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n1",
+    "pzn"
+   ],
+   "value": 254.1581804309372
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "n5",
+    "n1"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "n4",
+    "pzn"
+   ],
+   "value": 4494552.726448204
+  },
+  {
+   "id": "D3",
+   "type": "D",
+   "nodes": [
+    "0",
+    "n5"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "L2",
+   "type": "L",
+   "nodes": [
+    "n3",
+    "n6"
+   ],
+   "value": 1e-05
+  },
+  {
+   "id": "D4",
+   "type": "D",
+   "nodes": [
+    "pzn",
+    "n6"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "0",
+    "n7"
+   ],
+   "value": 1.2905388921933022e-08
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 3.6375406822515094e-07
+  },
+  {
+   "id": "D5",
+   "type": "D",
+   "nodes": [
+    "n7",
+    "n2"
+   ],
+   "model": "DSCH"
+  }
+ ]
+}

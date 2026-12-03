@@ -1,14 +1,14 @@
 {
-  "phase": "screen",
-  "stop_reason": null,
-  "elapsed_s": 933.8,
-  "iteration": 43,
+  "phase": "done",
+  "stop_reason": "sim_budget",
+  "elapsed_s": 2327.4,
+  "iteration": 62,
   "max_rounds": 10000,
-  "best_id": "c0000",
-  "best_name": "FBR reference (4x Schottky, 2.2 uF)",
-  "best_scalar": -3.042,
+  "best_id": "c0130",
+  "best_name": "ga-171",
+  "best_scalar": 3.62,
   "best_cond_pass": 0,
-  "n_candidates": 2,
-  "n_sims": 1563,
+  "n_candidates": 135,
+  "n_sims": 3009,
   "model_wait_s": 0
 }

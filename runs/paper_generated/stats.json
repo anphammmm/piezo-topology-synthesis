@@ -9,11 +9,11 @@
       ]
     },
     "ga": {
-      "runs": 9,
+      "runs": 38,
       "successes": 0,
       "ci95": [
         0.0,
-        0.3362671168799428
+        0.09251276141587833
       ]
     },
     "hinted": {
@@ -41,11 +41,11 @@
       ]
     },
     "sa": {
-      "runs": 11,
-      "successes": 0,
+      "runs": 41,
+      "successes": 1,
       "ci95": [
-        0.0,
-        0.28491415291815436
+        0.0006173168932865185,
+        0.12855402038414626
       ]
     },
     "template": {
@@ -57,11 +57,11 @@
       ]
     },
     "uct": {
-      "runs": 7,
+      "runs": 37,
       "successes": 0,
       "ci95": [
         0.0,
-        0.4096163972250034
+        0.09489058741498985
       ]
     }
   },
@@ -114,7 +114,7 @@
       "survival_skipped": 0,
       "p_stratified": 0.013236141435808348,
       "p_logrank": 0.12925607268541003,
-      "p_holm": 0.020862956454787616
+      "p_holm": 0.013236141435808348
     },
     {
       "a": "full",
@@ -164,7 +164,7 @@
       "survival_skipped": 0,
       "p_stratified": 1.031168856470163e-06,
       "p_logrank": 0.007345325637404064,
-      "p_holm": 5.155844282350816e-06
+      "p_holm": 2.062337712940326e-06
     },
     {
       "a": "full",
@@ -172,99 +172,99 @@
       "a_successes": 29,
       "a_runs": 60,
       "b_successes": 0,
-      "b_runs": 7,
+      "b_runs": 37,
       "strata": [
         [
           7,
           10,
           0,
-          2
+          7
         ],
         [
           3,
           10,
           0,
-          1
+          6
         ],
         [
           4,
           10,
           0,
-          1
+          7
         ],
         [
           8,
           10,
           0,
-          1
+          5
         ],
         [
           0,
           10,
           0,
-          1
+          6
         ],
         [
           7,
           10,
           0,
-          1
+          6
         ]
       ],
       "survival_skipped": 0,
-      "p_stratified": 0.006954318818262539,
-      "p_logrank": 0.004077355365995094,
-      "p_holm": 0.020862956454787616
+      "p_stratified": 1.1188117802380631e-08,
+      "p_logrank": 6.974271635217186e-09,
+      "p_holm": 4.4752471209522524e-08
     },
     {
       "a": "full",
       "b": "sa",
       "a_successes": 29,
       "a_runs": 60,
-      "b_successes": 0,
-      "b_runs": 11,
+      "b_successes": 1,
+      "b_runs": 41,
       "strata": [
         [
           7,
           10,
           0,
-          2
+          7
         ],
         [
           3,
           10,
           0,
-          2
+          7
         ],
         [
           4,
           10,
           0,
-          2
+          7
         ],
         [
           8,
           10,
           0,
-          1
+          6
         ],
         [
           0,
           10,
           0,
-          2
+          7
         ],
         [
           7,
           10,
-          0,
-          2
+          1,
+          7
         ]
       ],
       "survival_skipped": 0,
-      "p_stratified": 0.0017530678687703483,
-      "p_logrank": 0.0009158403325434269,
-      "p_holm": 0.007012271475081393
+      "p_stratified": 4.5912397980128715e-08,
+      "p_logrank": 1.4145763481761951e-09,
+      "p_holm": 1.3773719394038614e-07
     },
     {
       "a": "full",
@@ -272,49 +272,49 @@
       "a_successes": 29,
       "a_runs": 60,
       "b_successes": 0,
-      "b_runs": 9,
+      "b_runs": 38,
       "strata": [
         [
           7,
           10,
           0,
-          2
+          7
         ],
         [
           3,
           10,
           0,
-          1
+          6
         ],
         [
           4,
           10,
           0,
-          2
+          7
         ],
         [
           8,
           10,
           0,
-          1
+          6
         ],
         [
           0,
           10,
           0,
-          2
+          6
         ],
         [
           7,
           10,
           0,
-          1
+          6
         ]
       ],
       "survival_skipped": 0,
-      "p_stratified": 0.00828722992509619,
-      "p_logrank": 0.0026186713124146214,
-      "p_holm": 0.020862956454787616
+      "p_stratified": 4.8452395264860485e-09,
+      "p_logrank": 3.2375345824383413e-09,
+      "p_holm": 2.4226197632430243e-08
     },
     {
       "a": "full",
@@ -371,30 +371,30 @@
     "full": {
       "P1/H4/ripple": 3,
       "P1/H4/settled": 6,
-      "P2/H3/vout_max": 3,
-      "P2/H4/vout_min": 3,
-      "P2/H4/startup": 3,
       "P2/H3/ripple": 3,
+      "P2/H4/vout_min": 3,
+      "P2/H3/vout_max": 3,
+      "P2/H4/startup": 3,
       "P3/H4/ripple": 1,
       "P3/H4/settled": 1,
-      "P4/H1/ripple": 1,
-      "P4/H1/settled": 1,
+      "P4/H1/vout_max": 1,
       "P4/H3/ripple": 1,
-      "P4/H1/startup": 1,
+      "P4/H1/settled": 1,
+      "P4/H1/ripple": 1,
       "P4/H1/vout_min": 1,
-      "P4/H1/vout_max": 1
+      "P4/H1/startup": 1
     },
     "hinted": {
       "P1/H4/settled": 7,
       "P1/H4/ripple": 3,
-      "P2/H3/vout_max": 3,
       "P2/H4/vout_min": 3,
+      "P2/H3/vout_max": 3,
       "P2/H4/startup": 3,
       "P2/H3/ripple": 1,
       "P3/H4/ripple": 4,
       "P3/H4/settled": 4,
-      "P4/H4/ripple": 1,
       "P4/H1/settled": 1,
+      "P4/H4/ripple": 1,
       "P4/H4/settled": 2
     },
     "oneshot": {
@@ -430,6 +430,9 @@
       "P1": 10,
       "P4": 7,
       "P6": 10
+    },
+    "sa": {
+      "P6": 1
     }
   }
 }

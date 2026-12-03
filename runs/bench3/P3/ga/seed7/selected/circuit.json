@@ -1,0 +1,62 @@
+{
+ "move": "new_topology",
+ "name": "ga-170",
+ "rationale": "ga offspring (mutation: rewire)",
+ "done": false,
+ "components": [
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "n1"
+   ],
+   "value": 273.9200222421235
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "value": 1.853080652984251e-07
+  },
+  {
+   "id": "R2",
+   "type": "R",
+   "nodes": [
+    "pzn",
+    "n5"
+   ],
+   "value": 101.05336595519329
+  },
+  {
+   "id": "R3",
+   "type": "R",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 658183.8930772049
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "n5"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "out",
+    "n5"
+   ],
+   "value": 8.356255315605466e-07
+  }
+ ]
+}

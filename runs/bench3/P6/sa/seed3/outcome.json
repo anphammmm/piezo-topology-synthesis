@@ -1,0 +1,15 @@
+{
+  "stop_reason": "search_spec_met",
+  "met_search": true,
+  "met_all": true,
+  "selected_id": "c0232",
+  "selected_name": "sa-108",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": {
+    "t": 2859.55,
+    "n_sims": 2907,
+    "id": "c0232"
+  },
+  "failed_checks": []
+}

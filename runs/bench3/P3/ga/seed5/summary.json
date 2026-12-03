@@ -1,0 +1,181 @@
+{
+  "stop_reason": "sim_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0203",
+  "selected_topology": {
+    "name": "ga-071",
+    "topo_hash": "cb78a58f9216"
+  },
+  "reference_id": "c0000",
+  "failed_checks": [
+    {
+      "condition": "S1",
+      "criterion": "vout_min",
+      "measured": "0.959900243729",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.46672208681722227,
+      "split": "search"
+    },
+    {
+      "condition": "S1",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": "0.92703727607",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.48497929107222226,
+      "split": "search"
+    },
+    {
+      "condition": "S2",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": "0.578548172026",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.6785843488744445,
+      "split": "search"
+    },
+    {
+      "condition": "S4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "vout_min",
+      "measured": "1.01273574829",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.43736902872777783,
+      "split": "search"
+    },
+    {
+      "condition": "S5",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": "0.90278728106",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.49845151052222225,
+      "split": "search"
+    },
+    {
+      "condition": "S6",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "search"
+    },
+    {
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": "0.769251379844",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.5726381223088888,
+      "split": "heldout"
+    },
+    {
+      "condition": "H1",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "vout_min",
+      "measured": "1.22799654053",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.3177796997055556,
+      "split": "heldout"
+    },
+    {
+      "condition": "H2",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": "1.1278173156",
+      "op": ">=",
+      "limit": 1.8,
+      "margin": -0.3734348246666667,
+      "split": "heldout"
+    },
+    {
+      "condition": "H4",
+      "criterion": "startup",
+      "measured": null,
+      "op": "<=",
+      "limit": 0.4,
+      "margin": -1.0,
+      "split": "heldout"
+    }
+  ],
+  "timing": {
+    "wall_s": 2864.2,
+    "model_s": 0.0,
+    "model_calls": 41,
+    "model_errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "sim_seconds": 19812.7,
+    "sim_wall_s": 2861.7,
+    "n_sims": 3213,
+    "cache_hits": 0,
+    "sim_failures": 12,
+    "size_s": 1546.2,
+    "screen_s": 835.1,
+    "n_screen_sims": 1443,
+    "n_proposals": 120,
+    "n_invalid": 0,
+    "n_duplicate": 0,
+    "n_topologies": 120,
+    "n_screen_pass": 34,
+    "rounds": 41,
+    "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"
+  }
+}
