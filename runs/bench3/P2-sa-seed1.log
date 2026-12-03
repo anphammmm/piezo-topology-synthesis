@@ -1,0 +1,327 @@
+[00:00:00] [setup  ] output in runs/bench3/P2/sa/seed1; mode search; spec P2 (High-voltage rail 4.5-5.5 V) (baseline sa); 8 parallel simulations
+[00:00:00] [setup  ] simulation folders: /scratch/piezo-sims/seed1-9e818d268575/sims
+[00:00:00] [setup  ] free disk where results go: 46.0 GiB
+[00:00:00] [setup  ] reference circuit on 6 search conditions
+[00:00:00] [sim    ] reference: simulating 6 conditions
+[00:00:06] [eval   ] reference: score -3.04, 0/6 conditions, 11/30 checks pass (6.9 s)
+[00:00:11] [screen ] reference: fail, worst -74 % of the power needed (1 presets, 4.2 s)
+[00:00:11] [model  ] round 1: asking the model (thinking on)
+[00:00:11] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:11] [eval   ] round 1 design 1: new_topology 'sa-001' (11 parts)
+[00:00:17] [screen ] r01d1: fail, worst -4595826 % of the power needed (4 presets, 6.0 s)
+[00:00:17] [eval   ] round 1 design 2: new_topology 'sa-002' (10 parts)
+[00:00:25] [screen ] r01d2: fail, worst -63 % of the power needed (4 presets, 8.2 s)
+[00:00:25] [eval   ] round 1 design 3: new_topology 'sa-003' (9 parts)
+[00:00:31] [screen ] r01d3: fail, worst -4505569 % of the power needed (4 presets, 6.4 s)
+[00:00:31] [model  ] round 2: asking the model (thinking on)
+[00:00:31] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:31] [eval   ] round 2 design 1: new_topology 'sa-004' (10 parts)
+[00:00:40] [screen ] r02d1: fail, worst -64 % of the power needed (4 presets, 8.3 s)
+[00:00:40] [eval   ] round 2 design 2: new_topology 'sa-005' (10 parts)
+[00:00:47] [screen ] r02d2: fail, worst -60 % of the power needed (4 presets, 7.4 s)
+[00:00:47] [eval   ] round 2 design 3: new_topology 'sa-006' (11 parts)
+[00:00:54] [screen ] r02d3: fail, worst -57 % of the power needed (4 presets, 6.7 s)
+[00:00:54] [model  ] round 3: asking the model (thinking on)
+[00:00:54] [model  ] reply after 0 s (0 in / 0 out)
+[00:00:54] [eval   ] round 3 design 1: new_topology 'sa-007' (11 parts)
+[00:01:01] [screen ] r03d1: fail, worst -59 % of the power needed (4 presets, 7.5 s)
+[00:01:01] [eval   ] round 3 design 2: new_topology 'sa-008' (11 parts)
+[00:01:10] [screen ] r03d2: fail, worst -54 % of the power needed (4 presets, 8.7 s)
+[00:01:10] [eval   ] round 3 design 3: new_topology 'sa-009' (12 parts)
+[00:01:16] [screen ] r03d3: fail, worst -58 % of the power needed (4 presets, 6.6 s)
+[00:01:16] [model  ] round 4: asking the model (thinking on)
+[00:01:16] [model  ] reply after 0 s (0 in / 0 out)
+[00:01:16] [eval   ] round 4 design 1: new_topology 'sa-010' (11 parts)
+[00:01:26] [screen ] r04d1: fail, worst -54 % of the power needed (4 presets, 9.3 s)
+[00:01:26] [eval   ] round 4 design 2: new_topology 'sa-011' (10 parts)
+[00:01:33] [screen ] r04d2: fail, worst -53 % of the power needed (4 presets, 6.8 s)
+[00:01:33] [eval   ] round 4 design 3: new_topology 'sa-012' (11 parts)
+[00:01:43] [screen ] r04d3: fail, worst -52 % of the power needed (4 presets, 10.5 s)
+[00:01:43] [model  ] round 5: asking the model (thinking on)
+[00:01:43] [model  ] reply after 0 s (0 in / 0 out)
+[00:01:43] [eval   ] round 5 design 1: new_topology 'sa-013' (12 parts)
+[00:01:57] [screen ] r05d1: fail, worst -52 % of the power needed (4 presets, 14.2 s)
+[00:01:57] [eval   ] round 5 design 2: new_topology 'sa-014' (10 parts)
+[00:02:05] [screen ] r05d2: fail, worst -53 % of the power needed (4 presets, 7.7 s)
+[00:02:05] [eval   ] round 5 design 3: new_topology 'sa-015' (11 parts)
+[00:02:19] [screen ] r05d3: fail, worst -52 % of the power needed (4 presets, 13.4 s)
+[00:02:19] [model  ] round 6: asking the model (thinking on)
+[00:02:19] [model  ] reply after 0 s (0 in / 0 out)
+[00:02:19] [eval   ] round 6 design 1: new_topology 'sa-016' (11 parts)
+[00:02:33] [screen ] r06d1: fail, worst -51 % of the power needed (4 presets, 14.7 s)
+[00:02:33] [eval   ] round 6 design 2: new_topology 'sa-017' (11 parts)
+[00:02:52] [screen ] r06d2: fail, worst -58 % of the power needed (4 presets, 18.3 s)
+[00:02:53] [eval   ] round 6 design 3: new_topology 'sa-018' (11 parts)
+[00:03:09] [screen ] r06d3: fail, worst -56 % of the power needed (4 presets, 16.5 s)
+[00:03:09] [model  ] round 7: asking the model (thinking on)
+[00:03:09] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:09] [eval   ] round 7 design 1: new_topology 'sa-019' (11 parts)
+[00:03:23] [screen ] r07d1: fail, worst -51 % of the power needed (4 presets, 14.1 s)
+[00:03:23] [eval   ] round 7 design 2: new_topology 'sa-020' (11 parts)
+[00:03:37] [screen ] r07d2: fail, worst -51 % of the power needed (4 presets, 13.4 s)
+[00:03:37] [eval   ] round 7 design 3: new_topology 'sa-021' (11 parts)
+[00:03:48] [screen ] r07d3: fail, worst -51 % of the power needed (4 presets, 11.4 s)
+[00:03:48] [model  ] round 8: asking the model (thinking on)
+[00:03:48] [model  ] reply after 0 s (0 in / 0 out)
+[00:03:48] [eval   ] round 8 design 1: new_topology 'sa-022' (11 parts)
+[00:04:12] [screen ] r08d1: fail, worst -50 % of the power needed (4 presets, 24.4 s)
+[00:04:13] [eval   ] round 8 design 2: new_topology 'sa-023' (12 parts)
+[00:04:25] [screen ] r08d2: fail, worst -52 % of the power needed (4 presets, 12.9 s)
+[00:04:25] [eval   ] round 8 design 3: new_topology 'sa-024' (12 parts)
+[00:04:38] [screen ] r08d3: fail, worst -51 % of the power needed (4 presets, 12.5 s)
+[00:04:38] [model  ] round 9: asking the model (thinking on)
+[00:04:38] [model  ] reply after 0 s (0 in / 0 out)
+[00:04:38] [eval   ] round 9 design 1: new_topology 'sa-025' (11 parts)
+[00:04:55] [screen ] r09d1: fail, worst -51 % of the power needed (4 presets, 17.2 s)
+[00:04:55] [eval   ] round 9 design 2: new_topology 'sa-026' (12 parts)
+[00:05:07] [screen ] r09d2: fail, worst -51 % of the power needed (4 presets, 11.5 s)
+[00:05:07] [eval   ] round 9 design 3: new_topology 'sa-027' (11 parts)
+[00:07:07] [screen ] r09d3: fail, worst -51 % of the power needed (4 presets, 120.0 s)
+[00:07:07] [model  ] round 10: asking the model (thinking on)
+[00:07:07] [model  ] reply after 0 s (0 in / 0 out)
+[00:07:07] [eval   ] round 10 design 1: new_topology 'sa-028' (12 parts)
+[00:07:20] [screen ] r10d1: fail, worst -53 % of the power needed (4 presets, 13.7 s)
+[00:07:20] [eval   ] round 10 design 2: new_topology 'sa-029' (12 parts)
+[00:07:26] [screen ] r10d2: fail, worst -51 % of the power needed (4 presets, 5.6 s)
+[00:07:26] [eval   ] round 10 design 3: new_topology 'sa-030' (12 parts)
+[00:07:36] [screen ] r10d3: fail, worst -51 % of the power needed (4 presets, 9.8 s)
+[00:07:36] [model  ] round 11: asking the model (thinking on)
+[00:07:36] [model  ] reply after 0 s (0 in / 0 out)
+[00:07:36] [eval   ] round 11 design 1: new_topology 'sa-031' (13 parts)
+[00:07:43] [screen ] r11d1: fail, worst -49 % of the power needed (4 presets, 7.7 s)
+[00:07:43] [eval   ] round 11 design 2: new_topology 'sa-032' (11 parts)
+[00:07:49] [screen ] r11d2: fail, worst -50 % of the power needed (4 presets, 5.2 s)
+[00:07:49] [eval   ] round 11 design 3: new_topology 'sa-033' (11 parts)
+[00:07:58] [screen ] r11d3: fail, worst -52 % of the power needed (4 presets, 9.2 s)
+[00:07:58] [model  ] round 12: asking the model (thinking on)
+[00:07:58] [model  ] reply after 0 s (0 in / 0 out)
+[00:07:58] [eval   ] round 12 design 1: new_topology 'sa-034' (13 parts)
+[00:08:08] [screen ] r12d1: fail, worst -51 % of the power needed (4 presets, 9.6 s)
+[00:08:08] [eval   ] round 12 design 2: new_topology 'sa-035' (13 parts)
+[00:08:15] [screen ] r12d2: fail, worst -51 % of the power needed (4 presets, 7.3 s)
+[00:08:15] [eval   ] round 12 design 3: new_topology 'sa-036' (13 parts)
+[00:08:22] [screen ] r12d3: fail, worst -49 % of the power needed (4 presets, 7.0 s)
+[00:08:22] [model  ] round 13: asking the model (thinking on)
+[00:08:22] [model  ] reply after 0 s (0 in / 0 out)
+[00:08:22] [eval   ] round 13 design 1: new_topology 'sa-037' (13 parts)
+[00:08:29] [screen ] r13d1: fail, worst -55 % of the power needed (4 presets, 6.8 s)
+[00:08:29] [eval   ] round 13 design 2: new_topology 'sa-038' (13 parts)
+[00:08:36] [screen ] r13d2: fail, worst -51 % of the power needed (4 presets, 7.8 s)
+[00:08:36] [eval   ] round 13 design 3: new_topology 'sa-039' (14 parts)
+[00:08:45] [screen ] r13d3: PASS, worst 174 % of the power needed (4 presets, 8.9 s)
+[00:08:45] [sim    ] r13d3: simulating 6 conditions
+[00:08:59] [eval   ] r13d3: score -4.76, 0/6 conditions, 12/30 checks pass (13.8 s)
+[00:08:59] [size   ] not sizing c0001 (sa-039): output never reaches 2.25 V
+[00:08:59] [model  ] round 14: asking the model (thinking on)
+[00:08:59] [model  ] reply after 0 s (0 in / 0 out)
+[00:08:59] [eval   ] round 14 design 1: new_topology 'sa-040' (13 parts)
+[00:09:11] [screen ] r14d1: PASS, worst 199 % of the power needed (4 presets, 11.9 s)
+[00:09:11] [sim    ] r14d1: simulating 6 conditions
+[00:09:21] [eval   ] r14d1: score -1.68, 0/6 conditions, 13/30 checks pass (9.9 s)
+[00:09:21] [eval   ] new best c0002 (sa-040): score -1.68, 0/6 conditions pass
+[00:09:21] [size   ] not sizing c0002 (sa-040): output never reaches 2.25 V
+[00:09:21] [eval   ] round 14 design 2: new_topology 'sa-041' (14 parts)
+[00:09:33] [screen ] r14d2: fail, worst -22 % of the power needed (4 presets, 11.9 s)
+[00:09:33] [eval   ] round 14 design 3: new_topology 'sa-042' (14 parts)
+[00:09:40] [screen ] r14d3: PASS, worst 152 % of the power needed (4 presets, 7.0 s)
+[00:09:40] [sim    ] r14d3: simulating 6 conditions
+[00:09:50] [eval   ] r14d3: score -2.74, 0/6 conditions, 12/30 checks pass (10.2 s)
+[00:09:50] [size   ] not sizing c0003 (sa-042): output never reaches 2.25 V
+[00:09:50] [model  ] round 15: asking the model (thinking on)
+[00:09:50] [model  ] reply after 0 s (0 in / 0 out)
+[00:09:50] [eval   ] round 15 design 1: new_topology 'sa-043' (13 parts)
+[00:09:58] [screen ] r15d1: PASS, worst 148 % of the power needed (4 presets, 7.5 s)
+[00:09:58] [sim    ] r15d1: simulating 6 conditions
+[00:10:20] [eval   ] r15d1: score -2.71, 0/6 conditions, 12/30 checks pass (22.5 s)
+[00:10:20] [eval   ] round 15 design 2: new_topology 'sa-044' (13 parts)
+[00:10:26] [screen ] r15d2: fail, worst -9 % of the power needed (4 presets, 6.2 s)
+[00:10:26] [eval   ] round 15 design 3: new_topology 'sa-045' (13 parts)
+[00:10:39] [screen ] r15d3: PASS, worst 160 % of the power needed (4 presets, 12.7 s)
+[00:10:39] [sim    ] r15d3: simulating 6 conditions
+[00:10:59] [eval   ] r15d3: score -2.51, 0/6 conditions, 13/30 checks pass (19.7 s)
+[00:10:59] [size   ] not sizing c0005 (sa-045): output never reaches 2.25 V
+[00:10:59] [model  ] round 16: asking the model (thinking on)
+[00:13:58] [eval   ] new best c0009 (sa-043): score -0.95, 0/6 conditions pass
+[00:13:58] [eval   ] new best c0013 (sa-043): score -0.86, 0/6 conditions pass
+[00:13:58] [size   ] c0004 (sa-043) generation 1: best score -2.71 -> -0.86, 8/48 evaluations (179 s)
+[00:13:58] [model  ] reply after 0 s (0 in / 0 out)
+[00:13:58] [eval   ] round 16 design 1: new_topology 'sa-046' (13 parts)
+[00:14:10] [screen ] r16d1: PASS, worst 220 % of the power needed (4 presets, 12.2 s)
+[00:14:10] [sim    ] r16d1: simulating 6 conditions
+[00:14:34] [eval   ] r16d1: score -11.11, 0/6 conditions, 8/30 checks pass (23.8 s)
+[00:14:34] [size   ] not sizing c0014 (sa-046): output never reaches 2.25 V
+[00:14:34] [eval   ] round 16 design 2: new_topology 'sa-047' (13 parts)
+[00:14:45] [screen ] r16d2: PASS, worst 230 % of the power needed (4 presets, 10.7 s)
+[00:14:45] [sim    ] r16d2: simulating 6 conditions
+[00:15:21] [eval   ] r16d2: score -10.52, 0/6 conditions, 8/30 checks pass (36.1 s)
+[00:15:21] [size   ] not sizing c0015 (sa-047): output never reaches 2.25 V
+[00:15:21] [eval   ] round 16 design 3: new_topology 'sa-048' (13 parts)
+[00:15:32] [screen ] r16d3: PASS, worst 91 % of the power needed (4 presets, 10.9 s)
+[00:15:32] [sim    ] r16d3: simulating 6 conditions
+[00:15:43] [eval   ] r16d3: score 1.20, 0/6 conditions, 15/30 checks pass (11.5 s)
+[00:15:43] [eval   ] new best c0016 (sa-048): score 1.20, 0/6 conditions pass
+[00:15:43] [size   ] not sizing c0016 (sa-048): output never reaches 2.25 V
+[00:15:43] [model  ] round 17: asking the model (thinking on)
+[00:18:58] [eval   ] new best c0022 (sa-043): score 1.30, 0/6 conditions pass
+[00:18:58] [eval   ] new best c0023 (sa-043): score 1.62, 0/6 conditions pass
+[00:18:58] [size   ] c0004 (sa-043) generation 2: best score -0.86 -> 1.62, 16/48 evaluations (194 s)
+[00:18:58] [model  ] reply after 0 s (0 in / 0 out)
+[00:18:58] [eval   ] round 17 design 1: new_topology 'sa-049' (13 parts)
+[00:19:07] [screen ] r17d1: PASS, worst 79 % of the power needed (4 presets, 9.1 s)
+[00:19:07] [sim    ] r17d1: simulating 6 conditions
+[00:19:16] [eval   ] r17d1: score -8.41, 0/6 conditions, 10/30 checks pass (9.2 s)
+[00:19:16] [size   ] not sizing c0025 (sa-049): output never reaches 2.25 V
+[00:19:16] [eval   ] round 17 design 2: new_topology 'sa-050' (14 parts)
+[00:19:27] [screen ] r17d2: fail, worst -55 % of the power needed (4 presets, 10.8 s)
+[00:19:27] [eval   ] round 17 design 3: new_topology 'sa-051' (13 parts)
+[00:19:45] [screen ] r17d3: fail, worst -54 % of the power needed (4 presets, 18.5 s)
+[00:19:45] [model  ] round 18: asking the model (thinking on)
+[00:23:33] [eval   ] new best c0026 (sa-043): score 3.68, 0/6 conditions pass
+[00:23:33] [eval   ] new best c0029 (sa-043): score 4.74, 0/6 conditions pass
+[00:23:33] [size   ] c0004 (sa-043) generation 3: best score 1.62 -> 4.74, 24/48 evaluations (228 s)
+[00:23:33] [model  ] reply after 0 s (0 in / 0 out)
+[00:23:33] [eval   ] round 18 design 1: new_topology 'sa-052' (13 parts)
+[00:23:45] [screen ] r18d1: fail, worst -179 % of the power needed (4 presets, 11.7 s)
+[00:23:45] [eval   ] round 18 design 2: new_topology 'sa-053' (13 parts)
+[00:23:56] [screen ] r18d2: PASS, worst 103 % of the power needed (4 presets, 10.7 s)
+[00:23:56] [sim    ] r18d2: simulating 6 conditions
+[00:24:21] [eval   ] r18d2: score -3.30, 0/6 conditions, 13/30 checks pass (25.6 s)
+[00:24:21] [size   ] not sizing c0034 (sa-053): output never reaches 2.25 V
+[00:24:21] [eval   ] round 18 design 3: new_topology 'sa-054' (13 parts)
+[00:24:32] [screen ] r18d3: fail, worst -409 % of the power needed (4 presets, 10.9 s)
+[00:24:32] [model  ] round 19: asking the model (thinking on)
+[00:30:15] [size   ] c0004 (sa-043) generation 4: best score 4.74 -> 4.74, 32/48 evaluations (343 s)
+[00:30:15] [model  ] reply after 0 s (0 in / 0 out)
+[00:30:15] [eval   ] round 19 design 1: new_topology 'sa-055' (13 parts)
+[00:30:23] [screen ] r19d1: fail, worst -55 % of the power needed (4 presets, 7.5 s)
+[00:30:23] [eval   ] round 19 design 2: new_topology 'sa-056' (13 parts)
+[00:30:31] [screen ] r19d2: fail, worst -53 % of the power needed (4 presets, 8.1 s)
+[00:30:31] [eval   ] round 19 design 3: new_topology 'sa-057' (13 parts)
+[00:30:40] [screen ] r19d3: PASS, worst 72 % of the power needed (4 presets, 9.3 s)
+[00:30:40] [sim    ] r19d3: simulating 6 conditions
+[00:30:55] [eval   ] r19d3: score -5.61, 0/6 conditions, 11/30 checks pass (14.3 s)
+[00:30:55] [size   ] not sizing c0043 (sa-057): output never reaches 2.25 V
+[00:30:55] [model  ] round 20: asking the model (thinking on)
+[00:35:04] [size   ] c0004 (sa-043) generation 5: best score 4.74 -> 4.74, 40/48 evaluations (249 s)
+[00:35:04] [model  ] reply after 0 s (0 in / 0 out)
+[00:35:04] [eval   ] round 20 design 1: new_topology 'sa-058' (13 parts)
+[00:35:14] [screen ] r20d1: PASS, worst 144 % of the power needed (4 presets, 9.9 s)
+[00:35:14] [sim    ] r20d1: simulating 6 conditions
+[00:37:14] [eval   ] r20d1: score -30.00, 0/6 conditions, 0/30 checks pass (120.0 s)
+[00:37:14] [size   ] not sizing c0052 (sa-058): output never reaches 2.25 V
+[00:37:14] [eval   ] round 20 design 2: new_topology 'sa-059' (12 parts)
+[00:37:20] [screen ] r20d2: fail, worst -49 % of the power needed (4 presets, 6.8 s)
+[00:37:20] [eval   ] round 20 design 3: new_topology 'sa-060' (13 parts)
+[00:37:33] [screen ] r20d3: PASS, worst 67 % of the power needed (4 presets, 12.5 s)
+[00:37:33] [sim    ] r20d3: simulating 6 conditions
+[00:38:14] [eval   ] r20d3: score -5.56, 0/6 conditions, 12/30 checks pass (40.6 s)
+[00:38:14] [size   ] not sizing c0053 (sa-060): output never reaches 2.25 V
+[00:38:14] [model  ] round 21: asking the model (thinking on)
+[00:46:14] [size   ] c0004 (sa-043) generation 6: best score 4.74 -> 4.74, 48/48 evaluations (480 s); budget
+[00:46:14] [model  ] reply after 0 s (0 in / 0 out)
+[00:46:14] [eval   ] round 21 design 1: new_topology 'sa-061' (13 parts)
+[00:46:29] [screen ] r21d1: PASS, worst 117 % of the power needed (4 presets, 15.1 s)
+[00:46:29] [sim    ] r21d1: simulating 6 conditions
+[00:47:50] [eval   ] r21d1: score -8.55, 0/6 conditions, 8/30 checks pass (81.0 s)
+[00:47:50] [size   ] not sizing c0062 (sa-061): output never reaches 2.25 V
+[00:47:50] [eval   ] round 21 design 2: new_topology 'sa-062' (13 parts)
+[00:47:58] [screen ] r21d2: PASS, worst 199 % of the power needed (4 presets, 8.7 s)
+[00:47:58] [sim    ] r21d2: simulating 6 conditions
+[00:48:13] [eval   ] r21d2: score -3.95, 0/6 conditions, 12/30 checks pass (14.8 s)
+[00:48:13] [size   ] not sizing c0063 (sa-062): output never reaches 2.25 V
+[00:48:13] [eval   ] round 21 design 3: new_topology 'sa-063' (13 parts)
+[00:48:24] [screen ] r21d3: PASS, worst 128 % of the power needed (4 presets, 11.2 s)
+[00:48:24] [sim    ] r21d3: simulating 6 conditions
+[00:48:51] [eval   ] r21d3: score -2.55, 0/6 conditions, 13/30 checks pass (27.1 s)
+[00:48:51] [size   ] not sizing c0064 (sa-063): output never reaches 2.25 V
+[00:48:51] [model  ] round 22: asking the model (thinking on)
+[00:48:51] [model  ] reply after 0 s (0 in / 0 out)
+[00:48:51] [eval   ] round 22 design 1: new_topology 'sa-064' (13 parts)
+[00:49:03] [screen ] r22d1: PASS, worst 153 % of the power needed (4 presets, 12.0 s)
+[00:49:03] [sim    ] r22d1: simulating 6 conditions
+[00:49:25] [eval   ] r22d1: score 1.98, 0/6 conditions, 15/30 checks pass (21.7 s)
+[00:49:25] [size   ] not sizing c0065 (sa-064): output never reaches 2.25 V
+[00:49:25] [eval   ] round 22 design 2: new_topology 'sa-065' (13 parts)
+[00:49:36] [screen ] r22d2: fail, worst 43 % of the power needed (4 presets, 10.8 s)
+[00:49:36] [eval   ] round 22 design 3: new_topology 'sa-066' (14 parts)
+[00:49:49] [screen ] r22d3: fail, worst -59 % of the power needed (4 presets, 13.3 s)
+[00:49:49] [model  ] round 23: asking the model (thinking on)
+[00:49:49] [model  ] reply after 0 s (0 in / 0 out)
+[00:49:49] [eval   ] round 23 design 1: new_topology 'sa-067' (13 parts)
+[00:50:00] [screen ] r23d1: fail, worst -483 % of the power needed (4 presets, 11.3 s)
+[00:50:00] [eval   ] round 23 design 2: new_topology 'sa-068' (13 parts)
+[00:50:08] [screen ] r23d2: fail, worst -178 % of the power needed (4 presets, 8.0 s)
+[00:50:08] [eval   ] round 23 design 3: new_topology 'sa-069' (14 parts)
+[00:50:19] [screen ] r23d3: PASS, worst 110 % of the power needed (4 presets, 10.3 s)
+[00:50:19] [sim    ] r23d3: simulating 6 conditions
+[00:50:50] [eval   ] r23d3: score -0.07, 0/6 conditions, 14/30 checks pass (31.4 s)
+[00:50:50] [size   ] not sizing c0066 (sa-069): output never reaches 2.25 V
+[00:50:50] [model  ] round 24: asking the model (thinking on)
+[00:50:50] [model  ] reply after 0 s (0 in / 0 out)
+[00:50:50] [eval   ] round 24 design 1: new_topology 'sa-070' (13 parts)
+[00:51:00] [screen ] r24d1: PASS, worst 80 % of the power needed (4 presets, 9.5 s)
+[00:51:00] [sim    ] r24d1: simulating 6 conditions
+[00:51:31] [eval   ] r24d1: score 0.00, 0/6 conditions, 14/30 checks pass (31.7 s)
+[00:51:31] [size   ] not sizing c0067 (sa-070): output never reaches 2.25 V
+[00:51:31] [eval   ] round 24 design 2: new_topology 'sa-071' (11 parts)
+[00:51:41] [screen ] r24d2: PASS, worst 138 % of the power needed (4 presets, 9.9 s)
+[00:51:41] [sim    ] r24d2: simulating 6 conditions
+[00:51:49] [eval   ] r24d2: score -15.94, 0/6 conditions, 6/30 checks pass (8.1 s)
+[00:51:49] [size   ] not sizing c0068 (sa-071): output never reaches 2.25 V
+[00:51:49] [eval   ] round 24 design 3: new_topology 'sa-072' (13 parts)
+[00:51:58] [screen ] r24d3: PASS, worst 158 % of the power needed (4 presets, 8.9 s)
+[00:51:58] [sim    ] r24d3: simulating 6 conditions
+[00:52:29] [eval   ] r24d3: score 2.04, 0/6 conditions, 15/30 checks pass (30.7 s)
+[00:52:29] [size   ] not sizing c0069 (sa-072): output never reaches 2.25 V
+[00:52:29] [model  ] round 25: asking the model (thinking on)
+[00:52:29] [model  ] reply after 0 s (0 in / 0 out)
+[00:52:29] [eval   ] round 25 design 1: new_topology 'sa-073' (13 parts)
+[00:52:35] [screen ] r25d1: PASS, worst 201 % of the power needed (4 presets, 6.1 s)
+[00:52:35] [sim    ] r25d1: simulating 6 conditions
+[00:52:41] [eval   ] r25d1: score -1.57, 0/6 conditions, 13/30 checks pass (5.7 s)
+[00:52:41] [size   ] not sizing c0070 (sa-073): output never reaches 2.25 V
+[00:52:41] [eval   ] round 25 design 2: new_topology 'sa-074' (14 parts)
+[00:52:48] [screen ] r25d2: PASS, worst 158 % of the power needed (4 presets, 7.4 s)
+[00:52:48] [sim    ] r25d2: simulating 6 conditions
+[00:53:13] [eval   ] r25d2: score 2.04, 0/6 conditions, 15/30 checks pass (24.9 s)
+[00:53:13] [size   ] not sizing c0071 (sa-074): output never reaches 2.25 V
+[00:53:13] [eval   ] round 25 design 3: new_topology 'sa-075' (14 parts)
+[00:53:21] [screen ] r25d3: PASS, worst 52 % of the power needed (4 presets, 8.0 s)
+[00:53:21] [sim    ] r25d3: simulating 6 conditions
+[00:53:32] [eval   ] r25d3: score 0.87, 0/6 conditions, 14/30 checks pass (10.7 s)
+[00:53:32] [size   ] not sizing c0072 (sa-075): output never reaches 2.25 V
+[00:53:32] [model  ] round 26: asking the model (thinking on)
+[00:53:32] [model  ] reply after 0 s (0 in / 0 out)
+[00:53:32] [eval   ] round 26 design 1: new_topology 'sa-076' (14 parts)
+[00:53:40] [screen ] r26d1: PASS, worst 159 % of the power needed (4 presets, 7.8 s)
+[00:53:40] [sim    ] r26d1: simulating 6 conditions
+[00:54:09] [eval   ] r26d1: score 2.04, 0/6 conditions, 15/30 checks pass (29.9 s)
+[00:54:09] [size   ] not sizing c0073 (sa-076): output never reaches 2.25 V
+[00:54:09] [eval   ] round 26 design 2: new_topology 'sa-077' (14 parts)
+[00:54:16] [screen ] r26d2: PASS, worst 252 % of the power needed (4 presets, 7.1 s)
+[00:54:16] [sim    ] r26d2: simulating 6 conditions
+[00:54:50] [eval   ] r26d2: score 3.46, 0/6 conditions, 15/30 checks pass (33.8 s)
+[00:54:50] [eval   ] round 26 design 3: new_topology 'sa-078' (15 parts)
+[00:54:59] [screen ] r26d3: PASS, worst 158 % of the power needed (4 presets, 8.7 s)
+[00:54:59] [sim    ] r26d3: simulating 6 conditions
+[00:55:27] [eval   ] r26d3: score 2.04, 0/6 conditions, 15/30 checks pass (27.9 s)
+[00:55:27] [size   ] not sizing c0075 (sa-078): output never reaches 2.25 V
+[00:55:27] [model  ] round 27: asking the model (thinking on)
+[00:58:52] [size   ] c0074 (sa-077) generation 1: best score 3.46 -> 3.46, 8/48 evaluations (206 s)
+[00:58:52] [model  ] reply after 0 s (0 in / 0 out)
+[00:58:52] [eval   ] round 27 design 1: new_topology 'sa-079' (15 parts)
+[00:59:01] [screen ] r27d1: PASS, worst 183 % of the power needed (4 presets, 8.6 s)
+[00:59:01] [sim    ] r27d1: simulating 6 conditions
+[00:59:23] [eval   ] r27d1: score -2.36, 0/6 conditions, 13/30 checks pass (22.5 s)
+[00:59:23] [size   ] not sizing c0084 (sa-079): output never reaches 2.25 V
+[00:59:23] [eval   ] round 27 design 2: new_topology 'sa-080' (14 parts)
+[00:59:36] [screen ] r27d2: PASS, worst 253 % of the power needed (4 presets, 12.2 s)
+[00:59:36] [sim    ] r27d2: simulating 6 conditions
+[01:00:13] [eval   ] r27d2: score 3.78, 0/6 conditions, 15/30 checks pass (36.9 s)
+[01:00:13] [done   ] search stopped: time_budget; selected c0029 (sa-043)
+[01:00:13] [heldout] checking c0029 and the reference on 4 held-out conditions
+[01:00:51] [heldout] c0029: 0/4 held-out conditions pass; reference: 0/4
+[01:00:51] [robust ] Monte Carlo: 16 samples of c0029 on all 10 conditions
+[01:18:54] [robust ] 0 % of samples meet the spec on every condition; weakest: S1
+[01:18:54] [done   ] spec met on search conditions: False; on all conditions: False
+[01:18:56] [done   ] report: runs/bench3/P2/sa/seed1/report.md

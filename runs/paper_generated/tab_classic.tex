@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Arm & Spec met & Also held-out & Worst $P_{out}$ [$\mu$W] & Sims used & Screen sims & Sims to 1st success & Sims per success & Wall [min] & Model [min] \\
+\midrule
+full & 29/60 & 18/60 & 2.5 (0.0--5.3) & 630 & 75 & 171 & 1650 & 28.6 & 24.5 \\
+hinted & 40/60 & 24/60 & 2.5 (0.0--5.3) & 726 & 75 & 216 & 1317 & 30.2 & 20.9 \\
+oneshot & 6/60 & 4/60 & 2.5 (0.0--6.3) & 185 & 15 & 201 & 2499 & 7.3 & 3.9 \\
+uct & 0/7 & 0/7 & 4.3 (0.3--6.7) & 3167 & 2409 & -- & -- & 58.4 & 0.0 \\
+sa & 0/11 & 0/11 & 0.2 (0.0--2.6) & 3173 & 1959 & -- & -- & 48.8 & 0.0 \\
+ga & 0/9 & 0/9 & 2.7 (0.0--5.8) & 3179 & 2919 & -- & -- & 44.7 & 0.0 \\
+random & 0/60 & 0/60 & 0.5 (0.0--5.8) & 3167 & 2706 & -- & -- & 53.2 & 0.0 \\
+template & 27/60 & 16/60 & 2.5 (0.1--5.3) & 909 & 147 & 303 & 2158 & 16.5 & 0.0 \\
+\bottomrule
+\end{tabular}
+% seeds 1-10 of every arm, pooled over specs (the ablation seeds of full are left out). Sims used and screen sims are medians per run.
+% stop reasons: full: round\_budget 6, search\_spec\_met 28, stagnation 17, time\_budget 9; hinted: model\_done 1, round\_budget 4, search\_spec\_met 38, stagnation 15, time\_budget 2; oneshot: model\_done 36, round\_budget 22, search\_spec\_met 2; uct: sim\_budget 5, time\_budget 2; sa: sim\_budget 8, time\_budget 3; ga: sim\_budget 8, time\_budget 1; random: sim\_budget 48, time\_budget 12; template: model\_done 40, search\_spec\_met 20
+% reference selected: full 10/60, hinted 0/60, oneshot 46/60, uct 5/7, sa 7/11, ga 4/9, random 44/60, template 0/60 (nothing proposed beat the reference; P_out is then that of the arm's best proposed design)
+% Two-sided Fisher exact test of spec met against full: uct p=0.016, sa p=0.002, ga p=0.008, random p=4.1e-11

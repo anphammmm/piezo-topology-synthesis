@@ -1,0 +1,71 @@
+{
+ "move": "new_topology",
+ "name": "uct-093",
+ "rationale": "uct rollout",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "out",
+    "pzn"
+   ],
+   "value": 0.0002677646023083994
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "n1",
+    "out"
+   ],
+   "value": 35498298.726930864
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DZ33"
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "0",
+    "n2"
+   ],
+   "value": 6.615780562199545e-08
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "0",
+    "n1"
+   ],
+   "value": 1.3870746885105545e-05
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "model": "DSCH"
+  },
+  {
+   "id": "C3",
+   "type": "C",
+   "nodes": [
+    "n2",
+    "pzn"
+   ],
+   "value": 7.383689429872389e-08
+  }
+ ]
+}

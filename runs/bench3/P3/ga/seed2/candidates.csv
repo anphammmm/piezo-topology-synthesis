@@ -1,0 +1,12 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,9.7704,0,19,False
+c0001,82,llm,,new_topology,ga-245,4a075aae687c,769e3d13130d,8,search,-1.7535,0,13,False
+c0002,83,size,c0001,size,ga-245,4a075aae687c,f70d7540138b,8,search,-1.5855,0,13,False
+c0003,83,size,c0001,size,ga-245,4a075aae687c,652082692f08,8,search,-1.3412,0,13,False
+c0004,83,size,c0001,size,ga-245,4a075aae687c,87799d2c2c9b,8,search,-1.8133,0,13,False
+c0005,83,size,c0001,size,ga-245,4a075aae687c,51a138c3951a,8,search,-1.5665,0,13,False
+c0006,83,size,c0001,size,ga-245,4a075aae687c,3d2a23f5d841,8,search,-1.9109,0,13,False
+c0007,83,size,c0001,size,ga-245,4a075aae687c,a6bb58b094b5,8,search,-1.5692,0,13,False
+c0008,83,size,c0001,size,ga-245,4a075aae687c,86a179afa74d,8,search,-1.8512,0,13,False
+c0009,83,size,c0001,size,ga-245,4a075aae687c,7c43f10d6d2c,8,search,-1.7878,0,13,False
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,heldout,7.1612,0,13,False

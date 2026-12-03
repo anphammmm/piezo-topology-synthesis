@@ -1,0 +1,78 @@
+{
+ "move": "new_topology",
+ "name": "ga-087",
+ "rationale": "ga offspring (mutation: retype)",
+ "done": false,
+ "components": [
+  {
+   "id": "L1",
+   "type": "L",
+   "nodes": [
+    "0",
+    "pzp"
+   ],
+   "value": 0.00030495117484237514
+  },
+  {
+   "id": "C1",
+   "type": "C",
+   "nodes": [
+    "out",
+    "pzp"
+   ],
+   "value": 1.4621816493557257e-07
+  },
+  {
+   "id": "R1",
+   "type": "R",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "value": 3.1453362341609266
+  },
+  {
+   "id": "D1",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "0"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "C2",
+   "type": "C",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "value": 1.7399580106191417e-09
+  },
+  {
+   "id": "D2",
+   "type": "D",
+   "nodes": [
+    "pzp",
+    "pzn"
+   ],
+   "model": "DSI"
+  },
+  {
+   "id": "S1",
+   "type": "S",
+   "nodes": [
+    "pzn",
+    "out"
+   ],
+   "ctrl": "G1"
+  },
+  {
+   "id": "G1",
+   "type": "SYNC",
+   "ton": 9.075628569490674e-06,
+   "phase": -0.02749533177211815,
+   "edges": "neg"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "phase": "size",
+  "stop_reason": null,
+  "elapsed_s": 1038.0,
+  "iteration": 15,
+  "max_rounds": 10000,
+  "best_id": "c0018",
+  "best_name": "uct-043",
+  "best_scalar": 6.667,
+  "best_cond_pass": 0,
+  "n_candidates": 19,
+  "n_sims": 657,
+  "model_wait_s": 0
+}

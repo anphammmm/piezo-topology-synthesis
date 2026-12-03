@@ -1,0 +1,262 @@
+{
+  "stop_reason": "sim_budget",
+  "met_search": false,
+  "met_all": false,
+  "selected_id": "c0010",
+  "selected_name": "ga-239",
+  "selected_origin": "size",
+  "reference_id": "c0000",
+  "first_met": null,
+  "failed_checks": [
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "vout_min",
+      "measured": 0.00843607393071,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9953132922607166,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S1",
+      "criterion": "ripple",
+      "measured": 0.146867413074,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -6.3433706537,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "vout_min",
+      "measured": 0.000492685354164,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9997262859143533,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S2",
+      "criterion": "ripple",
+      "measured": 0.0562314726412,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -1.8115736320599998,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "vout_min",
+      "measured": 0.407505176474,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.7736082352922222,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "ripple",
+      "measured": 1.4708558619,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -72.54279309500001,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S3",
+      "criterion": "settled",
+      "measured": 0.06915601027200002,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -5.915601027200002,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "vout_min",
+      "measured": 0.125493593749,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9302813368061111,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "ripple",
+      "measured": 0.905119363419,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -44.25596817095,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S4",
+      "criterion": "settled",
+      "measured": 0.03180997558600002,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -2.1809975586000014,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "vout_min",
+      "measured": 0.0241397572075,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9865890237736111,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "ripple",
+      "measured": 0.248866211623,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -11.44331058115,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S5",
+      "criterion": "settled",
+      "measured": 0.011899217349799998,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -0.18992173497999978,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "vout_min",
+      "measured": 0.0018706622539,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9989607431922778,
+      "passed": false
+    },
+    {
+      "split": "search",
+      "condition": "S6",
+      "criterion": "ripple",
+      "measured": 0.930602818727,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -45.53014093635,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "vout_min",
+      "measured": 0.0299983179554,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9833342678025556,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "ripple",
+      "measured": 0.359993586317,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -16.99967931585,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H1",
+      "criterion": "settled",
+      "measured": 0.012310880192000002,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -0.23108801920000022,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "vout_min",
+      "measured": 0.00168498600891,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9990638966617166,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H2",
+      "criterion": "ripple",
+      "measured": 0.0758280158043,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -2.7914007902149995,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "vout_min",
+      "measured": 1.09556719864,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.3913515563111111,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "ripple",
+      "measured": 2.88020458817,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -143.01022940849998,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H3",
+      "criterion": "settled",
+      "measured": 0.04617845330000003,
+      "limit": 0.01,
+      "op": "<=",
+      "margin": -3.617845330000003,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "vout_min",
+      "measured": 1.32786626257e-06,
+      "limit": 1.8,
+      "op": ">=",
+      "margin": -0.9999992622965208,
+      "passed": false
+    },
+    {
+      "split": "heldout",
+      "condition": "H4",
+      "criterion": "ripple",
+      "measured": 2.2474257946,
+      "limit": 0.02,
+      "op": "<=",
+      "margin": -111.37128972999999,
+      "passed": false
+    }
+  ]
+}

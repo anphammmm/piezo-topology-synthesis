@@ -1,0 +1,20 @@
+id,iteration,origin,parent,move,name,topo_hash,design_hash,n_components,split,scalar,cond_pass,checks_pass,all_pass
+c0000,0,reference,,reference,"FBR reference (4x Schottky, 2.2 uF)",3b1b75bd21b9,dbda384d399e,5,search,0.1093,0,12,False
+c0001,13,llm,,new_topology,uct-039,ce0bd1436a1a,2abc5736b473,7,search,-7.0145,0,9,False
+c0002,14,size,c0001,size,uct-039,ce0bd1436a1a,5c448f247597,7,search,-5.1876,0,11,False
+c0003,14,size,c0001,size,uct-039,ce0bd1436a1a,3c60d011952c,7,search,-7.1347,0,8,False
+c0004,14,size,c0001,size,uct-039,ce0bd1436a1a,46d64dbd2874,7,search,-6.6639,0,10,False
+c0005,14,size,c0001,size,uct-039,ce0bd1436a1a,66511c042239,7,search,-5.2607,0,11,False
+c0006,14,size,c0001,size,uct-039,ce0bd1436a1a,a43a41379734,7,search,-7.7659,0,8,False
+c0007,14,size,c0001,size,uct-039,ce0bd1436a1a,3a6ac1c2a0b9,7,search,-7.1301,0,9,False
+c0008,14,size,c0001,size,uct-039,ce0bd1436a1a,73a5d832bb33,7,search,-6.0506,0,10,False
+c0009,14,size,c0001,size,uct-039,ce0bd1436a1a,f384d10735ce,7,search,-6.7652,0,9,False
+c0010,15,size,c0001,size,uct-039,ce0bd1436a1a,37aa8aa94c65,7,search,-5.146,0,10,False
+c0011,15,size,c0001,size,uct-039,ce0bd1436a1a,15b54bf53d25,7,search,-4.1967,0,10,False
+c0012,15,size,c0001,size,uct-039,ce0bd1436a1a,688c37787eef,7,search,-6.0103,0,10,False
+c0013,15,size,c0001,size,uct-039,ce0bd1436a1a,0c4b90c76f6b,7,search,-17.315,0,6,False
+c0014,15,size,c0001,size,uct-039,ce0bd1436a1a,b181661844cc,7,search,-3.864,0,12,False
+c0015,15,size,c0001,size,uct-039,ce0bd1436a1a,6d78dce6943e,7,search,-6.8292,0,10,False
+c0016,15,size,c0001,size,uct-039,ce0bd1436a1a,a81c7caf1d56,7,search,0.2088,0,13,False
+c0017,15,size,c0001,size,uct-039,ce0bd1436a1a,cbf274a39d7e,7,search,-4.4268,0,11,False
+c0018,15,llm,,new_topology,uct-043,d4be4a0017c7,4fbcf33f84a4,6,search,6.6666,0,15,False

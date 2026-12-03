@@ -1,4 +1,6 @@
 {
+  "name": "P1",
+  "title": "Sensor supply 1.8-3.6 V",
   "conditions": [
     {
       "id": "S1",
@@ -217,6 +219,9 @@
     "C": 0.2,
     "L": 0.1,
     "ton": 0.05,
-    "phase": 0.02
+    "phase": 0.02,
+    "zener_bv": 0.03,
+    "diode_is": 0.5,
+    "temp": 5.0
   }
 }

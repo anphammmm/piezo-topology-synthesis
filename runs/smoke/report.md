@@ -124,7 +124,7 @@ Spec met on search conditions: **True**; on all conditions including held-out: *
 
 | quantity | value |
 |---|---|
-| wall time | 32 s |
+| wall time | 39 s |
 | model calls | 0 |
 | time in model calls | 0 s |
 | prompt tokens | 0 |
@@ -132,8 +132,8 @@ Spec met on search conditions: **True**; on all conditions including held-out: *
 | of which reasoning tokens | not reported |
 | simulations run | 26 |
 | cache hits (not re-simulated) | 0 |
-| simulator time (sum over parallel runs) | 122 s |
-| simulation wall time | 32 s |
+| simulator time (sum over parallel runs) | 136 s |
+| simulation wall time | 39 s |
 | screening simulations | - |
 | screening wall time | 0 s |
 | value sizing wall time | 0 s |
