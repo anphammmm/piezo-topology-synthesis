@@ -58,7 +58,11 @@ class RunRecorder:
         if self.quiet:
             return
         e = int(self.elapsed())
-        print(f"[{e // 3600:02d}:{e % 3600 // 60:02d}:{e % 60:02d}] [{phase:<7}] {msg}", flush=True)
+        line = f"[{e // 3600:02d}:{e % 3600 // 60:02d}:{e % 60:02d}] [{phase:<7}] {msg}"
+        try:
+            print(line, flush=True)
+        except UnicodeEncodeError:      # e.g. a Windows console (cp1252) and a non-English error message
+            print(line.encode("ascii", "backslashreplace").decode("ascii"), flush=True)
 
     # -------------------------------------------------------------- files
     def write_json(self, name: str, obj) -> None:
