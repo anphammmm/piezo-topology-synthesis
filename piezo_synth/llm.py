@@ -125,6 +125,9 @@ CLAUDE_PRICES = {
     "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),   # prompts up to 100k tokens
     "claude-opus-4-8": (5.0, 25.0, 0.50, 6.25),
     "claude-sonnet-4-6": (3.0, 15.0, 0.30, 3.75),
+    "claude-opus-4-6": (5.0, 25.0, 0.50, 6.25),
+    "claude-opus-4-5": (5.0, 25.0, 0.50, 6.25),
+    "claude-sonnet-4-5": (3.0, 15.0, 0.30, 3.75),
 }
 
 
@@ -150,7 +153,10 @@ class ClaudeClient:
 
     def __init__(self, model: str, key_file, effort: str = "medium", max_tokens: int = 32000,
                  max_cost_usd: Optional[float] = None, timeout: float = 900, retries: int = 3,
-                 backoff: float = 10.0, post: Callable = _requests_post_headers, sleep: Callable = time.sleep):
+                 backoff: float = 10.0, post: Callable = _requests_post_headers, sleep: Callable = time.sleep,
+                 base_url: Optional[str] = None):
+        """base_url: an Anthropic-format relay (POST <base_url>/v1/messages, Bearer auth) instead of
+        api.anthropic.com. Costs are still computed at Anthropic list prices."""
         from pathlib import Path
         if model not in CLAUDE_PRICES:
             raise ValueError(f"unknown Claude model {model!r}; known: {', '.join(CLAUDE_PRICES)}")
@@ -162,6 +168,8 @@ class ClaudeClient:
         self.timeout, self.retries, self.backoff = timeout, max(1, retries), backoff
         self.post, self.sleep = post, sleep
         self.spent_usd = 0.0
+        self.url = base_url.rstrip("/") + "/v1/messages" if base_url else CLAUDE_URL
+        self.bearer = bool(base_url)
 
     def _clean(self, text: str) -> str:
         return text.replace(self._key, "<key>") if self._key else text
@@ -179,12 +187,14 @@ class ClaudeClient:
         if system:
             body["system"] = system
         headers = {"x-api-key": self._key, "anthropic-version": CLAUDE_API_VERSION, "content-type": "application/json"}
+        if self.bearer:
+            headers["Authorization"] = f"Bearer {self._key}"
         read_timeout = self.timeout if timeout is None else max(1.0, min(self.timeout, timeout))
         t = time.time()
         last = ""
         for attempt in range(1, self.retries + 1):
             try:
-                r = self.post(CLAUDE_URL, json=body, timeout=read_timeout, headers=headers)
+                r = self.post(self.url, json=body, timeout=read_timeout, headers=headers)
                 status = getattr(r, "status_code", 200)
                 if status >= 400:
                     text = getattr(r, "text", "") or ""

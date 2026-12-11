@@ -184,6 +184,10 @@ def main(argv=None) -> int:
                     help="use this Claude model through the Anthropic API instead of Gemma, e.g. claude-opus-5-5")
     ap.add_argument("--claude-key", default="../.anthropic-key",
                     help="file holding the Anthropic API key (default: next to the repository, outside it)")
+    ap.add_argument("--claude-base-url", default=None,
+                    help="an Anthropic-format relay to call instead of api.anthropic.com (Bearer auth)")
+    ap.add_argument("--fake-sim", action="store_true",
+                    help="real model, analytic stand-in for LTspice (to measure model token use off Panda)")
     ap.add_argument("--claude-effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--cost-cap", type=float, default=None,
                     help="stop calling the model once this run's API cost reaches this many USD (list prices)")
@@ -204,14 +208,15 @@ def _main(a, argv) -> int:
         cfg.heartbeat_s = min(cfg.heartbeat_s, 1.0)
     # the model client is made before any simulation, so a missing model server stops the run at once
     if a.claude:
-        client = ClaudeClient(a.claude, key_file=a.claude_key, effort=a.claude_effort, max_cost_usd=a.cost_cap)
+        client = ClaudeClient(a.claude, key_file=a.claude_key, effort=a.claude_effort, max_cost_usd=a.cost_cap,
+                              base_url=a.claude_base_url)
     else:
         client = client_from_endpoint(a.llm_endpoint) if a.llm_endpoint else None
     uses_model = a.baseline not in ("template", "random", *MODEL_FREE_SEARCH)
-    backend = analytic_backend if a.fake else ltspice_backend()
+    backend = analytic_backend if (a.fake or a.fake_sim) else ltspice_backend()
     sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout, scratch=scratch_from_env())
     rec = RunRecorder(out)
-    rec.write_json("run_meta.json", {"label": a.label, "baseline": a.baseline, "fake": a.fake, "smoke": a.smoke,
+    rec.write_json("run_meta.json", {"label": a.label, "baseline": a.baseline, "fake": a.fake, "fake_sim": a.fake_sim, "smoke": a.smoke,
                                      "seed": cfg.seed, "spec": a.spec, "controller": a.controller, "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
                                      "prompt": ("hinted" if cfg.hinted_prompt else PROMPT_VERSION)
                                      + ("+uvlo" if a.controller == "uvlo" else ""),

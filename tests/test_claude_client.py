@@ -106,6 +106,14 @@ class ClaudeClientTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ClaudeClient("claude-opus-5-5", key_file=Path(self.dir.name) / "none")
 
+    def test_relay_base_url_uses_bearer_auth(self):
+        calls = []
+        c = ClaudeClient("claude-opus-5-5", key_file=self.key, base_url="https://relay.example.com/",
+                         post=recorder(calls, [_Resp(200, BODY)]), sleep=lambda s: None)
+        c.ask([{"role": "user", "content": "go"}], think=True)
+        self.assertEqual(calls[0]["url"], "https://relay.example.com/v1/messages")
+        self.assertEqual(calls[0]["headers"]["Authorization"], f"Bearer {KEY}")
+
     def test_unknown_model_is_rejected(self):
         with self.assertRaises(ValueError):
             ClaudeClient("claude-nonexistent", key_file=self.key)
