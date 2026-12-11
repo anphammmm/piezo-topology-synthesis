@@ -139,9 +139,33 @@ def claude_cost_usd(model: str, usage: dict) -> float:
             + (usage.get("cache_creation_input_tokens") or 0) * pwrite) / 1e6
 
 
+class _UrllibResponse:
+    def __init__(self, status: int, text: str):
+        self.status_code, self.text = status, text
+
+    def json(self):
+        return json.loads(self.text)
+
+
 def _requests_post_headers(url, json, timeout, headers):
-    import requests
+    """requests when installed, else the standard library (machines without pip access)."""
+    try:
+        import requests
+    except ImportError:
+        return _urllib_post(url, json, timeout, headers)
     return requests.post(url, json=json, timeout=timeout, headers=headers)
+
+
+def _urllib_post(url, body, timeout, headers):
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
+                                 headers=dict(headers, **{"User-Agent": "piezo-synth"}))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return _UrllibResponse(r.status, r.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as e:
+        return _UrllibResponse(e.code, e.read().decode("utf-8", errors="replace"))
 
 
 class ClaudeClient:
@@ -168,6 +192,7 @@ class ClaudeClient:
         self.timeout, self.retries, self.backoff = timeout, max(1, retries), backoff
         self.post, self.sleep = post, sleep
         self.spent_usd = 0.0
+        self.usage_log: List[dict] = []      # raw usage of every answered call (for budget analysis)
         self.url = base_url.rstrip("/") + "/v1/messages" if base_url else CLAUDE_URL
         self.bearer = bool(base_url)
 
@@ -202,6 +227,9 @@ class ClaudeClient:
                 out = r.json()
                 usage = out.get("usage") or {}
                 self.spent_usd += claude_cost_usd(self.model, usage)
+                self.usage_log.append({k: usage.get(k) for k in ("input_tokens", "output_tokens",
+                                                                 "cache_read_input_tokens", "cache_creation_input_tokens")}
+                                      | {"think": think, "seconds": round(time.time() - t, 1)})
                 answer = "".join(b.get("text", "") for b in out.get("content") or [] if b.get("type") == "text")
                 stop = out.get("stop_reason")
                 prompt = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens",

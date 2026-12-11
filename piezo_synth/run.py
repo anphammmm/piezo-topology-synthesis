@@ -252,7 +252,8 @@ def _main(a, argv) -> int:
     finally:
         if isinstance(client, ClaudeClient):
             rec.write_json("llm_cost.json", {"model": client.model, "effort": client.effort,
-                                             "spent_usd": round(client.spent_usd, 4), "cost_cap_usd": a.cost_cap})
+                                             "spent_usd": round(client.spent_usd, 4), "cost_cap_usd": a.cost_cap,
+                                             "base_url": a.claude_base_url, "calls": client.usage_log})
         try:
             sim.close()             # simulation folders kept on scratch become runs/<run>/sims.tar.gz
         finally:

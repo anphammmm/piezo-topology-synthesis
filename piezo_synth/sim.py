@@ -38,7 +38,11 @@ def ltspice_backend() -> Callable[[str, str, float], Any]:
     import sys
     if "/opt/ltspice" not in sys.path:
         sys.path.append("/opt/ltspice")
-    from ltspice_run import simulate  # type: ignore
+    try:
+        from ltspice_run import simulate  # type: ignore
+    except ImportError:                  # not in the image: LTspice installed on this machine (ltspice_local.py)
+        from .ltspice_local import local_backend
+        return local_backend()
 
     def backend(text: str, folder: str, timeout: float):
         return simulate(text, folder, timeout=timeout)
