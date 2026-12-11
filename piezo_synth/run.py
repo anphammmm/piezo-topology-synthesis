@@ -21,7 +21,7 @@ from . import spec
 from .circuit import design_hash, to_dict, topology_hash
 from .evaluate import Evaluation
 from .baselines import AnnealingProposer, GeneticProposer, OneShotLLM, RandomProposer, TemplateProposer
-from .llm import MODEL, GemmaClient, ScriptedLLM, client_from_endpoint
+from .llm import MODEL, ClaudeClient, GemmaClient, ScriptedLLM, client_from_endpoint
 from .netlist import reference_circuit, spec_witness, witness_circuit
 from .prompts import PROMPT_VERSION
 from .prompts import condition_table
@@ -180,6 +180,13 @@ def main(argv=None) -> int:
     ap.add_argument("--spec", default="P1", choices=list(spec.SPECS), help="which specification (spec.SPECS)")
     ap.add_argument("--llm-endpoint", default=None,
                     help="endpoint file of a model served by tools/panda_llm_server.py (default: the cluster's Gemma)")
+    ap.add_argument("--claude", default=None, metavar="MODEL_ID",
+                    help="use this Claude model through the Anthropic API instead of Gemma, e.g. claude-opus-5-5")
+    ap.add_argument("--claude-key", default="../.anthropic-key",
+                    help="file holding the Anthropic API key (default: next to the repository, outside it)")
+    ap.add_argument("--claude-effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    ap.add_argument("--cost-cap", type=float, default=None,
+                    help="stop calling the model once this run's API cost reaches this many USD (list prices)")
     ap.add_argument("--controller", default="ideal", choices=list(spec.CONTROLLERS), help="synchronous-controller model")
     ap.add_argument("--workers", type=int, default=8, help="parallel LTspice simulations")
     ap.add_argument("--sim-timeout", type=float, default=120.0, help="seconds per simulation")
@@ -196,7 +203,10 @@ def _main(a, argv) -> int:
     if a.fake:
         cfg.heartbeat_s = min(cfg.heartbeat_s, 1.0)
     # the model client is made before any simulation, so a missing model server stops the run at once
-    client = client_from_endpoint(a.llm_endpoint) if a.llm_endpoint else None
+    if a.claude:
+        client = ClaudeClient(a.claude, key_file=a.claude_key, effort=a.claude_effort, max_cost_usd=a.cost_cap)
+    else:
+        client = client_from_endpoint(a.llm_endpoint) if a.llm_endpoint else None
     uses_model = a.baseline not in ("template", "random", *MODEL_FREE_SEARCH)
     backend = analytic_backend if a.fake else ltspice_backend()
     sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout, scratch=scratch_from_env())
@@ -208,6 +218,7 @@ def _main(a, argv) -> int:
                                      # template and random never call the model: their "prompt" is unused
                                      "uses_model": uses_model,
                                      "llm_model": (client.model if client else MODEL) if uses_model else None,
+                                     "llm_effort": a.claude_effort if a.claude and uses_model else None,
                                      "argv": argv})
     rec.log("setup", f"output in {out}; mode {'smoke' if a.smoke else 'search'}{' (fake)' if a.fake else ''}; spec {a.spec} ({spec.SPECS[a.spec].title})"
                      f"{' (baseline ' + a.baseline + ')' if a.baseline else ''}; "
@@ -234,6 +245,9 @@ def _main(a, argv) -> int:
                     llm = OneShotLLM(llm)
             run_search(cfg, llm, sim, rec)
     finally:
+        if isinstance(client, ClaudeClient):
+            rec.write_json("llm_cost.json", {"model": client.model, "effort": client.effort,
+                                             "spent_usd": round(client.spent_usd, 4), "cost_cap_usd": a.cost_cap})
         try:
             sim.close()             # simulation folders kept on scratch become runs/<run>/sims.tar.gz
         finally:

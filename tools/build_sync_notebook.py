@@ -117,7 +117,11 @@ TASK_MD = """## 2. Chạy việc
 - `"mc200"`: sau khi `bench3` xong: Monte Carlo 200 mẫu x 10 điều kiện cho một thiết kế của mỗi spec, chọn theo thứ tự:
   run `full` đầu tiên đạt met_all; nếu không có thì run `full` đầu tiên đạt met_search; nếu vẫn không có thì run đầu
   tiên đạt met_search ở các nhánh hinted, oneshot, template (đầu tiên = seed nhỏ nhất); không có thì bỏ qua spec đó.
-  Mỗi spec một job `piezo-mc200-p*`, khoảng 6-12 tiếng."""
+  Mỗi spec một job `piezo-mc200-p*`, khoảng 6-12 tiếng.
+- `"claude_probe"`: đo token và chi phí thật của Claude (API Anthropic) để lập ngân sách: nhánh `full` với
+  `claude-opus-5-5` (effort medium) trên P1 rồi P3, seed 0, mỗi run dừng gọi model khi tốn 6 USD. Một job
+  `piezo-claude-probe`, vào `runs/claude_probe`, khoảng 1-2 tiếng. Cần file key `/work/<ME>/.anthropic-key`
+  (một dòng, `chmod 600`); key không bao giờ được in ra."""
 
 # job names of the first benchmark, the only jobs the "bench2" task stops (all submitted from this notebook)
 OLD_BENCH_JOB = r"piezo-bench-p[1-5]"
@@ -216,6 +220,13 @@ elif TASK == "random_rerun":
             shutil.move(str(f), str(dest / f.name))
         print(f"old random runs moved to {dest.relative_to(REPO)}")
     tools.panda_campaign.main(["--cwd", str(REPO), "--variants", "random"])
+elif TASK == "claude_probe":
+    KEY = REPO.parent / ".anthropic-key"        # outside the repository; read by the job, never printed
+    assert KEY.exists(), f"chưa có file key {KEY}"
+    KEY.chmod(0o600)
+    runs = [f"python3 -u -m piezo_synth.run --spec {sp} --seed 0 --label full --claude claude-opus-5-5 "
+            f"--claude-effort medium --cost-cap 6 --out runs/claude_probe/{sp}-opus55-seed0" for sp in ("P1", "P3")]
+    submit("piezo-claude-probe", " ; ".join(runs), 3 * 3600)
 else:
     raise ValueError(TASK)'''.replace("@OLD_BENCH_JOB@", OLD_BENCH_JOB)
 

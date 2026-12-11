@@ -115,6 +115,103 @@ def client_from_endpoint(path) -> GemmaClient:
     return GemmaClient(url=d["url"], model=d["model"], reasoning=d.get("reasoning", "template"))
 
 
+CLAUDE_URL = "https://api.anthropic.com/v1/messages"
+CLAUDE_API_VERSION = "2026-10-21"
+# USD per million tokens: input, output, cache read, 5-minute cache write (Claude pricing page, 2026-12-10)
+CLAUDE_PRICES = {
+    "claude-fable-5-2": (8.0, 40.0, 0.20, 10.0),
+    "claude-opus-5-5": (4.0, 20.0, 0.20, 5.0),
+    "claude-sonnet-5-5": (2.0, 10.0, 0.10, 2.5),
+    "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),   # prompts up to 100k tokens
+    "claude-opus-4-8": (5.0, 25.0, 0.50, 6.25),
+    "claude-sonnet-4-6": (3.0, 15.0, 0.30, 3.75),
+}
+
+
+def claude_cost_usd(model: str, usage: dict) -> float:
+    """List-price cost of one Messages API call from its `usage` (output tokens include thinking)."""
+    pin, pout, pread, pwrite = CLAUDE_PRICES[model]
+    return ((usage.get("input_tokens") or 0) * pin + (usage.get("output_tokens") or 0) * pout
+            + (usage.get("cache_read_input_tokens") or 0) * pread
+            + (usage.get("cache_creation_input_tokens") or 0) * pwrite) / 1e6
+
+
+def _requests_post_headers(url, json, timeout, headers):
+    import requests
+    return requests.post(url, json=json, timeout=timeout, headers=headers)
+
+
+class ClaudeClient:
+    """Anthropic Messages API over plain HTTP (no SDK needed in the job image), with the same `ask` as
+    GemmaClient. Adaptive thinking; `effort` sets its depth (think=False sends effort low, since newer
+    models cannot switch thinking off). No sampling parameters: newer models reject them. The key is read
+    from `key_file` and never printed. `max_cost_usd` stops further calls once the list-price cost of this
+    client's calls reaches it."""
+
+    def __init__(self, model: str, key_file, effort: str = "medium", max_tokens: int = 32000,
+                 max_cost_usd: Optional[float] = None, timeout: float = 900, retries: int = 3,
+                 backoff: float = 10.0, post: Callable = _requests_post_headers, sleep: Callable = time.sleep):
+        from pathlib import Path
+        if model not in CLAUDE_PRICES:
+            raise ValueError(f"unknown Claude model {model!r}; known: {', '.join(CLAUDE_PRICES)}")
+        p = Path(key_file).expanduser()
+        if not p.exists():
+            raise SystemExit(f"no API key file at {p}: put the key there (one line) and chmod 600 it")
+        self._key = p.read_text(encoding="utf-8").strip()
+        self.model, self.effort, self.max_tokens, self.max_cost_usd = model, effort, max_tokens, max_cost_usd
+        self.timeout, self.retries, self.backoff = timeout, max(1, retries), backoff
+        self.post, self.sleep = post, sleep
+        self.spent_usd = 0.0
+
+    def _clean(self, text: str) -> str:
+        return text.replace(self._key, "<key>") if self._key else text
+
+    def ask(self, messages: List[dict], think: bool, max_tokens: Optional[int] = None,
+            temperature: Optional[float] = None, timeout: Optional[float] = None) -> LLMReply:
+        """Never raises. `temperature` is accepted for interface compatibility and ignored."""
+        if self.max_cost_usd is not None and self.spent_usd >= self.max_cost_usd:
+            return LLMReply(error=f"cost cap reached: {self.spent_usd:.2f} of {self.max_cost_usd:.2f} USD spent")
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        body = {"model": self.model, "max_tokens": max_tokens or self.max_tokens,
+                "messages": [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"],
+                "thinking": {"type": "adaptive"},
+                "output_config": {"effort": self.effort if think else "low"}}
+        if system:
+            body["system"] = system
+        headers = {"x-api-key": self._key, "anthropic-version": CLAUDE_API_VERSION, "content-type": "application/json"}
+        read_timeout = self.timeout if timeout is None else max(1.0, min(self.timeout, timeout))
+        t = time.time()
+        last = ""
+        for attempt in range(1, self.retries + 1):
+            try:
+                r = self.post(CLAUDE_URL, json=body, timeout=read_timeout, headers=headers)
+                status = getattr(r, "status_code", 200)
+                if status >= 400:
+                    text = getattr(r, "text", "") or ""
+                    raise _HTTPError(status, text if isinstance(text, str) else "")
+                out = r.json()
+                usage = out.get("usage") or {}
+                self.spent_usd += claude_cost_usd(self.model, usage)
+                answer = "".join(b.get("text", "") for b in out.get("content") or [] if b.get("type") == "text")
+                stop = out.get("stop_reason")
+                prompt = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens",
+                                                          "cache_creation_input_tokens"))
+                return LLMReply(answer=answer.strip(), seconds=round(time.time() - t, 1), prompt_tokens=prompt,
+                                completion_tokens=usage.get("output_tokens"), finish=stop,
+                                error="model declined the request (stop_reason refusal)" if stop == "refusal" else None)
+            except _HTTPError as e:
+                last = self._clean(str(e))
+                if e.status < 500 and e.status != 429:
+                    break
+            except Exception as e:
+                last = self._clean(f"{type(e).__name__}: {e}")
+                if "Timeout" in type(e).__name__:
+                    break
+            if attempt < self.retries:
+                self.sleep(self.backoff * attempt)
+        return LLMReply(seconds=round(time.time() - t, 1), error=last or "unknown error")
+
+
 class ScriptedLLM:
     """Returns pre-written replies in order (repeating the last). For tests and --fake dry runs."""
 

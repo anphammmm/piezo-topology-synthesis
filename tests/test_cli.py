@@ -156,6 +156,31 @@ class LLMEndpointCLITest(unittest.TestCase):
             self.assertFalse((Path(d) / "r" / "sim_cache.jsonl").exists())
 
 
+class ClaudeCLITest(unittest.TestCase):
+    def test_missing_key_file_stops_before_any_simulation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = run("piezo_synth.run", "--out", str(Path(d) / "r"), "--claude", "claude-opus-5-5",
+                    "--claude-key", str(Path(d) / "none"))
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("API key", p.stderr + p.stdout)
+            self.assertFalse((Path(d) / "r" / "sim_cache.jsonl").exists())
+
+    def test_fake_run_records_claude_model_and_cost(self):
+        with tempfile.TemporaryDirectory() as d:
+            key = Path(d) / "k"
+            key.write_text("sk-ant-test\n")
+            p = run("piezo_synth.run", "--fake", "--out", str(Path(d) / "r"), "--claude", "claude-opus-5-5",
+                    "--claude-key", str(key), "--claude-effort", "high", "--cost-cap", "5")
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+            meta = json.loads((Path(d) / "r" / "run_meta.json").read_text())
+            self.assertEqual(meta["llm_model"], "claude-opus-5-5")
+            self.assertEqual(meta["llm_effort"], "high")
+            cost = json.loads((Path(d) / "r" / "llm_cost.json").read_text())
+            self.assertEqual(cost["model"], "claude-opus-5-5")
+            self.assertEqual(cost["spent_usd"], 0.0)       # --fake never calls the API
+            self.assertNotIn("sk-ant-test", (Path(d) / "r" / "run_meta.json").read_text())
+
+
 class ClassicBaselineCLITest(unittest.TestCase):
     def test_sa_ga_uct_run_without_model(self):
         with tempfile.TemporaryDirectory() as d:
