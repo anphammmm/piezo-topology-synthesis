@@ -6,6 +6,7 @@ phases that close a set of switches for a fixed time, either absolute or a facto
 half-period pi*sqrt(L*C). A phase starts on a detector edge or at the end of another phase."""
 import copy
 import hashlib
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -21,6 +22,8 @@ DUR_KINDS = ("abs", "lc")
 DUR_LIMITS = {"abs": (1e-8, 1e-3), "lc": (0.05, 4.0)}
 MAX_DETECTORS = 4
 MAX_PHASES = 8
+MAX_HYST = 0.5     # V, comparator hysteresis
+HYST_LIMITS = (0.005, MAX_HYST)   # sizing range of a detector that has hysteresis
 CP_REF = "Cp"     # the piezo's own capacitance, usable in an "lc" duration
 # DACT: active diode (a comparator-driven switch, near-zero drop); each one costs a detector's quiescent power
 DIODE_MODELS = circuit.DIODE_MODELS + ("DACT",)
@@ -32,6 +35,7 @@ class Detector:
     plus: str
     minus: str
     edge: str
+    hyst: float = 0.0   # comparator hysteresis (V): fires above offset + hyst/2, releases below offset - hyst/2
 
 
 @dataclass
@@ -96,8 +100,16 @@ def parse_genome(obj: dict) -> Genome:
         if not isinstance(raw, dict):
             problems.append(f"detector #{k + 1} is not an object")
             continue
-        dets.append(Detector(id=str(raw.get("id", f"#{k + 1}")), plus=str(raw.get("plus", "")),
-                             minus=str(raw.get("minus", "")), edge=str(raw.get("edge", "")).lower()))
+        did = str(raw.get("id", f"#{k + 1}"))
+        try:
+            hyst = float(raw.get("hyst", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            hyst = math.nan
+        if not 0.0 <= hyst <= MAX_HYST:   # also NaN
+            problems.append(f"{did}: hyst must be a number of volts in 0-{MAX_HYST:g}")
+            hyst = 0.0
+        dets.append(Detector(id=did, plus=str(raw.get("plus", "")), minus=str(raw.get("minus", "")),
+                             edge=str(raw.get("edge", "")).lower(), hyst=hyst))
     phases: List[Phase] = []
     for k, raw in enumerate(_list(obj, "phases", problems)):
         if not isinstance(raw, dict):
@@ -300,7 +312,7 @@ def genome_hash(g: Genome) -> str:
         y._orig = x.id
         comps.append(y)
     for d in g.detectors:   # a detector as a polar pseudo-component, so node roles enter the hash
-        y = Component(id=d.id, type="D", nodes=(d.plus, d.minus), model=f"DET{d.edge}")
+        y = Component(id=d.id, type="D", nodes=(d.plus, d.minus), model=f"DET{d.edge}{'H' if d.hyst > 0 else ''}")
         y._orig = d.id
         comps.append(y)
     cc = circuit.canonical(circuit.Circuit(name=g.name, components=comps))
@@ -345,28 +357,35 @@ def to_dict(g: Genome) -> dict:
             d["lc"] = list(ph.lc)
         phases.append(d)
     return {"name": g.name, "components": comps,
-            "detectors": [{"id": d.id, "plus": d.plus, "minus": d.minus, "edge": d.edge}
-                          for d in g.detectors],
+            "detectors": [dict({"id": d.id, "plus": d.plus, "minus": d.minus, "edge": d.edge},
+                               **({"hyst": d.hyst} if d.hyst > 0 else {})) for d in g.detectors],
             "phases": phases, "notes": g.notes}
 
 
 def params(g: Genome) -> List[Tuple[str, str, str]]:
-    """The sizable numbers, in a fixed order: component values (R, C, L), then phase durations."""
+    """The sizable numbers, in a fixed order: component values (R, C, L), phase durations, then the
+    hysteresis of detectors that have one."""
     return ([("comp", x.id, "value") for x in g.components if x.type in VALUED]
-            + [("phase", ph.id, "dur") for ph in g.phases])
+            + [("phase", ph.id, "dur") for ph in g.phases]
+            + [("det", d.id, "hyst") for d in g.detectors if d.hyst > 0])
+
+
+def _param_target(g: Genome, kind: str, i: str):
+    pool = g.components if kind == "comp" else g.phases if kind == "phase" else g.detectors
+    return next(x for x in pool if x.id == i)
 
 
 def param_values(g: Genome) -> List[float]:
-    comps = {x.id: x for x in g.components}
-    phases = {ph.id: ph for ph in g.phases}
-    return [comps[i].value if kind == "comp" else phases[i].dur for kind, i, _f in params(g)]
+    return [getattr(_param_target(g, kind, i), f) for kind, i, f in params(g)]
 
 
 def param_bounds(g: Genome) -> List[Tuple[float, float]]:
-    comps = {x.id: x for x in g.components}
-    phases = {ph.id: ph for ph in g.phases}
-    return [LIMITS[comps[i].type] if kind == "comp" else DUR_LIMITS[phases[i].dur_kind]
-            for kind, i, _f in params(g)]
+    out = []
+    for kind, i, _f in params(g):
+        x = _param_target(g, kind, i)
+        out.append(LIMITS[x.type] if kind == "comp" else DUR_LIMITS[x.dur_kind] if kind == "phase"
+                   else HYST_LIMITS)
+    return out
 
 
 def with_params(g: Genome, values: List[float]) -> Genome:
@@ -374,12 +393,7 @@ def with_params(g: Genome, values: List[float]) -> Genome:
     if len(values) != len(ps):
         raise ValueError(f"{len(values)} values for {len(ps)} parameters")
     out = copy.deepcopy(g)
-    comps = {x.id: x for x in out.components}
-    phases = {ph.id: ph for ph in out.phases}
-    for (kind, i, _f), v, (lo, hi) in zip(ps, values, param_bounds(g)):
+    for (kind, i, f), v, (lo, hi) in zip(ps, values, param_bounds(g)):
         v = min(max(float(v), lo), hi)   # log-space optimisers land a round-off outside the limits
-        if kind == "comp":
-            comps[i].value = float(v)
-        else:
-            phases[i].dur = float(v)
+        setattr(_param_target(out, kind, i), f, float(v))
     return out

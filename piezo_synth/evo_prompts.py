@@ -88,7 +88,7 @@ def _schema_text(a: Arena, human: dict) -> str:
     return f"""CIRCUIT FORMAT (JSON genome)
 {{"name": str, "notes": str,
  "components": [{{"id": str, "type": "R"|"C"|"L"|"D"|"S", "nodes": [n1, n2], "value": number or "120u", "model": diode model}}],
- "detectors": [{{"id": str, "plus": node, "minus": node, "edge": "rise"|"fall"}}],
+ "detectors": [{{"id": str, "plus": node, "minus": node, "edge": "rise"|"fall", "hyst": volts (optional)}}],
  "phases": [{{"id": str, "trigger": detector id or "end:<phase id>", "switches": [switch ids],
              "dur_kind": "abs"|"lc", "dur": number, "lc": [inductor id, capacitor id or "Cp"]}}]}}
 Rules:
@@ -102,6 +102,9 @@ Rules:
   INTO the piezo terminals; a diode from a piezo terminal into "0" shorts the source every half cycle.
 - There is no ideal clock or SYNC element. A detector is a comparator whose output is 1 while
   V(plus) - V(minus) > offset; it fires its phases on the "rise" or the "fall" of that output.
+  Optional "hyst" (0-0.5 V, default 0) gives it hysteresis: the output turns on above offset + hyst/2 and
+  off below offset - hyst/2; it stops a detector re-firing on a node that is clamped (e.g. by a conducting
+  diode) or crosses slowly.
 - A phase closes its switches for "dur" seconds ("abs", {lo_abs:g}-{hi_abs:g}) or for dur x pi*sqrt(L*C)
   ("lc", {lo_lc:g}-{hi_lc:g}; dur 1.0 is half an LC period, the classic flip that inverts a capacitor's voltage;
   dur 0.5 is a quarter period, when all the capacitor's energy is in the inductor). A phase starts when its

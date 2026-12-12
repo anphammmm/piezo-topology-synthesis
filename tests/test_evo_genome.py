@@ -124,6 +124,41 @@ class GenomeTest(unittest.TestCase):
         obj["detectors"][0]["edge"] = "fall"
         self.assertNotEqual(genome_hash(a), genome_hash(parse_genome(obj)))
 
+    def test_detector_hysteresis(self):
+        # a comparator watching a clamped or slowly crossing node chatters (smoke3: 12 switch-ons per cycle);
+        # hysteresis is optional, 0 by default (the human circuit is unchanged), at most 0.5 V
+        base = parse_genome(SSHI)
+        self.assertEqual(base.detectors[0].hyst, 0.0)
+        self.assertNotIn("hyst", to_dict(base)["detectors"][0])
+        obj = copy.deepcopy(SSHI)
+        obj["detectors"][0]["hyst"] = 0.05
+        g = parse_genome(obj)
+        self.assertEqual(g.detectors[0].hyst, 0.05)
+        self.assertEqual(to_dict(g)["detectors"][0]["hyst"], 0.05)
+        self.assertNotEqual(genome_hash(base), genome_hash(g))          # hysteresis or not: structure
+        obj2 = copy.deepcopy(obj)
+        obj2["detectors"][0]["hyst"] = 0.2
+        self.assertEqual(genome_hash(g), genome_hash(parse_genome(obj2)))  # its size: a value
+        for bad in (-0.01, 0.6, "x"):
+            o = copy.deepcopy(SSHI)
+            o["detectors"][0]["hyst"] = bad
+            with self.assertRaises(CircuitError) as cm:
+                parse_genome(o)
+            self.assertIn("hyst", str(cm.exception))
+
+    def test_hysteresis_is_sized(self):
+        # its size is a value (not in the hash), so the sizer tunes it, like a duration
+        obj = copy.deepcopy(SSHI)
+        obj["detectors"][0]["hyst"] = 0.05
+        g = parse_genome(obj)
+        self.assertIn(("det", "Z1", "hyst"), params(g))
+        self.assertNotIn(("det", "Z1", "hyst"), params(parse_genome(SSHI)))   # no hysteresis: nothing to size
+        vals = param_values(g)
+        i = params(g).index(("det", "Z1", "hyst"))
+        self.assertEqual(vals[i], 0.05)
+        vals[i] = 9.0                                                          # clamped to the limit
+        self.assertEqual(with_params(g, vals).detectors[0].hyst, evo_genome.MAX_HYST)
+
     def test_hash_ignores_names(self):
         obj = copy.deepcopy(SSHI)
         obj["components"][4]["nodes"] = ["pzp", "q"]

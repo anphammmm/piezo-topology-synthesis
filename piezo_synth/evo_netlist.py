@@ -207,7 +207,13 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     for d in g.detectors:
         on, off = ("1", "0") if d.edge == "rise" else ("0", "1")
         f, o = f"V(evo_f_{d.id})", f"V(evo_t_{d.id})"
-        L.append(f"Bdf_{d.id} 0 evo_f_{d.id} I={gf}*(if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off})-{f})")
+        if d.hyst > 0:   # fires above offset + h/2, releases below offset - h/2, holds its state in between
+            hi, lo = fmt(t.det_offset_v + d.hyst / 2), fmt(t.det_offset_v - d.hyst / 2)
+            hold = f"if({o}>0.5,1,0)"   # the latch output as it is (the edge already inverted on/off)
+            cmp_ = f"if({vd(d.plus, d.minus)}>{hi},{on},if({vd(d.plus, d.minus)}<{lo},{off},{hold}))"
+        else:
+            cmp_ = f"if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off})"
+        L.append(f"Bdf_{d.id} 0 evo_f_{d.id} I={gf}*({cmp_}-{f})")
         L.append(f"Cdf_{d.id} evo_f_{d.id} 0 {fmt(LATCH_C)}")
         L.append(f"Rdf_{d.id} evo_f_{d.id} 0 1G")
         L.append(f"Bdet_{d.id} 0 evo_t_{d.id} I=if({f}>0.6,{gl}*(1-{o}),if({f}<0.4,-{gl}*{o},"

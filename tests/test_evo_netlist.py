@@ -66,6 +66,25 @@ class NetlistTextTest(unittest.TestCase):
         self.assertIn("evo_g_W1", t)
         self.assertRegex(t, r"(?m)^\.meas TRAN nflip PARAM .*0\*on_W1")
 
+    def test_detector_hysteresis_in_the_netlist(self):
+        plain = evo_netlist.build_arena_netlist(sshi(), A, 2.0)
+        line = re.search(r"(?m)^Bdf_Z1 .*$", plain).group(0)
+        self.assertNotIn("evo_t_Z1", line)                       # without hysteresis: the old comparator
+        g = sshi()
+        g.detectors[0].hyst = 0.1
+        t = evo_netlist.build_arena_netlist(g, A, 2.0)
+        line = re.search(r"(?m)^Bdf_Z1 .*$", t).group(0)
+        off = A.tech.det_offset_v
+        self.assertIn(evo_netlist.fmt(off + 0.05), line)
+        self.assertIn(evo_netlist.fmt(off - 0.05), line)
+        self.assertIn("V(evo_t_Z1)", line)                       # inside the band it holds its state
+        # the hold term keeps the latch output as it is, for either edge (the output, not the comparison,
+        # is what the edge inverts)
+        for edge in ("rise", "fall"):
+            g.detectors[0].edge = edge
+            line = re.search(r"(?m)^Bdf_Z1 .*$", evo_netlist.build_arena_netlist(g, A, 2.0)).group(0)
+            self.assertIn("if(V(evo_t_Z1)>0.5,1,0)", line, edge)
+
     def test_inductor_esr_resistor(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         lq = math.sqrt(120e-6 / A.cp_f) / A.tech.l_q
