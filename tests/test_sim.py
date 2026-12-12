@@ -204,3 +204,60 @@ class ScratchTest(unittest.TestCase):
             self.assertEqual(scratch_from_env(), self.scratch)
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertIsNone(scratch_from_env())
+
+
+class WineFlake:
+    """Fails the first `n` calls the way Wine does when several LTspice processes start at once."""
+
+    def __init__(self, n, error="no .log written (exit 1): wine: error removing wineserver tmpdir file"):
+        self.n, self.error, self.calls, self.starts = n, error, 0, []
+
+    def __call__(self, text, folder, timeout):
+        from tests.fakes import _Res
+        self.calls += 1
+        self.starts.append(time.monotonic())
+        if self.calls <= self.n:
+            return _Res(False, {}, self.error, folder)
+        return _Res(True, {"v": 1.0}, "", folder)
+
+
+class WineRetryTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_transient_wine_failure_is_retried(self):
+        be = WineFlake(2)
+        s = Simulator(be, self.root)
+        s.sleep = lambda sec: None
+        (r,) = s.run([("a", "X 1")])
+        self.assertTrue(r.ok)
+        self.assertEqual(be.calls, 3)
+        self.assertEqual(s.stats["retries"], 2)
+
+    def test_retries_are_bounded(self):
+        be = WineFlake(100)
+        s = Simulator(be, self.root)
+        s.sleep = lambda sec: None
+        (r,) = s.run([("a", "X 1")])
+        self.assertFalse(r.ok)
+        self.assertEqual(be.calls, Simulator.WINE_ATTEMPTS)
+
+    def test_circuit_failure_is_not_retried(self):
+        be = WineFlake(1, error="time step too small")
+        s = Simulator(be, self.root)
+        s.sleep = lambda sec: None
+        (r,) = s.run([("a", "X 1")])
+        self.assertFalse(r.ok)
+        self.assertEqual(be.calls, 1)
+
+    def test_starts_are_spaced(self):
+        be = WineFlake(0)
+        s = Simulator(be, self.root, workers=4, start_spacing=0.05)
+        s.run([(str(i), f"X {i}") for i in range(4)])
+        st = sorted(be.starts)
+        gaps = [b - a for a, b in zip(st, st[1:])]
+        self.assertTrue(all(g >= 0.045 for g in gaps), gaps)

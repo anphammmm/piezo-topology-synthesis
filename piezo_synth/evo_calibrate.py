@@ -45,7 +45,7 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None) -
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     sim = Simulator(backend or ltspice_backend(), out, workers=args.workers, timeout=600,
-                    scratch=None if backend else scratch_from_env())
+                    scratch=None if backend else scratch_from_env(), start_spacing=0.0 if backend else 0.3)
     try:
         rep = run_calibration(arena(args.arena), sim, args.budget, args.bar_budget, args.seed, out)
     finally:

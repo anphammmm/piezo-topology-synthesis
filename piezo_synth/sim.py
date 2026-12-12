@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
+import re
 import shutil
 import tarfile
 import threading
@@ -52,9 +54,20 @@ def ltspice_backend() -> Callable[[str, str, float], Any]:
 class Simulator:
     """backend(netlist_text, folder, timeout) -> object with .ok, .meas, .error (ltspice_run.simulate)."""
 
+    # Several LTspice processes starting together under one Wine prefix race on the wineserver's temporary
+    # files ("wine: error removing wineserver tmpdir file", no log written): seen on Panda with 8 workers.
+    # Such failures say nothing about the circuit, so they are retried with a growing, jittered back-off.
+    WINE_ATTEMPTS = 5
+    WINE_TRANSIENT = re.compile(r"wineserver|wine: |no \.log written", re.I)
+
     def __init__(self, backend: Callable[[str, str, float], Any], root: Path, workers: int = 8,
-                 timeout: float = 120.0, keep_raw: bool = False, scratch: Optional[Path] = None):
+                 timeout: float = 120.0, keep_raw: bool = False, scratch: Optional[Path] = None,
+                 start_spacing: float = 0.0):
         self.backend = backend
+        self.sleep = time.sleep
+        self.start_spacing = float(start_spacing)   # minimum seconds between two backend starts
+        self._start_lock = threading.Lock()
+        self._last_start = 0.0
         self.keep_raw = keep_raw     # waveform files are deleted once the measurements are read
         self.root = Path(root)
         self.workers = max(1, int(workers))
@@ -78,7 +91,8 @@ class Simulator:
         self._cache_file = self.root / "sim_cache.jsonl"
         self._cache: Dict[str, SimResult] = {}
         self._lock = threading.Lock()
-        self.stats = {"n_sims": 0, "cache_hits": 0, "sim_seconds": 0.0, "wall_seconds": 0.0, "failures": 0}
+        self.stats = {"n_sims": 0, "cache_hits": 0, "sim_seconds": 0.0, "wall_seconds": 0.0, "failures": 0,
+                      "retries": 0}
         if self._cache_file.exists():
             for line in self._cache_file.read_text(encoding="utf-8").splitlines():
                 try:
@@ -96,7 +110,7 @@ class Simulator:
         t = time.time()
         try:
             with self._slots:
-                r = self.backend(text, str(folder), self.timeout)
+                r = self._call(text, folder)
             res = SimResult(bool(getattr(r, "ok", False)), dict(getattr(r, "meas", {}) or {}),
                             str(getattr(r, "error", "") or ""), round(time.time() - t, 3), str(folder))
             cacheable = True
@@ -116,6 +130,23 @@ class Simulator:
                 with self._cache_file.open("a", encoding="utf-8") as f:
                     f.write(json.dumps({"key": key, "result": asdict(res)}) + "\n")
         return res
+
+    def _call(self, text: str, folder: Path):
+        for attempt in range(1, self.WINE_ATTEMPTS + 1):
+            if self.start_spacing > 0:
+                with self._start_lock:
+                    wait = self._last_start + self.start_spacing - time.monotonic()
+                    if wait > 0:
+                        time.sleep(wait)
+                    self._last_start = time.monotonic()
+            r = self.backend(text, str(folder), self.timeout)
+            err = str(getattr(r, "error", "") or "")
+            if getattr(r, "ok", False) or not self.WINE_TRANSIENT.search(err) or attempt == self.WINE_ATTEMPTS:
+                return r
+            with self._lock:
+                self.stats["retries"] += 1
+            self.sleep(random.uniform(0.5, 1.5) * 2 ** (attempt - 1))
+        return r
 
     @staticmethod
     def _drop_raw(folder: Path) -> None:

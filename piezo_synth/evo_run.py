@@ -155,7 +155,8 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None, l
                      f"{args.llm_url}; python {platform.python_version()}; workers {args.workers}")
     real_backend = backend or (fake_backend(base) if args.fake else ltspice_backend())
     sim = Simulator(real_backend, out, workers=args.workers, timeout=600,
-                    scratch=None if (backend or args.fake) else scratch_from_env())
+                    scratch=None if (backend or args.fake) else scratch_from_env(),
+                    start_spacing=0.0 if (backend or args.fake) else 0.3)
     try:
         cal_file = out / "calibration.json"
         if args.calibration and not cal_file.exists():

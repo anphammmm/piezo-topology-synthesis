@@ -266,16 +266,36 @@ class NetlistLTspiceTest(unittest.TestCase):
         print("[itest] sshi ledger", {k: m.get(k) for k in evo_netlist.LEDGER_NAMES + ("pout", "nflip")})
         self.assertLess(abs(m["e_port"] - rest) / abs(m["e_port"]), 0.02)
 
-    def test_rebuilt_sshi_is_feasible_near_the_rating(self):
-        # the flip ends at the current zero and the switch capacitance takes any residue: no spike above 5 V
-        from piezo_synth.evo_humans import flip_efficiency, sshi as human_sshi
+    def test_rebuilt_sshi_is_feasible_and_far_above_the_fbr(self):
+        # unsized, the flip ends ~0.5 % off the simulated current zero and the residue rings with the switch
+        # capacitance above 5 V at 4.5 V; the evaluation takes the best V_rect inside the rating
+        from piezo_synth.evo_eval import evaluate_genome
+        from piezo_synth.evo_humans import sshi as human_sshi
         r = self.run1(evo_netlist.build_arena_netlist(human_sshi(A, 120e-6), A, vrect=4.5))
-        m = r.meas
-        g = (m["pout"]) / evo_arena.p_fbr_star(A)
-        print("[itest] human sshi at 4.5 V: vmax", m.get("vmax_abs"), "pout", m.get("pout"), "G", g,
-              "eta", flip_efficiency(A, 120e-6), "e_cap_delta/e_port", m["e_cap_delta"] / m["e_port"])
-        self.assertLessEqual(m["vmax_abs"], A.v_rating)
-        self.assertGreater(g, 2.0)
+        g45 = r.meas["pout"] / evo_arena.p_fbr_star(A)
+        ev = evaluate_genome(human_sshi(A, 120e-6), A, self.sim, "itest-human")
+        print("[itest] human sshi: G at 4.5 V", g45, "vmax", r.meas["vmax_abs"], "| evaluated ok", ev.ok, "G",
+              ev.g_net, "at", ev.vrect, ev.error, "tried", ev.tried)
+        self.assertGreater(g45, 5.0)
+        self.assertTrue(ev.ok, ev.error)
+        self.assertGreater(ev.g_net, 2.0)
+
+    def test_a_flip_ending_at_the_current_zero_stays_in_the_rating(self):
+        # what the sizing of dur can reach: the overshoot is set by the current left at switch-off
+        from piezo_synth.evo_humans import sshi as human_sshi
+        scales = (0.99, 0.995, 1.0, 1.005, 1.01)
+        nets = []
+        for k in scales:
+            g = human_sshi(A, 120e-6)
+            for ph in g.phases:
+                ph.dur *= k
+            nets.append((f"dur{k}", evo_netlist.build_arena_netlist(g, A, vrect=4.5)))
+        rs = self.sim.run(nets)
+        vm = [r.meas.get("vmax_abs") if r.ok else None for r in rs]
+        print("[itest] flip end scan at 4.5 V: dur x", scales, "vmax", vm,
+              "G", [r.meas.get("pout", 0) / evo_arena.p_fbr_star(A) if r.ok else None for r in rs])
+        self.assertTrue(all(r.ok for r in rs), [r.error for r in rs])
+        self.assertLessEqual(min(vm), A.v_rating)
 
     def test_phase_duration(self):
         from piezo_synth.rawread import read_raw
