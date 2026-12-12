@@ -1,0 +1,186 @@
+"""Score one genome in one arena: net gain G = (P_out - P_ctrl) / P_FBR*, at the genome's own optimal
+V_rect (as the papers measure: sweep V_REC, take the peak), plus the anti-cheating audit.
+
+P_ctrl charges what the netlist cannot see: the quiescent power of every comparator (detectors and
+active diodes), every phase timer, and the gate charge of every switch-on event."""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+from .evo_arena import Arena, p_fbr_star
+from .evo_genome import Genome, hardware
+from .evo_netlist import LEDGER_NAMES, build_arena_netlist
+
+AVG_CYCLES = 10
+WINDOW_SHIFT = 3
+AUDIT_TOL = 0.02
+NEEDED = LEDGER_NAMES + ("pout", "nflip", "vmax_abs")
+
+
+def p_ctrl(g: Genome, a: Arena, nflip_per_period: float) -> float:
+    t = a.tech
+    n_act = hardware(g)["n_act"]
+    return ((len(g.detectors) + n_act) * t.p_det_w + len(g.phases) * t.p_timer_w
+            + nflip_per_period * 2 * t.qg_c * t.vdrive_v * a.freq_hz)
+
+
+@dataclass
+class ArenaEval:
+    ok: bool
+    g_net: float
+    p_out: float
+    p_ctrl: float
+    vrect: float
+    ledger: dict = field(default_factory=dict)
+    error: str = ""
+    n_sims: int = 0
+    tried: List[Tuple[float, float]] = field(default_factory=list)   # (V_rect, G) of every feasible point
+
+
+@dataclass
+class Audit:
+    passed: bool
+    balance_err: float
+    step_err: float
+    window_err: float
+    warnings: List[str] = field(default_factory=list)
+
+
+@dataclass
+class _Point:
+    vrect: float
+    ok: bool
+    feasible: bool
+    g_net: float
+    p_out: float
+    p_ctrl: float
+    meas: dict
+    error: str
+
+
+def _point(g: Genome, a: Arena, vrect: float, r) -> _Point:
+    if not r.ok:
+        return _Point(vrect, False, False, 0.0, 0.0, 0.0, {}, r.error or "simulation failed")
+    m = r.meas
+    missing = [k for k in NEEDED if m.get(k) is None]
+    if missing:
+        return _Point(vrect, False, False, 0.0, 0.0, 0.0, dict(m), f"measurements missing: {', '.join(missing)}")
+    pc = p_ctrl(g, a, m["nflip"] / AVG_CYCLES)
+    gn = (m["pout"] - pc) / p_fbr_star(a)
+    if m["pout"] <= 0:
+        gn = min(0.0, gn)
+    feasible = m["vmax_abs"] <= a.v_rating
+    return _Point(vrect, True, feasible, gn, m["pout"], pc, dict(m), "")
+
+
+def _vertex(p: List[Tuple[float, float]]) -> Optional[float]:
+    (x1, f1), (x2, f2), (x3, f3) = sorted(p)
+    den = (x1 - x2) * (x1 - x3) * (x2 - x3)
+    if den == 0:
+        return None
+    qa = (x3 * (f2 - f1) + x2 * (f1 - f3) + x1 * (f3 - f2)) / den
+    qb = (x3 * x3 * (f1 - f2) + x2 * x2 * (f3 - f1) + x1 * x1 * (f2 - f3)) / den
+    if qa >= 0:
+        return None
+    return -qb / (2 * qa)
+
+
+def _propose(pts: Dict[float, _Point], lo: float, hi: float, k: int) -> List[float]:
+    feas = sorted((p.vrect, p.g_net) for p in pts.values() if p.feasible)
+    if not feas:
+        return []
+    best_x, _ = max(feas, key=lambda t: t[1])
+    xs = sorted(pts)
+    i = xs.index(best_x)
+    xl = xs[i - 1] if i > 0 else lo
+    xr = xs[i + 1] if i + 1 < len(xs) else hi
+    if xr in pts and not pts[xr].feasible:
+        c = 0.5 * (best_x + xr)
+    elif xl in pts and not pts[xl].feasible:
+        c = 0.5 * (best_x + xl)
+    else:
+        near = sorted(feas, key=lambda t: abs(t[0] - best_x))[:3]
+        v = _vertex(near) if len(near) == 3 else None
+        c = 0.5 * (best_x + (xr if xr != best_x else xl)) if v is None else min(max(v, xl), xr)
+    spread = (xr - xl) / 4
+    cands = [c, c - spread, c + spread][:k]
+    out = []
+    for v in cands:
+        v = round(min(max(v, lo), hi), 6)
+        if all(abs(v - x) > 1e-4 for x in list(pts) + out):
+            out.append(v)
+    return out
+
+
+def evaluate_genome(g: Genome, a: Arena, sim, label: str, vrect: Optional[float] = None,
+                    max_sims: int = 8, variation: Optional[dict] = None) -> ArenaEval:
+    pts: Dict[float, _Point] = {}
+
+    def run(vs: List[float]) -> Optional[_Point]:
+        jobs = [(f"{label}@{v:.4g}", build_arena_netlist(g, a, v, avg_cycles=AVG_CYCLES, variation=variation,
+                                                          title=label)) for v in vs]
+        for v, r in zip(vs, sim.run(jobs)):
+            pts[v] = _point(g, a, v, r)
+            if not pts[v].ok:
+                return pts[v]
+        return None
+
+    lo, hi = a.vrect_range
+    if vrect is not None:
+        first = [float(vrect)]
+    else:
+        h = (hi - lo) / 4
+        first = [round(lo + h * (i + 0.5), 6) for i in range(4)][:max_sims]
+    bad = run(first)
+    if bad is not None:
+        return ArenaEval(False, 0.0, 0.0, 0.0, bad.vrect, bad.meas, bad.error, len(pts))
+    if vrect is None:
+        rounds = 0
+        while len(pts) < max_sims:
+            cands = _propose(pts, lo, hi, min(3 if rounds == 0 else 1, max_sims - len(pts)))
+            if not cands:
+                break
+            rounds += 1
+            bad = run(cands)
+            if bad is not None:
+                return ArenaEval(False, 0.0, 0.0, 0.0, bad.vrect, bad.meas, bad.error, len(pts))
+    feas = [p for p in pts.values() if p.feasible]
+    if not feas:
+        worst = max(p.meas.get("vmax_abs", 0.0) for p in pts.values())
+        return ArenaEval(False, 0.0, 0.0, 0.0, min(pts), {}, f"voltage rating: max |V| {worst:.3g} V exceeds "
+                         f"{a.v_rating:g} V at every V_rect tried", len(pts))
+    b = max(feas, key=lambda p: p.g_net)
+    return ArenaEval(True, b.g_net, b.p_out, b.p_ctrl, b.vrect, b.meas, "", len(pts),
+                     sorted((p.vrect, p.g_net) for p in feas))
+
+
+def _rel(x: float, ref: float) -> float:
+    return abs(x - ref) / max(abs(ref), 1e-12)
+
+
+def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
+    """Energy balance of the ledger, a 10x finer time step and a window shifted back by WINDOW_SHIFT
+    periods must each agree within AUDIT_TOL. A result above the arena's family bound is a warning
+    for a human to check, not a failure."""
+    nan = float("nan")
+    if not ev.ok:
+        return Audit(False, nan, nan, nan, [f"evaluation failed: {ev.error}"])
+    led = ev.ledger
+    rest = sum(led[k] for k in LEDGER_NAMES if k != "e_port")
+    balance = abs(led["e_port"] - rest) / max(abs(led["e_port"]), 1e-30)
+    jobs = [(f"{label}#fine", build_arena_netlist(g, a, ev.vrect, avg_cycles=AVG_CYCLES, fine=True, title=label)),
+            (f"{label}#shift", build_arena_netlist(g, a, ev.vrect, avg_cycles=AVG_CYCLES,
+                                                   window_shift=WINDOW_SHIFT, title=label))]
+    rf, rs = (_point(g, a, ev.vrect, r) for r in sim.run(jobs))
+    warnings = []
+    for name, p in (("fine step", rf), ("shifted window", rs)):
+        if not p.ok:
+            warnings.append(f"{name} run failed: {p.error}")
+    step = _rel(rf.g_net, ev.g_net) if rf.ok else math.inf
+    window = _rel(rs.g_net, ev.g_net) if rs.ok else math.inf
+    if ev.g_net > a.family_bound_g:
+        warnings.append(f"G {ev.g_net:.3f} is above the family bound {a.family_bound_g:.3f}: check the physics by hand")
+    passed = balance < AUDIT_TOL and step < AUDIT_TOL and window < AUDIT_TOL
+    return Audit(passed, balance, step, window, warnings)
