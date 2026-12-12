@@ -196,9 +196,11 @@ class NetlistTextTest(unittest.TestCase):
         b = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, fine=True)
         step = lambda net: float(lines_starting(net, ".tran ")[0].split()[4])
         self.assertAlmostEqual(step(b), step(a) / 10)
-        # the default already resolves a flip (trapezoidal phase error < 0.3 %); fine is 10x tighter
-        self.assertTrue(any("reltol=1e-4" in ln for ln in lines_starting(a, ".options")))
-        self.assertTrue(any("reltol=1e-5" in ln for ln in lines_starting(b, ".options")))
+        # the default already resolves a flip (trapezoidal phase error < 0.3 %); fine keeps that reltol: at 1e-5
+        # LTspice stops at the first step with a singular matrix at pzp, the human SSHI included (diag8)
+        for net in (a, b):
+            self.assertTrue(any("reltol=1e-4" in ln for ln in lines_starting(net, ".options")))
+            self.assertFalse(any("reltol=1e-5" in ln for ln in lines_starting(net, ".options")))
 
     def test_detector_has_delay_and_offset(self):
         # a comparator with a 200 ns delay is inertial: a single-pole response (it ignores glitches shorter

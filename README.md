@@ -361,8 +361,10 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   pad diodes in silicon) does not count, its energy stays in the ledger, and the raw peak is reported
   (`vpeak_abs`, an audit warning when above the rating);
   a detector is an inertial comparator (single pole + Schmitt latch: a clean step passes after its delay,
-  shorter glitches such as switch-capacitance ringing do not); `reltol` is 1e-4 (1e-5 in the audit's
-  fine run) so that a flip's trapezoidal phase error stays well below 1 %;
+  shorter glitches such as switch-capacitance ringing do not); `reltol` is 1e-4 so that a flip's
+  trapezoidal phase error stays well below 1 %, also in the audit's fine run, which only divides the
+  maximum time step by 10 (at `reltol` 1e-5 LTspice stops at the first step with a singular matrix,
+  the human SSHI included);
   the rating (5 V) bounds every node and the voltage across every switch, diode and capacitor; the audit
   also requires steady state (stored energy change < 2 % of the port energy over the window).
 

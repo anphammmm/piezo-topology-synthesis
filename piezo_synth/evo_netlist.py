@@ -259,8 +259,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
           ".options plotwinsize=0"]
     maxstep = period / STEPS_PER_PERIOD / (10 if fine else 1)
     # trapezoidal steps inside a flip set its phase error (reltol 1e-3 gave ~1 %, a flip ending before the
-    # current zero); 1e-4 costs little (the slow parts are bounded by maxstep), fine is 10x tighter again
-    L.append(f".options reltol={'1e-5' if fine else '1e-4'}")
+    # current zero); 1e-4 costs little (the slow parts are bounded by maxstep). The fine run keeps it: at 1e-5
+    # LTspice stops at the first step with a singular matrix at pzp, the human SSHI included
+    L.append(".options reltol=1e-4")
     L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
 
     def vi(terms, dissipative=False):

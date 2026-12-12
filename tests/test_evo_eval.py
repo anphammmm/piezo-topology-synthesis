@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from piezo_synth import evo_arena, evo_eval
-from piezo_synth.evo_netlist import LEDGER_NAMES
+from piezo_synth.evo_netlist import LEDGER_NAMES, STEPS_PER_PERIOD
 from piezo_synth.sim import Simulator
 from tests.fakes import FakeBackend
 from tests.test_evo_netlist import sshi
@@ -18,7 +18,9 @@ def vrect_of(text):
 
 
 def is_fine(text):
-    return "reltol=1e-4" in text
+    # the audit's fine run has a 10x smaller maximum time step
+    step = float(re.search(r"^\.tran 0 \S+ 0 (\S+)", text, re.M).group(1))
+    return step < 0.5 / (A.freq_hz * STEPS_PER_PERIOD)
 
 
 def is_shifted(text):
