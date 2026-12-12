@@ -1,0 +1,140 @@
+"""Arenas for the beat-the-human search: the piezo, its excitation, the technology (loss models) and
+the hardware budget of the human circuits, with every number's source in docs/arenas/<id>.md.
+
+The piezo is a coupled electromechanical model (mass-spring-damper with a force excitation and
+coupling factor alpha), so a circuit that pulls more charge also damps the beam, unlike a pure
+current source. Its short-circuit resonance is at the excitation frequency, as in the measurements."""
+import dataclasses
+import math
+from dataclasses import dataclass, field
+from typing import Dict, Tuple
+
+
+@dataclass(frozen=True)
+class Tech:
+    ron_ohm: float = 2.0            # power switch on-resistance
+    roff_ohm: float = 1e9
+    qg_c: float = 20e-12            # gate charge per switch transition
+    vdrive_v: float = 1.8           # gate-drive voltage (control supply)
+    p_det_w: float = 50e-9          # quiescent power of one comparator / zero-crossing detector
+    p_timer_w: float = 20e-9        # quiescent power of one phase timer
+    det_delay_s: float = 200e-9     # comparator propagation delay
+    det_offset_v: float = 2e-3      # comparator input offset
+    l_q: float = 20.0               # inductor quality factor at its flip resonance
+    esr_base_ohm: float = 2.0       # repository's inductor ESR floor: base + per-henry slope
+    esr_per_h: float = 5e3
+
+
+@dataclass(frozen=True)
+class ClassLimits:
+    n_switch: int
+    n_cap: int
+    c_flying_f: float
+    l_total_h: float
+    n_ind: int
+    n_phase: int
+
+
+@dataclass(frozen=True)
+class Arena:
+    id: str
+    cp_f: float
+    freq_hz: float
+    voc_v: float
+    k2: float
+    qm: float
+    mass_kg: float
+    vrect_range: Tuple[float, float]
+    v_rating: float
+    tech: Tech
+    limits: ClassLimits
+    human_limits: Dict[str, ClassLimits]
+    targets: dict
+    fit_ranges: dict
+    family_bound_g: float = float("inf")
+    sources: str = ""
+
+
+@dataclass(frozen=True)
+class PiezoParams:
+    m: float
+    k: float
+    c: float
+    alpha: float
+    force_amp: float
+
+
+_TECH_FIELDS = {f.name for f in dataclasses.fields(Tech)}
+_ARENA_FIELDS = {f.name for f in dataclasses.fields(Arena)}
+
+
+def with_tech(a: Arena, **changes) -> Arena:
+    """A copy with technology fields (Tech) and/or arena fields (e.g. k2, qm) replaced."""
+    tech_ch = {k: v for k, v in changes.items() if k in _TECH_FIELDS}
+    arena_ch = {k: v for k, v in changes.items() if k in _ARENA_FIELDS}
+    unknown = set(changes) - set(tech_ch) - set(arena_ch)
+    if unknown:
+        raise KeyError(f"unknown arena/tech fields: {sorted(unknown)}")
+    if tech_ch:
+        arena_ch["tech"] = dataclasses.replace(a.tech, **tech_ch)
+    return dataclasses.replace(a, **arena_ch)
+
+
+def piezo_params(a: Arena) -> PiezoParams:
+    """Mechanical analogue with short-circuit resonance at freq_hz, global coupling k2 =
+    alpha^2/(k*Cp + alpha^2), mechanical quality factor qm, and a force amplitude that gives the
+    arena's open-circuit voltage amplitude voc_v at freq_hz."""
+    w = 2 * math.pi * a.freq_hz
+    m = a.mass_kg
+    k = m * w ** 2
+    alpha = math.sqrt(a.k2 * k * a.cp_f / (1.0 - a.k2))
+    c = math.sqrt(k * m) / a.qm
+    z_oc = complex(c, w * m - (k + alpha ** 2 / a.cp_f) / w)
+    force = a.voc_v * w * a.cp_f * abs(z_oc) / alpha
+    return PiezoParams(m=m, k=k, c=c, alpha=alpha, force_amp=force)
+
+
+def p_fbr_star(a: Arena) -> float:
+    """Ideal full-bridge rectifier at its optimal output voltage (Voc/2), current-source limit:
+    f*Cp*Voc^2. The papers' FBR reference ("near-zero diode drop") is this value."""
+    return a.freq_hz * a.cp_f * a.voc_v ** 2
+
+
+_SSHI_LIMITS = ClassLimits(n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=120e-6, n_ind=1, n_phase=2)
+
+ARENAS: Dict[str, Arena] = {
+    "yue2024_sshi": Arena(
+        id="yue2024_sshi",
+        cp_f=40e-9,                      # PEH-S128-H5FR-1107YB, piezo.com listing
+        freq_hz=230.0,                   # JSSC 2024 Sec. V: excited at its resonance of 230 Hz
+        voc_v=2.0,                       # JSSC 2024 Fig. 17 headline condition
+        k2=0.05, qm=30.0,                # defaults, fitted in calibration within fit_ranges
+        mass_kg=2.0e-3 * (384.0 / 230.0) ** 2,   # 2 g bender, 384 Hz unloaded, tuned to 230 Hz by its tip mass
+        vrect_range=(0.3, 5.0),
+        v_rating=5.0,                    # 180-nm BCD, CMOS max rating 5 V (JSSC 2025 Sec. V)
+        tech=Tech(),
+        limits=_SSHI_LIMITS,
+        human_limits={"sshi": _SSHI_LIMITS},
+        targets={
+            "p_fbr_w": 36.9e-6,          # JSSC 2024 Sec. V, FBR peak at V_MPP about 1 V
+            "p_sshi_w": {27e-6: 124.9e-6, 56e-6: 192e-6, 120e-6: 272.5e-6},
+            "flip_eff": 0.82,            # JSSC 2024 Sec. V/VI
+            "p_system_w": 307e-9,        # JSSC 2024 Sec. I, system power consumption
+            "g_paper": 272.5 / 36.9,     # the paper's 738 %
+            "g_bmrr_paper": 9.3,         # JSSC 2025 Fig. 23, different operating point (context only)
+        },
+        fit_ranges={
+            "k2": (0.01, 0.20), "qm": (10.0, 100.0), "ron_ohm": (0.5, 10.0), "qg_c": (5e-12, 100e-12),
+            "p_det_w": (10e-9, 200e-9), "p_timer_w": (5e-9, 100e-9), "det_delay_s": (50e-9, 1e-6),
+            "l_q": (5.0, 60.0),
+        },
+        sources="docs/arenas/yue2024_sshi.md",
+    ),
+}
+
+
+def arena(name: str) -> Arena:
+    try:
+        return ARENAS[name]
+    except KeyError:
+        raise KeyError(f"unknown arena {name!r}; known: {sorted(ARENAS)}") from None
