@@ -6,6 +6,7 @@ active diodes), every phase timer, and the gate charge of every switch-on event.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -17,6 +18,40 @@ AVG_CYCLES = 10
 WINDOW_SHIFT = 3
 AUDIT_TOL = 0.02
 NEEDED = LEDGER_NAMES + ("pout", "nflip", "vmax_abs")
+
+
+_SINGULAR = re.compile(r"singular matrix:?\s*check node\s+(\S+)", re.I)
+_TSTEP = re.compile(r"time ?step too small", re.I)
+_TIMEOUT = re.compile(r"time ?out|timed out", re.I)
+_KEY_LINE = re.compile(r"error|unknown|can't|cannot|fail|invalid|not found|missing", re.I)
+
+
+def explain_sim_error(err: str) -> str:
+    """The cause of a failed simulation in one line the model can act on. An LTspice error is its whole
+    log, whose header (version, file, options) says nothing and used to crowd the cause out."""
+    txt = str(err or "").strip()
+    if not txt:
+        return "simulation failed"
+    m = _SINGULAR.search(txt)
+    if m:
+        return (f"singular matrix at node {m.group(1)}: that node has no proper DC path (it floats behind "
+                f"capacitors, open switches or blocking diodes, or a loop of ideal elements shorts it)")
+    if _TSTEP.search(txt):
+        return "time step too small: the simulation stalled (a switch chattering or an undamped fast oscillation)"
+    if _TIMEOUT.search(txt):
+        return "the simulation ran out of time: a stiff circuit (fast ringing or a switch chattering)"
+    lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+    key = [ln for ln in lines if _KEY_LINE.search(ln)]
+    return " | ".join(key or lines[-3:])[:300]
+
+
+def port_vs_fbr(ledger: dict, a: Arena) -> Optional[float]:
+    """Mean power the piezo port converts over the window, relative to P_FBR*. Far below 1 means the
+    source is shorted, clamped or disconnected: the loss fractions of a near-zero e_port mean nothing."""
+    e = ledger.get("e_port")
+    if e is None or not math.isfinite(e):
+        return None
+    return e * a.freq_hz / AVG_CYCLES / p_fbr_star(a)
 
 
 def p_ctrl(g: Genome, a: Arena, nflip_per_period: float) -> float:
@@ -62,7 +97,7 @@ class _Point:
 
 def _point(g: Genome, a: Arena, vrect: float, r) -> _Point:
     if not r.ok:
-        return _Point(vrect, False, False, 0.0, 0.0, 0.0, {}, r.error or "simulation failed")
+        return _Point(vrect, False, False, 0.0, 0.0, 0.0, {}, explain_sim_error(r.error))
     m = r.meas
     missing = [k for k in NEEDED if m.get(k) is None]
     if missing:

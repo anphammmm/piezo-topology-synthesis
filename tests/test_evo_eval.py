@@ -75,6 +75,37 @@ class EvalTest(unittest.TestCase):
         self.assertIn("singular matrix", ev.error)
         self.assertEqual(ev.g_net, 0.0)
 
+    LOG = ("LTspice 26.1.1 for Windows\nCircuit: Z:\\scratch\\sims\\4b69\\circuit.net\nStart Time: Sat Dec 12 2026\n"
+           "Options:plotwinsize:0 reltol:1e-4\nsolver : Normal\nMaximum thread count: 64\ntnom : 27\n"
+           "method : trap\nPer .tran options, skipping operating point for transient analysis.\n"
+           "Singular matrix:  Check node pzn\n   Iteration No. 3\nTotal elapsed time: 0.000 seconds.\n")
+
+    def test_a_simulation_error_is_explained_not_dumped(self):
+        # the model reads the error: the log's header said nothing and cut off the cause
+        e = evo_eval.explain_sim_error(self.LOG)
+        self.assertTrue(e.startswith("singular matrix at node pzn"), e)
+        self.assertIn("DC path", e)
+        self.assertNotIn("Circuit:", e)
+        self.assertIn("time step too small", evo_eval.explain_sim_error("x\nTime step too small; t=0.01\ny"))
+        self.assertIn("ran out of time", evo_eval.explain_sim_error("timeout after 150 s"))
+        e = evo_eval.explain_sim_error("a\nb\nUnknown device type: Q1\nc")
+        self.assertEqual(e, "Unknown device type: Q1")
+        self.assertLessEqual(len(evo_eval.explain_sim_error("z\n" * 500 + "w" * 900)), 300)
+        self.assertEqual(evo_eval.explain_sim_error(""), "simulation failed")
+
+    def test_failed_simulation_reports_the_explained_error(self):
+        sim = Simulator(lambda text, folder, timeout: type("R", (), {"ok": False, "meas": {}, "error": self.LOG})(),
+                        Path(tempfile.mkdtemp()))
+        ev = evo_eval.evaluate_genome(sshi(), A, sim, "t")
+        self.assertFalse(ev.ok)
+        self.assertTrue(ev.error.startswith("singular matrix at node pzn"), ev.error)
+
+    def test_port_power_relative_to_the_full_bridge(self):
+        # a shorted or clamped source converts almost nothing: the model must see that, not loss fractions of ~0
+        tw = evo_eval.AVG_CYCLES / A.freq_hz
+        self.assertAlmostEqual(evo_eval.port_vs_fbr({"e_port": 2 * PFBR * tw}, A), 2.0, places=6)
+        self.assertIsNone(evo_eval.port_vs_fbr({}, A))
+
     def test_negative_pout_is_not_harvest(self):
         sim = self.sim(lambda text: meas(-5e-6))
         ev = evo_eval.evaluate_genome(sshi(), A, sim, "t", vrect=2.0)

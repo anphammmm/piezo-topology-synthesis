@@ -63,6 +63,20 @@ class PromptTest(unittest.TestCase):
             self.assertIn(n, t)
         self.assertIn("8 directions", t)
 
+    def test_schema_shows_diode_direction_with_a_bridge(self):
+        # Gemma wired a bridge's lower diodes from the piezo into ground (anode first was not enough)
+        t = text_of(evo_prompts.operator_messages("invent", A, [], "", 4, [], HUMAN))
+        self.assertIn('["0", "pzp"]', t)
+        self.assertIn("conducts from its first node to its second", t)
+
+    def test_port_power_is_shown_and_explained(self):
+        p = dict(parent(), port_vs_fbr=0.003)
+        for msgs in (evo_prompts.operator_messages("mutate", A, [p], "", 4, [], HUMAN),
+                     evo_prompts.analyst_messages(A, [p], HUMAN)):
+            t = text_of(msgs)
+            self.assertIn('"port_vs_fbr": 0.003', t)
+            self.assertIn("shorted", t)
+
     def test_analyst_lists_entries(self):
         t = text_of(evo_prompts.analyst_messages(A, [parent("a1"), parent("a2", 2.0)], HUMAN))
         self.assertIn("a1", t)

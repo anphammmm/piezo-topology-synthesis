@@ -28,7 +28,7 @@ from typing import List, Optional
 from .circuit import CircuitError
 from .evo_archive import Archive, cell_key
 from .evo_arena import Arena, with_tech
-from .evo_eval import audit, evaluate_genome
+from .evo_eval import audit, evaluate_genome, port_vs_fbr
 from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, validate_genome
 from .evo_netlist import LEDGER_NAMES
 from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, operator_messages,
@@ -80,6 +80,13 @@ class Engine:
         self.generation = 0
         self.history: List[dict] = []
         self.seen: set = set()            # structures evaluated with G > 0: never evaluated again
+        self._human_entry = None           # the human circuit as a parent of the even islands
+        if human.get("genome") and human.get("bar") is not None:
+            hg = parse_genome(human["genome"])
+            self.seen.add(genome_hash(hg))   # resubmitting it unchanged is a duplicate
+            self._human_entry = {"name": f"HUMAN BASELINE ({human.get('best', 'human')}, re-sized)", "hash": "human",
+                                 "op": "human", "g_net": human["bar"], "vrect": None, "genome": human["genome"],
+                                 "notes": "the published circuit to beat; a parent to improve on, not to resubmit"}
         self.attempts: dict = {}           # structure hash -> failed or G <= 0 evaluations so far
         self.wins: List[dict] = []
         self.session = 1                   # process number: 1 + the number of resumes
@@ -221,17 +228,22 @@ class Engine:
         return answered
 
     def _pool(self, isl: dict) -> List[dict]:
+        """Parents: the island's working members, the archive's best and, on even islands, the human
+        circuit (odd islands start from nothing, so that half the search is not anchored to it)."""
         pool, hs = [], set()
-        for e in isl["members"] + [self._view(x) for x in self.archive.top(5)]:
+        human = [self._human_entry] if self._human_entry and isl["id"] % 2 == 0 else []
+        for e in isl["members"] + [self._view(x) for x in self.archive.top(5)] + human:
             if e.get("hash") not in hs:
                 hs.add(e.get("hash"))
                 pool.append(e)
         return pool
 
     def _pick_op(self, isl: dict, rng: random.Random) -> str:
-        if not isl["members"] or isl.get("reseed"):
+        if isl.get("reseed"):
             isl["reseed"] = False
             return "invent"
+        if not self._pool(isl):   # nothing that works to breed from: start over, or fix what failed
+            return rng.choice(["invent", "repair"]) if isl["failures"] else "invent"
         ops = ["mutate", "invent", "refine_timing"]
         if len(self._pool(isl)) >= 2:
             ops.append("crossover")
@@ -349,8 +361,10 @@ class Engine:
         led = ev.ledger or {}
         e_port = led.get("e_port") or 0.0
         losses = {k: round(led[k] / e_port, 4) for k in LEDGER_NAMES if k != "e_port" and e_port and k in led}
+        pv = port_vs_fbr(led, self.a)
         return {"name": g.name, "hash": h, "genome": to_dict(g), "g_net": ev.g_net, "p_out_w": ev.p_out,
                 "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect, "losses": losses, "hardware": hardware(g),
+                "port_vs_fbr": None if pv is None else round(pv, 4),
                 "in_class": not validate_genome(g, self.a.limits), "op": op, "island": isl["id"],
                 "gen": self.generation, "notes": g.notes, "audit": None, "mc": None, "sized": False}
 
@@ -428,6 +442,13 @@ class Engine:
                                 f"(MC median {med:.3f}); the run continues")
 
     def _update_island(self, isl: dict, fresh: List[dict]) -> None:
+        dead = [e for e in fresh if not e["g_net"] > 0]
+        for e in dead:   # not a parent: breeding from it repeats its fault; the repair operator gets it
+            pv = e.get("port_vs_fbr")
+            self._failure(isl, e.get("op", "?"), e.get("genome"), f"harvests nothing: G = {e['g_net']:.4g}"
+                          + (f", port_vs_fbr = {pv:.3g}" if pv is not None else "")
+                          + (f". Diagnosis: {e['diagnosis']}" if e.get("diagnosis") else ""))
+        fresh = [e for e in fresh if e["g_net"] > 0]
         with self._lock:
             pool = {e["hash"]: e for e in isl["members"]}
             for e in fresh:
@@ -455,8 +476,8 @@ class Engine:
 
     @staticmethod
     def _view(e: dict) -> dict:
-        return {k: e.get(k) for k in ("name", "hash", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "losses",
-                                      "error", "diagnosis", "notes", "genome", "in_class")}
+        return {k: e.get(k) for k in ("name", "hash", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect",
+                                      "port_vs_fbr", "losses", "error", "diagnosis", "notes", "genome", "in_class")}
 
     # ------------------------------------------------------------------ checkpoint
     def _checkpoint(self, elapsed: float) -> None:

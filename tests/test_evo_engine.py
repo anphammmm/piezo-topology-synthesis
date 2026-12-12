@@ -1,5 +1,6 @@
 import copy
 import json
+import random
 import re
 import tempfile
 import unittest
@@ -17,7 +18,6 @@ from tests.test_evo_eval import meas
 
 A = evo_arena.arena("yue2024_sshi")
 PFBR = evo_arena.p_fbr_star(A)
-HUMAN = {"g_paper": 7.40, "bar": 5.0, "best": "sshi", "genome": to_dict(evo_humans.sshi(A, 120e-6))}
 
 
 def child(l_uh=56, n_sw=2, name=None, tag=0):
@@ -32,6 +32,10 @@ def child(l_uh=56, n_sw=2, name=None, tag=0):
         for p in g["phases"]:
             p["switches"] = ["S1", "S2", "S3"]
     return g
+
+
+# the human circuit: its own structure (seven bleed resistors), so the children below are not its duplicates
+HUMAN = {"g_paper": 7.40, "bar": 5.0, "best": "sshi", "genome": child(120, name="human-sshi", tag=7)}
 
 
 def children_reply(kids):
@@ -248,6 +252,35 @@ class EngineTest(unittest.TestCase):
         e.run()
         self.assertEqual(e.stats["evaluated"], 2)
         self.assertGreaterEqual(len(e.archive), 1)
+
+    def test_a_circuit_that_harvests_nothing_is_not_a_parent(self):
+        # smoke2 on Panda: refine_timing and crossover kept breeding from bridges wired backwards (G < 0)
+        sim = Simulator(FakeBackend(lambda text: meas(-1e-9)), Path(tempfile.mkdtemp()), workers=8)
+        llm = RoleLLM([children_reply([child(56, tag=1), child(80, tag=2)])])
+        e, _ = engine(llm, sim, cfg(n_islands=1, max_generations=1))
+        e.run()
+        isl = e.islands[0]
+        self.assertEqual(isl["members"], [])
+        self.assertTrue(isl["failures"])
+        self.assertIn("harvests nothing", isl["failures"][-1]["error"])
+
+    def test_even_islands_may_breed_from_the_human_circuit(self):
+        from piezo_synth.evo_genome import genome_hash, parse_genome
+        e, _ = engine(RoleLLM([]), fake_sim(), cfg(n_islands=2))
+        p0, p1 = (e._pool(isl) for isl in e.islands)
+        self.assertEqual([x["hash"] for x in p0], ["human"])
+        self.assertEqual(p0[0]["g_net"], HUMAN["bar"])
+        self.assertEqual(p1, [])
+        ops0 = {e._pick_op(e.islands[0], random.Random(s)) for s in range(40)}
+        self.assertIn("mutate", ops0)
+        # resubmitting the human circuit unchanged is a duplicate, not a new structure
+        self.assertIn(genome_hash(parse_genome(HUMAN["genome"])), e.seen)
+
+    def test_an_island_without_working_members_can_repair(self):
+        e, _ = engine(RoleLLM([]), fake_sim(), cfg(n_islands=2))
+        isl = e.islands[1]
+        isl["failures"] = [{"name": "x", "op": "invent", "error": "harvests nothing", "genome": {}}]
+        self.assertEqual({e._pick_op(isl, random.Random(s)) for s in range(40)}, {"invent", "repair"})
 
     def test_island_error_does_not_stop_the_run(self):
         llm = RoleLLM([children_reply([child(56)])])

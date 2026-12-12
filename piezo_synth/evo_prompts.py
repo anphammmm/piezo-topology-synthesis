@@ -97,6 +97,9 @@ Rules:
   or "evo" are reserved. Every internal node needs two connections; out must connect to the piezo.
 - R, C, L need "value" (R {LIMITS['R'][0]:g}-{LIMITS['R'][1]:g} Ohm, C {LIMITS['C'][0]:g}-{LIMITS['C'][1]:g} F,
   L {LIMITS['L'][0]:g}-{LIMITS['L'][1]:g} H); D needs "model" (anode first, then cathode); S has no value.
+- A diode conducts from its first node to its second. The full-bridge rectifier is
+  D ["pzp", "out"], D ["pzn", "out"], D ["0", "pzp"], D ["0", "pzn"]: the lower pair points from ground
+  INTO the piezo terminals; a diode from a piezo terminal into "0" shorts the source every half cycle.
 - There is no ideal clock or SYNC element. A detector is a comparator whose output is 1 while
   V(plus) - V(minus) > offset; it fires its phases on the "rise" or the "fall" of that output.
 - A phase closes its switches for "dur" seconds ("abs", {lo_abs:g}-{hi_abs:g}) or for dur x pi*sqrt(L*C)
@@ -114,8 +117,15 @@ HUMAN BASELINE (format example only; do not resubmit it, it is the circuit to be
 {example}"""
 
 
+FIELDS_TEXT = ("port_vs_fbr is the mean power the piezo port converts, relative to P_FBR* (a working "
+               "full bridge converts about 1, a good flipping circuit several); far below 1 (e.g. 0.01) means the "
+               "source is shorted, clamped or disconnected (check each diode's direction and that both piezo "
+               "terminals reach out and ground), and then the loss fractions, which divide by a near-zero "
+               "converted energy, mean nothing.")
+
+
 def _entry_text(e: dict) -> str:
-    keep = {k: e.get(k) for k in ("name", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "losses",
+    keep = {k: e.get(k) for k in ("name", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "port_vs_fbr", "losses",
                                    "error", "diagnosis", "notes") if e.get(k) is not None}
     if e.get("genome") is not None:
         keep["genome"] = e["genome"]
@@ -139,7 +149,8 @@ def operator_messages(op: str, a: Arena, parents: List[dict], directive: str, n_
     user = (f"OPERATOR: {_OP_TEXT[op]}\n\n"
             f"RESEARCH DIRECTION for this island (from the lab head):\n{directive or '(none: use your judgment)'}\n\n"
             f"PARENTS ({len(parents)}), with their scores, energy losses (fraction of the converted energy) and "
-            f"the analyst's diagnosis:\n" + ("\n".join(_entry_text(p) for p in parents) or "(none)") + "\n\n"
+            f"the analyst's diagnosis ({FIELDS_TEXT}):\n" + ("\n".join(_entry_text(p) for p in parents) or "(none)")
+            + "\n\n"
             f"RECENTLY TRIED in this run (avoid repeating what failed):\n{hist}\n\n"
             f"Return exactly {n_children} children as one JSON object {{\"children\": [genome, ...]}} in a ```json "
             f"block. In each child's \"notes\", explain the mechanism and the energy argument for why it can "
@@ -152,7 +163,8 @@ def analyst_messages(a: Arena, entries: List[dict], human: dict) -> List[dict]:
               "evaluated circuit you read its energy ledger (where the converted energy went: output, switch "
               "conduction, inductor resistance, diodes, resistors, change of stored energy), its control power, "
               "its optimal V_rect and its score, and you write a precise diagnosis: what limits G, and the one "
-              "lever most likely to raise it. Be quantitative and physical.\n\n" + _arena_text(a, human))
+              "lever most likely to raise it. Be quantitative and physical. " + FIELDS_TEXT + "\n\n"
+              + _arena_text(a, human))
     user = ("EVALUATED CIRCUITS:\n" + "\n".join(_entry_text(e) for e in entries) + "\n\n"
             "Reply with one JSON object in a ```json block: {\"diagnoses\": [{\"name\": ..., \"diagnosis\": ..., "
             "\"lever\": ...}], \"lessons\": [short general lessons learned from this batch]}.")

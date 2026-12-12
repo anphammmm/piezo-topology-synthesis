@@ -338,6 +338,11 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   phases, in class); Pareto front of G against hardware cost. Sizing keeps an in-class circuit in class
   (the human bar is sized the same way). Stops: 48 h, 4 lab cycles without improvement, or the model
   unreachable for 5 generations in a row (with a cool-down of 5, 10, 20, 40 min between them).
+  Parents are the island's working members (G > 0) and the archive's best; even islands may also breed from
+  the re-sized human circuit, odd islands start from nothing. A child with G <= 0 is never a parent: it goes
+  to the repair operator with its error. The model sees each circuit's `port_vs_fbr` (power the piezo port
+  converts relative to P_FBR*; near 0 means a shorted or disconnected source) and a one-line cause for a
+  failed simulation instead of the LTspice log.
 - **Netlist conventions**: genome elements are written as `<type>_<id>` (an R named `V1` stays a resistor);
   each switch has 20 pF across it (`coss_f`) and each inductor a parallel resistance
   `l_rp_k*sqrt(L/coss_f)` (core loss; it damps the MHz ringing of a residual inductor current with the
