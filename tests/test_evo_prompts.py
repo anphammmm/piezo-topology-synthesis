@@ -70,6 +70,9 @@ class PromptTest(unittest.TestCase):
         self.assertIn("conducts from its first node to its second", t)
         self.assertIn("pure delay", t)
         self.assertIn('"hyst"', t)
+        # diag7: the human SSHI with 50 mV hysteresis never flips (its detector input stays within a few mV
+        # while the active diode conducts, so the comparator never re-arms)
+        self.assertIn("latched", t)
         self.assertIn("body diode", t)
         self.assertIn("back-to-back", t)
 

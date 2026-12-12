@@ -107,8 +107,9 @@ Rules:
 - There is no ideal clock or SYNC element. A detector is a comparator whose output is 1 while
   V(plus) - V(minus) > offset; it fires its phases on the "rise" or the "fall" of that output.
   Optional "hyst" (0-0.5 V, default 0) gives it hysteresis: the output turns on above offset + hyst/2 and
-  off below offset - hyst/2; it stops a detector re-firing on a node that is clamped (e.g. by a conducting
-  diode) or crosses slowly.
+  off below offset - hyst/2, and keeps its state in between. It stops chatter on a signal that crosses slowly,
+  but between firings the signal must leave the band on the other side: a signal held near the threshold (e.g.
+  across a conducting active diode, a few mV) keeps the detector latched, so it fires once and never again.
 - A phase closes its switches for "dur" seconds ("abs", {lo_abs:g}-{hi_abs:g}) or for dur x pi*sqrt(L*C)
   ("lc", {lo_lc:g}-{hi_lc:g}; dur 1.0 is half an LC period, the classic flip that inverts a capacitor's voltage;
   dur 0.5 is a quarter period, when all the capacitor's energy is in the inductor). A phase starts when its
