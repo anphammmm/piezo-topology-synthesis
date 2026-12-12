@@ -1,0 +1,188 @@
+"""Arena netlist: text-level tests (always) and LTspice integration tests (only inside a Panda job,
+or on a machine where PIEZO_EVO_ITEST=1 is set; never by default on a laptop)."""
+import math
+import re
+import statistics
+import tempfile
+import unittest
+from pathlib import Path
+
+from piezo_synth import evo_arena, evo_netlist, evo_testing
+from piezo_synth.circuit import Component
+from piezo_synth.evo_genome import Genome, parse_genome
+
+A = evo_arena.arena("yue2024_sshi")
+
+
+def bridge(model):
+    return [{"id": "D1", "type": "D", "nodes": ["pzp", "out"], "model": model},
+            {"id": "D2", "type": "D", "nodes": ["pzn", "out"], "model": model},
+            {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": model},
+            {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": model}]
+
+
+def sshi(l="120u", dur=0.5, model="DACT"):
+    return parse_genome({"name": "sshi", "components": bridge(model) + [
+        {"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": l},
+        {"id": "S1", "type": "S", "nodes": ["x", "y"]},
+        {"id": "S2", "type": "S", "nodes": ["y", "pzn"]}],
+        "detectors": [{"id": "Z1", "plus": "out", "minus": "pzp", "edge": "rise"},
+                      {"id": "Z2", "plus": "out", "minus": "pzn", "edge": "rise"}],
+        "phases": [{"id": "F1", "trigger": "Z1", "switches": ["S1", "S2"], "dur_kind": "lc", "dur": dur,
+                    "lc": ["L1", "Cp"]},
+                   {"id": "F2", "trigger": "Z2", "switches": ["S1", "S2"], "dur_kind": "lc", "dur": dur,
+                    "lc": ["L1", "Cp"]}]})
+
+
+def lines_starting(text, prefix):
+    return [ln for ln in text.splitlines() if ln.lower().startswith(prefix.lower())]
+
+
+class NetlistTextTest(unittest.TestCase):
+    def test_no_ideal_elements(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        self.assertNotIn("SYNC", net)
+        sw = [ln for ln in net.splitlines() if re.match(r"^S\w*\s", ln)]
+        self.assertEqual(len(sw), 2)
+        for ln in sw:
+            self.assertTrue(ln.rstrip().endswith(" SWA"), ln)
+        self.assertIn(f".model SWA SW(Ron={evo_netlist.fmt(A.tech.ron_ohm)} ", net)
+
+    def test_inductor_esr_resistor(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        lq = math.sqrt(120e-6 / A.cp_f) / A.tech.l_q
+        esr = max(lq, 2 + 5e3 * 120e-6)
+        (lline,) = lines_starting(net, "L1 ")
+        self.assertIn("Rser=0", lline)
+        (rline,) = lines_starting(net, "RL1esr ")
+        self.assertAlmostEqual(float(rline.split()[3]), esr, places=4)
+        self.assertEqual(lline.split()[2], rline.split()[1])   # in series through a hidden node
+
+    def test_ledger_meas_lines(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, n_cycles=60, avg_cycles=10,
+                                              window_shift=2)
+        for name in evo_netlist.LEDGER_NAMES + ("pout", "nflip", "vmax_abs"):
+            self.assertTrue(lines_starting(net, f".meas tran {name} "), name)
+        t1, t0 = 58 / A.freq_hz, 48 / A.freq_hz
+        (eport,) = lines_starting(net, ".meas tran e_port ")
+        self.assertIn(f"FROM={evo_netlist.ft(t0)} TO={evo_netlist.ft(t1)}", eport)
+        (tran,) = lines_starting(net, ".tran ")
+        self.assertAlmostEqual(float(tran.split()[2]), 60 / A.freq_hz, places=9)
+
+    def test_ledger_terms_cover_every_device(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        meas = {ln.split()[2].lower(): ln for ln in lines_starting(net, ".meas tran ")}
+        for d in ("D1", "D2", "D3", "D4"):
+            self.assertIn(f"I({d})", meas["e_diode"])
+        for s in ("S1", "S2"):
+            self.assertIn(f"I({s})", meas["e_sw"])
+        self.assertIn("I(RL1esr)", meas["e_lesr"])
+        self.assertIn("I(Rsense)", meas["e_res"])
+        self.assertIn("I(Rpz)", meas["e_res"])
+
+    def test_fine_mode_tightens(self):
+        a = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        b = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, fine=True)
+        step = lambda net: float(lines_starting(net, ".tran ")[0].split()[4])
+        self.assertAlmostEqual(step(b), step(a) / 10)
+        self.assertTrue(any("reltol=1e-4" in ln for ln in lines_starting(b, ".options")))
+
+    def test_detector_has_delay_and_offset(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (det,) = lines_starting(net, "Bdet_Z1 ")
+        self.assertIn(evo_netlist.fmt(A.tech.det_delay_s), det)
+        self.assertIn(evo_netlist.fmt(A.tech.det_offset_v), det)
+        self.assertIn("V(out,pzp)", det)
+
+    def test_phase_pulse_width_and_chain_offset(self):
+        g = sshi()
+        g.phases[1].trigger = "end:F1"   # F2 starts when F1 ends
+        net = evo_netlist.build_arena_netlist(g, A, vrect=2.0)
+        d = 0.5 * math.pi * math.sqrt(120e-6 * A.cp_f)
+        (f1,) = lines_starting(net, "Bph_F1 ")
+        (f2,) = lines_starting(net, "Bph_F2 ")
+        self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(d)})", f1)
+        self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(d)})", f2)
+        self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(2 * d)})", f2)
+
+    def test_mechanical_start_at_open_circuit_steady_state(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        self.assertIn(" uic", lines_starting(net, ".tran ")[0])
+        self.assertIn("ic=", lines_starting(net, "Lm ")[0])
+        self.assertIn("ic=", lines_starting(net, "Cm ")[0])
+        self.assertIn("ic=", lines_starting(net, "Cp ")[0])
+
+    def test_open_circuit_initial_state_is_consistent(self):
+        p = evo_arena.piezo_params(A)
+        x0, v0 = evo_netlist.oc_initial_state(A)
+        w = 2 * math.pi * A.freq_hz
+        # amplitude of the open-circuit displacement gives Voc on Cp
+        amp = math.hypot(x0, v0 / w)
+        self.assertAlmostEqual(p.alpha * amp / A.cp_f, A.voc_v, places=6)
+
+    def test_default_cycles_follow_qm(self):
+        lo = evo_netlist.default_cycles(evo_arena.with_tech(A, qm=10.0), 10)
+        hi = evo_netlist.default_cycles(evo_arena.with_tech(A, qm=100.0), 10)
+        self.assertLess(lo, hi)
+        self.assertGreaterEqual(lo, 30)
+
+    def test_hidden_piezo_nodes(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        for n in ("pzm1", "pzm2", "pzm3", "pzi"):
+            self.assertIn(f" {n} ", net)
+
+    def test_dact_counts_and_model(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        self.assertIn(".model DACT D(Ron=", net)
+
+
+@unittest.skipUnless(evo_testing.ltspice_available(), "LTspice runs only inside Panda jobs (or PIEZO_EVO_ITEST=1)")
+class NetlistLTspiceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from piezo_synth.sim import Simulator, ltspice_backend
+        cls.tmp = tempfile.mkdtemp(prefix="evo-itest-")
+        cls.sim = Simulator(ltspice_backend(), Path(cls.tmp), workers=3, timeout=600, keep_raw=True)
+
+    def run1(self, net):
+        (r,) = self.sim.run([("t", net)])
+        self.assertTrue(r.ok, r.error)
+        return r
+
+    def test_fbr_ideal_matches_closed_form(self):
+        a = evo_arena.with_tech(A, k2=0.001)
+        g = parse_genome({"name": "fbr", "components": bridge("DSCH")})
+        for x in g.components:
+            x.model = "DIDEAL"
+        r = self.run1(evo_netlist.build_arena_netlist(g, a, vrect=a.voc_v / 2))
+        print("[itest] fbr pout", r.meas.get("pout"), "closed form", evo_arena.p_fbr_star(a))
+        self.assertLess(abs(r.meas["pout"] / evo_arena.p_fbr_star(a) - 1), 0.03)
+
+    def test_ledger_closes_for_sshi(self):
+        r = self.run1(evo_netlist.build_arena_netlist(sshi(), A, vrect=3.0))
+        m = r.meas
+        rest = sum(m[k] for k in evo_netlist.LEDGER_NAMES if k != "e_port")
+        print("[itest] sshi ledger", {k: m.get(k) for k in evo_netlist.LEDGER_NAMES + ("pout", "nflip")})
+        self.assertLess(abs(m["e_port"] - rest) / abs(m["e_port"]), 0.02)
+
+    def test_phase_duration(self):
+        from piezo_synth.rawread import read_raw
+        r = self.run1(evo_netlist.build_arena_netlist(sshi(), A, vrect=3.0))
+        (raw,) = list(Path(r.folder).rglob("*.raw"))
+        w = read_raw(raw)
+        key = next(k for k in w if k.lower() == "v(evo_g_f1)")
+        t, v = w["time"] if "time" in w else w[next(iter(w))], w[key]
+        widths, start = [], None
+        for i in range(1, len(v)):
+            if v[i - 1] < 0.5 <= v[i]:
+                start = t[i - 1] + (0.5 - v[i - 1]) / (v[i] - v[i - 1]) * (t[i] - t[i - 1])
+            elif v[i - 1] >= 0.5 > v[i] and start is not None:
+                widths.append(t[i - 1] + (v[i - 1] - 0.5) / (v[i - 1] - v[i]) * (t[i] - t[i - 1]) - start)
+        want = 0.5 * math.pi * math.sqrt(120e-6 * A.cp_f)
+        print("[itest] flip widths", len(widths), statistics.median(widths) if widths else None, "want", want)
+        self.assertGreater(len(widths), 10)
+        self.assertLess(abs(statistics.median(widths) / want - 1), 0.02)
+
+
+if __name__ == "__main__":
+    unittest.main()

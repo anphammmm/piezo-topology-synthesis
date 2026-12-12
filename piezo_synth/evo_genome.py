@@ -22,6 +22,8 @@ DUR_LIMITS = {"abs": (1e-8, 1e-3), "lc": (0.05, 4.0)}
 MAX_DETECTORS = 4
 MAX_PHASES = 8
 CP_REF = "Cp"     # the piezo's own capacitance, usable in an "lc" duration
+# DACT: active diode (a comparator-driven switch, near-zero drop); each one costs a detector's quiescent power
+DIODE_MODELS = circuit.DIODE_MODELS + ("DACT",)
 
 
 @dataclass
@@ -162,8 +164,8 @@ def structure_problems(g: Genome) -> List[str]:
             lo, hi = LIMITS[x.type]
             if x.value is None or not lo <= x.value <= hi:
                 p.append(f"{x.id}: value {x.value} outside [{lo:g}, {hi:g}]")
-        if x.type == "D" and x.model not in circuit.DIODE_MODELS:
-            p.append(f"{x.id}: diode model must be one of {', '.join(circuit.DIODE_MODELS)}")
+        if x.type == "D" and x.model not in DIODE_MODELS:
+            p.append(f"{x.id}: diode model must be one of {', '.join(DIODE_MODELS)}")
     if len(g.components) > LIMITS["max_components"]:
         p.append(f"{len(g.components)} components; at most {LIMITS['max_components']} allowed")
     # connectivity, as in the main pipeline
@@ -260,7 +262,8 @@ def hardware(g: Genome) -> dict:
     cs = [x.value or 0.0 for x in g.components if x.type == "C"]
     return {"n_switch": sum(x.type == "S" for x in g.components), "n_cap": len(cs),
             "c_flying_f": sum(cs), "l_total_h": sum(ls), "n_ind": len(ls),
-            "n_phase": len(g.phases), "n_det": len(g.detectors)}
+            "n_phase": len(g.phases), "n_det": len(g.detectors),
+            "n_act": sum(x.type == "D" and x.model == "DACT" for x in g.components)}
 
 
 def validate_genome(g: Genome, limits: Optional[ClassLimits]) -> List[str]:

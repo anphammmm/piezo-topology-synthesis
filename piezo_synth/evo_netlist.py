@@ -1,0 +1,229 @@
+"""LTspice netlist of one genome in one arena at one rectified voltage.
+
+The harness owns: the coupled piezo (mechanical loop as an electrical analogue, started at its
+open-circuit steady state), the output held at V_rect behind a 1 Ohm sense resistor, the losses
+(switch Ron and model, inductor ESR as its own resistor, comparator delay and offset), the switching
+program (comparators -> one-shot phases -> switch gates) and an energy ledger over a window of whole
+excitation periods at the end of the run.
+
+Ledger: e_port is the energy the transducer converts into electrical form over the window
+(alpha * velocity * V_piezo). It equals e_out (into V_rect) + e_sw + e_lesr + e_diode + e_res
+(every resistor, bleeds and the sense resistor included) + e_cap_delta (change of the energy stored
+in Cp, the circuit's capacitors and inductors between the window ends). Control power (comparators,
+timers, gate charge) is not in the netlist; evo_eval charges it from the counts and nflip.
+
+Phases: a phase is a pulse that starts a fixed time after its root detector's trigger rises (0 for a
+detector-triggered phase, the sum of the earlier phase durations for a chained "end:<id>" phase) and
+lasts its duration. It is built from delay() of the trigger, so it is cut short if the trigger falls
+first, and a trigger that rises again starts it again (a retriggerable one-shot)."""
+from __future__ import annotations
+
+import math
+from typing import Dict, List, Optional, Tuple
+
+from .evo_arena import Arena, piezo_params
+from .evo_genome import CP_REF, Genome
+from .netlist import fmt, models_text
+
+LEDGER_NAMES = ("e_port", "e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_delta")
+STEPS_PER_PERIOD = 1000
+RSENSE = 1.0
+RPZ = 20e6
+RBLEED = 1e9
+
+
+def ft(t: float) -> str:
+    """Times keep 10 digits so the window spans whole periods."""
+    return "%.10g" % t
+
+
+def vd(a: str, b: str) -> str:
+    """V(a,b), written without node 0 inside a pair."""
+    if b == "0":
+        return f"V({a})"
+    if a == "0":
+        return f"(-V({b}))"
+    return f"V({a},{b})"
+
+
+def oc_initial_state(a: Arena) -> Tuple[float, float]:
+    """(x0, v0): displacement and velocity at t = 0 of the open-circuit steady state under the force
+    F*sin(w t), so the run starts close to steady state instead of from rest."""
+    p = piezo_params(a)
+    w = 2 * math.pi * a.freq_hz
+    z = complex(p.c, w * p.m - (p.k + p.alpha ** 2 / a.cp_f) / w)
+    v = p.force_amp / z
+    return (v / (1j * w)).imag, v.imag
+
+
+def default_cycles(a: Arena, avg_cycles: int) -> int:
+    """Five mechanical time constants (2*qm/w, i.e. qm/pi periods) to settle, bounded, plus the window."""
+    settle = min(150, max(30, math.ceil(5 * a.qm / math.pi)))
+    return settle + avg_cycles
+
+
+def esr(a: Arena, l_h: float) -> float:
+    """Series resistance of an inductor: its Q at the flip resonance with Cp, never below the
+    repository's floor."""
+    t = a.tech
+    return max(math.sqrt(l_h / a.cp_f) / t.l_q, t.esr_base_ohm + t.esr_per_h * l_h)
+
+
+def phase_seconds(g: Genome, a: Arena, l_scale: float = 1.0, cp_scale: float = 1.0) -> Dict[str, float]:
+    comps = {x.id: x for x in g.components}
+    out = {}
+    for ph in g.phases:
+        if ph.dur_kind == "abs":
+            out[ph.id] = ph.dur
+        else:
+            li, ci = ph.lc
+            c = a.cp_f * cp_scale if ci == CP_REF else comps[ci].value
+            out[ph.id] = ph.dur * math.pi * math.sqrt(comps[li].value * l_scale * c)
+    return out
+
+
+def _schedule(g: Genome, secs: Dict[str, float]) -> Dict[str, Tuple[str, float]]:
+    """phase id -> (root detector id, start offset after the root trigger)."""
+    by_id = {ph.id: ph for ph in g.phases}
+    out: Dict[str, Tuple[str, float]] = {}
+
+    def resolve(pid: str) -> Tuple[str, float]:
+        if pid not in out:
+            t = by_id[pid].trigger
+            if t.startswith("end:"):
+                root, off = resolve(t[4:])
+                out[pid] = (root, off + secs[t[4:]])
+            else:
+                out[pid] = (t, 0.0)
+        return out[pid]
+
+    for ph in g.phases:
+        resolve(ph.id)
+    return out
+
+
+def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[int] = None,
+                        avg_cycles: int = 10, window_shift: int = 0, fine: bool = False,
+                        variation: Optional[dict] = None, title: str = "") -> str:
+    var = variation or {}
+    t = a.tech
+    p = piezo_params(a)
+    f = a.freq_hz
+    period = 1.0 / f
+    n = default_cycles(a, avg_cycles) if n_cycles is None else n_cycles
+    tstop = n * period
+    t1 = tstop - window_shift * period
+    t0 = t1 - avg_cycles * period
+    win = f"FROM={ft(t0)} TO={ft(t1)}"
+    ron = t.ron_ohm * var.get("ron_scale", 1.0)
+    l_scale = var.get("l_scale", 1.0)
+    cp = a.cp_f * var.get("cp_scale", 1.0)
+    det_delay = t.det_delay_s * var.get("delay_scale", 1.0)
+    x0, v0 = oc_initial_state(a)
+
+    L: List[str] = [f"* evo arena {a.id} | {title or g.name} | vrect={fmt(vrect)}",
+                    "* piezo: mechanical loop (force-voltage analogue) coupled by alpha",
+                    f"Vf pzm1 0 SINE(0 {fmt(p.force_amp)} {fmt(f)})",
+                    f"Lm pzm1 pzm2 {fmt(p.m)} ic={fmt(v0)}",
+                    f"Rm pzm2 pzm3 {fmt(p.c)}",
+                    f"Em pzm3 pzi pzp pzn {fmt(p.alpha)}",
+                    f"Cm pzi 0 {fmt(1.0 / p.k)} ic={fmt(p.k * x0)}",
+                    f"Bpz pzn pzp I={fmt(p.alpha)}*I(Lm)",
+                    f"Cp pzp pzn {fmt(cp)} ic={fmt(p.alpha * x0 / a.cp_f)}",
+                    f"Rpz pzp pzn {fmt(RPZ)}",
+                    "* output held at V_rect",
+                    f"Rsense out evo_vr {fmt(RSENSE)}",
+                    f"Vrect evo_vr 0 {fmt(vrect)}",
+                    "* circuit"]
+    e_res = [("out", "evo_vr", "Rsense"), ("pzp", "pzn", "Rpz")]
+    e_sw, e_diode, e_lesr = [], [], []
+    stored: List[Tuple[str, str, float]] = [("q_cp", "V(pzp,pzn)", cp)]
+    gate_of: Dict[str, List[str]] = {}
+    for ph in g.phases:
+        for s in ph.switches:
+            gate_of.setdefault(s, []).append(ph.id)
+    for x in g.components:
+        na, nb = x.nodes
+        if x.type == "R":
+            L.append(f"{x.id} {na} {nb} {fmt(x.value)}")
+            e_res.append((na, nb, x.id))
+        elif x.type == "C":
+            L.append(f"{x.id} {na} {nb} {fmt(x.value)}")
+            stored.append((f"q_{x.id}", vd(na, nb), x.value))
+        elif x.type == "L":
+            lv = x.value * l_scale
+            mid = f"evo_l_{x.id}"
+            L.append(f"{x.id} {na} {mid} {fmt(lv)} Rser=0")
+            L.append(f"R{x.id}esr {mid} {nb} {fmt(esr(a, lv))}")
+            e_lesr.append((mid, nb, f"R{x.id}esr"))
+            stored.append((f"q_{x.id}", f"I({x.id})", lv))
+        elif x.type == "D":
+            L.append(f"{x.id} {na} {nb} {x.model}")
+            e_diode.append((na, nb, x.id))
+        elif x.type == "S":
+            L.append(f"{x.id} {na} {nb} evo_gs_{x.id} 0 SWA")
+            e_sw.append((na, nb, x.id))
+        else:
+            raise ValueError(f"{x.id}: type {x.type} has no arena netlist line")
+
+    secs = phase_seconds(g, a, l_scale, var.get("cp_scale", 1.0))
+    sched = _schedule(g, secs)
+    if g.detectors:
+        L.append("* switching program: comparators (offset, delay) -> one-shot phases -> gates")
+    for d in g.detectors:
+        on, off = ("1", "0") if d.edge == "rise" else ("0", "1")
+        L.append(f"Bdet_{d.id} evo_t_{d.id} 0 V=delay(if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off}),"
+                 f"{fmt(det_delay)})")
+    for ph in g.phases:
+        root, a0 = sched[ph.id]
+        trig = f"V(evo_t_{root})"
+        start = f"{trig}" if a0 == 0 else f"delay({trig},{fmt(a0)})"
+        L.append(f"Bph_{ph.id} evo_g_{ph.id} 0 V=if(({start}>0.5)&(delay({trig},{fmt(a0 + secs[ph.id])})<0.5),1,0)")
+    for x in g.components:
+        if x.type == "S":
+            ors = "|".join(f"(V(evo_g_{pid})>0.5)" for pid in gate_of.get(x.id, []))
+            L.append(f"Bgs_{x.id} evo_gs_{x.id} 0 V=if({ors or '0'},1,0)")
+
+    nodes = sorted({nd for x in g.components for nd in x.nodes} - {"0", "out"})
+    bleed = sorted(set(nodes) | {"pzp", "pzn"})
+    for nd in bleed:
+        L.append(f"Rbleed_{nd} {nd} 0 {fmt(RBLEED)}")
+        e_res.append((nd, "0", f"Rbleed_{nd}"))
+
+    L += [f".model SWA SW(Ron={fmt(ron)} Roff={fmt(t.roff_ohm)} Vt=0.5 Vh=-0.1)",
+          f".model DACT D(Ron={fmt(ron)} Roff={fmt(t.roff_ohm)} Vfwd={fmt(t.det_offset_v)})",
+          ".model DIDEAL D(Ron=1m Roff=1G Vfwd=0)",
+          models_text(var or None),
+          f".temp {fmt(27.0 + var.get('dtemp', 0.0))}",
+          ".options plotwinsize=0"]
+    maxstep = period / STEPS_PER_PERIOD / (10 if fine else 1)
+    if fine:
+        L.append(".options reltol=1e-4")
+    L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
+
+    def vi(terms):
+        return "+".join(f"{vd(u, v)}*I({dev})" for u, v, dev in terms)
+
+    L.append(f".meas TRAN e_port INTEG {fmt(p.alpha)}*I(Lm)*V(pzp,pzn) {win}")
+    L.append(f".meas TRAN e_out INTEG V(evo_vr)*I(Vrect) {win}")
+    for name, terms in (("e_sw", e_sw), ("e_lesr", e_lesr), ("e_diode", e_diode), ("e_res", e_res)):
+        L.append(f".meas TRAN {name} INTEG {vi(terms)} {win}" if terms else f".meas TRAN {name} PARAM 0")
+    parts = []
+    for q, expr, val in stored:
+        L.append(f".meas TRAN {q}0 FIND {expr} AT={ft(t0)}")
+        L.append(f".meas TRAN {q}1 FIND {expr} AT={ft(t1)}")
+        parts.append(f"0.5*{fmt(val)}*({q}1*{q}1-{q}0*{q}0)")
+    L.append(f".meas TRAN e_cap_delta PARAM {'+'.join(parts)}")
+    L.append(f".meas TRAN pout PARAM e_out/{ft(t1 - t0)}")
+    counts = []
+    for ph in g.phases:
+        L.append(f".meas TRAN on_{ph.id} INTEG V(evo_g_{ph.id}) {win}")
+        counts.append(f"{len(set(ph.switches))}*on_{ph.id}/{fmt(secs[ph.id])}")
+    L.append(f".meas TRAN nflip PARAM {'+'.join(counts) if counts else '0'}")
+    vmax = "abs(V(out))"
+    for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] + \
+              [f"evo_l_{x.id}" for x in g.components if x.type == "L"]:
+        vmax = f"max(abs(V({nd})),{vmax})"
+    L.append(f".meas TRAN vmax_abs MAX {vmax} {win}")
+    L.append(".end")
+    return "\n".join(L) + "\n"

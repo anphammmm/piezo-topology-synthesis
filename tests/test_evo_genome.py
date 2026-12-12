@@ -75,6 +75,20 @@ class GenomeTest(unittest.TestCase):
         cm = _problems(obj)
         self.assertTrue(any("pzm1" in p for p in cm.problems), cm.problems)
 
+    def test_active_diode_allowed_and_counted(self):
+        obj = copy.deepcopy(SSHI)
+        for c in obj["components"][:4]:
+            c["model"] = "DACT"
+        g = parse_genome(obj)
+        self.assertEqual(hardware(g)["n_act"], 4)
+        self.assertEqual(hardware(parse_genome(SSHI))["n_act"], 0)
+
+    def test_ideal_diode_not_allowed(self):
+        obj = copy.deepcopy(SSHI)
+        obj["components"][0]["model"] = "DIDEAL"
+        cm = _problems(obj)
+        self.assertTrue(any("D1" in p for p in cm.problems), cm.problems)
+
     def test_limits(self):
         obj = copy.deepcopy(SSHI)
         obj["components"][4]["value"] = "150u"
