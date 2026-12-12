@@ -25,10 +25,20 @@ the listed range against the measured targets below and records the fitted value
 | `freq_hz` | 230 Hz | JSSC 2024, Sec. V |
 | `voc_v` | 2.0 V (zero-to-peak) | JSSC 2024, Sec. V and Fig. 17 ("fixed open circuit voltage amplitude V_OC = 2 V") |
 | `mass_kg` | 2 g x (384/230)^2 | piezo.com listing: 2 g bender, 384 Hz unloaded; tuned to 230 Hz by the tip mass (equivalent modal mass) |
-| `k2` | 0.05, range 0.01-0.20 | default, fitted in Task 6 |
+| `k2` | 0.002, range 0.001-0.20 | default, fitted in Task 6; weakly coupled by default (see "Coupling" below) |
 | `qm` | 30, range 10-100 | default, fitted in Task 6 |
 | `vrect_range` | 0.3-5.0 V | Fig. 17 sweeps V_REC; upper end = 5 V device rating |
 | `v_rating` | 5.0 V | JSSC 2025, Sec. V ("CMOS transistors with a maximum rating of 5 V"), same 180-nm BCD process as JSSC 2024 |
+
+### Coupling
+
+The paper's measured FBR (36.9 µW = f·Cp·Voc²) and SSHI (272.5 µW = 7.38x, the closed form
+2fCp·V(2Voc-(1-η)V) of an ideal current source at η = 0.82 near 5 V) are both weak-coupling results.
+The matched mechanical source delivers at most `p_avail = F²/(8c)` (`evo_arena.p_avail`); with
+k2 = 0.05 and Qm = 30 that is only 1.74 P_FBR*, so no circuit could reach the paper, and the first
+Panda runs showed the human SSHI at 4.5 V losing nearly all of it in its flips. The default is
+therefore k2 = 0.002 (p_avail = 13 P_FBR* at Qm = 30), and the calibration may fit anywhere in
+0.001-0.20.
 
 ## Technology (loss models)
 
@@ -46,6 +56,7 @@ All default, fitted in Task 6 within the range in brackets, except where a sourc
 | `det_offset_v` | 2 mV | fixed | comparator input offset |
 | `l_q` | 20 | 5-60 | inductor Q at the flip resonance |
 | `esr_base_ohm`, `esr_per_h` | 2 Ω, 5 kΩ/H | fixed | the repository's existing inductor ESR floor (`netlist.py`) |
+| `l_rp_k` | 10 | fixed (assumed) | inductor parallel resistance `l_rp_k*sqrt(L/coss_f)` (core loss): damps the MHz ringing with `coss_f`; seen in series at the flip resonance it adds ~2 % to the flip loop's resistance (`evo_humans.flip_r`) |
 | `coss_f` | 20 pF | fixed (assumed, not in the paper) | output capacitance across each switch: an inductor current cut at switch-off rings with it instead of spiking through 1 GΩ; its energy is in the ledger (`e_cap_delta`) |
 
 ## Hardware budget (Tier A) = the human SSHI's hardware
@@ -69,6 +80,13 @@ All default, fitted in Task 6 within the range in brackets, except where a sourc
 | `p_system_w` | 307 nW | JSSC 2024, Sec. I |
 | `g_paper` | 272.5 / 36.9 = 7.38 ("738 %") | JSSC 2024, Sec. V |
 | `g_bmrr_paper` | 9.3 (5x-9.3x as flip efficiency goes 60 %-87.5 % by changing L) | JSSC 2025, Sec. V, Fig. 23; measured with other PTs (S129-H5FR-1803YB 23 nF 133 Hz, S128-J1FR-1808YB 116 nF 120 Hz) and an unstated Voc, so context only, not the bar |
+
+The calibration gate (15 %) covers `p_fbr_w`, `p_sshi_w` at 120 µH and `flip_eff`: the class allows one
+inductor up to 120 µH, so every circuit in it flips at the 120 µH frequency. The 27 and 56 µH points are
+simulated and reported (`context_errors`) but neither fitted nor gated: the paper's flip loss grows about as
+1/L (−ln η ≈ 0.89, 0.49, 0.20 at 27, 56, 120 µH, i.e. ≈ 24 µH/L), as a fixed timing error would cause,
+while the model's RLC loss grows as R/sqrt(L/Cp); the best closed-form fit of all three points misses by
+15.6 %.
 
 ## Reference power
 

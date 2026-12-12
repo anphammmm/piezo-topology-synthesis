@@ -22,7 +22,8 @@ def run_calibration(a0, sim, budget: int, bar_budget: int, seed: int, out: Path)
     print(f"[cal] arena {a0.id}: calibrating {sorted(a0.fit_ranges)} with budget {budget}", flush=True)
     a, rep = calibrate(a0, sim, budget=budget, seed=seed)
     rep["arena"] = a0.id
-    print(f"[cal] passed={rep['passed']} errors " + json.dumps(rep["errors"]), flush=True)
+    print(f"[cal] passed={rep['passed']} errors " + json.dumps(rep["errors"])
+          + " context (not gated) " + json.dumps(rep.get("context_errors", {})), flush=True)
     (out / "calibration.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     bar = human_bar(a, sim, budget=bar_budget, seed=seed)
     rep["human_bar"] = bar

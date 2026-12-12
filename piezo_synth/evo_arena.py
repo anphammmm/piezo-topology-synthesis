@@ -99,6 +99,12 @@ def piezo_params(a: Arena) -> PiezoParams:
     return PiezoParams(m=m, k=k, c=c, alpha=alpha, force_amp=force)
 
 
+def p_avail(a: Arena) -> float:
+    """The most power any circuit can draw from the mechanical source (matched load): F^2/(8c)."""
+    p = piezo_params(a)
+    return p.force_amp ** 2 / (8 * p.c)
+
+
 def p_fbr_star(a: Arena) -> float:
     """Ideal full-bridge rectifier at its optimal output voltage (Voc/2), current-source limit:
     f*Cp*Voc^2. The papers' FBR reference ("near-zero diode drop") is this value."""
@@ -113,7 +119,8 @@ ARENAS: Dict[str, Arena] = {
         cp_f=40e-9,                      # PEH-S128-H5FR-1107YB, piezo.com listing
         freq_hz=230.0,                   # JSSC 2024 Sec. V: excited at its resonance of 230 Hz
         voc_v=2.0,                       # JSSC 2024 Fig. 17 headline condition
-        k2=0.05, qm=30.0,                # defaults, fitted in calibration within fit_ranges
+        k2=0.002, qm=30.0,               # defaults, fitted in calibration within fit_ranges; weakly coupled:
+                                         # the paper's FBR (f*Cp*Voc^2) and SSHI (7.38x) are current-source results
         mass_kg=2.0e-3 * (384.0 / 230.0) ** 2,   # 2 g bender, 384 Hz unloaded, tuned to 230 Hz by its tip mass
         vrect_range=(0.3, 5.0),
         v_rating=5.0,                    # 180-nm BCD, CMOS max rating 5 V (JSSC 2025 Sec. V)
@@ -129,7 +136,7 @@ ARENAS: Dict[str, Arena] = {
             "g_bmrr_paper": 9.3,         # JSSC 2025 Fig. 23, different operating point (context only)
         },
         fit_ranges={
-            "k2": (0.01, 0.20), "qm": (10.0, 100.0), "ron_ohm": (0.5, 10.0), "qg_c": (5e-12, 100e-12),
+            "k2": (0.001, 0.20), "qm": (10.0, 100.0), "ron_ohm": (0.5, 10.0), "qg_c": (5e-12, 100e-12),
             "p_det_w": (10e-9, 200e-9), "p_timer_w": (5e-9, 100e-9), "det_delay_s": (50e-9, 1e-6),
             "l_q": (5.0, 60.0),
         },

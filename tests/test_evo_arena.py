@@ -40,6 +40,20 @@ class ArenaTest(unittest.TestCase):
         self.assertEqual(b.tech.l_q, a.tech.l_q)
         self.assertEqual(a.tech.ron_ohm, 2.0)
 
+    def test_available_power_is_the_matched_mechanical_source(self):
+        a = evo_arena.arena("yue2024_sshi")
+        p = evo_arena.piezo_params(a)
+        self.assertAlmostEqual(evo_arena.p_avail(a), p.force_amp ** 2 / (8 * p.c), places=15)
+
+    def test_default_coupling_can_deliver_the_papers_sshi_power(self):
+        # the paper's FBR = f*Cp*Voc^2 and SSHI = 7.38x are the weak-coupling (current-source) closed forms;
+        # with k2 = 0.05, Qm = 30 no circuit could draw more than 1.74x, so the default must be weakly coupled
+        a = evo_arena.arena("yue2024_sshi")
+        self.assertGreater(evo_arena.p_avail(a), 1.2 * a.targets["p_sshi_w"][120e-6])
+        lo, hi = a.fit_ranges["k2"]
+        self.assertTrue(lo <= a.k2 <= hi)
+        self.assertLessEqual(lo, 0.001)
+
     def test_human_limits(self):
         a = evo_arena.arena("yue2024_sshi")
         self.assertIs(a.limits, a.human_limits["sshi"])

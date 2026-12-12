@@ -322,7 +322,10 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
 - **Arena** `yue2024_sshi` (JSSC 2024, DOI 10.1109/JSSC.2023.3313733): PEH-S128 bender, 40 nF, 230 Hz,
   Voc 2 V, coupled electromechanical model, 5 V device rating. Metric G = (P_out - P_ctrl) / (f Cp Voc^2),
   each circuit at its own best V_rect. Losses (switch on-resistance and gate charge, inductor ESR, comparator
-  power and delay) are fitted so the rebuilt FBR and SSHI (27/56/120 uH) land within 15 % of the paper.
+  power and delay) are fitted so the rebuilt FBR and the in-class SSHI (120 uH) and its flip efficiency land
+  within 15 % of the paper; the 27/56 uH points are simulated and reported as context only (the model's
+  flip loss scales as R/sqrt(L/Cp), the paper's about as 1/L, and the class's one inductor <= 120 uH
+  flips at the 120 uH frequency).
 - **Human bar**: the rebuilt SSHI re-sized with the same CMA-ES budget the AI circuits get. A **win** is
   G >= 1.10 x bar inside the same hardware class (2 switches, 120 uH, no capacitors, 2 phases), with the
   energy-balance audit passed (ledger, 10x finer step, shifted window, all within 2 %) and the Monte Carlo

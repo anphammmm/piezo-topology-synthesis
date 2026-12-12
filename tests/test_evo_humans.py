@@ -54,23 +54,42 @@ class HumansTest(unittest.TestCase):
         self.assertEqual([p.dur_kind for p in g.phases], ["lc", "lc"])
 
     def test_flip_efficiency_closed_form(self):
-        r = esr(A, 120e-6) + 2 * A.tech.ron_ohm
-        want = math.exp(-math.pi * r / (2 * math.sqrt(120e-6 / A.cp_f)))
+        # series: ESR + two switches + the inductor's parallel resistance seen in series at the flip resonance
+        z0 = math.sqrt(120e-6 / A.cp_f)
+        r = esr(A, 120e-6) + 2 * A.tech.ron_ohm + z0 ** 2 / (A.tech.l_rp_k * math.sqrt(120e-6 / A.tech.coss_f))
+        want = math.exp(-math.pi * r / (2 * z0))
         self.assertAlmostEqual(evo_humans.flip_efficiency(A, 120e-6), want, places=12)
 
     def test_calibration_errors(self):
+        # the gate covers the arena's class: one inductor <= 120 uH flips at the 120 uH frequency
         errs = evo_humans.calibration_errors(A, self.sim(scripted(1.1)))
-        self.assertEqual(set(errs), {"p_fbr", "p_sshi_27u", "p_sshi_56u", "p_sshi_120u", "flip_eff"})
-        for k in ("p_fbr", "p_sshi_27u", "p_sshi_56u", "p_sshi_120u"):
+        self.assertEqual(set(errs), {"p_fbr", "p_sshi_120u", "flip_eff"})
+        for k in ("p_fbr", "p_sshi_120u"):
             self.assertAlmostEqual(errs[k], 0.1, places=3)
         self.assertAlmostEqual(errs["flip_eff"], evo_humans.flip_efficiency(A, 120e-6) / 0.82 - 1, places=9)
 
     def test_calibrate_runs_and_reports(self):
         a2, rep = evo_humans.calibrate(A, self.sim(scripted(1.0)), budget=16)
         self.assertIsInstance(a2, evo_arena.Arena)
-        self.assertEqual(set(rep["errors"]), {"p_fbr", "p_sshi_27u", "p_sshi_56u", "p_sshi_120u", "flip_eff"})
+        self.assertEqual(set(rep["errors"]), {"p_fbr", "p_sshi_120u", "flip_eff"})
+        self.assertEqual(set(rep["context_errors"]), {"p_sshi_27u", "p_sshi_56u"})
         self.assertIn("passed", rep)
         self.assertTrue(A.fit_ranges["p_det_w"][0] <= a2.tech.p_det_w <= A.fit_ranges["p_det_w"][1])
+
+    def test_smaller_inductors_do_not_gate(self):
+        # the model's flip loss scales as R/Z0, the paper's about as 1/L: the out-of-class points are context
+        base = scripted(1.0)
+
+        def fn(text):
+            r = base(text)
+            lv = inductance(text)
+            if lv is not None and lv < 100e-6:
+                r = meas(r["pout"] * 0.6, vmax=r["vmax_abs"])
+            return r
+        a2, rep = evo_humans.calibrate(A, self.sim(fn), budget=8)
+        self.assertAlmostEqual(rep["context_errors"]["p_sshi_27u"], -0.4, places=3)
+        self.assertTrue(all(abs(rep["errors"][k]) < 0.01 for k in ("p_fbr", "p_sshi_120u")))
+        self.assertEqual(rep["passed"], abs(rep["errors"]["flip_eff"]) < evo_humans.GATE)
 
     def test_g_paper(self):
         self.assertLess(abs(evo_humans.g_paper(A) / (272.5 / 36.8) - 1), 0.005)
@@ -100,7 +119,7 @@ class HumansTest(unittest.TestCase):
         # dur is in units of pi*sqrt(L*Cp), half the LC period; the damped flip's current returns to zero a
         # little later, at pi/omega_d
         g = evo_humans.sshi(A, 120e-6)
-        r = esr(A, 120e-6) + 2 * A.tech.ron_ohm
+        r = evo_humans.flip_r(A, 120e-6)
         w0 = 1 / math.sqrt(120e-6 * A.cp_f)
         alpha = r / (2 * 120e-6)
         want = math.pi / math.sqrt(w0 ** 2 - alpha ** 2)

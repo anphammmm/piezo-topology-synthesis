@@ -29,6 +29,8 @@ from .evo_sizing import size_genome
 FIT_KEYS = ("k2", "qm", "ron_ohm", "l_q", "det_delay_s")
 GATE = 0.15
 TARGET_L = (27e-6, 56e-6, 120e-6)
+GATED_L = (120e-6,)          # the arena's class: one inductor <= 120 uH, so every flip runs at this frequency
+CONTEXT_L = (27e-6, 56e-6)   # reported, not gated: the model's flip loss scales as R/Z0, the paper's about as 1/L
 
 
 def _bridge():
@@ -43,10 +45,17 @@ def fbr(a: Arena) -> Genome:
                          "notes": "full-bridge rectifier with near-zero drop (JSSC 2024 reference)"})
 
 
+def flip_r(a: Arena, l_h: float) -> float:
+    """Series resistance of the flip loop: ESR, two switches, and the inductor's parallel resistance seen in
+    series at the flip resonance (Z0^2/Rp)."""
+    z0sq = l_h / a.cp_f
+    return esr(a, l_h) + 2 * a.tech.ron_ohm + z0sq / (a.tech.l_rp_k * math.sqrt(l_h / a.tech.coss_f))
+
+
 def flip_dur(a: Arena, l_h: float) -> float:
     """The flip's duration in units of pi*sqrt(L*Cp) (half the LC period): the damped RLC current returns to
     zero at pi/omega_d, a little after pi/omega_0, and a well-tuned flip opens the switches there."""
-    r = esr(a, l_h) + 2 * a.tech.ron_ohm
+    r = flip_r(a, l_h)
     w0 = 1 / math.sqrt(l_h * a.cp_f)
     alpha = r / (2 * l_h)
     return w0 / math.sqrt(w0 ** 2 - alpha ** 2) if alpha < w0 else 1.0
@@ -67,8 +76,8 @@ def sshi(a: Arena, l_h: float) -> Genome:
 
 
 def flip_efficiency(a: Arena, l_h: float) -> float:
-    """Closed form of the RLC flip: V_after/V_before = exp(-pi*R/(2*sqrt(L/Cp))), R = ESR + two switches."""
-    r = esr(a, l_h) + 2 * a.tech.ron_ohm
+    """Closed form of the RLC flip: V_after/V_before = exp(-pi*R/(2*sqrt(L/Cp))), R = flip_r."""
+    r = flip_r(a, l_h)
     return math.exp(-math.pi * r / (2 * math.sqrt(l_h / a.cp_f)))
 
 
@@ -83,22 +92,24 @@ def family_bound(a: Arena) -> float:
     return 2.0 / (1.0 - flip_efficiency(a, a.limits.l_total_h))
 
 
-def calibration_report(a: Arena, sim, max_sims: int = 6) -> dict:
-    gs = {"p_fbr": fbr(a)}
-    for l_h in TARGET_L:
+def calibration_report(a: Arena, sim, max_sims: int = 6, l_list=GATED_L, with_fbr: bool = True) -> dict:
+    gs = {"p_fbr": fbr(a)} if with_fbr else {}
+    for l_h in l_list:
         gs[f"p_sshi_{l_h * 1e6:.0f}u"] = sshi(a, l_h)
     with ThreadPoolExecutor(len(gs)) as ex:
         evs = dict(zip(gs, ex.map(lambda k: evaluate_genome(gs[k], a, sim, f"cal-{k}", max_sims=max_sims), gs)))
     t = a.targets
-    want = {"p_fbr": t["p_fbr_w"], **{f"p_sshi_{l * 1e6:.0f}u": t["p_sshi_w"][l] for l in TARGET_L}}
+    want = {"p_fbr": t["p_fbr_w"], **{f"p_sshi_{l * 1e6:.0f}u": t["p_sshi_w"][l] for l in l_list}}
     values, errors = {}, {}
     for k, ev in evs.items():
         values[k] = ev.p_out if ev.ok else None
         errors[k] = (ev.p_out / want[k] - 1) if ev.ok else math.inf
-    values["flip_eff"] = flip_efficiency(a, max(TARGET_L))
-    errors["flip_eff"] = values["flip_eff"] / t["flip_eff"] - 1
-    ev120 = evs[f"p_sshi_{max(TARGET_L) * 1e6:.0f}u"]
-    return {"errors": errors, "values": values, "nflip_120u": ev120.ledger.get("nflip") if ev120.ok else None,
+    ev120 = evs.get(f"p_sshi_{max(TARGET_L) * 1e6:.0f}u")
+    if ev120 is not None:
+        values["flip_eff"] = flip_efficiency(a, max(TARGET_L))
+        errors["flip_eff"] = values["flip_eff"] / t["flip_eff"] - 1
+    return {"errors": errors, "values": values,
+            "nflip_120u": ev120.ledger.get("nflip") if ev120 is not None and ev120.ok else None,
             "vrect": {k: ev.vrect for k, ev in evs.items()},
             "failures": {k: ev.error for k, ev in evs.items() if not ev.ok}}
 
@@ -156,7 +167,9 @@ def calibrate(a: Arena, sim, budget: int = 240, seed: int = 0) -> Tuple[Arena, d
     fitted.update(p_det_w=p_det, family_bound_g=ab.family_bound_g)
     g120 = sshi(ab, max(TARGET_L))
     nflip = rep.get("nflip_120u") or 0.0
+    ctx = calibration_report(ab, sim, l_list=CONTEXT_L, with_fbr=False)
     report = {"arena": a.id, "fitted": fitted, "errors": rep["errors"], "values": rep["values"],
+              "context_errors": ctx["errors"], "context_values": ctx["values"], "context_vrect": ctx["vrect"],
               "vrect": rep.get("vrect"), "failures": rep.get("failures"), "loss": loss, "evaluations": used,
               "gate": GATE, "passed": all(abs(e) < GATE for e in rep["errors"].values()),
               "p_ctrl_sshi_w": p_ctrl(g120, ab, nflip / AVG_CYCLES), "p_system_target_w": a.targets["p_system_w"]}

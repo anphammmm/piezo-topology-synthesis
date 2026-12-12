@@ -147,7 +147,8 @@ def write_report(out_dir) -> Path:
           f"- Rebuilt and re-sized here with the same CMA-ES budget: G = {_fmt(bar)} ({human.get('best')})",
           f"- Win line: G >= {margin:.2f} x bar = {_fmt(margin * bar if bar else None)}, audit passed, "
           f"Monte Carlo median >= bar, hardware within the class",
-          f"- Calibration: passed = {cal.get('passed')}; errors {json.dumps(cal.get('errors', {}))}", ""]
+          f"- Calibration: passed = {cal.get('passed')}; errors {json.dumps(cal.get('errors', {}))}; "
+          f"smaller inductors, context only (not gated): {json.dumps(cal.get('context_errors', {}))}", ""]
     for name, c in (human.get("circuits") or {}).items():
         L.append(f"  - {name}: rebuilt G {_fmt(c.get('g_rebuilt'))}, re-sized G {_fmt(c.get('g_resized'))} at "
                  f"V_rect {_fmt(c.get('vrect'), 2)} V")
