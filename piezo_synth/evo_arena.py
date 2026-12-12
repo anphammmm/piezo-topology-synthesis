@@ -25,6 +25,8 @@ class Tech:
     esr_per_h: float = 5e3
     coss_f: float = 20e-12          # output capacitance across each power switch (assumed, not in the paper):
                                     # it takes an inductor's residual current at switch-off, as a real switch does
+    l_rp_k: float = 10.0            # inductor parallel resistance = k*sqrt(L/coss_f) (core loss, self-resonance):
+                                    # damps the MHz ringing with the switch capacitance in a few cycles
 
 
 @dataclass(frozen=True)

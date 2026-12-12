@@ -39,6 +39,7 @@ class PromptTest(unittest.TestCase):
         self.assertNotIn("ends early", t)
         self.assertIn("ramps up from 0 V", t)
         self.assertIn("ignores pulses shorter than its delay", t)
+        self.assertIn("parallel resistance 10*sqrt(L/20 pF)", t)
         self.assertIn("active diodes", t)
 
     def test_every_operator_has_its_instruction(self):

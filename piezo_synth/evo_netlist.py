@@ -181,7 +181,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
             mid = f"evo_l_{x.id}"
             L.append(f"{n} {na} {mid} {fmt(lv)} Rser=0")
             L.append(f"Resr_{x.id} {mid} {nb} {fmt(esr(a, lv))}")
+            L.append(f"Rp_{x.id} {na} {mid} {fmt(t.l_rp_k * math.sqrt(lv / t.coss_f))}")
             e_lesr.append((mid, nb, f"Resr_{x.id}"))
+            e_lesr.append((na, mid, f"Rp_{x.id}"))
             stored.append((f"q_{n}", f"I({n})", lv))
         elif x.type == "D":
             L.append(f"{n} {na} {nb} {x.model}")

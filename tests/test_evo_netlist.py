@@ -58,6 +58,16 @@ class NetlistTextTest(unittest.TestCase):
         self.assertAlmostEqual(float(rline.split()[3]), esr, places=4)
         self.assertEqual(lline.split()[2], rline.split()[1])   # in series through a hidden node
 
+    def test_inductor_has_parallel_damping_resistance(self):
+        # core loss / self-resonance damping: kills the MHz ringing of the inductor with the switch
+        # capacitance in a few cycles; at the flip frequency it adds ~2 % to the series loss
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (rp,) = lines_starting(net, "Rp_L1 ")
+        self.assertEqual(rp.split()[1:3], ["pzp", "evo_l_L1"])
+        self.assertAlmostEqual(float(rp.split()[3]), A.tech.l_rp_k * math.sqrt(120e-6 / A.tech.coss_f), delta=1)
+        (m,) = [ln for ln in net.splitlines() if ln.startswith(".meas TRAN e_lesr ")]
+        self.assertIn("V(pzp,evo_l_L1)*I(Rp_L1)", m)
+
     def test_ledger_meas_lines(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, n_cycles=60, avg_cycles=10,
                                               window_shift=2)

@@ -336,7 +336,10 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   (the human bar is sized the same way). Stops: 48 h, 4 lab cycles without improvement, or the model
   unreachable for 5 generations in a row (with a cool-down of 5, 10, 20, 40 min between them).
 - **Netlist conventions**: genome elements are written as `<type>_<id>` (an R named `V1` stays a resistor);
-  each switch has 20 pF across it (`coss_f`); a phase of `dur` 1.0 lasts half an LC period (the flip);
+  each switch has 20 pF across it (`coss_f`) and each inductor a parallel resistance
+  `l_rp_k*sqrt(L/coss_f)` (core loss; it damps the MHz ringing of a residual inductor current with the
+  switch capacitance in a few cycles instead of ~100 us, which also keeps simulations fast);
+  a phase of `dur` 1.0 lasts half an LC period (the flip);
   a phase is a non-retriggerable one-shot (two 1 ns latches and an `idt` timer: a chattering detector
   cannot cut it, and it re-arms only after its detector output went back to 0); V_rect ramps up from 0 V
   over the first cycles (a charging output capacitor), so a flip triggered by the end of conduction starts
