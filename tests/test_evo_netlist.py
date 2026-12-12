@@ -131,16 +131,48 @@ class NetlistTextTest(unittest.TestCase):
         self.assertIn(evo_netlist.fmt(A.tech.det_offset_v), det)
         self.assertIn("V(out,pzp)", det)
 
-    def test_phase_pulse_width_and_chain_offset(self):
+    def test_phases_are_one_shots(self):
+        # a started phase runs its whole duration (a chattering detector cannot cut it), and starts again
+        # only after its trigger went back to 0 (a chained phase: after the phase it follows ran again)
         g = sshi()
         g.phases[1].trigger = "end:F1"   # F2 starts when F1 ends
         net = evo_netlist.build_arena_netlist(g, A, vrect=2.0)
-        d = math.pi * math.sqrt(120e-6 * A.cp_f)   # dur 1.0 = half an LC period
-        (f1,) = lines_starting(net, "Bph_F1 ")
-        (f2,) = lines_starting(net, "Bph_F2 ")
-        self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(d)})", f1)
-        self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(d)})", f2)
-        self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(2 * d)})", f2)
+        d = evo_netlist.fmt(math.pi * math.sqrt(120e-6 * A.cp_f))   # dur 1.0 = half an LC period
+        (tm1,) = lines_starting(net, "Btm_F1 ")
+        self.assertIn("idt(1,0,V(evo_g_F1)<0.5)", tm1)
+        (s1,) = lines_starting(net, "Bs_F1 ")
+        (a1,) = lines_starting(net, "Ba_F1 ")
+        self.assertIn(f"V(evo_tm_F1)>={d}", s1)
+        self.assertIn("(V(evo_t_Z1)>0.5)&(V(evo_a_F1)>0.5)", s1)
+        self.assertIn("V(evo_g_F1)>0.5", s1)            # holds itself on while it runs
+        self.assertIn("V(evo_t_Z1)<0.5", a1)            # re-armed by the trigger going back to 0
+        (s2,) = lines_starting(net, "Bs_F2 ")
+        (a2,) = lines_starting(net, "Ba_F2 ")
+        self.assertIn(f"V(evo_tm_F2)>={d}", s2)
+        self.assertIn("(V(evo_g_F1)<0.5)&(V(evo_a_F2)>0.5)", s2)
+        self.assertIn("V(evo_g_F1)>0.5", a2)
+        for n in ("Cs_F1", "Ca_F1", "Cs_F2", "Ca_F2"):
+            self.assertEqual(len(lines_starting(net, n + " ")), 1, n)
+        self.assertFalse(lines_starting(net, "Bph_"))
+
+    def test_output_ramps_up_from_zero(self):
+        # a real output capacitor charges from 0 V: a flip triggered by the end of conduction must be able
+        # to start even when V_rect is above the open-circuit voltage
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=4.5)
+        (v,) = lines_starting(net, "Vrect ")
+        m = re.match(r"Vrect evo_vr 0 PWL\(0 0 (\S+) (\S+)\)$", v)
+        self.assertIsNotNone(m, v)
+        t_ramp, v_end = float(m.group(1)), float(m.group(2))
+        self.assertEqual(v_end, 4.5)
+        t0 = float(re.search(r"e_out INTEG .* FROM=(\S+)", net).group(1))
+        self.assertGreater(t_ramp, 2 / A.freq_hz)
+        self.assertLess(t_ramp, t0 - 20 / A.freq_hz)   # the circuit settles at the final V_rect before the window
+
+    def test_switch_loss_does_not_depend_on_the_current_sign(self):
+        # LTspice's switch current runs the other way from a resistor's; a switch only dissipates
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (m,) = [ln for ln in net.splitlines() if ln.startswith(".meas TRAN e_sw ")]
+        self.assertIn("abs(V(x,y)*I(S_S1))", m)
 
     def test_mechanical_start_at_open_circuit_steady_state(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)

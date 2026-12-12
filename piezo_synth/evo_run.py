@@ -52,7 +52,7 @@ def fake_backend(a: Arena) -> Callable:
     def backend(text: str, folder: str, timeout: float):
         nonlocal nominal
         lines = text.splitlines()
-        vrect = float(re.search(r"^Vrect evo_vr 0 (\S+)", text, re.M).group(1))
+        vrect = float(re.search(r"\| vrect=(\S+)", lines[0]).group(1))
         force = float(re.search(r"^Vf pzm1 0 SINE\(0 (\S+) ", text, re.M).group(1))
         nominal = nominal or force
         body = [ln for ln in lines if re.match(r"^[RCLDS]_", ln)]   # the genome's own elements

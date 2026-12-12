@@ -49,7 +49,8 @@ Piezo: commercial bender, Cp = {a.cp_f * 1e9:.0f} nF, excited at {a.freq_hz:g} H
 with a force that gives an open-circuit voltage of {a.voc_v:g} V (zero to peak). It is a coupled
 electromechanical model (global coupling k2 = {a.k2:.3g}, mechanical Q = {a.qm:.3g}): extracting charge damps
 the beam, so the piezo is not an ideal current source; there is an optimum amount of electrical damping.
-Output: node "out" is held at a DC voltage V_rect that the harness chooses optimally between
+Output: node "out" ramps up from 0 V over the first cycles (a charging output capacitor), then is held at
+a DC voltage V_rect that the harness chooses optimally between
 {a.vrect_range[0]:g} and {a.vrect_range[1]:g} V for each circuit (as the papers sweep V_REC and report the peak).
 Voltage rating: every node must stay within +-{a.v_rating:g} V (180-nm BCD, 5 V devices); a circuit above it
 at every V_rect is rejected.
@@ -99,8 +100,9 @@ Rules:
 - A phase closes its switches for "dur" seconds ("abs", {lo_abs:g}-{hi_abs:g}) or for dur x pi*sqrt(L*C)
   ("lc", {lo_lc:g}-{hi_lc:g}; dur 1.0 is half an LC period, the classic flip that inverts a capacitor's voltage;
   dur 0.5 is a quarter period, when all the capacitor's energy is in the inductor). A phase starts when its
-  detector fires, or when another phase ends ("end:F1"). A phase (and the phases chained after it) is on
-  only while its root detector's output stays 1: if that output returns to 0 first, the phase ends early.
+  detector fires, or when another phase ends ("end:F1"). A phase is a one-shot: once started it
+  runs its whole duration whatever its detector does meanwhile, and it can start again only after its
+  detector's output went back to 0 (a chained phase: after the phase it follows ran again).
   An inductor whose current is cut by an opening switch rings with the switch capacitance and can exceed
   the rating: time phases so the current is near zero when they end. Every switch must be closed by some phase; every
   detector must trigger some phase. At most {MAX_DETECTORS} detectors and {MAX_PHASES} phases (class: {a.limits.n_phase}).

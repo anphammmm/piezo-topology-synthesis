@@ -12,10 +12,15 @@ Ledger: e_port is the energy the transducer converts into electrical form over t
 in Cp, the circuit's capacitors and inductors between the window ends). Control power (comparators,
 timers, gate charge) is not in the netlist; evo_eval charges it from the counts and nflip.
 
-Phases: a phase is a pulse that starts a fixed time after its root detector's trigger rises (0 for a
-detector-triggered phase, the sum of the earlier phase durations for a chained "end:<id>" phase) and
-lasts its duration. It is built from delay() of the trigger, so it is cut short if the trigger falls
-first, and a trigger that rises again starts it again (a retriggerable one-shot)."""
+Output: V_rect ramps up from 0 V over the first cycles (as a real output capacitor charges), so a flip
+triggered by the end of the bridge's conduction can start even when V_rect is above the open-circuit
+voltage; the window comes after the circuit has settled at the final V_rect.
+
+Phases: a phase is a non-retriggerable one-shot. A detector-triggered phase is armed while its
+detector's output is 0 and starts when the output becomes 1; a chained "end:<id>" phase is armed
+while that phase runs and starts when it ends. Once started it runs for exactly its duration (a timer,
+idt with reset), whatever its trigger does meanwhile, and is disarmed until re-armed. Each phase is two
+fast latches (state evo_g_<id>, arm evo_a_<id>: 1 pF charged by a 1 mS behavioural source) and a timer."""
 from __future__ import annotations
 
 import math
@@ -28,6 +33,8 @@ from .netlist import fmt, models_text
 LEDGER_NAMES = ("e_port", "e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_delta")
 STEPS_PER_PERIOD = 1000
 RSENSE = 1.0
+LATCH_G = 1e-3     # S: latch drive, with LATCH_C a 1 ns time constant
+LATCH_C = 1e-12    # F
 RPZ = 20e6
 RBLEED = 1e9
 
@@ -89,6 +96,11 @@ def phase_seconds(g: Genome, a: Arena, l_scale: float = 1.0, cp_scale: float = 1
     return out
 
 
+def ramp_cycles(n_cycles: int, avg_cycles: int) -> int:
+    """Cycles over which V_rect ramps up from 0: a fifth of the settling time, 2 to 10 cycles."""
+    return max(2, min(10, (n_cycles - avg_cycles) // 5))
+
+
 def _schedule(g: Genome, secs: Dict[str, float]) -> Dict[str, Tuple[str, float]]:
     """phase id -> (root detector id, start offset after the root trigger)."""
     by_id = {ph.id: ph for ph in g.phases}
@@ -138,9 +150,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
                     f"Bpz pzn pzp I={fmt(p.alpha)}*I(Lm)",
                     f"Cp pzp pzn {fmt(cp)} ic={fmt(p.alpha * x0 / cp)}",
                     f"Rpz pzp pzn {fmt(RPZ)}",
-                    "* output held at V_rect",
+                    "* output: ramps from 0 V to V_rect (a charging output capacitor), then held",
                     f"Rsense out evo_vr {fmt(RSENSE)}",
-                    f"Vrect evo_vr 0 {fmt(vrect)}",
+                    f"Vrect evo_vr 0 PWL(0 0 {ft(ramp_cycles(n, avg_cycles) * period)} {fmt(vrect)})",
                     "* circuit"]
     e_res = [("out", "evo_vr", "Rsense"), ("pzp", "pzn", "Rpz")]
     e_sw, e_diode, e_lesr = [], [], []
@@ -181,18 +193,30 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
             raise ValueError(f"{x.id}: type {x.type} has no arena netlist line")
 
     secs = phase_seconds(g, a, l_scale, var.get("cp_scale", 1.0))
-    sched = _schedule(g, secs)
     if g.detectors:
         L.append("* switching program: comparators (offset, delay) -> one-shot phases -> gates")
     for d in g.detectors:
         on, off = ("1", "0") if d.edge == "rise" else ("0", "1")
         L.append(f"Bdet_{d.id} evo_t_{d.id} 0 V=delay(if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off}),"
                  f"{fmt(det_delay)})")
+    gl = fmt(LATCH_G)
     for ph in g.phases:
-        root, a0 = sched[ph.id]
-        trig = f"V(evo_t_{root})"
-        start = f"{trig}" if a0 == 0 else f"delay({trig},{fmt(a0)})"
-        L.append(f"Bph_{ph.id} evo_g_{ph.id} 0 V=if(({start}>0.5)&(delay({trig},{fmt(a0 + secs[ph.id])})<0.5),1,0)")
+        if ph.trigger.startswith("end:"):          # armed while the phase it follows runs, starts when it ends
+            src = f"V(evo_g_{ph.trigger[4:]})"
+            pre, go = f"{src}>0.5", f"{src}<0.5"
+        else:                                      # armed while the detector output is 0, starts when it is 1
+            src = f"V(evo_t_{ph.trigger})"
+            pre, go = f"{src}<0.5", f"{src}>0.5"
+        s, arm, tm = f"V(evo_g_{ph.id})", f"V(evo_a_{ph.id})", f"V(evo_tm_{ph.id})"
+        L.append(f"Btm_{ph.id} evo_tm_{ph.id} 0 V=idt(1,0,{s}<0.5)")
+        L.append(f"Ba_{ph.id} 0 evo_a_{ph.id} I=if({s}>0.5,-{gl}*{arm},if(({pre})|({arm}>0.5),{gl}*(1-{arm}),"
+                 f"-{gl}*{arm}))")
+        L.append(f"Ca_{ph.id} evo_a_{ph.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rla_{ph.id} evo_a_{ph.id} 0 1G")     # a DC path for the latch node (the drive holds it)
+        L.append(f"Bs_{ph.id} 0 evo_g_{ph.id} I=if({tm}>={fmt(secs[ph.id])},-{gl}*{s},"
+                 f"if(({s}>0.5)|(({go})&({arm}>0.5)),{gl}*(1-{s}),-{gl}*{s}))")
+        L.append(f"Cs_{ph.id} evo_g_{ph.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rls_{ph.id} evo_g_{ph.id} 0 1G")
     for x in g.components:
         if x.type == "S":
             ors = "|".join(f"(V(evo_g_{pid})>0.5)" for pid in gate_of.get(x.id, []))
@@ -215,13 +239,16 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
         L.append(".options reltol=1e-4")
     L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
 
-    def vi(terms):
-        return "+".join(f"{vd(u, v)}*I({dev})" for u, v, dev in terms)
+    def vi(terms, dissipative=False):
+        # LTspice's switch current runs the other way from a resistor's: a switch only dissipates, so abs()
+        return "+".join(f"abs({vd(u, v)}*I({dev}))" if dissipative else f"{vd(u, v)}*I({dev})"
+                        for u, v, dev in terms)
 
     L.append(f".meas TRAN e_port INTEG {fmt(p.alpha)}*I(Lm)*V(pzp,pzn) {win}")
     L.append(f".meas TRAN e_out INTEG V(evo_vr)*I(Vrect) {win}")
     for name, terms in (("e_sw", e_sw), ("e_lesr", e_lesr), ("e_diode", e_diode), ("e_res", e_res)):
-        L.append(f".meas TRAN {name} INTEG {vi(terms)} {win}" if terms else f".meas TRAN {name} PARAM 0")
+        L.append(f".meas TRAN {name} INTEG {vi(terms, name == 'e_sw')} {win}" if terms
+                 else f".meas TRAN {name} PARAM 0")
     parts = []
     for q, expr, val in stored:
         L.append(f".meas TRAN {q}0 FIND {expr} AT={ft(t0)}")

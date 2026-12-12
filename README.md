@@ -337,6 +337,10 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   unreachable for 5 generations in a row (with a cool-down of 5, 10, 20, 40 min between them).
 - **Netlist conventions**: genome elements are written as `<type>_<id>` (an R named `V1` stays a resistor);
   each switch has 20 pF across it (`coss_f`); a phase of `dur` 1.0 lasts half an LC period (the flip);
+  a phase is a non-retriggerable one-shot (two 1 ns latches and an `idt` timer: a chattering detector
+  cannot cut it, and it re-arms only after its detector output went back to 0); V_rect ramps up from 0 V
+  over the first cycles (a charging output capacitor), so a flip triggered by the end of conduction starts
+  even above the open-circuit voltage; switch loss is `abs(V*I)` (LTspice's switch current sign differs);
   the rating (5 V) bounds every node and the voltage across every switch, diode and capacitor; the audit
   also requires steady state (stored energy change < 2 % of the port energy over the window).
 

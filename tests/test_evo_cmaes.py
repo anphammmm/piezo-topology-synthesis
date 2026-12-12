@@ -82,7 +82,7 @@ class CMAESTest(unittest.TestCase):
     def test_size_genome_uses_budget(self):
         def fn(text):
             lv = float(re.search(r"^L_L1 \S+ \S+ (\S+)", text, re.M).group(1))
-            d1 = float(re.search(r"^Bph_F1 .*delay\(V\(evo_t_Z1\),([^)]+)\)", text, re.M).group(1))
+            d1 = float(re.search(r"^Bs_F1 .*V\(evo_tm_F1\)>=([^,)]+)", text, re.M).group(1))
             dur = d1 / (math.pi * math.sqrt(lv * A.cp_f))
             v = float(re.search(r"vrect=(\S+)", text.splitlines()[0]).group(1))
             loss = math.log(lv / 80e-6) ** 2 + ((dur - 0.45) / 0.45) ** 2 + 0.05 * (v - 2.5) ** 2
