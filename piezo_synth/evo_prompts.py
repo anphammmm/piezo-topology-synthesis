@@ -121,12 +121,15 @@ FIELDS_TEXT = ("port_vs_fbr is the mean power the piezo port converts, relative 
                "full bridge converts about 1, a good flipping circuit several); far below 1 (e.g. 0.01) means the "
                "source is shorted, clamped or disconnected (check each diode's direction and that both piezo "
                "terminals reach out and ground), and then the loss fractions, which divide by a near-zero "
-               "converted energy, mean nothing.")
+               "converted energy, mean nothing. switch_ons_per_cycle counts switch-on events per mechanical cycle "
+               "(the human SSHI: 4, two flips of two switches); far more than the design intends means a detector "
+               "re-fires during its own flip (chatter), which costs gate drive and wastes the flip.")
 
 
 def _entry_text(e: dict) -> str:
-    keep = {k: e.get(k) for k in ("name", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "port_vs_fbr", "losses",
-                                   "error", "diagnosis", "notes") if e.get(k) is not None}
+    keep = {k: e.get(k) for k in ("name", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "port_vs_fbr",
+                                   "switch_ons_per_cycle", "losses", "error", "diagnosis", "notes")
+            if e.get(k) is not None}
     if e.get("genome") is not None:
         keep["genome"] = e["genome"]
     return json.dumps(keep, indent=1, default=str)

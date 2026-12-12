@@ -28,7 +28,7 @@ from typing import List, Optional
 from .circuit import CircuitError
 from .evo_archive import Archive, cell_key
 from .evo_arena import Arena, with_tech
-from .evo_eval import audit, evaluate_genome, port_vs_fbr
+from .evo_eval import AVG_CYCLES, audit, evaluate_genome, port_vs_fbr
 from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, validate_genome
 from .evo_netlist import LEDGER_NAMES
 from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, operator_messages,
@@ -365,6 +365,7 @@ class Engine:
         return {"name": g.name, "hash": h, "genome": to_dict(g), "g_net": ev.g_net, "p_out_w": ev.p_out,
                 "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect, "losses": losses, "hardware": hardware(g),
                 "port_vs_fbr": None if pv is None else round(pv, 4),
+                "switch_ons_per_cycle": round(led["nflip"] / AVG_CYCLES, 2) if led.get("nflip") is not None else None,
                 "in_class": not validate_genome(g, self.a.limits), "op": op, "island": isl["id"],
                 "gen": self.generation, "notes": g.notes, "audit": None, "mc": None, "sized": False}
 
@@ -447,6 +448,8 @@ class Engine:
             pv = e.get("port_vs_fbr")
             self._failure(isl, e.get("op", "?"), e.get("genome"), f"harvests nothing: G = {e['g_net']:.4g}"
                           + (f", port_vs_fbr = {pv:.3g}" if pv is not None else "")
+                          + (f", switch_ons_per_cycle = {e['switch_ons_per_cycle']:g}"
+                             if e.get("switch_ons_per_cycle") is not None else "")
                           + (f". Diagnosis: {e['diagnosis']}" if e.get("diagnosis") else ""))
         fresh = [e for e in fresh if e["g_net"] > 0]
         with self._lock:
@@ -477,7 +480,8 @@ class Engine:
     @staticmethod
     def _view(e: dict) -> dict:
         return {k: e.get(k) for k in ("name", "hash", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect",
-                                      "port_vs_fbr", "losses", "error", "diagnosis", "notes", "genome", "in_class")}
+                                      "port_vs_fbr", "switch_ons_per_cycle", "losses", "error", "diagnosis", "notes",
+                                      "genome", "in_class")}
 
     # ------------------------------------------------------------------ checkpoint
     def _checkpoint(self, elapsed: float) -> None:

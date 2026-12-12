@@ -34,8 +34,9 @@ def explain_sim_error(err: str) -> str:
         return "simulation failed"
     m = _SINGULAR.search(txt)
     if m:
-        return (f"singular matrix at node {m.group(1)}: that node has no proper DC path (it floats behind "
-                f"capacitors, open switches or blocking diodes, or a loop of ideal elements shorts it)")
+        return (f"singular matrix at node {m.group(1)}: the solver broke down there; causes: switching that "
+                f"chatters (a detector that re-fires during its own flip, e.g. one comparing the piezo with "
+                f"V_rect while the bridge conducts), a node without a DC path, or a loop of ideal elements")
     if _TSTEP.search(txt):
         return "time step too small: the simulation stalled (a switch chattering or an undamped fast oscillation)"
     if _TIMEOUT.search(txt):

@@ -85,6 +85,8 @@ class EvalTest(unittest.TestCase):
         e = evo_eval.explain_sim_error(self.LOG)
         self.assertTrue(e.startswith("singular matrix at node pzn"), e)
         self.assertIn("DC path", e)
+        # diag6 on Panda: a detector that re-fires during its own flip (12 flips per cycle) also ends this way
+        self.assertIn("re-fires", e)
         self.assertNotIn("Circuit:", e)
         self.assertIn("time step too small", evo_eval.explain_sim_error("x\nTime step too small; t=0.01\ny"))
         self.assertIn("ran out of time", evo_eval.explain_sim_error("timeout after 150 s"))

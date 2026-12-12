@@ -263,6 +263,14 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(isl["members"], [])
         self.assertTrue(isl["failures"])
         self.assertIn("harvests nothing", isl["failures"][-1]["error"])
+        self.assertIn("switch_ons_per_cycle = 2", isl["failures"][-1]["error"])
+
+    def test_entries_carry_port_power_and_switching_rate(self):
+        e, _ = engine(RoleLLM([children_reply([child(56, tag=1)])]), fake_sim(), cfg(n_islands=1))
+        e.run()
+        m = e.islands[0]["members"][0]
+        self.assertAlmostEqual(m["switch_ons_per_cycle"], 2.0)   # meas(): nflip 20 over the 10-cycle window
+        self.assertGreater(m["port_vs_fbr"], 0)
 
     def test_even_islands_may_breed_from_the_human_circuit(self):
         from piezo_synth.evo_genome import genome_hash, parse_genome
@@ -283,7 +291,8 @@ class EngineTest(unittest.TestCase):
         self.assertEqual({e._pick_op(isl, random.Random(s)) for s in range(40)}, {"invent", "repair"})
 
     def test_island_error_does_not_stop_the_run(self):
-        llm = RoleLLM([children_reply([child(56)])])
+        # one distinct child per island: with a shared one, whichever island asks second gets a duplicate
+        llm = RoleLLM([children_reply([child(56, tag=1)]), children_reply([child(80, tag=2)])])
         e, out = engine(llm, fake_sim(), cfg(n_islands=2, max_generations=2))
         orig = e._size_and_check
 

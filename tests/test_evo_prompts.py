@@ -70,12 +70,14 @@ class PromptTest(unittest.TestCase):
         self.assertIn("conducts from its first node to its second", t)
 
     def test_port_power_is_shown_and_explained(self):
-        p = dict(parent(), port_vs_fbr=0.003)
+        p = dict(parent(), port_vs_fbr=0.003, switch_ons_per_cycle=12.0)
         for msgs in (evo_prompts.operator_messages("mutate", A, [p], "", 4, [], HUMAN),
                      evo_prompts.analyst_messages(A, [p], HUMAN)):
             t = text_of(msgs)
             self.assertIn('"port_vs_fbr": 0.003', t)
             self.assertIn("shorted", t)
+            self.assertIn('"switch_ons_per_cycle": 12.0', t)
+            self.assertIn("chatter", t)
 
     def test_analyst_lists_entries(self):
         t = text_of(evo_prompts.analyst_messages(A, [parent("a1"), parent("a2", 2.0)], HUMAN))
