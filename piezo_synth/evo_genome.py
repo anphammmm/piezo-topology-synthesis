@@ -375,7 +375,8 @@ def with_params(g: Genome, values: List[float]) -> Genome:
     out = copy.deepcopy(g)
     comps = {x.id: x for x in out.components}
     phases = {ph.id: ph for ph in out.phases}
-    for (kind, i, _f), v in zip(ps, values):
+    for (kind, i, _f), v, (lo, hi) in zip(ps, values, param_bounds(g)):
+        v = min(max(float(v), lo), hi)   # log-space optimisers land a round-off outside the limits
         if kind == "comp":
             comps[i].value = float(v)
         else:

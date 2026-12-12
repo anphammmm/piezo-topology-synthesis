@@ -1,0 +1,427 @@
+"""Island evolution with an LLM as the variation operator.
+
+Each generation, every island: picks an operator (mutate, crossover, invent, repair, refine_timing)
+and parents, asks the model for children under the lab head's research direction, validates them,
+screens them (G at their best V_rect), sizes the best ones with CMA-ES, and sends would-be archive
+entries through the audit and the robustness checks (Monte Carlo and an excitation sweep). The analyst
+diagnoses the island's best children; every g_lab generations the lab head rewrites the directions,
+adds lessons to the notebook and reseeds the most stagnant island.
+
+A win: G >= win_margin x human bar, audit passed, Monte Carlo median >= bar, hardware within the
+arena's class. The run goes on after a win. state.json is rewritten after every generation, so a
+killed job resumes where it stopped."""
+from __future__ import annotations
+
+import json
+import math
+import random
+import statistics
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+from typing import List, Optional
+
+from .circuit import CircuitError
+from .evo_archive import Archive, cell_of
+from .evo_arena import Arena, with_tech
+from .evo_eval import audit, evaluate_genome
+from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, validate_genome
+from .evo_netlist import LEDGER_NAMES
+from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, operator_messages,
+                          parse_children, parse_diagnoses, parse_directions, parse_notebook)
+from .evo_sizing import size_genome
+
+MC_TOL = {"l_scale": 0.10, "ron_scale": 0.20, "delay_scale": 0.50, "is_scale": 0.50, "dtemp": 5.0}
+
+
+@dataclass
+class EvoConfig:
+    n_islands: int = 8
+    children_per_call: int = 4
+    g_lab: int = 5
+    size_budget: int = 200
+    wall_s: float = 48 * 3600
+    stagnation_cycles: int = 4
+    llm_concurrency: int = 4
+    mc_samples: int = 16
+    win_margin: float = 1.10
+    seed: int = 0
+    max_generations: Optional[int] = None
+    size_per_island: int = 2       # children sized per island and generation (best screened first)
+    island_keep: int = 6           # members an island keeps as parents
+    llm_max_tokens: int = 32768
+    llm_fail_generations: int = 3  # generations in a row with no answered operator call -> stop
+    notebook_max: int = 80
+
+
+class Engine:
+    def __init__(self, cfg: EvoConfig, arena: Arena, llm, sim, rec, human: dict):
+        self.cfg, self.a, self.llm, self.sim, self.rec, self.human = cfg, arena, llm, sim, rec, human
+        self.archive = Archive()
+        self.islands = [{"id": i, "directive": "", "members": [], "failures": [], "best_g": None,
+                         "since_improve": 0, "reseed": False} for i in range(cfg.n_islands)]
+        self.notebook: List[str] = []
+        self.op_stats = {op: {"calls": 0, "archived": 0} for op in OPERATORS}
+        self.generation = 0
+        self.history: List[dict] = []
+        self.seen: set = set()
+        self.wins: List[dict] = []
+        self.stats = {k: 0 for k in ("evaluated", "sized", "audited", "archived", "llm_calls", "llm_errors",
+                                     "invalid", "duplicates")}
+        self.lab_best: Optional[float] = None
+        self.stagnant_cycles = 0
+        self.dead_llm_generations = 0
+        self.elapsed_before = 0.0
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------------ run loop
+    def run(self) -> dict:
+        cfg = self.cfg
+        t_start = time.time()
+        stop = None
+        while stop is None:
+            elapsed = self.elapsed_before + time.time() - t_start
+            if elapsed >= cfg.wall_s:
+                stop = "wall_time"
+                break
+            if cfg.max_generations is not None and self.generation >= cfg.max_generations:
+                stop = "max_generations"
+                break
+            if self.generation % cfg.g_lab == 0:
+                if self.generation > 0:
+                    best = self._best_g()
+                    improved = best is not None and (self.lab_best is None or best > self.lab_best + 1e-9)
+                    self.stagnant_cycles = 0 if improved else self.stagnant_cycles + 1
+                    if improved:
+                        self.lab_best = best
+                    if self.stagnant_cycles >= cfg.stagnation_cycles:
+                        stop = "stagnation"
+                        break
+                self._lab_head()
+            answered = self._generation()
+            self.dead_llm_generations = 0 if answered else self.dead_llm_generations + 1
+            self.generation += 1
+            self._checkpoint(self.elapsed_before + time.time() - t_start)
+            if self.dead_llm_generations >= cfg.llm_fail_generations:
+                stop = "model_unavailable"
+        self.elapsed_before += time.time() - t_start
+        self._checkpoint(self.elapsed_before)
+        best = self.archive.best()
+        self.rec.event("stop", reason=stop, generations=self.generation, best_g=best and best["g_net"])
+        self.rec.log("evo", f"stop: {stop} after {self.generation} generations; best G "
+                            f"{best['g_net'] if best else None}; wins {len(self.wins)}")
+        return {"stop_reason": stop, "best": best, "win": self.wins[0] if self.wins else None,
+                "wins": list(self.wins), "generations": self.generation, "stats": dict(self.stats)}
+
+    def _best_g(self) -> Optional[float]:
+        b = self.archive.best()
+        return b["g_net"] if b else None
+
+    # ------------------------------------------------------------------ LLM calls
+    def _ask(self, role: str, messages: List[dict], island: Optional[int]):
+        reply = self.llm.ask(messages, think=True, max_tokens=self.cfg.llm_max_tokens)
+        with self._lock:
+            self.stats["llm_calls"] += 1
+            if reply.error:
+                self.stats["llm_errors"] += 1
+        tag = f"i{island}" if island is not None else "lab"
+        self.rec.write_json(f"llm/g{self.generation:03d}-{role}-{tag}.json",
+                            {"generation": self.generation, "role": role, "island": island,
+                             "messages": messages, "reply": asdict(reply)})
+        if reply.error:
+            self.rec.log("llm", f"{role} {tag}: {reply.error}")
+        return reply
+
+    def _lab_head(self) -> None:
+        msgs = labhead_messages(self.a, [self._view(e) for e in self.archive.top(8)], self.human,
+                                self.notebook[-self.cfg.notebook_max:], self.cfg.n_islands)
+        reply = self._ask("labhead", msgs, None)
+        if reply.error:
+            return
+        dirs = parse_directions(reply.answer)
+        for i, isl in enumerate(self.islands):
+            if dirs:
+                isl["directive"] = direction_text(dirs[i % len(dirs)])
+        self._note(parse_notebook(reply.answer))
+        if self.generation > 0:
+            worst = max(self.islands, key=lambda s: s["since_improve"])
+            if worst["since_improve"] > 0:
+                worst.update(members=[], failures=[], reseed=True, since_improve=0)
+                self.rec.log("lab", f"reseeding island {worst['id']}")
+        self.rec.event("labhead", generation=self.generation, directions=len(dirs))
+
+    def _note(self, lines: List[str]) -> None:
+        with self._lock:
+            for ln in lines:
+                if ln not in self.notebook:
+                    self.notebook.append(ln)
+            self.notebook = self.notebook[-self.cfg.notebook_max:]
+
+    # ------------------------------------------------------------------ one generation
+    def _generation(self) -> int:
+        with ThreadPoolExecutor(max(1, self.cfg.llm_concurrency)) as ex:
+            answered = sum(ex.map(self._island_step, self.islands))
+        best = self.archive.best()
+        self.rec.event("generation", generation=self.generation, answered=answered,
+                       archive=len(self.archive), best_g=best and best["g_net"], wins=len(self.wins))
+        self.rec.progress(phase="evo", generation=self.generation + 1, archive=len(self.archive),
+                          best_g=best and best["g_net"], bar=self.human.get("bar"), wins=len(self.wins),
+                          **{f"n_{k}": v for k, v in self.stats.items()})
+        self.rec.log("evo", f"generation {self.generation}: {answered}/{len(self.islands)} islands answered, "
+                            f"archive {len(self.archive)}, best G {best['g_net'] if best else None}, "
+                            f"bar {self.human.get('bar')}")
+        return answered
+
+    def _pool(self, isl: dict) -> List[dict]:
+        pool, hs = [], set()
+        for e in isl["members"] + [self._view(x) for x in self.archive.top(5)]:
+            if e.get("hash") not in hs:
+                hs.add(e.get("hash"))
+                pool.append(e)
+        return pool
+
+    def _pick_op(self, isl: dict, rng: random.Random) -> str:
+        if not isl["members"] or isl.get("reseed"):
+            isl["reseed"] = False
+            return "invent"
+        ops = ["mutate", "invent", "refine_timing"]
+        if len(self._pool(isl)) >= 2:
+            ops.append("crossover")
+        if isl["failures"]:
+            ops.append("repair")
+        w = [1 + self.op_stats[o]["archived"] for o in ops]
+        return rng.choices(ops, weights=w)[0]
+
+    def _pick_parents(self, isl: dict, op: str, rng: random.Random) -> List[dict]:
+        if op == "repair" and isl["failures"]:
+            return [isl["failures"][-1]]
+        pool = self._pool(isl)
+        if not pool:
+            return []
+
+        def tour() -> dict:
+            c = rng.sample(pool, min(3, len(pool)))
+            return max(c, key=lambda e: e.get("g_net") or -math.inf)
+        if op == "crossover" and len(pool) >= 2:
+            p1 = tour()
+            rest = [e for e in pool if e is not p1]
+            return [p1, max(rng.sample(rest, min(3, len(rest))), key=lambda e: e.get("g_net") or -math.inf)]
+        return [tour()]
+
+    def _island_step(self, isl: dict) -> int:
+        cfg, gen = self.cfg, self.generation
+        rng = random.Random(cfg.seed * 7919 + gen * 101 + isl["id"])
+        op = self._pick_op(isl, rng)
+        parents = self._pick_parents(isl, op, rng)
+        with self._lock:
+            hist = list(self.history[-40:])
+        msgs = operator_messages(op, self.a, parents, isl["directive"], cfg.children_per_call, hist, self.human)
+        reply = self._ask(op, msgs, isl["id"])
+        with self._lock:
+            self.op_stats[op]["calls"] += 1
+        if reply.error:
+            return 0
+        kids = parse_children(reply.answer)[:cfg.children_per_call]
+        genomes = []
+        for k in kids:
+            try:
+                g = parse_genome(k)
+            except CircuitError as e:
+                self._failure(isl, op, k, "invalid: " + "; ".join(e.problems))
+                with self._lock:
+                    self.stats["invalid"] += 1
+                continue
+            h = genome_hash(g)
+            with self._lock:
+                if h in self.seen:
+                    self.stats["duplicates"] += 1
+                    continue
+                self.seen.add(h)
+            genomes.append((g, h))
+        label = f"g{gen}-i{isl['id']}"
+        with ThreadPoolExecutor(max(1, len(genomes))) as ex:
+            evs = list(ex.map(lambda gh: evaluate_genome(gh[0], self.a, self.sim, f"{label}-{gh[1]}"), genomes))
+        screened = []
+        for (g, h), ev in zip(genomes, evs):
+            with self._lock:
+                self.stats["evaluated"] += 1
+            if not ev.ok:
+                self._failure(isl, op, to_dict(g), ev.error)
+                continue
+            screened.append(self._entry(g, h, ev, op, isl))
+        screened.sort(key=lambda e: -e["g_net"])
+        to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island]
+        with ThreadPoolExecutor(max(1, len(to_size))) as ex:
+            sized = list(ex.map(lambda e: self._size_and_check(e, isl, op, label), to_size))
+        fresh = sized + [e for e in screened if e not in to_size]
+        for e in fresh:
+            with self._lock:
+                self.history.append({"name": e["name"], "op": op, "g_net": round(e["g_net"], 4),
+                                     "note": "sized" if e.get("sized") else "screened"})
+        self._update_island(isl, fresh)
+        if fresh:
+            self._analyse(isl, sorted(fresh, key=lambda e: -e["g_net"])[:3])
+        return 1
+
+    def _failure(self, isl: dict, op: str, genome: dict, error: str) -> None:
+        name = str((genome or {}).get("name", "?"))
+        with self._lock:
+            isl["failures"] = (isl["failures"] + [{"name": name, "op": op, "error": error[:600], "genome": genome}])[-3:]
+            self.history.append({"name": name, "op": op, "g_net": None, "note": error[:160]})
+
+    def _entry(self, g: Genome, h: str, ev, op: str, isl: dict) -> dict:
+        led = ev.ledger or {}
+        e_port = led.get("e_port") or 0.0
+        losses = {k: round(led[k] / e_port, 4) for k in LEDGER_NAMES if k != "e_port" and e_port and k in led}
+        return {"name": g.name, "hash": h, "genome": to_dict(g), "g_net": ev.g_net, "p_out_w": ev.p_out,
+                "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect, "losses": losses, "hardware": hardware(g),
+                "in_class": not validate_genome(g, self.a.limits), "op": op, "island": isl["id"],
+                "gen": self.generation, "notes": g.notes, "audit": None, "mc": None, "sized": False}
+
+    def _would_enter(self, e: dict) -> bool:
+        with self._lock:
+            cur = self.archive.cells.get(cell_of(e["hardware"]))
+            return e["g_net"] > 0 and (cur is None or e["g_net"] > cur["g_net"])
+
+    def _size_and_check(self, e: dict, isl: dict, op: str, label: str) -> dict:
+        g = parse_genome(e["genome"])
+        g2, ev2, _used = size_genome(g, self.a, self.sim, self.cfg.size_budget,
+                                     self.cfg.seed + self.generation, f"{label}-{e['hash']}-size")
+        with self._lock:
+            self.stats["sized"] += 1
+        if not ev2.ok or ev2.g_net < e["g_net"]:
+            entry = dict(e, sized=True)
+        else:
+            entry = dict(self._entry(g2, e["hash"], ev2, op, isl), sized=True)
+        if not self._would_enter(entry):
+            return entry
+        g2 = parse_genome(entry["genome"])
+        from .evo_eval import ArenaEval
+        ev = ArenaEval(True, entry["g_net"], entry["p_out_w"], entry["p_ctrl_w"], entry["vrect"],
+                       ev2.ledger if entry["vrect"] == ev2.vrect else {})
+        if not ev.ledger:   # the screened point: evaluate again at its V_rect for the ledger
+            ev = evaluate_genome(g2, self.a, self.sim, f"{label}-{e['hash']}", vrect=entry["vrect"])
+        au = audit(g2, self.a, self.sim, ev, f"{label}-{e['hash']}-audit")
+        with self._lock:
+            self.stats["audited"] += 1
+        entry["audit"] = asdict(au)
+        if not au.passed:
+            self.rec.event("audit_failed", name=entry["name"], hash=entry["hash"], audit=entry["audit"])
+            return entry
+        entry["mc"] = self._robustness(g2, entry, f"{label}-{e['hash']}-mc")
+        with self._lock:
+            added = self.archive.add(entry)
+            if added:
+                self.stats["archived"] += 1
+                self.op_stats[op]["archived"] += 1
+        if added:
+            self.rec.event("archive", name=entry["name"], hash=entry["hash"], g_net=entry["g_net"],
+                           in_class=entry["in_class"], mc_median=entry["mc"]["median"], island=isl["id"],
+                           generation=self.generation)
+            self._check_win(entry)
+        return entry
+
+    def _robustness(self, g: Genome, entry: dict, label: str) -> dict:
+        rng = random.Random(hash(entry["hash"]) & 0xFFFFFFFF)
+        vars_ = []
+        for _ in range(self.cfg.mc_samples):
+            v = {k: (rng.uniform(-t, t) if k == "dtemp" else 1 + rng.uniform(-t, t)) for k, t in MC_TOL.items()}
+            vars_.append(v)
+        with ThreadPoolExecutor(max(1, len(vars_) + 3)) as ex:
+            mc = list(ex.map(lambda v: evaluate_genome(g, self.a, self.sim, label, vrect=entry["vrect"], variation=v),
+                             vars_))
+            sweep_jobs = {"voc1.5": (with_tech(self.a, voc_v=1.5), None), "f0.95": (self.a, {"f_scale": 0.95}),
+                          "f1.05": (self.a, {"f_scale": 1.05})}
+            sw = dict(zip(sweep_jobs, ex.map(
+                lambda k: evaluate_genome(g, sweep_jobs[k][0], self.sim, f"{label}-{k}", variation=sweep_jobs[k][1]),
+                sweep_jobs)))
+        gs = [r.g_net if r.ok else 0.0 for r in mc]
+        return {"n": len(gs), "median": statistics.median(gs) if gs else None,
+                "p10": sorted(gs)[max(0, int(0.1 * len(gs)) - 1)] if gs else None, "g": [round(x, 4) for x in gs],
+                "sweep": {k: (r.g_net if r.ok else None) for k, r in sw.items()}}
+
+    def _check_win(self, e: dict) -> None:
+        bar = self.human.get("bar")
+        if not isinstance(bar, (int, float)) or bar <= 0:
+            return
+        med = (e.get("mc") or {}).get("median")
+        if (e["in_class"] and (e.get("audit") or {}).get("passed") and e["g_net"] >= self.cfg.win_margin * bar
+                and med is not None and med >= bar):
+            w = {"name": e["name"], "hash": e["hash"], "g_net": e["g_net"], "bar": bar,
+                 "ratio": e["g_net"] / bar, "mc_median": med, "generation": self.generation, "island": e["island"]}
+            with self._lock:
+                self.wins.append(w)
+            self.rec.event("win", **w)
+            self.rec.write_json(f"wins/{e['hash']}.json", e)
+            self.rec.log("WIN", f"{e['name']} G={e['g_net']:.3f} = {w['ratio']:.3f} x bar {bar:.3f} "
+                                f"(MC median {med:.3f}); the run continues")
+
+    def _update_island(self, isl: dict, fresh: List[dict]) -> None:
+        with self._lock:
+            pool = {e["hash"]: e for e in isl["members"]}
+            for e in fresh:
+                if e["hash"] not in pool or e["g_net"] > pool[e["hash"]]["g_net"]:
+                    pool[e["hash"]] = e
+            isl["members"] = sorted(pool.values(), key=lambda e: -e["g_net"])[:self.cfg.island_keep]
+            top = isl["members"][0]["g_net"] if isl["members"] else None
+            if top is not None and (isl["best_g"] is None or top > isl["best_g"] + 1e-9):
+                isl["best_g"], isl["since_improve"] = top, 0
+            else:
+                isl["since_improve"] += 1
+
+    def _analyse(self, isl: dict, entries: List[dict]) -> None:
+        reply = self._ask("analyst", analyst_messages(self.a, [self._view(e) for e in entries], self.human),
+                          isl["id"])
+        if reply.error:
+            return
+        diags = parse_diagnoses(reply.answer)
+        with self._lock:
+            for e in isl["members"] + entries:
+                d = diags.get(e["name"])
+                if d:
+                    e["diagnosis"] = f"{d.get('diagnosis', '')} Lever: {d.get('lever', '')}".strip()
+        self._note(parse_notebook(reply.answer, key="lessons"))
+
+    @staticmethod
+    def _view(e: dict) -> dict:
+        return {k: e.get(k) for k in ("name", "hash", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "losses",
+                                      "error", "diagnosis", "notes", "genome", "in_class")}
+
+    # ------------------------------------------------------------------ checkpoint
+    def _checkpoint(self, elapsed: float) -> None:
+        state = {"generation": self.generation, "archive": self.archive.to_json(), "islands": self.islands,
+                 "notebook": self.notebook, "op_stats": self.op_stats, "history": self.history[-400:],
+                 "seen": sorted(self.seen), "wins": self.wins, "stats": self.stats, "lab_best": self.lab_best,
+                 "stagnant_cycles": self.stagnant_cycles, "dead_llm_generations": self.dead_llm_generations,
+                 "elapsed_s": elapsed, "human": self.human, "config": asdict(self.cfg), "arena": self.a.id}
+        self.rec.write_json("state.json", state)
+        self.rec.write_json("archive.json", {"entries": self.archive.top(len(self.archive)),
+                                             "pareto": [self._view(e) | {"hardware": e["hardware"]}
+                                                        for e in self.archive.pareto()]})
+
+    def resume(self) -> bool:
+        f = self.rec.out / "state.json"
+        if not f.exists():
+            return False
+        s = json.loads(f.read_text(encoding="utf-8"))
+        self.generation = s["generation"]
+        self.archive = Archive.from_json(s["archive"])
+        islands = s.get("islands") or []
+        for isl, saved in zip(self.islands, islands):
+            isl.update(saved)
+        self.notebook = s.get("notebook", [])
+        for op, st in (s.get("op_stats") or {}).items():
+            if op in self.op_stats:
+                self.op_stats[op].update(st)
+        self.history = s.get("history", [])
+        self.seen = set(s.get("seen", []))
+        self.wins = s.get("wins", [])
+        self.stats.update(s.get("stats", {}))
+        self.lab_best = s.get("lab_best")
+        self.stagnant_cycles = s.get("stagnant_cycles", 0)
+        self.dead_llm_generations = s.get("dead_llm_generations", 0)
+        self.elapsed_before = s.get("elapsed_s", 0.0)
+        self.rec.log("evo", f"resumed at generation {self.generation}: archive {len(self.archive)}, "
+                            f"wins {len(self.wins)}, {self.elapsed_before / 3600:.2f} h used")
+        return True

@@ -108,7 +108,7 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     var = variation or {}
     t = a.tech
     p = piezo_params(a)
-    f = a.freq_hz
+    f = a.freq_hz * var.get("f_scale", 1.0)   # excitation frequency; the beam keeps its resonance at a.freq_hz
     period = 1.0 / f
     n = default_cycles(a, avg_cycles) if n_cycles is None else n_cycles
     tstop = n * period

@@ -1,0 +1,208 @@
+import copy
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from piezo_synth import evo_arena, evo_humans
+from piezo_synth.evo_archive import Archive
+from piezo_synth.evo_engine import Engine, EvoConfig
+from piezo_synth.evo_genome import to_dict
+from piezo_synth.llm import LLMReply
+from piezo_synth.records import RunRecorder
+from piezo_synth.sim import Simulator
+from tests.fakes import FakeBackend
+from tests.test_evo_eval import meas
+
+A = evo_arena.arena("yue2024_sshi")
+PFBR = evo_arena.p_fbr_star(A)
+HUMAN = {"g_paper": 7.40, "bar": 5.0, "best": "sshi", "genome": to_dict(evo_humans.sshi(A, 120e-6))}
+
+
+def child(l_uh=56, n_sw=2, name=None, tag=0):
+    """The SSHI rebuild with L = l_uh; tag k adds k bleed resistors so structures (hashes) differ."""
+    g = to_dict(evo_humans.sshi(A, l_uh * 1e-6))
+    g["name"] = name or f"kid-{l_uh}-{n_sw}-{tag}"
+    g["components"] += [{"id": f"R{9 + i}", "type": "R", "nodes": ["pzp", "pzn"], "value": 1e8} for i in range(tag)]
+    if n_sw == 3:
+        comps = [c for c in g["components"] if c["id"] != "S2"]
+        comps += [{"id": "S2", "type": "S", "nodes": ["y", "z"]}, {"id": "S3", "type": "S", "nodes": ["z", "pzn"]}]
+        g["components"] = comps
+        for p in g["phases"]:
+            p["switches"] = ["S1", "S2", "S3"]
+    return g
+
+
+def children_reply(kids):
+    return "```json\n" + json.dumps({"children": kids}) + "\n```"
+
+
+class RoleLLM:
+    """Answers by role: lab head -> directions, analyst -> diagnoses, operators -> next scripted children."""
+
+    def __init__(self, children_replies, fail=False):
+        self.children_replies = list(children_replies)
+        self.fail = fail
+        self.calls = {"lab": 0, "analyst": 0, "op": 0}
+        self.op_prompts = []
+        self._i = 0
+
+    def ask(self, messages, think, max_tokens=None, temperature=None, timeout=None):
+        sysm = messages[0]["content"]
+        if self.fail:
+            return LLMReply(error="HTTP 503: gateway down")
+        if "head of a circuit-research lab" in sysm:
+            self.calls["lab"] += 1
+            d = [{"hypothesis": f"H{self.calls['lab']}-{i}", "mechanism": "m", "try": "t", "falsify": "f"}
+                 for i in range(8)]
+            return LLMReply(answer=json.dumps({"directions": d, "notebook": [f"lesson {self.calls['lab']}"]}),
+                            finish="stop")
+        if "the lab's analyst" in sysm:
+            self.calls["analyst"] += 1
+            return LLMReply(answer=json.dumps({"diagnoses": [], "lessons": ["analyst lesson"]}), finish="stop")
+        self.calls["op"] += 1
+        self.op_prompts.append(messages[1]["content"])
+        r = self.children_replies[min(self._i, len(self.children_replies) - 1)]
+        self._i += 1
+        return r if isinstance(r, LLMReply) else LLMReply(answer=r, finish="stop")
+
+
+def fake_sim(gain_by_l=None):
+    """pout from the inductance (the nearest key within 25 %, else G 3; a bonus for a third switch),
+    parabolic in V_rect around 2 V."""
+    gain_by_l = gain_by_l or {}
+
+    def fn(text):
+        m = re.search(r"^L1 \S+ \S+ (\S+)", text, re.M)
+        lu = float(m.group(1)) * 1e6 if m else 0.0
+        near = [k for k in gain_by_l if abs(lu / k - 1) < 0.25]
+        g = gain_by_l[min(near, key=lambda k: abs(lu / k - 1))] if near else 3.0
+        if re.search(r"^S3 ", text, re.M):
+            g += 4.0
+        v = float(re.search(r"vrect=(\S+)", text.splitlines()[0]).group(1))
+        return meas(PFBR * g * (1 - 0.02 * (v - 2.0) ** 2), vmax=v + 0.5)
+    return Simulator(FakeBackend(fn), Path(tempfile.mkdtemp()), workers=8)
+
+
+def cfg(**kw):
+    base = dict(n_islands=2, children_per_call=2, g_lab=2, size_budget=8, stagnation_cycles=4, llm_concurrency=2,
+                mc_samples=2, seed=0, max_generations=1)
+    base.update(kw)
+    return EvoConfig(**base)
+
+
+def engine(llm, sim, c, out=None):
+    out = out or Path(tempfile.mkdtemp())
+    return Engine(c, A, llm, sim, RunRecorder(out, quiet=True), HUMAN), out
+
+
+class ArchiveTest(unittest.TestCase):
+    def entry(self, g, l_h=56e-6, sw=2, h="h1", passed=True):
+        return {"genome": {}, "g_net": g, "hash": h, "audit": {"passed": passed}, "in_class": sw <= 2,
+                "hardware": {"l_total_h": l_h, "n_switch": sw, "n_phase": 2, "n_det": 2, "n_act": 4, "n_cap": 0}}
+
+    def test_cells_keep_the_best(self):
+        ar = Archive()
+        self.assertTrue(ar.add(self.entry(3.0)))
+        self.assertTrue(ar.add(self.entry(4.0, h="h2")))
+        self.assertFalse(ar.add(self.entry(2.0, h="h3")))
+        self.assertEqual(len(ar), 1)
+        self.assertTrue(ar.add(self.entry(1.0, l_h=8e-6, h="h4")))
+        self.assertEqual(len(ar), 2)
+        self.assertEqual(ar.best()["g_net"], 4.0)
+
+    def test_only_audited_positive(self):
+        ar = Archive()
+        self.assertFalse(ar.add(self.entry(3.0, passed=False)))
+        self.assertFalse(ar.add(self.entry(-1.0)))
+        self.assertEqual(len(ar), 0)
+
+    def test_pareto_and_round_trip(self):
+        ar = Archive()
+        ar.add(self.entry(3.0, l_h=8e-6, h="a"))
+        ar.add(self.entry(5.0, l_h=100e-6, h="b"))
+        ar.add(self.entry(2.0, l_h=100e-6, sw=3, h="c"))
+        names = {e["hash"] for e in ar.pareto()}
+        self.assertEqual(names, {"a", "b"})
+        ar2 = Archive.from_json(json.loads(json.dumps(ar.to_json())))
+        self.assertEqual(len(ar2), 3)
+        self.assertEqual(ar2.best()["hash"], "b")
+
+
+class EngineTest(unittest.TestCase):
+    def test_one_generation_fills_archive(self):
+        llm = RoleLLM([children_reply([child(56), child(27, tag=1)])])
+        e, out = engine(llm, fake_sim({56: 4.0, 27: 3.5}), cfg())
+        res = e.run()
+        self.assertEqual(res["generations"], 1)
+        self.assertGreaterEqual(len(e.archive), 1)
+        self.assertTrue((out / "state.json").exists())
+        self.assertGreater(res["best"]["g_net"], 3.0)
+
+    def test_labhead_every_g_lab(self):
+        llm = RoleLLM([children_reply([child(56)])])
+        e, _ = engine(llm, fake_sim(), cfg(g_lab=2, max_generations=4))
+        e.run()
+        self.assertEqual(llm.calls["lab"], 2)
+        self.assertTrue(any("H2-" in p for p in llm.op_prompts))
+        self.assertIn("lesson 1", e.notebook)
+
+    def test_engine_survives_bad_replies(self):
+        many = children_reply([child(20 + i, tag=i) for i in range(40)])
+        llm = RoleLLM(["just prose, no JSON", "```json\n{\"children\": [ {\"name\": \n```",
+                       LLMReply(answer="```json\n{\"children\": [", finish="length"), many])
+        e, _ = engine(llm, fake_sim(), cfg(n_islands=4, max_generations=1))
+        res = e.run()
+        self.assertEqual(res["stop_reason"], "max_generations")
+        self.assertLessEqual(e.stats["evaluated"], 4 * 2)
+
+    def test_resume_after_kill(self):
+        llm = RoleLLM([children_reply([child(56), child(27, tag=1)]),
+                       children_reply([child(80, tag=2), child(100, tag=3)])])
+        sim = fake_sim({56: 4.0, 27: 3.5, 80: 4.5, 100: 4.2})
+        e, out = engine(llm, sim, cfg(max_generations=2))
+        e.run()
+        size, hashes = len(e.archive), set(e.seen)
+        e2, _ = engine(llm, sim, cfg(max_generations=3), out)
+        self.assertTrue(e2.resume())
+        self.assertEqual((e2.generation, len(e2.archive), set(e2.seen)), (2, size, hashes))
+        res = e2.run()
+        self.assertEqual(res["generations"], 3)
+        all_hashes = [x["hash"] for x in e2.archive.entries()]
+        self.assertEqual(len(all_hashes), len(set(all_hashes)))
+
+    def test_stagnation_stop(self):
+        llm = RoleLLM([children_reply([child(56)])])
+        e, _ = engine(llm, fake_sim(), cfg(g_lab=1, stagnation_cycles=2, max_generations=20))
+        res = e.run()
+        self.assertEqual(res["stop_reason"], "stagnation")
+        self.assertLess(res["generations"], 20)
+
+    def test_model_unavailable_stops(self):
+        e, _ = engine(RoleLLM([], fail=True), fake_sim(), cfg(max_generations=20))
+        res = e.run()
+        self.assertEqual(res["stop_reason"], "model_unavailable")
+        self.assertLessEqual(res["generations"], 3)
+
+    def test_win_recorded_and_run_continues(self):
+        llm = RoleLLM([children_reply([child(56)]), children_reply([child(27, tag=1)])])
+        e, out = engine(llm, fake_sim({56: 9.0, 27: 3.0}), cfg(max_generations=2))
+        res = e.run()
+        self.assertIsNotNone(res["win"])
+        self.assertEqual(res["generations"], 2)
+        self.assertGreaterEqual(e.stats["evaluated"], 2)
+        events = [json.loads(x) for x in (out / "events.jsonl").read_text().splitlines()]
+        self.assertTrue(any(ev["kind"] == "win" for ev in events))
+
+    def test_hardware_over_budget_not_a_win(self):
+        llm = RoleLLM([children_reply([child(56, n_sw=3)])])
+        e, out = engine(llm, fake_sim({56: 3.0}), cfg(max_generations=1))
+        res = e.run()
+        self.assertIsNone(res["win"])
+        self.assertTrue(any(not x["in_class"] for x in e.archive.entries()))
+        self.assertGreater(e.archive.best()["g_net"], 1.1 * HUMAN["bar"])
+
+
+if __name__ == "__main__":
+    unittest.main()

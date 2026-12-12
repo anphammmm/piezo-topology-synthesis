@@ -3,6 +3,7 @@ import unittest
 
 from piezo_synth.circuit import CircuitError
 from piezo_synth.evo_arena import arena
+from piezo_synth import evo_genome
 from piezo_synth.evo_genome import (genome_hash, hardware, param_values, params, parse_genome,
                                     to_dict, validate_genome, with_params)
 
@@ -146,6 +147,17 @@ class GenomeTest(unittest.TestCase):
         g = parse_genome(SSHI)
         self.assertEqual(parse_genome(to_dict(g)), g)
 
+
+    def test_with_params_clamps_float_round_off_at_bounds(self):
+        # CMA-ES works in log space: exp(log(1e8)) can land a hair above the limit and must not
+        # make the sized genome invalid.
+        import math
+        g = evo_genome.parse_genome(SSHI)
+        vals = [math.exp(math.log(hi)) * (1 + 1e-15) for _lo, hi in evo_genome.param_bounds(g)]
+        g2 = evo_genome.with_params(g, vals)
+        evo_genome.parse_genome(evo_genome.to_dict(g2))
+        for v, (lo, hi) in zip(evo_genome.param_values(g2), evo_genome.param_bounds(g2)):
+            self.assertTrue(lo <= v <= hi)
 
 if __name__ == "__main__":
     unittest.main()

@@ -131,6 +131,16 @@ class NetlistTextTest(unittest.TestCase):
         for n in ("pzm1", "pzm2", "pzm3", "pzi"):
             self.assertIn(f" {n} ", net)
 
+    def test_frequency_detuning_keeps_mechanics(self):
+        a = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        b = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, n_cycles=50, variation={"f_scale": 1.05})
+        self.assertIn(f"SINE(0 ", lines_starting(b, "Vf ")[0])
+        self.assertTrue(lines_starting(b, "Vf ")[0].rstrip().endswith(f"{evo_netlist.fmt(A.freq_hz * 1.05)})"))
+        self.assertEqual(lines_starting(a, "Lm ")[0].split()[3], lines_starting(b, "Lm ")[0].split()[3])
+        self.assertEqual(lines_starting(a, "Cm ")[0].split()[3], lines_starting(b, "Cm ")[0].split()[3])
+        tran = lines_starting(b, ".tran ")[0]
+        self.assertAlmostEqual(float(tran.split()[2]), 50 / (A.freq_hz * 1.05), places=9)
+
     def test_dact_counts_and_model(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         self.assertIn(".model DACT D(Ron=", net)
