@@ -139,9 +139,14 @@ class Simulator:
                     if wait > 0:
                         time.sleep(wait)
                     self._last_start = time.monotonic()
+            t0 = time.monotonic()
             r = self.backend(text, str(folder), self.timeout)
             err = str(getattr(r, "error", "") or "")
-            if getattr(r, "ok", False) or not self.WINE_TRANSIENT.search(err) or attempt == self.WINE_ATTEMPTS:
+            # a Wine start-up race fails at once; a run that used up its time (killed, so no .log either) is
+            # the circuit's own failure and would only time out again
+            ran_out = time.monotonic() - t0 >= 0.9 * self.timeout
+            if getattr(r, "ok", False) or not self.WINE_TRANSIENT.search(err) or ran_out \
+                    or attempt == self.WINE_ATTEMPTS:
                 return r
             with self._lock:
                 self.stats["retries"] += 1

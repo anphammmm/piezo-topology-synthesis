@@ -254,6 +254,19 @@ class WineRetryTest(unittest.TestCase):
         self.assertFalse(r.ok)
         self.assertEqual(be.calls, 1)
 
+    def test_a_simulation_that_ran_out_of_time_is_not_retried(self):
+        # LTspice killed at the timeout leaves no .log either; retrying would cost WINE_ATTEMPTS timeouts
+        class Slow(WineFlake):
+            def __call__(self, text, folder, timeout):
+                time.sleep(timeout * 1.1)
+                return super().__call__(text, folder, timeout)
+        be = Slow(100)
+        s = Simulator(be, self.root, timeout=0.05)
+        s.sleep = lambda sec: None
+        (r,) = s.run([("a", "X 1")])
+        self.assertFalse(r.ok)
+        self.assertEqual(be.calls, 1)
+
     def test_starts_are_spaced(self):
         be = WineFlake(0)
         s = Simulator(be, self.root, workers=4, start_spacing=0.05)
