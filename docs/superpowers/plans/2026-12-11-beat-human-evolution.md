@@ -16,6 +16,7 @@
 - After any change in `piezo_synth/`: `python tools/build_notebook.py` (`tests/test_notebook.py` fails if stale).
 - Branch `feat/v2-screen-size-paper`; commit per task; never push without the user asking.
 - Panda: search runs only as jobs via `python3 tools/panda_submit.py`, `gpus=0`; one LTspice job at a time; the command may not contain single quotes.
+- **No simulation on the user's laptop** (user, 2026-12-11). Every step that runs LTspice or the LLM (integration tests, calibration, dry runs with real simulations, smoke, the real run) runs as a Panda job after the branch is pushed and synced (each push needs the user's OK). On the laptop only: editing, `git`, and the fake-backed unit tests (seconds). LTspice integration tests run on Panda with `python3 tools/panda_submit.py --name evo-itest -- "python3 -m unittest tests.test_evo_netlist tests.test_evo_humans -v"`.
 - LLM: base URL `http://litellm.litellm-relay.svc.cluster.local:4000/v1`, model `gemma-4-31b-think` (fallback `gemma-4-31b`), key read from `/work/hpham/.litellm-key`; never print, log or commit the key; scrub it from error text.
 - No Claude or paid API in the loop; no fine-tuning; no ideal `SYNC` element in evo genomes.
 - Metric: `G = (P_out - P_ctrl) / P_FBR*`; win: `G_AI >= 1.10 * G_human_best`, audit passed, Monte Carlo median above `G_human_best`, AI hardware ≤ baseline hardware (switches, capacitors and total flying capacitance, total inductance, phases).
@@ -162,7 +163,7 @@ def test_phase_duration(self):  # SSHI flip pulse width from the raw file within
 ```
 - [ ] **Step 2: Run** `python -m unittest tests.test_evo_netlist -v`. Expected: FAIL (module missing).
 - [ ] **Step 3: Implement.** Mechanical loop as an electrical analogue: `Vf pzm1 0 SINE(0 force_amp f)`, `Lm pzm1 pzm2 m`, `Cm pzm2 pzm3 1/k`, `Rm pzm3 pzi c`, back-EMF `E1 pzi 0 pzp pzn alpha`; electrical side `G1 pzn pzp ... alpha*I(Lm)` (current into `pzp`), `Cp pzp pzn`, bleed 20 MOhm. Switches: `.model SWA SW(Ron=.. Roff=.. Vt=0.5 Vh=-0.1)`. Detector: behavioural comparator `B_<id>` producing 0/1 with offset, passed through `delay(...)` of `det_delay_s`. Phases: one-shot pulses (rising edge of the trigger node starts a pulse of the phase duration, built from behavioural sources with `delay()`); a switch's gate is the OR of its phases. Energy measurements: `INTEG` over the window of `V*I` of the port, `Vrect`, each switch, each ESR resistor, each diode, each resistor; `e_cap_delta` = change of `0.5*C*V^2` summed over capacitors between window ends. The way one-shots are built is the executor's choice; `test_phase_duration` pins its behaviour.
-- [ ] **Step 4: Run** `python -m unittest tests.test_evo_netlist -v` on the laptop (LTspice installed). Expected: 8 tests OK (3 integration tests run locally).
+- [ ] **Step 4: Run** `python -m unittest tests.test_evo_netlist -v` on the laptop (expected: 5 OK, 3 skipped), then push (with the user's OK) and run the `evo-itest` Panda job from Global Constraints. Expected in its log: 8 tests OK.
 - [ ] **Step 5: Commit** `git commit -m "feat(evo): arena netlist with coupled piezo, losses and energy ledger"`.
 
 ---
@@ -241,7 +242,7 @@ def test_size_genome_uses_budget(self):  # fake evaluate with optimum at L=80u, 
 - [ ] **Step 1: Write the failing tests** (fakes): genomes validate within arena limits; `calibration_errors` returns 5 keys with correct relative errors for scripted powers; `human_bar` takes the max over circuits; `g_paper == 272.5/36.8` within 0.5 %.
 - [ ] **Step 2: Run** `python -m unittest tests.test_evo_humans -v`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** tests (expected OK), then the real calibration on the laptop: `python -m piezo_synth.evo_run --calibrate-only --arena yue2024_sshi --out ../probe_runs/evo-cal` (CLI from Task 9; if Task 9 is not done yet, call `calibrate` from a short script in the scratchpad). Expected: every target within 15 %. **If any target misses 15 % after the budget, stop and report to the user** (spec: a baseline that cannot be calibrated is dropped; with one arena this ends the run).
+- [ ] **Step 4: Run** tests (expected OK), then the real calibration as a Panda job: `python3 tools/panda_submit.py --name evo-cal -- "python3 -u -m piezo_synth.evo_calibrate --arena yue2024_sshi --out runs/evo/cal"` (a 20-line `__main__` in `piezo_synth/evo_calibrate.py` that calls `calibrate` and `human_bar` and writes `calibration.json`). Expected: every target within 15 %. **If any target misses 15 % after the budget, stop and report to the user** (spec: a baseline that cannot be calibrated is dropped; with one arena this ends the run).
 - [ ] **Step 5: Commit** code, tests and the calibration table: `git commit -m "feat(evo): human SSHI/FBR baselines and arena calibration"`.
 
 ---
@@ -324,6 +325,6 @@ def test_hardware_over_budget_not_a_win(self)  # higher G with 3 switches -> arc
 - [ ] **Step 3: Implement**, then `python tools/build_notebook.py`.
 - [ ] **Step 4: Run the whole suite** `python -m unittest discover -s tests -t .`. Expected: all OK.
 - [ ] **Step 5: Commit** `git commit -m "feat(evo): CLI, report and notebook rebuild"`.
-- [ ] **Step 6: Laptop dry run** `python -m piezo_synth.evo_run --fake --arena yue2024_sshi --out ../probe_runs/evo-fake --hours 0.05`. Expected: report.md with a human bar and an archive.
+- [ ] **Step 6: Fake dry run** (no LTspice, no LLM: fake backends only, a few seconds, allowed on the laptop) `python -m piezo_synth.evo_run --fake --arena yue2024_sshi --out %TEMP%/evo-fake --hours 0.01`. Expected: report.md with a human bar and an archive.
 - [ ] **Step 7: Panda smoke job** (after the user has synced the branch to Panda): `python3 tools/panda_submit.py --name evo-smoke --timeout 3600 -- "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5"` (`evo_run` logs `numpy.__version__` at start and exits with a clear message if numpy is missing). Expected: calibration within 15 %, at least one LLM call answered, one generation evaluated, no Wine errors in `runs/evo/smoke/sims/*/*.log`.
 - [ ] **Step 8: The real run** `python3 tools/panda_submit.py --name evo-yue --timeout 14400 -- "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 --resume --hours 48"`, resubmitted with the same command after each 4 h job until a stop rule fires. Report progress from `runs/evo/yue2024-s0/report.md`.
