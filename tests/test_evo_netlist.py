@@ -116,9 +116,25 @@ class NetlistTextTest(unittest.TestCase):
 
     def test_rating_check_covers_device_voltages(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (vp,) = lines_starting(net, ".meas tran vpeak_abs ")
+        self.assertIn("abs(V(x,y))", vp)        # across S1
+        self.assertIn("abs(V(pzp,out))", vp)    # across D1
+
+    def test_rating_is_checked_on_sustained_voltages(self):
+        # the switch capacitance's step response through an inductor overshoots ~2x for a few hundred ns after
+        # every switch-off (pads are clamped in silicon); the rating applies to each voltage low-passed at
+        # RATING_TAU, the raw peak is reported as vpeak_abs
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         (vm,) = lines_starting(net, ".meas tran vmax_abs ")
-        self.assertIn("abs(V(x,y))", vm)        # across S1
-        self.assertIn("abs(V(pzp,out))", vm)    # across D1
+        self.assertNotIn("V(x", vm)
+        filt = {ln.split()[0]: ln for ln in net.splitlines() if ln.startswith("Brt")}
+        gf = evo_netlist.fmt(evo_netlist.LATCH_C / evo_netlist.RATING_TAU)
+        xy = [ln for ln in filt.values() if f"I={gf}*(V(x,y)-V(evo_rt" in ln]
+        self.assertEqual(len(xy), 1)
+        node = xy[0].split()[2]
+        self.assertIn(f"abs(V({node}))", vm)
+        self.assertEqual(len(filt), vm.count("abs(V(evo_rt"))
+        self.assertEqual(evo_netlist.RATING_TAU, 1e-6)
 
     def test_cp_initial_charge_follows_cp_variation(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, variation={"cp_scale": 1.2})
@@ -274,7 +290,8 @@ class NetlistLTspiceTest(unittest.TestCase):
         r = self.run1(evo_netlist.build_arena_netlist(human_sshi(A, 120e-6), A, vrect=4.5))
         g45 = r.meas["pout"] / evo_arena.p_fbr_star(A)
         ev = evaluate_genome(human_sshi(A, 120e-6), A, self.sim, "itest-human")
-        print("[itest] human sshi: G at 4.5 V", g45, "vmax", r.meas["vmax_abs"], "| evaluated ok", ev.ok, "G",
+        print("[itest] human sshi: G at 4.5 V", g45, "vmax", r.meas["vmax_abs"], "vpeak", r.meas.get("vpeak_abs"),
+              "| evaluated ok", ev.ok, "G",
               ev.g_net, "at", ev.vrect, ev.error, "tried", ev.tried)
         self.assertGreater(g45, 5.0)
         self.assertTrue(ev.ok, ev.error)
@@ -293,6 +310,7 @@ class NetlistLTspiceTest(unittest.TestCase):
         rs = self.sim.run(nets)
         vm = [r.meas.get("vmax_abs") if r.ok else None for r in rs]
         print("[itest] flip end scan at 4.5 V: dur x", scales, "vmax", vm,
+              "vpeak", [r.meas.get("vpeak_abs") if r.ok else None for r in rs],
               "G", [r.meas.get("pout", 0) / evo_arena.p_fbr_star(A) if r.ok else None for r in rs])
         self.assertTrue(all(r.ok for r in rs), [r.error for r in rs])
         self.assertLessEqual(min(vm), A.v_rating)

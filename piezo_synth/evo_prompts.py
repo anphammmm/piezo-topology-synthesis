@@ -52,8 +52,9 @@ the beam, so the piezo is not an ideal current source; there is an optimum amoun
 Output: node "out" ramps up from 0 V over the first cycles (a charging output capacitor), then is held at
 a DC voltage V_rect that the harness chooses optimally between
 {a.vrect_range[0]:g} and {a.vrect_range[1]:g} V for each circuit (as the papers sweep V_REC and report the peak).
-Voltage rating: every node must stay within +-{a.v_rating:g} V (180-nm BCD, 5 V devices); a circuit above it
-at every V_rect is rejected.
+Voltage rating: every node and every device voltage, averaged over 1 us, must stay within +-{a.v_rating:g} V
+(180-nm BCD, 5 V devices; brief ringing right after a switch opens is tolerated, its energy still counts);
+a circuit above it at every V_rect is rejected.
 
 Loss models (fitted to the human paper's measurements):
 - switch (type S): on-resistance {t.ron_ohm:.3g} Ohm, off 1 GOhm, {t.coss_f * 1e12:.3g} pF across it; each switch-on event costs

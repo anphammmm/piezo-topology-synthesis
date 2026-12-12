@@ -347,6 +347,10 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   cannot cut it, and it re-arms only after its detector output went back to 0); V_rect ramps up from 0 V
   over the first cycles (a charging output capacitor), so a flip triggered by the end of conduction starts
   even above the open-circuit voltage; switch loss is `abs(V*I)` (LTspice's switch current sign differs);
+  the 5 V rating is checked on every node and device voltage low-passed at 1 us (`RATING_TAU`): the
+  few-hundred-ns overshoot of a switch capacitance charged through the inductor at switch-off (clamped by
+  pad diodes in silicon) does not count, its energy stays in the ledger, and the raw peak is reported
+  (`vpeak_abs`, an audit warning when above the rating);
   a detector is an inertial comparator (single pole + Schmitt latch: a clean step passes after its delay,
   shorter glitches such as switch-capacitance ringing do not); `reltol` is 1e-4 (1e-5 in the audit's
   fine run) so that a flip's trapezoidal phase error stays well below 1 %;

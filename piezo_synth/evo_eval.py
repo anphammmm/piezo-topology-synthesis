@@ -183,6 +183,10 @@ def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
             warnings.append(f"{name} run failed: {p.error}")
     step = _rel(rf.g_net, ev.g_net) if rf.ok else math.inf
     window = _rel(rs.g_net, ev.g_net) if rs.ok else math.inf
+    vpeak = led.get("vpeak_abs")
+    if vpeak is not None and vpeak > a.v_rating:
+        warnings.append(f"raw peak {vpeak:.3g} V above the {a.v_rating:g} V rating (a switch-off transient; the "
+                        f"rating is checked on 1 us averages, max {led.get('vmax_abs', float('nan')):.3g} V)")
     if ev.g_net > a.family_bound_g:
         warnings.append(f"G {ev.g_net:.3f} is above the family bound {a.family_bound_g:.3f}: check the physics by hand")
     # steady state: energy taken out of (or put into) storage over the window is not harvest

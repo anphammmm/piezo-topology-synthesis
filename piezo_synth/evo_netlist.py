@@ -38,7 +38,8 @@ LEDGER_NAMES = ("e_port", "e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_
 STEPS_PER_PERIOD = 1000
 RSENSE = 1.0
 LATCH_G = 1e-3     # S: latch drive, with LATCH_C a 1 ns time constant
-LATCH_C = 1e-12    # F
+LATCH_C = 1e-12
+RATING_TAU = 1e-6   # the voltage rating applies to each voltage low-passed at this time constant    # F
 RPZ = 20e6
 RBLEED = 1e9
 
@@ -275,13 +276,21 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
         L.append(f".meas TRAN on_{ph.id} INTEG V(evo_g_{ph.id}) {win}")
         counts.append(f"{len(set(ph.switches))}*on_{ph.id}/{fmt(secs[ph.id])}")
     L.append(f".meas TRAN nflip PARAM {'+'.join(counts) if counts else '0'}")
-    vmax = "abs(V(out))"
-    for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] + \
-              [f"evo_l_{x.id}" for x in g.components if x.type == "L"]:
-        vmax = f"max(abs(V({nd})),{vmax})"
-    for na, nb in sorted(set(rated)):          # across each switch, diode and capacitor
-        if "0" not in (na, nb):
-            vmax = f"max(abs({vd(na, nb)}),{vmax})"
+    # Rated voltages: every node and the voltage across each switch, diode and capacitor. The rating applies
+    # to sustained voltages: each one is low-passed at RATING_TAU, so the few-hundred-ns overshoot of a switch
+    # capacitance charged through an inductor at switch-off (clamped by the pads' diodes in silicon) does
+    # not count; its energy stays in the ledger and its raw peak is reported as vpeak_abs.
+    rated_v = ["V(out)"] + [f"V({nd})" for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] +
+                            [f"evo_l_{x.id}" for x in g.components if x.type == "L"]]
+    rated_v += [vd(na, nb) for na, nb in sorted(set(rated)) if "0" not in (na, nb)]
+    peak, vmax, grt = "", "", fmt(LATCH_C / RATING_TAU)
+    for i, q in enumerate(rated_v):
+        L.append(f"Brt{i} 0 evo_rt{i} I={grt}*({q}-V(evo_rt{i}))")
+        L.append(f"Crt{i} evo_rt{i} 0 {fmt(LATCH_C)}")
+        L.append(f"Rrt{i} evo_rt{i} 0 1G")
+        peak = f"max(abs({q}),{peak})" if peak else f"abs({q})"
+        vmax = f"max(abs(V(evo_rt{i})),{vmax})" if vmax else f"abs(V(evo_rt{i}))"
     L.append(f".meas TRAN vmax_abs MAX {vmax} {win}")
+    L.append(f".meas TRAN vpeak_abs MAX {peak} {win}")
     L.append(".end")
     return "\n".join(L) + "\n"
