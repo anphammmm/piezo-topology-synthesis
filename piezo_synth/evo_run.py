@@ -134,6 +134,8 @@ def _args(argv):
     ap.add_argument("--llm-timeout", type=float, default=1800)
     ap.add_argument("--llm-concurrency", type=int, default=4)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--sim-timeout", type=float, default=150.0,
+                    help="seconds per simulation (calibration p99 55 s; a stiff circuit holds a whole batch)")
     ap.add_argument("--seed", type=int, default=0)
     return ap.parse_args(argv)
 
@@ -154,7 +156,7 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None, l
     rec.log("setup", f"arena {base.id}; out {out}; {'FAKE ' if args.fake else ''}model {args.llm_model} at "
                      f"{args.llm_url}; python {platform.python_version()}; workers {args.workers}")
     real_backend = backend or (fake_backend(base) if args.fake else ltspice_backend())
-    sim = Simulator(real_backend, out, workers=args.workers, timeout=600,
+    sim = Simulator(real_backend, out, workers=args.workers, timeout=args.sim_timeout,
                     scratch=None if (backend or args.fake) else scratch_from_env(),
                     start_spacing=0.0 if (backend or args.fake) else 0.3)
     try:

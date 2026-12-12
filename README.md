@@ -364,7 +364,7 @@ python3 tools/panda_submit.py --name evo-itest -- "python3 -m unittest tests.tes
 python3 tools/panda_submit.py --name evo-cal --timeout 14400 -- \
   "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal --calibrate-only"
 python3 tools/panda_submit.py --name evo-smoke --timeout 3600 -- \
-  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5 --calibration runs/evo/cal/calibration.json"
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5 --size-budget 48 --mc 4 --calibration runs/evo/cal/calibration.json"
 python3 tools/panda_submit.py --name evo-yue --timeout 46800 -- \
   "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 --resume --hours 48 --session-hours 12 --calibration runs/evo/cal/calibration.json"
 ```
@@ -373,7 +373,10 @@ In that order, each after the previous one has worked (the `panda_sync` notebook
 `evo_cal`, `evo_smoke`, `evo` submit the same commands). `evo-cal` exits with code 2 if a calibration
 target misses the 15 % gate: then the arena cannot be used. State is saved after every generation (one
 generation can take an hour); `--session-hours` stops before a generation that would not finish in time.
-Resubmit `evo-yue` until `outcome.json` shows a stop other than `session_time`. `--fake` is a wiring check without LTspice or the model.
+Resubmit `evo-yue` until `outcome.json` shows a stop other than `session_time`. The smoke run sizes with a small
+budget so that one whole generation (model, screen, sizing, audit, Monte Carlo, archive) fits in its half hour.
+Each simulation stops after `--sim-timeout` seconds (150 by default; the calibration's p99 is 55 s): a
+stiff candidate then fails instead of holding a whole CMA-ES batch, and a run that timed out is not retried. `--fake` is a wiring check without LTspice or the model.
 Outputs in the run folder: `calibration.json` (fitted losses, errors, human bar), `state.json` (checkpoint),
 `archive.json`, `events.jsonl` (`win`, `archive`, `audit_failed`, `labhead`, `generation`), `wins/<hash>.json`,
 `llm/` (every prompt, reasoning and answer), `llm_calls.csv`, `report.md`, `pareto.csv`, `pareto.png`.

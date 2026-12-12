@@ -67,6 +67,22 @@ class EvoRunTest(unittest.TestCase):
         self.assertTrue((out / "calibration.json").exists())
         self.assertFalse((out / "state.json").exists())
 
+    def test_simulation_timeout_is_short_and_settable(self):
+        # most arena simulations take seconds (calibration p99 55 s); a rare stiff circuit took 470 s and held
+        # a whole CMA-ES batch for that long
+        root = Path(tempfile.mkdtemp())
+        seen = []
+        fake = evo_run.fake_backend(A)
+
+        def backend(text, folder, timeout):
+            seen.append(timeout)
+            return fake(text, folder, timeout)
+        run_quiet(["--fake", "--out", str(root / "a"), "--calibrate-only"], backend=backend)
+        self.assertEqual(set(seen), {150.0})
+        seen.clear()
+        run_quiet(["--fake", "--out", str(root / "b"), "--calibrate-only", "--sim-timeout", "40"], backend=backend)
+        self.assertEqual(set(seen), {40.0})
+
     def test_reuses_a_calibration_file(self):
         root = Path(tempfile.mkdtemp())
         run_quiet(["--fake", "--out", str(root / "cal"), "--calibrate-only"])

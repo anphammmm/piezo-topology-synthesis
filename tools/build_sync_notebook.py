@@ -248,7 +248,7 @@ elif TASK in ("evo_itest", "evo_cal", "evo_smoke", "evo"):
         EVO_KEY.chmod(0o600)
         if TASK == "evo_smoke":
             submit("evo-smoke", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke "
-                                f"--islands 1 --hours 0.5 --llm-key {EVO_KEY} --calibration {CAL}", 3600)
+                                f"--islands 1 --hours 0.5 --size-budget 48 --mc 4 --llm-key {EVO_KEY} --calibration {CAL}", 3600)
         else:
             submit("evo-yue", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 "
                               f"--resume --hours 48 --session-hours 12 --llm-key {EVO_KEY} --calibration {CAL}",
