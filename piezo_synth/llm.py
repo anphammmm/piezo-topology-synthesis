@@ -27,9 +27,13 @@ class LLMReply:
     error: Optional[str] = None
 
 
-def _requests_post(url, json, timeout):   # imported lazily: only needed for real calls
+LITELLM_URL = "http://litellm.litellm-relay.svc.cluster.local:4000/v1/chat/completions"
+LITELLM_MODEL = "gemma-4-31b-think"
+
+
+def _requests_post(url, json, timeout, headers=None):   # imported lazily: only needed for real calls
     import requests
-    return requests.post(url, json=json, timeout=timeout)
+    return requests.post(url, json=json, timeout=timeout, headers=headers)
 
 
 class _HTTPError(Exception):
@@ -44,12 +48,22 @@ class GemmaClient:
 
     def __init__(self, url: str = URL, model: str = MODEL, timeout: float = 900, retries: int = 3,
                  backoff: float = 10.0, post: Callable = _requests_post, sleep: Callable = time.sleep,
-                 reasoning: str = "template"):
+                 reasoning: str = "template", api_key_file: Optional[str] = None):
         if reasoning not in ("template", "effort"):
             raise ValueError(f"reasoning must be 'template' or 'effort', not {reasoning!r}")
         self.url, self.model, self.timeout, self.reasoning = url, model, timeout, reasoning
         self.retries, self.backoff = max(1, retries), backoff
         self.post, self.sleep = post, sleep
+        self._key = ""
+        if api_key_file:   # LiteLLM gateway: bearer key read from a file, never printed or logged
+            from pathlib import Path
+            p = Path(api_key_file).expanduser()
+            if not p.exists():
+                raise SystemExit(f"no API key file at {p}: put the key there (one line) and chmod 600 it")
+            self._key = p.read_text(encoding="utf-8").strip()
+
+    def _clean(self, text: str) -> str:
+        return text.replace(self._key, "<key>") if self._key else text
 
     def ask(self, messages: List[dict], think: bool, max_tokens: Optional[int] = None,
             temperature: Optional[float] = None, timeout: Optional[float] = None) -> LLMReply:
@@ -71,7 +85,11 @@ class GemmaClient:
         last = ""
         for attempt in range(1, self.retries + 1):
             try:
-                r = self.post(self.url, json=body, timeout=read_timeout)
+                if self._key:
+                    r = self.post(self.url, json=body, timeout=read_timeout,
+                                  headers={"Authorization": f"Bearer {self._key}"})
+                else:
+                    r = self.post(self.url, json=body, timeout=read_timeout)
                 status = getattr(r, "status_code", 200)
                 if status >= 400:
                     text = getattr(r, "text", "") or ""
@@ -100,7 +118,7 @@ class GemmaClient:
                     break
             if attempt < self.retries:
                 self.sleep(self.backoff * attempt)
-        return LLMReply(seconds=round(time.time() - t, 1), error=last or "unknown error")
+        return LLMReply(seconds=round(time.time() - t, 1), error=self._clean(last) or "unknown error")
 
 
 def client_from_endpoint(path) -> GemmaClient:

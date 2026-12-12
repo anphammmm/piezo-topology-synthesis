@@ -122,6 +122,50 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class GatewayTest(unittest.TestCase):
+    """LiteLLM gateway on Panda: bearer key from a file, never echoed in errors."""
+
+    def key_file(self, key="sk-test-123456"):
+        import tempfile
+        from pathlib import Path
+        f = Path(tempfile.mkdtemp()) / "key"
+        f.write_text(key + "\n", encoding="utf-8")
+        return str(f)
+
+    def test_bearer_header_and_key_scrubbed(self):
+        from piezo_synth.llm import LITELLM_MODEL, LITELLM_URL
+        seen = []
+
+        def post(url, json, timeout, headers=None):
+            seen.append((url, headers))
+            r = _Resp(401, {})
+            r.text = "invalid key sk-test-123456"
+            return r
+        c = GemmaClient(url=LITELLM_URL, model=LITELLM_MODEL, api_key_file=self.key_file(), post=post,
+                        sleep=lambda s: None)
+        r = c.ask([{"role": "user", "content": "x"}], think=True)
+        self.assertEqual(seen[0][1]["Authorization"], "Bearer sk-test-123456")
+        self.assertTrue(seen[0][0].startswith("http://litellm."))
+        self.assertEqual(LITELLM_MODEL, "gemma-4-31b-think")
+        self.assertIn("HTTP 401", r.error)
+        self.assertNotIn("sk-test-123456", r.error)
+
+    def test_gateway_backoff(self):
+        statuses = [429, 503, 200]
+        slept = []
+
+        def post(url, json, timeout, headers=None):
+            return _Resp(statuses.pop(0), BODY)
+        c = GemmaClient(api_key_file=self.key_file(), post=post, sleep=slept.append, retries=3, backoff=5.0)
+        r = c.ask([{"role": "user", "content": "x"}], think=True)
+        self.assertIsNone(r.error)
+        self.assertEqual(slept, [5.0, 10.0])
+
+    def test_missing_key_file_is_a_clear_error(self):
+        with self.assertRaises(SystemExit):
+            GemmaClient(api_key_file="/nonexistent/key")
+
+
 class OtherModelTest(unittest.TestCase):
     """A second model (gpt-oss) served by vLLM in a Panda GPU job, reached through an endpoint file."""
 
