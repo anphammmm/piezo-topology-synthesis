@@ -23,6 +23,8 @@
 - Calibration: a human baseline counts only if our rebuild reproduces each stated target within 15 %.
 - Audit hard checks: energy balance within 2 %; 10x finer time step changes `G` by < 2 %; two window positions agree within 2 %. Family-bound excess is a warning only.
 - Stop rules: 48 h wall clock for the arena, 4 lab-head cycles without archive improvement, or manual stop; state checkpointed every generation; one seed (0).
+- Voltage rating: 180-nm BCD, CMOS max 5 V (JSSC 2025, Sec. V). `vrect_range = (0.3, 5.0)` and any circuit whose |V| on any node exceeds 5.0 V in the window is rejected (`ok=False`, error `voltage rating`), human and AI alike.
+- Second human circuit (JSSC 2025, Yue and Du, BMRR, single-stage bias-flip with one shared inductor, no FBR): reports FOM 5x to 9.3x over an FBR with near-zero diode drop as flip efficiency goes 60 % to 87.5 % by changing L; PTs S129-H5FR-1803YB (23 nF, 133 Hz) and S128-J1FR-1808YB (116 nF, 120 Hz); the Voc of the 9.3x point is not in the text. It is rebuilt in arena 1 as a human genome (`bmrr`), and its reported 9.3 is shown as context (different operating point), not as the bar.
 - Arena 1 numbers (JSSC 2024, Yue et al., full text read 2026-12-11): harvester PEH-S128-H5FR-1107YB, `Cp = 40 nF` (piezo.com listing), resonance used `230 Hz`, `Voc = 2 V` (and 1.5 V), FBR peak `36.9 uW` at `V_MPP ≈ 1 V`, SSHI peaks `124.9 / 192 / 272.5 uW` at `L = 27 / 56 / 120 uH`, flip efficiency `0.82`, system consumption `307 nW`, 180-nm BCD.
 
 ## Review Focus
@@ -143,6 +145,7 @@ class GenomeTest(unittest.TestCase):
 - Consumes: `Genome`, `Arena`, `piezo_params`, `netlist.MODELS_TEXT`, `netlist.fmt`.
 - Produces:
   - `def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: int = 60, avg_cycles: int = 10, window_shift: int = 0, fine: bool = False, variation: dict | None = None) -> str`
+  - measurement `vmax_abs`: max over the window of |V| at `pzp`, `pzn`, `out` and every internal node (for the 5 V rating)
   - `LEDGER_NAMES = ("e_port", "e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_delta")`; measurement names `pout` (W), `e_*` (J over the averaging window), `nflip` (switch-on events in the window)
   - Fixed node names: piezo electrical port `pzp`/`pzn`; mechanical internals `pzm1`, `pzm2`, `pzi` (forbidden to genomes); output `out` held at `vrect` by `Vrect` behind `Rsense = 1 Ohm`.
 
@@ -189,6 +192,7 @@ def test_p_ctrl_formula(self):  # 1 detector, 2 phases, 2 flips/period, arena te
 def test_golden_section_finds_peak(self):  # fake pout(v) = -(v-2.3)^2 + 1e-4 -> vrect within 0.05 of 2.3 using <= 8 sims
 def test_evaluate_marks_failed_sim(self):  # SimResult(ok=False) -> ok False, error text kept, g_net 0
 def test_negative_pout_is_not_harvest(self):  # pout = -5e-6 -> g_net <= 0
+def test_voltage_rating(self):  # meas vmax_abs = 5.3 -> ok False, error contains "voltage rating"
 def test_audit_balance(self):  # ledger off by 5 % -> passed False; off by 1 % -> True
 def test_audit_step_and_window(self):  # fine run G differs 3 % -> fails; window shift differs 1 % -> passes
 def test_family_bound_is_warning(self):  # g_net above a.family_bound_g -> passed True, warning text
@@ -234,6 +238,7 @@ def test_size_genome_uses_budget(self):  # fake evaluate with optimum at L=80u, 
 **Interfaces:**
 - Consumes: Tasks 1–5.
 - Produces:
+  - `def bmrr(a: Arena, l_h: float) -> Genome` (JSSC 2025 single-stage structure: the inductor both flips the piezo and transfers charge to `out`, no bridge; built from the paper's Sec. III description; its own hardware counts become a second `ClassLimits` entry `limits_bmrr`)
   - `def fbr(a: Arena) -> Genome` (passive FBR, `DSCH`), `def sshi(a: Arena, l_h: float) -> Genome` (parallel SSHI as in the paper's Fig. 5: bridge, inductor through two switches across the piezo, flip at each zero crossing of the rectifier current, detected at the bridge as a real circuit would)
   - `def calibration_errors(a: Arena, sim) -> dict  # target name -> relative error`, `def calibrate(a: Arena, sim, budget: int = 300) -> tuple[Arena, dict]` (CMA-ES over `a.fit_ranges` minimising the sum of squared relative errors of: FBR peak 36.9 uW, SSHI peaks at 27/56/120 uH, flip efficiency 0.82)
   - `def human_bar(a: Arena, sim, budget: int, seed: int) -> dict  # {"g_paper": 7.40, "g_rebuilt": .., "g_resized": .., "genome": ..}` — `g_resized` is `size_genome` on `sshi(a, 120e-6)` with the same budget AI structures get; the bar is `max` over calibrated human circuits of `g_resized`.
