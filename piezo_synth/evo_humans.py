@@ -1,0 +1,182 @@
+"""Human circuits of arena 1 rebuilt as genomes, the calibration of the arena's unstated losses against
+the paper's measurements, and the human bar the search must beat.
+
+Rebuilds (JSSC 2024, Sec. III and V): the rectifier is a bridge with near-zero drop (the paper's
+analysis sets V_D = 0 and its measured FBR equals the ideal one), modelled with DACT active diodes;
+the SSHI flips the piezo through one inductor and two switches after each half cycle's conduction,
+detected at the bridge (the piezo terminal falls below the output), for half an LC period.
+
+The JSSC 2025 BMRR is not rebuilt: its schematic (Fig. 3, ten switches) is not readable from the
+text and the paper gives no measurement at this arena's piezo and excitation to calibrate it
+against, so by the spec's rule it is not a calibrated bar; its reported 9.3x is kept as context."""
+from __future__ import annotations
+
+import json
+import math
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Dict, Optional, Tuple
+
+from .evo_arena import Arena, arena, p_fbr_star, with_tech
+from .evo_cmaes import CMAES
+from .evo_eval import AVG_CYCLES, evaluate_genome, p_ctrl
+from .evo_genome import Genome, hardware, parse_genome, to_dict
+from .evo_netlist import esr
+from .evo_sizing import size_genome
+
+FIT_KEYS = ("k2", "qm", "ron_ohm", "l_q", "det_delay_s")
+GATE = 0.15
+TARGET_L = (27e-6, 56e-6, 120e-6)
+
+
+def _bridge():
+    return [{"id": "D1", "type": "D", "nodes": ["pzp", "out"], "model": "DACT"},
+            {"id": "D2", "type": "D", "nodes": ["pzn", "out"], "model": "DACT"},
+            {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": "DACT"},
+            {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DACT"}]
+
+
+def fbr(a: Arena) -> Genome:
+    return parse_genome({"name": "human-fbr", "components": _bridge(),
+                         "notes": "full-bridge rectifier with near-zero drop (JSSC 2024 reference)"})
+
+
+def sshi(a: Arena, l_h: float) -> Genome:
+    flip = {"switches": ["S1", "S2"], "dur_kind": "lc", "dur": 0.5, "lc": ["L1", "Cp"]}
+    return parse_genome({
+        "name": f"human-sshi-{l_h * 1e6:.0f}u",
+        "components": _bridge() + [{"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": l_h},
+                                   {"id": "S1", "type": "S", "nodes": ["x", "y"]},
+                                   {"id": "S2", "type": "S", "nodes": ["y", "pzn"]}],
+        "detectors": [{"id": "Z1", "plus": "out", "minus": "pzp", "edge": "rise"},
+                      {"id": "Z2", "plus": "out", "minus": "pzn", "edge": "rise"}],
+        "phases": [dict(flip, id="F1", trigger="Z1"), dict(flip, id="F2", trigger="Z2")],
+        "notes": "parallel SSHI of JSSC 2024 Fig. 5: bridge, inductor through two switches across the piezo, "
+                 "flip for half an LC period when a half cycle's conduction ends"})
+
+
+def flip_efficiency(a: Arena, l_h: float) -> float:
+    """Closed form of the RLC flip: V_after/V_before = exp(-pi*R/(2*sqrt(L/Cp))), R = ESR + two switches."""
+    r = esr(a, l_h) + 2 * a.tech.ron_ohm
+    return math.exp(-math.pi * r / (2 * math.sqrt(l_h / a.cp_f)))
+
+
+def g_paper(a: Arena) -> float:
+    p = a.targets["p_sshi_w"]
+    return p[max(p)] / p_fbr_star(a)
+
+
+def family_bound(a: Arena) -> float:
+    """Lossless-voltage SSHI bound 2/(1-eta) at the class's largest inductance: a G above it in this
+    class is a warning to check the physics by hand."""
+    return 2.0 / (1.0 - flip_efficiency(a, a.limits.l_total_h))
+
+
+def calibration_report(a: Arena, sim, max_sims: int = 6) -> dict:
+    gs = {"p_fbr": fbr(a)}
+    for l_h in TARGET_L:
+        gs[f"p_sshi_{l_h * 1e6:.0f}u"] = sshi(a, l_h)
+    with ThreadPoolExecutor(len(gs)) as ex:
+        evs = dict(zip(gs, ex.map(lambda k: evaluate_genome(gs[k], a, sim, f"cal-{k}", max_sims=max_sims), gs)))
+    t = a.targets
+    want = {"p_fbr": t["p_fbr_w"], **{f"p_sshi_{l * 1e6:.0f}u": t["p_sshi_w"][l] for l in TARGET_L}}
+    values, errors = {}, {}
+    for k, ev in evs.items():
+        values[k] = ev.p_out if ev.ok else None
+        errors[k] = (ev.p_out / want[k] - 1) if ev.ok else math.inf
+    values["flip_eff"] = flip_efficiency(a, max(TARGET_L))
+    errors["flip_eff"] = values["flip_eff"] / t["flip_eff"] - 1
+    ev120 = evs[f"p_sshi_{max(TARGET_L) * 1e6:.0f}u"]
+    return {"errors": errors, "values": values, "nflip_120u": ev120.ledger.get("nflip") if ev120.ok else None,
+            "vrect": {k: ev.vrect for k, ev in evs.items()},
+            "failures": {k: ev.error for k, ev in evs.items() if not ev.ok}}
+
+
+def calibration_errors(a: Arena, sim) -> Dict[str, float]:
+    return calibration_report(a, sim)["errors"]
+
+
+def _loss(errors: Dict[str, float]) -> float:
+    return sum(min(e * e, 1e6) for e in errors.values())
+
+
+def _fit_p_det(a: Arena, nflip: Optional[float]) -> float:
+    """Comparator quiescent power such that the rebuilt SSHI's control power equals the paper's 307 nW."""
+    g = sshi(a, max(TARGET_L))
+    hw = hardware(g)
+    rest = p_ctrl(g, with_tech(a, p_det_w=0.0), (nflip or 0.0) / AVG_CYCLES)
+    lo, hi = a.fit_ranges["p_det_w"]
+    return min(max((a.targets["p_system_w"] - rest) / (hw["n_det"] + hw["n_act"]), lo), hi)
+
+
+def calibrate(a: Arena, sim, budget: int = 240, seed: int = 0) -> Tuple[Arena, dict]:
+    keys = [k for k in FIT_KEYS if k in a.fit_ranges]
+    cur = {"k2": a.k2, "qm": a.qm, **{f: getattr(a.tech, f) for f in keys if hasattr(a.tech, f)}}
+    x0 = [math.log(cur[k]) for k in keys]
+    bounds = [(math.log(a.fit_ranges[k][0]), math.log(a.fit_ranges[k][1])) for k in keys]
+    es = CMAES(x0, 0.3, popsize=8, seed=seed, bounds=bounds, tolx=1e-3, tolfun=1e-4)
+
+    def arena_of(x):
+        return with_tech(a, **{k: math.exp(v) for k, v in zip(keys, x)})
+
+    best = (math.inf, a, None)
+    used = 0
+    while used + es.lam <= budget and es.stop() is None:
+        xs = es.ask()
+        arenas = [arena_of(x) for x in xs]
+        with ThreadPoolExecutor(len(arenas)) as ex:
+            reps = list(ex.map(lambda aa: calibration_report(aa, sim), arenas))
+        fs = [_loss(r["errors"]) for r in reps]
+        used += len(xs)
+        for f, aa, r in zip(fs, arenas, reps):
+            if f < best[0]:
+                best = (f, aa, r)
+        print(f"[cal] {used}/{budget} best loss {best[0]:.4g} errors "
+              + " ".join(f"{k}={v:+.3f}" for k, v in (best[2] or {"errors": {}})["errors"].items()), flush=True)
+        es.tell(xs, fs)
+    loss, ab, rep = best
+    if rep is None:
+        rep = calibration_report(a, sim)
+        loss = _loss(rep["errors"])
+    p_det = _fit_p_det(ab, rep.get("nflip_120u"))
+    ab = with_tech(ab, p_det_w=p_det)
+    ab = with_tech(ab, family_bound_g=family_bound(ab))
+    fitted = {k: (getattr(ab, k) if hasattr(ab, k) else getattr(ab.tech, k)) for k in keys}
+    fitted.update(p_det_w=p_det, family_bound_g=ab.family_bound_g)
+    g120 = sshi(ab, max(TARGET_L))
+    nflip = rep.get("nflip_120u") or 0.0
+    report = {"arena": a.id, "fitted": fitted, "errors": rep["errors"], "values": rep["values"],
+              "vrect": rep.get("vrect"), "failures": rep.get("failures"), "loss": loss, "evaluations": used,
+              "gate": GATE, "passed": all(abs(e) < GATE for e in rep["errors"].values()),
+              "p_ctrl_sshi_w": p_ctrl(g120, ab, nflip / AVG_CYCLES), "p_system_target_w": a.targets["p_system_w"]}
+    return ab, report
+
+
+def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str, Genome]] = None) -> dict:
+    """Each human circuit as rebuilt and as re-sized by the same CMA-ES budget the AI's structures get;
+    the bar is the best re-sized G (re-sizing never lowers a circuit below its rebuilt value)."""
+    circuits = circuits or {"sshi": sshi(a, max(TARGET_L))}
+    out = {}
+    for name, g in circuits.items():
+        rebuilt = evaluate_genome(g, a, sim, f"human-{name}")
+        g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized")
+        if not sized.ok or (rebuilt.ok and rebuilt.g_net >= sized.g_net):
+            g2, sized = g, rebuilt
+        out[name] = {"g_rebuilt": rebuilt.g_net if rebuilt.ok else None,
+                     "g_resized": sized.g_net if sized.ok else None, "vrect": sized.vrect,
+                     "p_out_w": sized.p_out, "p_ctrl_w": sized.p_ctrl, "evaluations": used,
+                     "error": sized.error, "genome": to_dict(g2)}
+    ok = {k: v for k, v in out.items() if v["g_resized"] is not None}
+    best = max(ok, key=lambda k: ok[k]["g_resized"]) if ok else None
+    return {"g_paper": g_paper(a), "g_bmrr_paper": a.targets.get("g_bmrr_paper"), "circuits": out,
+            "best": best, "bar": ok[best]["g_resized"] if best else None,
+            "genome": ok[best]["genome"] if best else None}
+
+
+def calibrated_arena(name: str, out_dir: Path) -> Arena:
+    f = Path(out_dir) / "calibration.json"
+    a = arena(name)
+    if not f.exists():
+        return a
+    fitted = json.loads(f.read_text(encoding="utf-8")).get("fitted", {})
+    return with_tech(a, **fitted)

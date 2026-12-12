@@ -31,6 +31,25 @@ class SimTest(unittest.TestCase):
         self.assertLess(time.time() - t, 0.25)    # ran in parallel
         self.assertEqual(s.stats["n_sims"], 6)
 
+    def test_concurrent_callers_never_exceed_workers(self):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        lock = threading.Lock()
+        state = {"now": 0, "peak": 0}
+
+        def slow(text):
+            with lock:
+                state["now"] += 1
+                state["peak"] = max(state["peak"], state["now"])
+            time.sleep(0.02)
+            with lock:
+                state["now"] -= 1
+            return {"v": 1.0}
+        sim = Simulator(FakeBackend(slow), Path(tempfile.mkdtemp()), workers=3)
+        with ThreadPoolExecutor(6) as ex:
+            list(ex.map(lambda k: sim.run([(f"j{k}{i}", f"net {k} {i}") for i in range(3)]), range(6)))
+        self.assertLessEqual(state["peak"], 3)
+
     def test_cache_hit_no_backend_call(self):
         be = FakeBackend(lambda t: {"vavg": 2.0})
         s = Simulator(be, self.root, workers=2)

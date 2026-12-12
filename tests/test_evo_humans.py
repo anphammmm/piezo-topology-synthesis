@@ -1,0 +1,113 @@
+import json
+import math
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from piezo_synth import evo_arena, evo_humans
+from piezo_synth.evo_genome import validate_genome
+from piezo_synth.evo_netlist import esr
+from piezo_synth.sim import Simulator
+from tests.fakes import FakeBackend
+from tests.test_evo_eval import meas
+
+A = evo_arena.arena("yue2024_sshi")
+
+
+def inductance(text):
+    m = re.search(r"^L1 \S+ \S+ (\S+)", text, re.M)
+    return float(m.group(1)) if m else None
+
+
+def vrect(text):
+    return float(re.search(r"vrect=(\S+)", text.splitlines()[0]).group(1))
+
+
+def scripted(scale):
+    """Peak powers = scale * paper values, parabolic in V_rect around 1 V (FBR) or 4 V (SSHI)."""
+    t = A.targets
+    def fn(text):
+        lv = inductance(text)
+        if lv is None:
+            peak, v0 = t["p_fbr_w"], 1.0
+        else:
+            peak = t["p_sshi_w"][min(t["p_sshi_w"], key=lambda k: abs(k - lv))]
+            v0 = 4.0
+        return meas(scale * peak * (1 - 0.05 * (vrect(text) - v0) ** 2), vmax=vrect(text) + 0.3)
+    return fn
+
+
+class HumansTest(unittest.TestCase):
+    def sim(self, fn):
+        return Simulator(FakeBackend(fn), Path(tempfile.mkdtemp()), workers=8)
+
+    def test_genomes_validate(self):
+        self.assertEqual(validate_genome(evo_humans.fbr(A), A.limits), [])
+        for l_h in (27e-6, 56e-6, 120e-6):
+            self.assertEqual(validate_genome(evo_humans.sshi(A, l_h), A.limits), [])
+
+    def test_sshi_flips_after_each_conduction(self):
+        g = evo_humans.sshi(A, 120e-6)
+        self.assertEqual({(d.plus, d.minus, d.edge) for d in g.detectors},
+                         {("out", "pzp", "rise"), ("out", "pzn", "rise")})
+        self.assertEqual([p.dur_kind for p in g.phases], ["lc", "lc"])
+
+    def test_flip_efficiency_closed_form(self):
+        r = esr(A, 120e-6) + 2 * A.tech.ron_ohm
+        want = math.exp(-math.pi * r / (2 * math.sqrt(120e-6 / A.cp_f)))
+        self.assertAlmostEqual(evo_humans.flip_efficiency(A, 120e-6), want, places=12)
+
+    def test_calibration_errors(self):
+        errs = evo_humans.calibration_errors(A, self.sim(scripted(1.1)))
+        self.assertEqual(set(errs), {"p_fbr", "p_sshi_27u", "p_sshi_56u", "p_sshi_120u", "flip_eff"})
+        for k in ("p_fbr", "p_sshi_27u", "p_sshi_56u", "p_sshi_120u"):
+            self.assertAlmostEqual(errs[k], 0.1, places=3)
+        self.assertAlmostEqual(errs["flip_eff"], evo_humans.flip_efficiency(A, 120e-6) / 0.82 - 1, places=9)
+
+    def test_calibrate_runs_and_reports(self):
+        a2, rep = evo_humans.calibrate(A, self.sim(scripted(1.0)), budget=16)
+        self.assertIsInstance(a2, evo_arena.Arena)
+        self.assertEqual(set(rep["errors"]), {"p_fbr", "p_sshi_27u", "p_sshi_56u", "p_sshi_120u", "flip_eff"})
+        self.assertIn("passed", rep)
+        self.assertTrue(A.fit_ranges["p_det_w"][0] <= a2.tech.p_det_w <= A.fit_ranges["p_det_w"][1])
+
+    def test_g_paper(self):
+        self.assertLess(abs(evo_humans.g_paper(A) / (272.5 / 36.8) - 1), 0.005)
+
+    def test_human_bar_takes_max(self):
+        def fn(text):
+            lv = inductance(text)
+            p = evo_arena.p_fbr_star(A) * (3.0 if lv is None else 5.0)
+            return meas(p * (1 - 0.05 * (vrect(text) - 2.0) ** 2), vmax=vrect(text) + 0.3)
+        bar = evo_humans.human_bar(A, self.sim(fn), budget=16, seed=0,
+                                   circuits={"fbr": evo_humans.fbr(A), "sshi": evo_humans.sshi(A, 120e-6)})
+        self.assertEqual(bar["best"], "sshi")
+        self.assertAlmostEqual(bar["bar"], bar["circuits"]["sshi"]["g_resized"])
+        self.assertGreater(bar["circuits"]["sshi"]["g_resized"], bar["circuits"]["fbr"]["g_resized"])
+        self.assertIn("genome", bar)
+
+    def test_calibrated_arena_loads_file(self):
+        d = Path(tempfile.mkdtemp())
+        self.assertEqual(evo_humans.calibrated_arena("yue2024_sshi", d), A)
+        (d / "calibration.json").write_text(json.dumps({"arena": "yue2024_sshi",
+                                                         "fitted": {"k2": 0.07, "ron_ohm": 3.0}}))
+        a = evo_humans.calibrated_arena("yue2024_sshi", d)
+        self.assertEqual((a.k2, a.tech.ron_ohm), (0.07, 3.0))
+
+
+class CalibrateCliTest(unittest.TestCase):
+    def test_writes_calibration_json(self):
+        from piezo_synth import evo_calibrate
+        d = Path(tempfile.mkdtemp())
+        code = evo_calibrate.main(["--arena", "yue2024_sshi", "--out", str(d), "--budget", "16",
+                                   "--bar-budget", "16", "--workers", "4"], backend=FakeBackend(scripted(1.0)))
+        rep = json.loads((d / "calibration.json").read_text())
+        self.assertEqual(code, 0 if rep["passed"] else 2)
+        self.assertEqual(rep["arena"], "yue2024_sshi")
+        self.assertIn("bar", rep["human_bar"])
+        self.assertEqual(evo_humans.calibrated_arena("yue2024_sshi", d).tech.p_det_w, rep["fitted"]["p_det_w"])
+
+
+if __name__ == "__main__":
+    unittest.main()

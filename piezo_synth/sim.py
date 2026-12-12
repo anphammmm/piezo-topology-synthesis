@@ -58,6 +58,8 @@ class Simulator:
         self.keep_raw = keep_raw     # waveform files are deleted once the measurements are read
         self.root = Path(root)
         self.workers = max(1, int(workers))
+        # at most `workers` simulations at once, also when several threads call run() together
+        self._slots = threading.BoundedSemaphore(self.workers)
         self.timeout = timeout
         self.root.mkdir(parents=True, exist_ok=True)
         # Simulation folders (netlist and log per simulation, thousands per run) go to fast local disk when a
@@ -93,7 +95,8 @@ class Simulator:
         folder = self.sims_dir / key[:16]
         t = time.time()
         try:
-            r = self.backend(text, str(folder), self.timeout)
+            with self._slots:
+                r = self.backend(text, str(folder), self.timeout)
             res = SimResult(bool(getattr(r, "ok", False)), dict(getattr(r, "meas", {}) or {}),
                             str(getattr(r, "error", "") or ""), round(time.time() - t, 3), str(folder))
             cacheable = True
