@@ -72,10 +72,10 @@ reproduces its published operating point (Cp, f, Voc, V_rect, and the class limi
 inductor value and Q, number of flying capacitors). A neutral arena (the repository's piezo, 25 nF,
 100 Hz, at three excitation levels) is added for the Pareto front and for regime maps later.
 
-**V_rect** is fixed at the arena's value for Tier A, for human and AI circuits alike; it is not a sizing
-variable (nor is `Cp`, which belongs to the piezo). In the neutral arena used for the Pareto front,
-`V_rect` is optimised for every circuit, human ones included, within the arena's voltage rating.
-*(Builder-check answer; Claude's call.)*
+**V_rect** is not a sizing variable (nor is `Cp`, which belongs to the piezo). Every circuit, human and
+AI alike, is evaluated at its own optimal `V_rect` within the arena's voltage range, because that is
+how the baseline papers measure (JSSC 2024, Fig. 17: output power swept over V_REC, peaks compared).
+*(Amended 2026-12-11 after reading the JSSC 2024 full text; earlier draft fixed V_rect.)*
 
 **Piezo model.** Every arena uses a coupled electromechanical piezo (mass-spring-damper with coupling
 `k^2` and mechanical quality factor `Qm`, as in the Lefeuvre/Guyomar analyses), with the parameters the
@@ -144,6 +144,12 @@ human circuits, in order of priority:
   enhancement over the FBR and 92.5 % end-to-end efficiency (the primary bar).
 - Yue, Javvaji, Tang, Makinwa, Du: bias-flip rectifier with duty-cycle-based MPPT, IEEE JSSC 59(6),
   2024, pp. 1771-1781; reported up to 738 % output power enhancement (second human circuit of the class).
+Read from the JSSC 2024 full text (TU Delft open-access copy): harvester PEH-S128-H5FR-1107YB excited
+at its resonance of 230 Hz; headline at Voc = 2 V; measured FBR peak 36.9 uW at V_MPP about 1 V; SSHI
+peak 124.9 / 192 / 272.5 uW with L_M = 27 / 56 / 120 uH; "738 %" is 272.5 / 36.9; flipping efficiency
+82 %; system consumption 307 nW; 180-nm BCD. The bender's listed capacitance is 40 nF (piezo.com), so
+the ideal FBR at 230 Hz and 2 V is f*Cp*Voc^2 = 36.8 uW: the paper's FBR equals FBR* within 0.3 %, and
+the human SSHI is G = 7.4 on our basis.
 Why this arena: the most recent JSSC results of the leading group in piezo interfaces; the full texts are
 open access in the TU Delft repository, so every number can be copied from the source; the inductor
 class is the one the current pipeline already handles. All numbers above come from search snippets and
