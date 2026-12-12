@@ -22,7 +22,7 @@ NEEDED = LEDGER_NAMES + ("pout", "nflip", "vmax_abs")
 
 _SINGULAR = re.compile(r"singular matrix:?\s*check node\s+(\S+)", re.I)
 _TSTEP = re.compile(r"time ?step too small", re.I)
-_TIMEOUT = re.compile(r"time ?out|timed out", re.I)
+_TIMEOUT = re.compile(r"time ?out|timed out|didn.t finish within", re.I)
 _KEY_LINE = re.compile(r"error|unknown|can't|cannot|fail|invalid|not found|missing", re.I)
 
 

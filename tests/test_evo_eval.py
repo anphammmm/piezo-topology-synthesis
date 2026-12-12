@@ -90,6 +90,8 @@ class EvalTest(unittest.TestCase):
         self.assertNotIn("Circuit:", e)
         self.assertIn("time step too small", evo_eval.explain_sim_error("x\nTime step too small; t=0.01\ny"))
         self.assertIn("ran out of time", evo_eval.explain_sim_error("timeout after 150 s"))
+        # ltspice_run's own wording on Panda (smoke3)
+        self.assertIn("ran out of time", evo_eval.explain_sim_error("LTspice didn't finish within 150.0 s"))
         e = evo_eval.explain_sim_error("a\nb\nUnknown device type: Q1\nc")
         self.assertEqual(e, "Unknown device type: Q1")
         self.assertLessEqual(len(evo_eval.explain_sim_error("z\n" * 500 + "w" * 900)), 300)
