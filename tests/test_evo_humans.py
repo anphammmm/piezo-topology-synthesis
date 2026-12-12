@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 from piezo_synth import evo_arena, evo_humans
-from piezo_synth.evo_genome import validate_genome
-from piezo_synth.evo_netlist import esr
+from piezo_synth.evo_genome import parse_genome, validate_genome
+from piezo_synth.evo_netlist import esr, phase_seconds
 from piezo_synth.sim import Simulator
 from tests.fakes import FakeBackend
 from tests.test_evo_eval import meas
@@ -16,7 +16,7 @@ A = evo_arena.arena("yue2024_sshi")
 
 
 def inductance(text):
-    m = re.search(r"^L1 \S+ \S+ (\S+)", text, re.M)
+    m = re.search(r"^L_L1 \S+ \S+ (\S+)", text, re.M)
     return float(m.group(1)) if m else None
 
 
@@ -86,6 +86,28 @@ class HumansTest(unittest.TestCase):
         self.assertAlmostEqual(bar["bar"], bar["circuits"]["sshi"]["g_resized"])
         self.assertGreater(bar["circuits"]["sshi"]["g_resized"], bar["circuits"]["fbr"]["g_resized"])
         self.assertIn("genome", bar)
+
+    def test_human_bar_is_sized_inside_the_class(self):
+        def fn(text):
+            lv = inductance(text) or 1e-5
+            return meas(evo_arena.p_fbr_star(A) * (2.0 + math.log10(lv / 1e-5)) * (1 - 0.05 * (vrect(text) - 2.0) ** 2),
+                        vmax=vrect(text) + 0.3)
+        bar = evo_humans.human_bar(A, self.sim(fn), budget=24, seed=0)
+        g = parse_genome(bar["genome"])
+        self.assertEqual(validate_genome(g, A.limits), [])
+
+    def test_sshi_flip_ends_at_the_current_zero(self):
+        # dur is in units of pi*sqrt(L*Cp), half the LC period; the damped flip's current returns to zero a
+        # little later, at pi/omega_d
+        g = evo_humans.sshi(A, 120e-6)
+        r = esr(A, 120e-6) + 2 * A.tech.ron_ohm
+        w0 = 1 / math.sqrt(120e-6 * A.cp_f)
+        alpha = r / (2 * 120e-6)
+        want = math.pi / math.sqrt(w0 ** 2 - alpha ** 2)
+        secs = phase_seconds(g, A)
+        self.assertAlmostEqual(secs["F1"] / want, 1.0, places=6)
+        self.assertGreater(g.phases[0].dur, 1.0)
+        self.assertLess(g.phases[0].dur, 1.01)
 
     def test_calibrated_arena_loads_file(self):
         d = Path(tempfile.mkdtemp())

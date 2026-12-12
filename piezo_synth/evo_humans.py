@@ -43,8 +43,17 @@ def fbr(a: Arena) -> Genome:
                          "notes": "full-bridge rectifier with near-zero drop (JSSC 2024 reference)"})
 
 
+def flip_dur(a: Arena, l_h: float) -> float:
+    """The flip's duration in units of pi*sqrt(L*Cp) (half the LC period): the damped RLC current returns to
+    zero at pi/omega_d, a little after pi/omega_0, and a well-tuned flip opens the switches there."""
+    r = esr(a, l_h) + 2 * a.tech.ron_ohm
+    w0 = 1 / math.sqrt(l_h * a.cp_f)
+    alpha = r / (2 * l_h)
+    return w0 / math.sqrt(w0 ** 2 - alpha ** 2) if alpha < w0 else 1.0
+
+
 def sshi(a: Arena, l_h: float) -> Genome:
-    flip = {"switches": ["S1", "S2"], "dur_kind": "lc", "dur": 0.5, "lc": ["L1", "Cp"]}
+    flip = {"switches": ["S1", "S2"], "dur_kind": "lc", "dur": flip_dur(a, l_h), "lc": ["L1", "Cp"]}
     return parse_genome({
         "name": f"human-sshi-{l_h * 1e6:.0f}u",
         "components": _bridge() + [{"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": l_h},
@@ -161,7 +170,7 @@ def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str
     out = {}
     for name, g in circuits.items():
         rebuilt = evaluate_genome(g, a, sim, f"human-{name}")
-        g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized")
+        g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized", limits=a.limits)
         if not sized.ok or (rebuilt.ok and rebuilt.g_net >= sized.g_net):
             g2, sized = g, rebuilt
         out[name] = {"g_rebuilt": rebuilt.g_net if rebuilt.ok else None,
@@ -195,7 +204,7 @@ def _series_sshi() -> Genome:
 
 
 def _sece() -> Genome:
-    xfer = {"switches": ["S1"], "dur_kind": "lc", "dur": 0.25, "lc": ["L1", "Cp"]}
+    xfer = {"switches": ["S1"], "dur_kind": "lc", "dur": 0.5, "lc": ["L1", "Cp"]}   # a quarter LC period
     return parse_genome({
         "name": "sece", "notes": "SECE: bridge, then the piezo's whole charge into an inductor once per half "
                                  "cycle, released into the output through a diode",

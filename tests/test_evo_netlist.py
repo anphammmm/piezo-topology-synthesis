@@ -21,7 +21,7 @@ def bridge(model):
             {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": model}]
 
 
-def sshi(l="120u", dur=0.5, model="DACT"):
+def sshi(l="120u", dur=1.0, model="DACT"):
     return parse_genome({"name": "sshi", "components": bridge(model) + [
         {"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": l},
         {"id": "S1", "type": "S", "nodes": ["x", "y"]},
@@ -52,9 +52,9 @@ class NetlistTextTest(unittest.TestCase):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         lq = math.sqrt(120e-6 / A.cp_f) / A.tech.l_q
         esr = max(lq, 2 + 5e3 * 120e-6)
-        (lline,) = lines_starting(net, "L1 ")
+        (lline,) = lines_starting(net, "L_L1 ")
         self.assertIn("Rser=0", lline)
-        (rline,) = lines_starting(net, "RL1esr ")
+        (rline,) = lines_starting(net, "Resr_L1 ")
         self.assertAlmostEqual(float(rline.split()[3]), esr, places=4)
         self.assertEqual(lline.split()[2], rline.split()[1])   # in series through a hidden node
 
@@ -73,12 +73,49 @@ class NetlistTextTest(unittest.TestCase):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         meas = {ln.split()[2].lower(): ln for ln in lines_starting(net, ".meas tran ")}
         for d in ("D1", "D2", "D3", "D4"):
-            self.assertIn(f"I({d})", meas["e_diode"])
+            self.assertIn(f"I(D_{d})", meas["e_diode"])
         for s in ("S1", "S2"):
-            self.assertIn(f"I({s})", meas["e_sw"])
-        self.assertIn("I(RL1esr)", meas["e_lesr"])
+            self.assertIn(f"I(S_{s})", meas["e_sw"])
+        self.assertIn("I(Resr_L1)", meas["e_lesr"])
         self.assertIn("I(Rsense)", meas["e_res"])
         self.assertIn("I(Rpz)", meas["e_res"])
+
+    def test_element_names_follow_the_declared_type(self):
+        # an R-typed component named V1 must not become a voltage source, an L named I1 not a current source,
+        # and genome names must not collide with the harness's Lm/Cp
+        d = {"name": "evil", "components": bridge("DACT") + [
+            {"id": "V1", "type": "R", "nodes": ["out", "x"], "value": 3},
+            {"id": "Lm", "type": "L", "nodes": ["x", "pzn"], "value": 1e-4}]}
+        net = evo_netlist.build_arena_netlist(parse_genome(d), A, vrect=2.0)
+        self.assertEqual(lines_starting(net, "V1 "), [])
+        self.assertEqual(len(lines_starting(net, "R_V1 out x ")), 1)
+        self.assertEqual(len(lines_starting(net, "L_Lm ")), 1)
+        self.assertEqual(len(lines_starting(net, "Lm ")), 1)   # the harness's own mass element only
+
+    def test_switch_output_capacitance_clamps_and_is_in_the_ledger(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (c1,) = lines_starting(net, "Coss_S1 ")
+        self.assertEqual(c1.split()[1:4], ["x", "y", evo_netlist.fmt(A.tech.coss_f)])
+        self.assertTrue(lines_starting(net, ".meas tran q_coss_s10 "))
+        (cap,) = lines_starting(net, ".meas tran e_cap_delta ")
+        self.assertIn("q_Coss_S11", cap)
+
+    def test_mass_has_no_default_series_resistance(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        self.assertIn("Rser=0", lines_starting(net, "Lm ")[0])
+
+    def test_rating_check_covers_device_voltages(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (vm,) = lines_starting(net, ".meas tran vmax_abs ")
+        self.assertIn("abs(V(x,y))", vm)        # across S1
+        self.assertIn("abs(V(pzp,out))", vm)    # across D1
+
+    def test_cp_initial_charge_follows_cp_variation(self):
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, variation={"cp_scale": 1.2})
+        cp_line = lines_starting(net, "Cp ")[0]
+        x0, _v0 = evo_netlist.oc_initial_state(A)
+        v_ic = float(cp_line.split("ic=")[1])
+        self.assertAlmostEqual(v_ic / (evo_arena.piezo_params(A).alpha * x0 / (A.cp_f * 1.2)), 1.0, places=5)
 
     def test_fine_mode_tightens(self):
         a = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
@@ -98,7 +135,7 @@ class NetlistTextTest(unittest.TestCase):
         g = sshi()
         g.phases[1].trigger = "end:F1"   # F2 starts when F1 ends
         net = evo_netlist.build_arena_netlist(g, A, vrect=2.0)
-        d = 0.5 * math.pi * math.sqrt(120e-6 * A.cp_f)
+        d = math.pi * math.sqrt(120e-6 * A.cp_f)   # dur 1.0 = half an LC period
         (f1,) = lines_starting(net, "Bph_F1 ")
         (f2,) = lines_starting(net, "Bph_F2 ")
         self.assertIn(f"delay(V(evo_t_Z1),{evo_netlist.fmt(d)})", f1)
@@ -175,6 +212,17 @@ class NetlistLTspiceTest(unittest.TestCase):
         print("[itest] sshi ledger", {k: m.get(k) for k in evo_netlist.LEDGER_NAMES + ("pout", "nflip")})
         self.assertLess(abs(m["e_port"] - rest) / abs(m["e_port"]), 0.02)
 
+    def test_rebuilt_sshi_is_feasible_near_the_rating(self):
+        # the flip ends at the current zero and the switch capacitance takes any residue: no spike above 5 V
+        from piezo_synth.evo_humans import flip_efficiency, sshi as human_sshi
+        r = self.run1(evo_netlist.build_arena_netlist(human_sshi(A, 120e-6), A, vrect=4.5))
+        m = r.meas
+        g = (m["pout"]) / evo_arena.p_fbr_star(A)
+        print("[itest] human sshi at 4.5 V: vmax", m.get("vmax_abs"), "pout", m.get("pout"), "G", g,
+              "eta", flip_efficiency(A, 120e-6), "e_cap_delta/e_port", m["e_cap_delta"] / m["e_port"])
+        self.assertLessEqual(m["vmax_abs"], A.v_rating)
+        self.assertGreater(g, 2.0)
+
     def test_phase_duration(self):
         from piezo_synth.rawread import read_raw
         r = self.run1(evo_netlist.build_arena_netlist(sshi(), A, vrect=3.0))
@@ -188,7 +236,7 @@ class NetlistLTspiceTest(unittest.TestCase):
                 start = t[i - 1] + (0.5 - v[i - 1]) / (v[i] - v[i - 1]) * (t[i] - t[i - 1])
             elif v[i - 1] >= 0.5 > v[i] and start is not None:
                 widths.append(t[i - 1] + (v[i - 1] - 0.5) / (v[i - 1] - v[i]) * (t[i] - t[i - 1]) - start)
-        want = 0.5 * math.pi * math.sqrt(120e-6 * A.cp_f)
+        want = math.pi * math.sqrt(120e-6 * A.cp_f)
         print("[itest] flip widths", len(widths), statistics.median(widths) if widths else None, "want", want)
         self.assertGreater(len(widths), 10)
         self.assertLess(abs(statistics.median(widths) / want - 1), 0.02)

@@ -74,11 +74,11 @@ def fake_sim(gain_by_l=None):
     gain_by_l = gain_by_l or {}
 
     def fn(text):
-        m = re.search(r"^L1 \S+ \S+ (\S+)", text, re.M)
+        m = re.search(r"^L_L1 \S+ \S+ (\S+)", text, re.M)
         lu = float(m.group(1)) * 1e6 if m else 0.0
         near = [k for k in gain_by_l if abs(lu / k - 1) < 0.25]
         g = gain_by_l[min(near, key=lambda k: abs(lu / k - 1))] if near else 3.0
-        if re.search(r"^S3 ", text, re.M):
+        if re.search(r"^S_S3 ", text, re.M):
             g += 4.0
         v = float(re.search(r"vrect=(\S+)", text.splitlines()[0]).group(1))
         return meas(PFBR * g * (1 - 0.02 * (v - 2.0) ** 2), vmax=v + 0.5)
@@ -94,7 +94,9 @@ def cfg(**kw):
 
 def engine(llm, sim, c, out=None):
     out = out or Path(tempfile.mkdtemp())
-    return Engine(c, A, llm, sim, RunRecorder(out, quiet=True), HUMAN), out
+    e = Engine(c, A, llm, sim, RunRecorder(out, quiet=True), HUMAN)
+    e.sleep = lambda s: None          # gateway cool-down: no real waiting in tests
+    return e, out
 
 
 class ArchiveTest(unittest.TestCase):
@@ -188,7 +190,7 @@ class EngineTest(unittest.TestCase):
         self.assertLess(res["generations"], 20)
 
     def test_model_unavailable_stops(self):
-        e, _ = engine(RoleLLM([], fail=True), fake_sim(), cfg(max_generations=20))
+        e, _ = engine(RoleLLM([], fail=True), fake_sim(), cfg(max_generations=20, llm_fail_generations=3))
         res = e.run()
         self.assertEqual(res["stop_reason"], "model_unavailable")
         self.assertLessEqual(res["generations"], 3)
@@ -232,6 +234,82 @@ class EngineTest(unittest.TestCase):
             outs.add(subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env,
                                     check=True).stdout)
         self.assertEqual(len(outs), 1)
+
+    def test_failed_structure_gets_more_tries(self):
+        # the first proposal of a structure fails (e.g. bad starting values); a later child with the same
+        # structure and other values must still be evaluated
+        base = fake_sim()
+
+        def fn(text):   # the 56 uH starting values make every simulation fail; 80 uH works
+            return None if re.search(r"^L_L1 \S+ \S+ 5\.6e-05", text, re.M) else base.backend.fn(text)
+        sim = Simulator(FakeBackend(fn), Path(tempfile.mkdtemp()), workers=8)
+        llm = RoleLLM([children_reply([child(56)]), children_reply([child(80)])])
+        e, _ = engine(llm, sim, cfg(n_islands=1, max_generations=2))
+        e.run()
+        self.assertEqual(e.stats["evaluated"], 2)
+        self.assertGreaterEqual(len(e.archive), 1)
+
+    def test_island_error_does_not_stop_the_run(self):
+        llm = RoleLLM([children_reply([child(56)])])
+        e, out = engine(llm, fake_sim(), cfg(n_islands=2, max_generations=2))
+        orig = e._size_and_check
+
+        def boom(entry, isl, op, label):
+            if isl["id"] == 0:
+                raise KeyError("e_port")
+            return orig(entry, isl, op, label)
+        e._size_and_check = boom
+        res = e.run()
+        self.assertEqual(res["generations"], 2)
+        events = [json.loads(x) for x in (out / "events.jsonl").read_text().splitlines()]
+        self.assertTrue(any(ev["kind"] == "island_error" and "KeyError" in ev["error"] for ev in events))
+
+    def test_session_stop_predicts_the_next_generation(self):
+        clock = {"t": 0.0}
+        llm = RoleLLM([children_reply([child(56)])])
+        orig_ask = llm.ask
+
+        def ask(*a, **k):
+            clock["t"] += 100.0
+            return orig_ask(*a, **k)
+        llm.ask = ask
+        e, _ = engine(llm, fake_sim(), cfg(n_islands=1, max_generations=10))
+        e.clock = lambda: clock["t"]
+        res = e.run(session_s=450)
+        # one generation takes about 300 s of model time: a second one would end past 450 s
+        self.assertEqual(res["stop_reason"], "session_time")
+        self.assertEqual(res["generations"], 1)
+
+    def test_bad_reply_recorded_and_children_cut_after_validation(self):
+        bad = [{"name": f"bad{i}", "components": []} for i in range(4)]
+        llm = RoleLLM(["just prose", children_reply(bad + [child(56), child(80, tag=1)])])
+        e, _ = engine(llm, fake_sim(), cfg(n_islands=1, children_per_call=2, max_generations=2))
+        e.run()
+        self.assertTrue(any("no children" in (h.get("note") or "") for h in e.history))
+        self.assertEqual(e.stats["evaluated"], 2)
+
+    def test_gateway_outage_cools_down_before_giving_up(self):
+        slept = []
+        e, _ = engine(RoleLLM([], fail=True), fake_sim(), cfg(max_generations=20, llm_fail_generations=3,
+                                                               llm_cooldown_s=300))
+        e.sleep = slept.append
+        res = e.run()
+        self.assertEqual(res["stop_reason"], "model_unavailable")
+        self.assertEqual(slept, [300, 600])
+
+    def test_llm_logs_not_overwritten_after_resume(self):
+        llm = RoleLLM([children_reply([child(56)])])
+        e, out = engine(llm, fake_sim(), cfg(n_islands=1, max_generations=1))
+        e.run()
+        n1 = len(list((out / "llm").glob("*.json")))
+        e2, _ = engine(llm, fake_sim(), cfg(n_islands=1, max_generations=1), out)
+        e2.resume()
+        e2.generation = 0                      # as if the job had been killed inside generation 0
+        e2.run()
+        self.assertGreater(len(list((out / "llm").glob("*.json"))), n1)
+        import csv
+        with (out / "llm_calls.csv").open(encoding="utf-8") as f:
+            self.assertEqual({r["session"] for r in csv.DictReader(f)}, {"1", "2"})
 
     def test_hardware_over_budget_not_a_win(self):
         llm = RoleLLM([children_reply([child(56, n_sw=3)])])

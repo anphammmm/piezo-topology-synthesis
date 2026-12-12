@@ -67,6 +67,9 @@ def _point(g: Genome, a: Arena, vrect: float, r) -> _Point:
     missing = [k for k in NEEDED if m.get(k) is None]
     if missing:
         return _Point(vrect, False, False, 0.0, 0.0, 0.0, dict(m), f"measurements missing: {', '.join(missing)}")
+    bad = [k for k in NEEDED if not math.isfinite(m[k])]
+    if bad:
+        return _Point(vrect, False, False, 0.0, 0.0, 0.0, dict(m), f"measurements not finite: {', '.join(bad)}")
     pc = p_ctrl(g, a, m["nflip"] / AVG_CYCLES)
     gn = (m["pout"] - pc) / p_fbr_star(a)
     if m["pout"] <= 0:
@@ -182,5 +185,10 @@ def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
     window = _rel(rs.g_net, ev.g_net) if rs.ok else math.inf
     if ev.g_net > a.family_bound_g:
         warnings.append(f"G {ev.g_net:.3f} is above the family bound {a.family_bound_g:.3f}: check the physics by hand")
-    passed = balance < AUDIT_TOL and step < AUDIT_TOL and window < AUDIT_TOL
+    # steady state: energy taken out of (or put into) storage over the window is not harvest
+    stored = abs(led["e_cap_delta"]) / max(abs(led["e_port"]), 1e-30)
+    steady = stored < AUDIT_TOL
+    if not steady:
+        warnings.append(f"stored energy changed by {stored:.1%} of the port energy over the window: not in steady state")
+    passed = balance < AUDIT_TOL and step < AUDIT_TOL and window < AUDIT_TOL and steady
     return Audit(passed, balance, step, window, warnings)

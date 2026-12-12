@@ -144,8 +144,9 @@ def _list(obj: dict, key: str, problems: List[str]) -> list:
 def structure_problems(g: Genome) -> List[str]:
     p: List[str] = []
     ids = [x.id for x in g.components] + [d.id for d in g.detectors] + [ph.id for ph in g.phases]
-    for dup in sorted({i for i in ids if ids.count(i) > 1}):
-        p.append(f"{dup}: duplicate id")
+    low = [i.lower() for i in ids]   # LTspice ignores case: S1 and s1 would be one element
+    for dup in sorted({i for i in ids if low.count(i.lower()) > 1}):
+        p.append(f"{dup}: duplicate id (ids are compared ignoring case)")
     for i in ids:
         if not circuit._ID_RE.match(i):
             p.append(f"{i}: id must be a letter followed by up to 7 letters/digits/_")
@@ -286,6 +287,8 @@ def validate_genome(g: Genome, limits: Optional[ClassLimits]) -> List[str]:
         p.append(f"{hw['n_ind']} inductors; the class allows {limits.n_ind}")
     if hw["n_phase"] > limits.n_phase:
         p.append(f"{hw['n_phase']} phases; the class allows {limits.n_phase}")
+    if hw["n_act"] > limits.n_act:
+        p.append(f"{hw['n_act']} active diodes (DACT); the class allows {limits.n_act}")
     return p
 
 

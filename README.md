@@ -332,8 +332,13 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   with CMA-ES (200 evaluations), audits and stress-tests would-be archive entries; an analyst diagnoses each
   island's best children from their energy ledgers; every 5 generations a lab head reads the archive and the
   notebook of lessons and sets each island's research direction. MAP-Elites archive by (inductance, switches,
-  phases, in class); Pareto front of G against hardware cost. Stops: 48 h, 4 lab cycles without improvement,
-  or the model unreachable for 3 generations.
+  phases, in class); Pareto front of G against hardware cost. Sizing keeps an in-class circuit in class
+  (the human bar is sized the same way). Stops: 48 h, 4 lab cycles without improvement, or the model
+  unreachable for 5 generations in a row (with a cool-down of 5, 10, 20, 40 min between them).
+- **Netlist conventions**: genome elements are written as `<type>_<id>` (an R named `V1` stays a resistor);
+  each switch has 20 pF across it (`coss_f`); a phase of `dur` 1.0 lasts half an LC period (the flip);
+  the rating (5 V) bounds every node and the voltage across every switch, diode and capacitor; the audit
+  also requires steady state (stored energy change < 2 % of the port energy over the window).
 
 Run (Panda jobs only; the key file stays on `/work` and is never printed):
 
@@ -343,14 +348,15 @@ python3 tools/panda_submit.py --name evo-cal --timeout 14400 -- \
   "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal --calibrate-only"
 python3 tools/panda_submit.py --name evo-smoke --timeout 3600 -- \
   "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5 --calibration runs/evo/cal/calibration.json"
-python3 tools/panda_submit.py --name evo-yue --timeout 14400 -- \
-  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 --resume --hours 48 --session-hours 3.6 --calibration runs/evo/cal/calibration.json"
+python3 tools/panda_submit.py --name evo-yue --timeout 46800 -- \
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 --resume --hours 48 --session-hours 12 --calibration runs/evo/cal/calibration.json"
 ```
 
 In that order, each after the previous one has worked (the `panda_sync` notebook tasks `evo_itest`,
 `evo_cal`, `evo_smoke`, `evo` submit the same commands). `evo-cal` exits with code 2 if a calibration
-target misses the 15 % gate: then the arena cannot be used. Resubmit `evo-yue` after each 4 h job until
-`outcome.json` shows a stop other than `session_time`. `--fake` is a wiring check without LTspice or the model.
+target misses the 15 % gate: then the arena cannot be used. State is saved after every generation (one
+generation can take an hour); `--session-hours` stops before a generation that would not finish in time.
+Resubmit `evo-yue` until `outcome.json` shows a stop other than `session_time`. `--fake` is a wiring check without LTspice or the model.
 Outputs in the run folder: `calibration.json` (fitted losses, errors, human bar), `state.json` (checkpoint),
 `archive.json`, `events.jsonl` (`win`, `archive`, `audit_failed`, `labhead`, `generation`), `wins/<hash>.json`,
 `llm/` (every prompt, reasoning and answer), `llm_calls.csv`, `report.md`, `pareto.csv`, `pareto.png`.

@@ -113,6 +113,25 @@ class EvalTest(unittest.TestCase):
         self.assertTrue(au.passed, au)
         self.assertGreater(au.window_err, 0.005)
 
+    def test_audit_requires_steady_state(self):
+        # energy released from storage inside the window closes the ledger but is not harvest
+        def fn(text):
+            m = meas(1e-4)
+            m["e_cap_delta"] = -0.05 * m["e_port"]      # 5 % of the port energy came out of a store
+            m["e_port"] = sum(m[k] for k in ("e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_delta"))
+            return m
+        sim = self.sim(fn)
+        ev = evo_eval.evaluate_genome(sshi(), A, sim, "t", vrect=2.0)
+        au = evo_eval.audit(sshi(), A, sim, ev, "t")
+        self.assertFalse(au.passed)
+        self.assertTrue(any("stored energy" in w for w in au.warnings), au.warnings)
+
+    def test_nan_measurement_is_a_failed_point(self):
+        sim = self.sim(lambda text: dict(meas(1e-4), pout=float("nan")))
+        ev = evo_eval.evaluate_genome(sshi(), A, sim, "t", vrect=2.0)
+        self.assertFalse(ev.ok)
+        self.assertIn("not finite", ev.error)
+
     def test_family_bound_is_warning(self):
         a = evo_arena.with_tech(A, family_bound_g=1.0)
         sim = self.sim(lambda text: meas(5 * PFBR))

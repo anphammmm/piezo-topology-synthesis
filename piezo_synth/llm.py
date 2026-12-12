@@ -60,7 +60,10 @@ class GemmaClient:
             p = Path(api_key_file).expanduser()
             if not p.exists():
                 raise SystemExit(f"no API key file at {p}: put the key there (one line) and chmod 600 it")
-            self._key = p.read_text(encoding="utf-8").strip()
+            key = p.read_text(encoding="utf-8-sig").strip()
+            if not key or not key.isprintable() or any(ch.isspace() for ch in key):
+                raise SystemExit(f"the API key file {p} must hold one key on one line (no spaces or line breaks)")
+            self._key = key
 
     def _clean(self, text: str) -> str:
         return text.replace(self._key, "<key>") if self._key else text

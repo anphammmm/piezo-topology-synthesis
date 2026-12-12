@@ -32,6 +32,12 @@ class PromptTest(unittest.TestCase):
             self.assertIn(s, t)
         self.assertIn("HUMAN BASELINE", t)
 
+    def test_prompt_states_duration_units_and_phase_end(self):
+        t = text_of(evo_prompts.operator_messages("mutate", A, [parent()], "", 4, [], HUMAN))
+        self.assertIn("dur 1.0 is half an LC period", t)
+        self.assertIn("ends early", t)
+        self.assertIn("active diodes", t)
+
     def test_every_operator_has_its_instruction(self):
         seen = set()
         for op in evo_prompts.OPERATORS:

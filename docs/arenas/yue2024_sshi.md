@@ -46,6 +46,7 @@ All default, fitted in Task 6 within the range in brackets, except where a sourc
 | `det_offset_v` | 2 mV | fixed | comparator input offset |
 | `l_q` | 20 | 5-60 | inductor Q at the flip resonance |
 | `esr_base_ohm`, `esr_per_h` | 2 Ω, 5 kΩ/H | fixed | the repository's existing inductor ESR floor (`netlist.py`) |
+| `coss_f` | 20 pF | fixed (assumed, not in the paper) | output capacitance across each switch: an inductor current cut at switch-off rings with it instead of spiking through 1 GΩ; its energy is in the ledger (`e_cap_delta`) |
 
 ## Hardware budget (Tier A) = the human SSHI's hardware
 
@@ -56,6 +57,7 @@ All default, fitted in Task 6 within the range in brackets, except where a sourc
 | `l_total_h` | 120 µH | largest inductor in JSSC 2024 Fig. 17 |
 | `n_ind` | 1 | one off-chip inductor |
 | `n_phase` | 2 | one flip per half cycle, two half cycles |
+| `n_act` | 4 | the human bridge's four active diodes (each one a switch plus a comparator) |
 
 ## Measured targets (calibration and the human bar)
 

@@ -159,5 +159,27 @@ class GenomeTest(unittest.TestCase):
         for v, (lo, hi) in zip(evo_genome.param_values(g2), evo_genome.param_bounds(g2)):
             self.assertTrue(lo <= v <= hi)
 
+    def test_ids_equal_ignoring_case_are_duplicates(self):
+        # LTspice ignores case: S_s1 and S_S1 would be the same element
+        d = copy.deepcopy(SSHI)
+        d["components"].append({"id": "s1", "type": "S", "nodes": ["x", "pzn"]})
+        for p in d["phases"]:
+            p["switches"] = p["switches"] + ["s1"]
+        with self.assertRaises(CircuitError) as cm:
+            parse_genome(d)
+        self.assertIn("duplicate", str(cm.exception).lower())
+
+    def test_active_diodes_count_toward_the_class(self):
+        from piezo_synth.evo_arena import arena
+        a = arena("yue2024_sshi")
+        d = copy.deepcopy(SSHI)
+        for c in d["components"]:
+            if c["type"] == "D":
+                c["model"] = "DACT"          # the human's four active diodes: in class
+        self.assertEqual(evo_genome.validate_genome(parse_genome(d), a.limits), [])
+        d["components"].append({"id": "D5", "type": "D", "nodes": ["x", "out"], "model": "DACT"})
+        probs = evo_genome.validate_genome(parse_genome(d), a.limits)
+        self.assertTrue(any("active diodes" in q for q in probs), probs)
+
 if __name__ == "__main__":
     unittest.main()

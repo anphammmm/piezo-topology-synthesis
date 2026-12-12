@@ -55,7 +55,7 @@ Voltage rating: every node must stay within +-{a.v_rating:g} V (180-nm BCD, 5 V 
 at every V_rect is rejected.
 
 Loss models (fitted to the human paper's measurements):
-- switch (type S): on-resistance {t.ron_ohm:.3g} Ohm, off 1 GOhm; each switch-on event costs
+- switch (type S): on-resistance {t.ron_ohm:.3g} Ohm, off 1 GOhm, {t.coss_f * 1e12:.3g} pF across it; each switch-on event costs
   2 x {t.qg_c * 1e12:.3g} pC x {t.vdrive_v:g} V of gate-drive energy;
 - inductor: series resistance max(sqrt(L/Cp)/{t.l_q:.3g}, {t.esr_base_ohm:g} + {t.esr_per_h:g}*L) Ohm;
 - detector (comparator): {t.p_det_w * 1e9:.3g} nW quiescent, {t.det_delay_s * 1e9:.3g} ns delay,
@@ -68,7 +68,8 @@ and P_ctrl = comparators + timers + gate drive. P_out is the net power into V_re
 
 Hardware class (Tier A, the human circuit's budget): at most {lim.n_switch} switches, {lim.n_ind} inductor(s)
 with {lim.l_total_h * 1e6:.0f} uH in total, {lim.n_cap} capacitors ({lim.c_flying_f * 1e9:.3g} nF in total),
-{lim.n_phase} phases. Diodes, resistors and detectors are not capped but every comparator costs power.
+{lim.n_phase} phases{f", {lim.n_act} active diodes (DACT)" if lim.n_act < 1000 else ""}. Passive diodes, resistors and
+detectors are not capped, but every comparator costs power.
 
 Human bar: the best published circuit for this arena (JSSC 2024 SSHI) reports G = {human.get('g_paper', 0):.2f};
 rebuilt here and re-sized with the same optimiser your circuits get, it scores G = {bar_txt}.
@@ -96,8 +97,12 @@ Rules:
 - There is no ideal clock or SYNC element. A detector is a comparator whose output is 1 while
   V(plus) - V(minus) > offset; it fires its phases on the "rise" or the "fall" of that output.
 - A phase closes its switches for "dur" seconds ("abs", {lo_abs:g}-{hi_abs:g}) or for dur x pi*sqrt(L*C)
-  ("lc", {lo_lc:g}-{hi_lc:g}; dur 0.5 is half an LC period, the classic flip). A phase starts when its detector
-  fires, or when another phase ends ("end:F1"). Every switch must be closed by some phase; every
+  ("lc", {lo_lc:g}-{hi_lc:g}; dur 1.0 is half an LC period, the classic flip that inverts a capacitor's voltage;
+  dur 0.5 is a quarter period, when all the capacitor's energy is in the inductor). A phase starts when its
+  detector fires, or when another phase ends ("end:F1"). A phase (and the phases chained after it) is on
+  only while its root detector's output stays 1: if that output returns to 0 first, the phase ends early.
+  An inductor whose current is cut by an opening switch rings with the switch capacitance and can exceed
+  the rating: time phases so the current is near zero when they end. Every switch must be closed by some phase; every
   detector must trigger some phase. At most {MAX_DETECTORS} detectors and {MAX_PHASES} phases (class: {a.limits.n_phase}).
 - Values are starting points: a CMA-ES sizer tunes every R, C, L and duration (and V_rect) afterwards.
 

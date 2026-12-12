@@ -37,6 +37,13 @@ def ft(t: float) -> str:
     return "%.10g" % t
 
 
+def ename(x) -> str:
+    """The netlist name of a genome component: type letter, underscore, id. SPICE reads the element kind
+    from the first letter, so an R named "V1" stays a resistor; the harness's own elements (Lm, Cp, Rsense,
+    Resr_*, Coss_*, Rbleed_*, B*) never have an underscore second, so they cannot collide."""
+    return f"{x.type}_{x.id}"
+
+
 def vd(a: str, b: str) -> str:
     """V(a,b), written without node 0 inside a pair."""
     if b == "0":
@@ -124,12 +131,12 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     L: List[str] = [f"* evo arena {a.id} | {title or g.name} | vrect={fmt(vrect)}",
                     "* piezo: mechanical loop (force-voltage analogue) coupled by alpha",
                     f"Vf pzm1 0 SINE(0 {fmt(p.force_amp)} {fmt(f)})",
-                    f"Lm pzm1 pzm2 {fmt(p.m)} ic={fmt(v0)}",
+                    f"Lm pzm1 pzm2 {fmt(p.m)} Rser=0 ic={fmt(v0)}",
                     f"Rm pzm2 pzm3 {fmt(p.c)}",
                     f"Em pzm3 pzi pzp pzn {fmt(p.alpha)}",
                     f"Cm pzi 0 {fmt(1.0 / p.k)} ic={fmt(p.k * x0)}",
                     f"Bpz pzn pzp I={fmt(p.alpha)}*I(Lm)",
-                    f"Cp pzp pzn {fmt(cp)} ic={fmt(p.alpha * x0 / a.cp_f)}",
+                    f"Cp pzp pzn {fmt(cp)} ic={fmt(p.alpha * x0 / cp)}",
                     f"Rpz pzp pzn {fmt(RPZ)}",
                     "* output held at V_rect",
                     f"Rsense out evo_vr {fmt(RSENSE)}",
@@ -142,27 +149,34 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     for ph in g.phases:
         for s in ph.switches:
             gate_of.setdefault(s, []).append(ph.id)
+    rated: List[Tuple[str, str]] = []     # device terminals whose voltage the rating also bounds
     for x in g.components:
         na, nb = x.nodes
+        n = ename(x)
         if x.type == "R":
-            L.append(f"{x.id} {na} {nb} {fmt(x.value)}")
-            e_res.append((na, nb, x.id))
+            L.append(f"{n} {na} {nb} {fmt(x.value)}")
+            e_res.append((na, nb, n))
         elif x.type == "C":
-            L.append(f"{x.id} {na} {nb} {fmt(x.value)}")
-            stored.append((f"q_{x.id}", vd(na, nb), x.value))
+            L.append(f"{n} {na} {nb} {fmt(x.value)}")
+            stored.append((f"q_{n}", vd(na, nb), x.value))
+            rated.append((na, nb))
         elif x.type == "L":
             lv = x.value * l_scale
             mid = f"evo_l_{x.id}"
-            L.append(f"{x.id} {na} {mid} {fmt(lv)} Rser=0")
-            L.append(f"R{x.id}esr {mid} {nb} {fmt(esr(a, lv))}")
-            e_lesr.append((mid, nb, f"R{x.id}esr"))
-            stored.append((f"q_{x.id}", f"I({x.id})", lv))
+            L.append(f"{n} {na} {mid} {fmt(lv)} Rser=0")
+            L.append(f"Resr_{x.id} {mid} {nb} {fmt(esr(a, lv))}")
+            e_lesr.append((mid, nb, f"Resr_{x.id}"))
+            stored.append((f"q_{n}", f"I({n})", lv))
         elif x.type == "D":
-            L.append(f"{x.id} {na} {nb} {x.model}")
-            e_diode.append((na, nb, x.id))
+            L.append(f"{n} {na} {nb} {x.model}")
+            e_diode.append((na, nb, n))
+            rated.append((na, nb))
         elif x.type == "S":
-            L.append(f"{x.id} {na} {nb} evo_gs_{x.id} 0 SWA")
-            e_sw.append((na, nb, x.id))
+            L.append(f"{n} {na} {nb} evo_gs_{x.id} 0 SWA")
+            L.append(f"Coss_{x.id} {na} {nb} {fmt(t.coss_f)}")
+            e_sw.append((na, nb, n))
+            stored.append((f"q_Coss_{x.id}", vd(na, nb), t.coss_f))
+            rated.append((na, nb))
         else:
             raise ValueError(f"{x.id}: type {x.type} has no arena netlist line")
 
@@ -224,6 +238,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] + \
               [f"evo_l_{x.id}" for x in g.components if x.type == "L"]:
         vmax = f"max(abs(V({nd})),{vmax})"
+    for na, nb in sorted(set(rated)):          # across each switch, diode and capacitor
+        if "0" not in (na, nb):
+            vmax = f"max(abs({vd(na, nb)}),{vmax})"
     L.append(f".meas TRAN vmax_abs MAX {vmax} {win}")
     L.append(".end")
     return "\n".join(L) + "\n"

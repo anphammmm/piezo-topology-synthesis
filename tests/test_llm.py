@@ -161,6 +161,14 @@ class GatewayTest(unittest.TestCase):
         self.assertIsNone(r.error)
         self.assertEqual(slept, [5.0, 10.0])
 
+    def test_key_file_must_hold_one_token(self):
+        # a key with an inner newline would end up, escaped, in a requests error message
+        with self.assertRaises(SystemExit) as cm:
+            GemmaClient(api_key_file=self.key_file("sk-abc\ndef"))
+        self.assertNotIn("sk-abc", str(cm.exception))
+        c = GemmaClient(api_key_file=self.key_file("\ufeffsk-ok-123"))   # a BOM from a Windows editor
+        self.assertEqual(c._key, "sk-ok-123")
+
     def test_missing_key_file_is_a_clear_error(self):
         with self.assertRaises(SystemExit):
             GemmaClient(api_key_file="/nonexistent/key")

@@ -5,17 +5,30 @@ then scored the standard way (V_rect search by evaluate_genome)."""
 from __future__ import annotations
 
 import math
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
-from .evo_arena import Arena
+from .evo_arena import Arena, ClassLimits
 from .evo_cmaes import CMAES
 from .evo_eval import AVG_CYCLES, ArenaEval, _point, evaluate_genome
-from .evo_genome import Genome, param_bounds, param_values, params, with_params
+from .evo_genome import Genome, hardware, param_bounds, param_values, params, with_params
 from .evo_netlist import build_arena_netlist
 
 SIGMA0 = 0.5          # in log space: a factor of about 1.6 per sigma
 FAIL_F = 1e3          # a failed simulation ranks below every working one
 INFEASIBLE_F = 1e2    # above the voltage rating: ranked by how far above
+OUT_OF_CLASS_F = 5e2  # sized out of the hardware class: not simulated, ranked by how far out
+
+
+def class_excess(g: Genome, limits: Optional[ClassLimits]) -> float:
+    """How far the sized values put the genome outside the class (0 = inside): relative excess of the
+    total inductance and of the total capacitance."""
+    if limits is None:
+        return 0.0
+    hw = hardware(g)
+    out = max(0.0, hw["l_total_h"] / limits.l_total_h - 1) if limits.l_total_h > 0 else 0.0
+    if hw["c_flying_f"] > 0:
+        out += max(0.0, hw["c_flying_f"] / limits.c_flying_f - 1) if limits.c_flying_f > 0 else 1.0
+    return out if out > 1e-9 else 0.0
 
 
 def _fitness(p, a: Arena) -> float:
@@ -27,14 +40,23 @@ def _fitness(p, a: Arena) -> float:
 
 
 def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
-                popsize: int = 8) -> Tuple[Genome, ArenaEval, int]:
+                popsize: int = 8, limits: Optional[ClassLimits] = None) -> Tuple[Genome, ArenaEval, int]:
+    """limits: keep the sized genome inside this hardware class (pass it for an in-class genome, so that
+    sizing cannot buy G with hardware the class does not allow)."""
     ps = params(g)
     if not ps:
         ev = evaluate_genome(g, a, sim, label)
         return g, ev, 1
     lo_v, hi_v = a.vrect_range
-    x0 = [math.log(v) for v in param_values(g)] + [0.5 * (lo_v + hi_v)]
-    bounds = [(math.log(lo), math.log(hi)) for lo, hi in param_bounds(g)] + [(lo_v, hi_v)]
+    pb = param_bounds(g)
+    if limits is not None:   # no single inductor or capacitor beyond the class total
+        comps = {x.id: x for x in g.components}
+        pb = [(lo, min(hi, limits.l_total_h)) if kind == "comp" and comps[i].type == "L" and limits.l_total_h > 0
+              else (lo, min(hi, limits.c_flying_f)) if kind == "comp" and comps[i].type == "C" and limits.c_flying_f > 0
+              else (lo, hi) for (kind, i, _f), (lo, hi) in zip(ps, pb)]
+    x0 = [min(max(math.log(v), math.log(lo)), math.log(hi)) for v, (lo, hi) in zip(param_values(g), pb)] \
+        + [0.5 * (lo_v + hi_v)]
+    bounds = [(math.log(lo), math.log(hi)) for lo, hi in pb] + [(lo_v, hi_v)]
     # V_rect is linear; give it a step comparable to the log-space ones
     scale = [1.0] * len(ps) + [(hi_v - lo_v) / 4 / SIGMA0]
 
@@ -53,10 +75,13 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
             zs = es.ask()
             xs = [[v * s for v, s in zip(z, scale)] for z in zs]
             cands = [decode(x) for x in xs]
-            jobs = [(f"{label}#s{used + i}", build_arena_netlist(gg, a, vr, avg_cycles=AVG_CYCLES, title=label))
-                    for i, (gg, vr) in enumerate(cands)]
-            res = sim.run(jobs)
-            fs = [_fitness(_point(gg, a, vr, r), a) for (gg, vr), r in zip(cands, res)]
+            excess = [class_excess(gg, limits) for gg, _vr in cands]
+            run = [i for i, e in enumerate(excess) if e == 0.0]
+            jobs = [(f"{label}#s{used + i}", build_arena_netlist(cands[i][0], a, cands[i][1], avg_cycles=AVG_CYCLES,
+                                                                 title=label)) for i in run]
+            res = dict(zip(run, sim.run(jobs))) if jobs else {}
+            fs = [OUT_OF_CLASS_F + e if e > 0 else _fitness(_point(gg, a, vr, res[i]), a)
+                  for i, ((gg, vr), e) in enumerate(zip(cands, excess))]
             used += len(xs)
             for x, f in zip(xs, fs):
                 if f < best_f:
@@ -69,6 +94,9 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
         ev = evaluate_genome(g, a, sim, label)
         return g, ev, used + ev.n_sims
     best_g, best_v = decode(best_x)
+    if class_excess(best_g, limits) > 0:   # never found an in-class point: keep the original values
+        ev = evaluate_genome(g, a, sim, label)
+        return g, ev, used + ev.n_sims
     searched = evaluate_genome(best_g, a, sim, label)
     at_best = evaluate_genome(best_g, a, sim, label, vrect=round(best_v, 6))
     ev = max((e for e in (searched, at_best) if e.ok), key=lambda e: e.g_net, default=searched)

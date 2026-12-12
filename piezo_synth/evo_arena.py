@@ -23,6 +23,8 @@ class Tech:
     l_q: float = 20.0               # inductor quality factor at its flip resonance
     esr_base_ohm: float = 2.0       # repository's inductor ESR floor: base + per-henry slope
     esr_per_h: float = 5e3
+    coss_f: float = 20e-12          # output capacitance across each power switch (assumed, not in the paper):
+                                    # it takes an inductor's residual current at switch-off, as a real switch does
 
 
 @dataclass(frozen=True)
@@ -33,6 +35,7 @@ class ClassLimits:
     l_total_h: float
     n_ind: int
     n_phase: int
+    n_act: int = 1 << 30            # active diodes (each one a switch plus a comparator)
 
 
 @dataclass(frozen=True)
@@ -100,7 +103,7 @@ def p_fbr_star(a: Arena) -> float:
     return a.freq_hz * a.cp_f * a.voc_v ** 2
 
 
-_SSHI_LIMITS = ClassLimits(n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=120e-6, n_ind=1, n_phase=2)
+_SSHI_LIMITS = ClassLimits(n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=120e-6, n_ind=1, n_phase=2, n_act=4)
 
 ARENAS: Dict[str, Arena] = {
     "yue2024_sshi": Arena(

@@ -81,7 +81,7 @@ class CMAESTest(unittest.TestCase):
 
     def test_size_genome_uses_budget(self):
         def fn(text):
-            lv = float(re.search(r"^L1 \S+ \S+ (\S+)", text, re.M).group(1))
+            lv = float(re.search(r"^L_L1 \S+ \S+ (\S+)", text, re.M).group(1))
             d1 = float(re.search(r"^Bph_F1 .*delay\(V\(evo_t_Z1\),([^)]+)\)", text, re.M).group(1))
             dur = d1 / (math.pi * math.sqrt(lv * A.cp_f))
             v = float(re.search(r"vrect=(\S+)", text.splitlines()[0]).group(1))
@@ -96,6 +96,21 @@ class CMAESTest(unittest.TestCase):
         self.assertLess(abs(g.phases[0].dur / 0.45 - 1), 0.05)
         self.assertGreater(ev.g_net, 5.9)
 
+
+    def test_size_genome_stays_in_the_hardware_class(self):
+        # the fake rewards more inductance without bound: with the class limits the sizer must stop at
+        # 120 uH total, so an in-class child stays in class
+        def fn(text):
+            lv = float(re.search(r"^L_L1 \S+ \S+ (\S+)", text, re.M).group(1))
+            v = float(re.search(r"vrect=(\S+)", text.splitlines()[0]).group(1))
+            return meas(evo_arena.p_fbr_star(A) * (2.0 + math.log10(lv / 1e-5)) * (1 - 0.02 * (v - 2.5) ** 2),
+                        vmax=v + 0.5)
+        sim = Simulator(FakeBackend(fn), Path(tempfile.mkdtemp()), workers=8)
+        g, ev, used = size_genome(sshi(), A, sim, budget=200, seed=0, label="t", limits=A.limits)
+        self.assertTrue(ev.ok, ev.error)
+        lv = next(x.value for x in g.components if x.id == "L1")
+        self.assertLessEqual(lv, A.limits.l_total_h * (1 + 1e-9))
+        self.assertGreater(lv, 0.8 * A.limits.l_total_h)
 
 if __name__ == "__main__":
     unittest.main()

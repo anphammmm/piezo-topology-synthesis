@@ -55,8 +55,7 @@ def fake_backend(a: Arena) -> Callable:
         vrect = float(re.search(r"^Vrect evo_vr 0 (\S+)", text, re.M).group(1))
         force = float(re.search(r"^Vf pzm1 0 SINE\(0 (\S+) ", text, re.M).group(1))
         nominal = nominal or force
-        body = [ln for ln in lines if re.match(r"^[RCLDS][A-Za-z0-9_]* ", ln)
-                and not re.match(r"^(Lm|Rm|Cm|Cp|Rpz|Rsense|RL\w*esr|Rbl\w*) ", ln)]
+        body = [ln for ln in lines if re.match(r"^[RCLDS]_", ln)]   # the genome's own elements
         n_sw = sum(ln.startswith("S") for ln in body)
         n_cap = sum(ln.startswith("C") for ln in body)
         l_sum = sum(float(ln.split()[3]) for ln in body if ln.startswith("L"))

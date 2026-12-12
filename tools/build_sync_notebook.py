@@ -126,7 +126,7 @@ TASK_MD = """## 2. Chạy việc
   thứ tự, mỗi bước sau khi bước trước đã ổn: `"evo_itest"` (kiểm tra cú pháp LTspice của netlist mới, vài phút),
   `"evo_cal"` (hiệu chuẩn sân JSSC 2024 và tính mức của con người, khoảng 1-3 tiếng, vào `runs/evo/cal`),
   `"evo_smoke"` (1 đảo, 30 phút, vào `runs/evo/smoke`), rồi `"evo"` (lần chạy thật 48 tiếng, vào
-  `runs/evo/yue2024-s0`; mỗi job 4 tiếng tự lưu và dừng, chạy lại `"evo"` để chạy tiếp cho tới khi
+  `runs/evo/yue2024-s0`; mỗi job tối đa 12 tiếng, tự lưu và dừng trước khi hết giờ, chạy lại `"evo"` để chạy tiếp cho tới khi
   `outcome.json` báo dừng khác `session_time`). Cần file key `/work/hpham/.litellm-key` (một dòng, `chmod 600`);
   key không bao giờ được in ra."""
 
@@ -251,8 +251,8 @@ elif TASK in ("evo_itest", "evo_cal", "evo_smoke", "evo"):
                                 f"--islands 1 --hours 0.5 --llm-key {EVO_KEY} --calibration {CAL}", 3600)
         else:
             submit("evo-yue", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 "
-                              f"--resume --hours 48 --session-hours 3.6 --llm-key {EVO_KEY} --calibration {CAL}",
-                   4 * 3600)
+                              f"--resume --hours 48 --session-hours 12 --llm-key {EVO_KEY} --calibration {CAL}",
+                   13 * 3600)
 else:
     raise ValueError(TASK)'''.replace("@OLD_BENCH_JOB@", OLD_BENCH_JOB)
 
