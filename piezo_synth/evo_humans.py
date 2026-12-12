@@ -11,6 +11,7 @@ text and the paper gives no measurement at this arena's piezo and excitation to 
 against, so by the spec's rule it is not a calibrated bar; its reported 9.3x is kept as context."""
 from __future__ import annotations
 
+import copy
 import json
 import math
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,8 @@ from typing import Dict, Optional, Tuple
 from .evo_arena import Arena, arena, p_fbr_star, with_tech
 from .evo_cmaes import CMAES
 from .evo_eval import AVG_CYCLES, evaluate_genome, p_ctrl
-from .evo_genome import Genome, hardware, parse_genome, to_dict
+from .circuit import Circuit, topology_hash
+from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict
 from .evo_netlist import esr
 from .evo_sizing import size_genome
 
@@ -171,6 +173,84 @@ def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str
     return {"g_paper": g_paper(a), "g_bmrr_paper": a.targets.get("g_bmrr_paper"), "circuits": out,
             "best": best, "bar": ok[best]["g_resized"] if best else None,
             "genome": ok[best]["genome"] if best else None}
+
+
+# ---------------------------------------------------------------- novelty check
+# Classic interface circuits, used only to flag a rediscovery (values and diode types do not count).
+# The verdict is a screen, not a proof: the user confirms novelty before any paper claim.
+
+def _series_sshi() -> Genome:
+    flip = {"switches": ["S1"], "dur_kind": "lc", "dur": 0.5, "lc": ["L1", "Cp"]}
+    return parse_genome({
+        "name": "s-sshi", "notes": "series SSHI: inductor and switch in series between the piezo and the bridge",
+        "components": [{"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": 100e-6},
+                       {"id": "S1", "type": "S", "nodes": ["x", "r"]},
+                       {"id": "D1", "type": "D", "nodes": ["r", "out"], "model": "DACT"},
+                       {"id": "D2", "type": "D", "nodes": ["pzn", "out"], "model": "DACT"},
+                       {"id": "D3", "type": "D", "nodes": ["0", "r"], "model": "DACT"},
+                       {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DACT"}],
+        "detectors": [{"id": "Z1", "plus": "pzp", "minus": "pzn", "edge": "rise"},
+                      {"id": "Z2", "plus": "pzp", "minus": "pzn", "edge": "fall"}],
+        "phases": [dict(flip, id="F1", trigger="Z1"), dict(flip, id="F2", trigger="Z2")]})
+
+
+def _sece() -> Genome:
+    xfer = {"switches": ["S1"], "dur_kind": "lc", "dur": 0.25, "lc": ["L1", "Cp"]}
+    return parse_genome({
+        "name": "sece", "notes": "SECE: bridge, then the piezo's whole charge into an inductor once per half "
+                                 "cycle, released into the output through a diode",
+        "components": [{"id": "D1", "type": "D", "nodes": ["pzp", "r"], "model": "DACT"},
+                       {"id": "D2", "type": "D", "nodes": ["pzn", "r"], "model": "DACT"},
+                       {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": "DACT"},
+                       {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DACT"},
+                       {"id": "L1", "type": "L", "nodes": ["r", "x"], "value": 1e-3},
+                       {"id": "S1", "type": "S", "nodes": ["x", "0"]},
+                       {"id": "D5", "type": "D", "nodes": ["x", "out"], "model": "DACT"}],
+        "detectors": [{"id": "Z1", "plus": "pzp", "minus": "pzn", "edge": "rise"},
+                      {"id": "Z2", "plus": "pzp", "minus": "pzn", "edge": "fall"}],
+        "phases": [dict(xfer, id="E1", trigger="Z1"), dict(xfer, id="E2", trigger="Z2")]})
+
+
+def _doubler() -> Genome:
+    return parse_genome({
+        "name": "doubler", "notes": "half-wave voltage doubler (piezo low side to ground)",
+        "components": [{"id": "D1", "type": "D", "nodes": ["pzp", "out"], "model": "DACT"},
+                       {"id": "D2", "type": "D", "nodes": ["0", "pzp"], "model": "DACT"},
+                       {"id": "R1", "type": "R", "nodes": ["pzn", "0"], "value": 1.0}]})
+
+
+def _known() -> Dict[str, Genome]:
+    a = arena("yue2024_sshi")
+    return {"fbr": fbr(a), "p-sshi": sshi(a, 56e-6), "s-sshi": _series_sshi(), "sece": _sece(),
+            "doubler": _doubler()}
+
+
+def _generic(g: Genome) -> Genome:
+    g2 = copy.deepcopy(g)
+    for x in g2.components:
+        if x.type == "D":
+            x.model = "DACT"
+    return g2
+
+
+def stage_hash(g: Genome) -> str:
+    """The power stage alone (components, any diode type), without the switching program."""
+    return topology_hash(Circuit(name=g.name, components=list(_generic(g).components)))
+
+
+KNOWN_TOPOLOGIES: Dict[str, Genome] = _known()
+_KNOWN_FULL = {genome_hash(_generic(g)): k for k, g in KNOWN_TOPOLOGIES.items()}
+_KNOWN_STAGE = {stage_hash(g): k for k, g in KNOWN_TOPOLOGIES.items()}
+
+
+def novelty(g: Genome) -> str:
+    """"known:<name>" (same stage and program as a classic circuit), "known-stage:<name>" (same power stage,
+    another switching program) or "new"."""
+    full = _KNOWN_FULL.get(genome_hash(_generic(g)))
+    if full:
+        return f"known:{full}"
+    stage = _KNOWN_STAGE.get(stage_hash(g))
+    return f"known-stage:{stage}" if stage else "new"
 
 
 def calibrated_arena(name: str, out_dir: Path) -> Arena:

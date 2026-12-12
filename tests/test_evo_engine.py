@@ -112,6 +112,14 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual(len(ar), 2)
         self.assertEqual(ar.best()["g_net"], 4.0)
 
+    def test_out_of_class_does_not_evict_in_class(self):
+        ar = Archive()
+        self.assertTrue(ar.add(self.entry(3.0, h="in")))
+        self.assertTrue(ar.add(self.entry(5.0, h="out") | {"in_class": False}))
+        self.assertEqual(len(ar), 2)
+        self.assertEqual(ar.best(in_class_only=True)["hash"], "in")
+        self.assertEqual(ar.best()["hash"], "out")
+
     def test_only_audited_positive(self):
         ar = Archive()
         self.assertFalse(ar.add(self.entry(3.0, passed=False)))
@@ -194,6 +202,36 @@ class EngineTest(unittest.TestCase):
         self.assertGreaterEqual(e.stats["evaluated"], 2)
         events = [json.loads(x) for x in (out / "events.jsonl").read_text().splitlines()]
         self.assertTrue(any(ev["kind"] == "win" for ev in events))
+
+    def test_session_time_stops_resumably(self):
+        llm = RoleLLM([children_reply([child(56)])])
+        e, out = engine(llm, fake_sim(), cfg(max_generations=5))
+        res = e.run(session_s=0)
+        self.assertEqual(res["stop_reason"], "session_time")
+        self.assertTrue((out / "state.json").exists())
+
+    def test_llm_calls_logged(self):
+        llm = RoleLLM([children_reply([child(56)])])
+        e, out = engine(llm, fake_sim(), cfg(max_generations=1))
+        e.run()
+        import csv
+        with (out / "llm_calls.csv").open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual({r["role"] for r in rows} >= {"labhead", "analyst"}, True)
+        self.assertTrue(all(r["generation"] == "0" for r in rows))
+
+    def test_mc_samples_same_in_every_process(self):
+        # a resumed job is a new process: its Monte Carlo draws must not depend on Python's hash salt
+        import os
+        import subprocess
+        import sys
+        code = "from piezo_synth.evo_engine import mc_variations; print(mc_variations('abc123', 3))"
+        outs = set()
+        for seed in ("1", "2"):
+            env = dict(os.environ, PYTHONHASHSEED=seed)
+            outs.add(subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env,
+                                    check=True).stdout)
+        self.assertEqual(len(outs), 1)
 
     def test_hardware_over_budget_not_a_win(self):
         llm = RoleLLM([children_reply([child(56, n_sw=3)])])

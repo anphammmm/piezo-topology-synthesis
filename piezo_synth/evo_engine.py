@@ -12,18 +12,20 @@ arena's class. The run goes on after a win. state.json is rewritten after every 
 killed job resumes where it stopped."""
 from __future__ import annotations
 
+import csv
 import json
 import math
 import random
 import statistics
 import threading
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from typing import List, Optional
 
 from .circuit import CircuitError
-from .evo_archive import Archive, cell_of
+from .evo_archive import Archive, cell_key
 from .evo_arena import Arena, with_tech
 from .evo_eval import audit, evaluate_genome
 from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, validate_genome
@@ -32,7 +34,16 @@ from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_m
                           parse_children, parse_diagnoses, parse_directions, parse_notebook)
 from .evo_sizing import size_genome
 
+LLM_CALL_FIELDS = ("generation", "role", "island", "seconds", "prompt_tokens", "completion_tokens",
+                   "reasoning_tokens", "finish", "error")
 MC_TOL = {"l_scale": 0.10, "ron_scale": 0.20, "delay_scale": 0.50, "is_scale": 0.50, "dtemp": 5.0}
+
+
+def mc_variations(key: str, n: int) -> List[dict]:
+    """n Monte Carlo variations (uniform within MC_TOL) drawn from a seed derived from the circuit's hash."""
+    rng = random.Random(zlib.crc32(key.encode()))   # not hash(): salted per process, so not reproducible
+    return [{k: (rng.uniform(-t, t) if k == "dtemp" else 1 + rng.uniform(-t, t)) for k, t in MC_TOL.items()}
+            for _ in range(n)]
 
 
 @dataclass
@@ -76,7 +87,9 @@ class Engine:
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------------ run loop
-    def run(self) -> dict:
+    def run(self, session_s: Optional[float] = None) -> dict:
+        """session_s: stop this process after so many seconds (state kept, run resumable), e.g. before
+        a job's time limit; wall_s is the budget of the whole run across resumes."""
         cfg = self.cfg
         t_start = time.time()
         stop = None
@@ -84,6 +97,9 @@ class Engine:
             elapsed = self.elapsed_before + time.time() - t_start
             if elapsed >= cfg.wall_s:
                 stop = "wall_time"
+                break
+            if session_s is not None and time.time() - t_start >= session_s:
+                stop = "session_time"
                 break
             if cfg.max_generations is not None and self.generation >= cfg.max_generations:
                 stop = "max_generations"
@@ -121,10 +137,21 @@ class Engine:
     # ------------------------------------------------------------------ LLM calls
     def _ask(self, role: str, messages: List[dict], island: Optional[int]):
         reply = self.llm.ask(messages, think=True, max_tokens=self.cfg.llm_max_tokens)
+        row = {"generation": self.generation, "role": role, "island": "" if island is None else island,
+               "seconds": reply.seconds, "prompt_tokens": reply.prompt_tokens,
+               "completion_tokens": reply.completion_tokens, "reasoning_tokens": reply.reasoning_tokens,
+               "finish": reply.finish, "error": (reply.error or "")[:200]}
         with self._lock:
             self.stats["llm_calls"] += 1
             if reply.error:
                 self.stats["llm_errors"] += 1
+            f = self.rec.out / "llm_calls.csv"
+            new = not f.exists()
+            with f.open("a", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=LLM_CALL_FIELDS)
+                if new:
+                    w.writeheader()
+                w.writerow(row)
         tag = f"i{island}" if island is not None else "lab"
         self.rec.write_json(f"llm/g{self.generation:03d}-{role}-{tag}.json",
                             {"generation": self.generation, "role": role, "island": island,
@@ -281,7 +308,7 @@ class Engine:
 
     def _would_enter(self, e: dict) -> bool:
         with self._lock:
-            cur = self.archive.cells.get(cell_of(e["hardware"]))
+            cur = self.archive.cells.get(cell_key(e))
             return e["g_net"] > 0 and (cur is None or e["g_net"] > cur["g_net"])
 
     def _size_and_check(self, e: dict, isl: dict, op: str, label: str) -> dict:
@@ -323,11 +350,7 @@ class Engine:
         return entry
 
     def _robustness(self, g: Genome, entry: dict, label: str) -> dict:
-        rng = random.Random(hash(entry["hash"]) & 0xFFFFFFFF)
-        vars_ = []
-        for _ in range(self.cfg.mc_samples):
-            v = {k: (rng.uniform(-t, t) if k == "dtemp" else 1 + rng.uniform(-t, t)) for k, t in MC_TOL.items()}
-            vars_.append(v)
+        vars_ = mc_variations(entry["hash"], self.cfg.mc_samples)
         with ThreadPoolExecutor(max(1, len(vars_) + 3)) as ex:
             mc = list(ex.map(lambda v: evaluate_genome(g, self.a, self.sim, label, vrect=entry["vrect"], variation=v),
                              vars_))

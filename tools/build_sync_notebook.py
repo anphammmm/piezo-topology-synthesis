@@ -121,7 +121,14 @@ TASK_MD = """## 2. Chạy việc
 - `"claude_probe"`: đo token và chi phí thật của Claude (API Anthropic) để lập ngân sách: nhánh `full` với
   `claude-opus-5-5` (effort medium) trên P1 rồi P3, seed 0, mỗi run dừng gọi model khi tốn 6 USD. Một job
   `piezo-claude-probe`, vào `runs/claude_probe`, khoảng 1-2 tiếng. Cần file key `/work/<ME>/.anthropic-key`
-  (một dòng, `chmod 600`); key không bao giờ được in ra."""
+  (một dòng, `chmod 600`); key không bao giờ được in ra.
+- Tìm mạch hơn con người (Gemma 4 31B thinking qua cổng LiteLLM, README mục "Beat-the-human search"), chạy theo
+  thứ tự, mỗi bước sau khi bước trước đã ổn: `"evo_itest"` (kiểm tra cú pháp LTspice của netlist mới, vài phút),
+  `"evo_cal"` (hiệu chuẩn sân JSSC 2024 và tính mức của con người, khoảng 1-3 tiếng, vào `runs/evo/cal`),
+  `"evo_smoke"` (1 đảo, 30 phút, vào `runs/evo/smoke`), rồi `"evo"` (lần chạy thật 48 tiếng, vào
+  `runs/evo/yue2024-s0`; mỗi job 4 tiếng tự lưu và dừng, chạy lại `"evo"` để chạy tiếp cho tới khi
+  `outcome.json` báo dừng khác `session_time`). Cần file key `/work/hpham/.litellm-key` (một dòng, `chmod 600`);
+  key không bao giờ được in ra."""
 
 # job names of the first benchmark, the only jobs the "bench2" task stops (all submitted from this notebook)
 OLD_BENCH_JOB = r"piezo-bench-p[1-5]"
@@ -227,6 +234,25 @@ elif TASK == "claude_probe":
     runs = [f"python3 -u -m piezo_synth.run --spec {sp} --seed 0 --label full --claude claude-opus-5-5 "
             f"--claude-effort medium --cost-cap 6 --out runs/claude_probe/{sp}-opus55-seed0" for sp in ("P1", "P3")]
     submit("piezo-claude-probe", " ; ".join(runs), 3 * 3600)
+elif TASK in ("evo_itest", "evo_cal", "evo_smoke", "evo"):
+    EVO_KEY = Path("/work/hpham/.litellm-key")   # LiteLLM gateway key; read by the job, never printed
+    CAL = "runs/evo/cal/calibration.json"
+    if TASK == "evo_itest":
+        submit("evo-itest", "python3 -m unittest tests.test_evo_netlist tests.test_evo_humans -v", 3600)
+    elif TASK == "evo_cal":
+        submit("evo-cal", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal "
+                          "--calibrate-only", 4 * 3600)
+    else:
+        assert EVO_KEY.exists(), f"chưa có file key {EVO_KEY}"
+        assert (REPO / CAL).exists(), "chưa có hiệu chuẩn: chạy TASK = evo_cal trước"
+        EVO_KEY.chmod(0o600)
+        if TASK == "evo_smoke":
+            submit("evo-smoke", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke "
+                                f"--islands 1 --hours 0.5 --llm-key {EVO_KEY} --calibration {CAL}", 3600)
+        else:
+            submit("evo-yue", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 "
+                              f"--resume --hours 48 --session-hours 3.6 --llm-key {EVO_KEY} --calibration {CAL}",
+                   4 * 3600)
 else:
     raise ValueError(TASK)'''.replace("@OLD_BENCH_JOB@", OLD_BENCH_JOB)
 
@@ -258,6 +284,14 @@ if b3.exists():
     print(f"  post-hoc: runs/audit3 {'done' if (REPO / 'runs/audit3/audit.md').exists() else '-'}; "
           f"longH4 {len(list(b3.glob('*/*/seed*/longH4/reproduce.json')))}; "
           f"mc200 {len(list(b3.glob('*/*/seed*/mc200/robust.json')))}")
+for d in ("cal", "smoke", "yue2024-s0"):            # beat-the-human search
+    ev = REPO / "runs/evo" / d
+    if ev.exists():
+        pj = ev / "progress.json"
+        pr = json.loads(pj.read_text()) if pj.exists() else {}
+        oc = ev / "outcome.json"
+        print(f"evo {d}: generation {pr.get('generation')}, best G {pr.get('best_g')}, bar {pr.get('bar')}, "
+              f"wins {pr.get('wins')}, stop {json.loads(oc.read_text()).get('stop_reason') if oc.exists() else '-'}")
 for md in sorted(REPO.glob("runs/speccheck*/speccheck.md")):
     print(f"\\n===== {md.relative_to(REPO)} =====")
     print(md.read_text())

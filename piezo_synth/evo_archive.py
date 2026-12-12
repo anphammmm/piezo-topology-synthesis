@@ -1,5 +1,5 @@
-"""MAP-Elites archive of audited circuits: one elite per cell of (inductance bin, switches, phases),
-plus the Pareto front of G against hardware cost."""
+"""MAP-Elites archive of audited circuits: one elite per cell of (inductance bin, switches, phases,
+inside the hardware class or not), plus the Pareto front of G against hardware cost."""
 from __future__ import annotations
 
 import math
@@ -12,6 +12,12 @@ def cell_of(hw: dict) -> Tuple[int, int, int]:
     return l_bin, int(hw.get("n_switch", 0)), int(hw.get("n_phase", 0))
 
 
+def cell_key(entry: dict) -> Tuple[int, int, int, bool]:
+    """The archive cell of an entry: the hardware cell, split by whether the circuit is inside the
+    arena's hardware class, so an out-of-class circuit never evicts the best in-class one."""
+    return cell_of(entry.get("hardware") or {}) + (bool(entry.get("in_class", True)),)
+
+
 def hardware_cost(hw: dict) -> float:
     """One number for the Pareto front: every switch, comparator, timer and capacitor counts one,
     and 100 uH of inductance counts one."""
@@ -21,7 +27,7 @@ def hardware_cost(hw: dict) -> float:
 
 class Archive:
     def __init__(self):
-        self.cells: Dict[Tuple[int, int, int], dict] = {}
+        self.cells: Dict[tuple, dict] = {}
 
     def __len__(self) -> int:
         return len(self.cells)
@@ -33,7 +39,7 @@ class Archive:
         """Keep the entry if it passed the audit, has G > 0 and beats its cell's elite."""
         if not (entry.get("audit") or {}).get("passed") or not (entry.get("g_net") or 0) > 0:
             return False
-        key = cell_of(entry.get("hardware") or {})
+        key = cell_key(entry)
         cur = self.cells.get(key)
         if cur is not None and cur["g_net"] >= entry["g_net"]:
             return False
@@ -71,6 +77,6 @@ class Archive:
         ar = cls()
         for e in d.get("entries", []):
             e = dict(e)
-            key = tuple(e.pop("cell", cell_of(e.get("hardware") or {})))
+            key = tuple(e.pop("cell", None) or cell_key(e))
             ar.cells[key] = e
         return ar

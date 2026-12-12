@@ -140,6 +140,18 @@ class PublishSizeTest(PublishTest):
         self.assertIn("runs/smoke/selected/circuit.json", files)
         self.assertNotIn("runs/smoke/candidates/c0001/circuit.json", files)
 
+    def test_llm_exchanges_capped_first_and_last(self):
+        llm = self.repo / "runs" / "evo" / "smoke" / "llm"
+        llm.mkdir(parents=True)
+        for g in range(100):
+            (llm / f"g{g:03d}-mutate-i0.json").write_text("{}")
+        publish_results.main(["--repo", str(self.repo)])
+        files = {f for f in self.published() if "/llm/" in f}
+        self.assertEqual(len(files), 2 * publish_results.MAX_LLM_FILES_EACH_END)
+        self.assertIn("runs/evo/smoke/llm/g000-mutate-i0.json", files)
+        self.assertIn("runs/evo/smoke/llm/g099-mutate-i0.json", files)
+        self.assertNotIn("runs/evo/smoke/llm/g050-mutate-i0.json", files)
+
     def test_candidate_folders_published_earlier_are_removed(self):
         publish_results.main(["--repo", str(self.repo)])
         wt = self.repo.parent / f"{self.repo.name}-results"

@@ -29,6 +29,7 @@ KEEP_SUFFIXES = {".md", ".json", ".jsonl", ".csv", ".log", ".txt", ".net", ".tex
 MAX_FILE = 5 * 2**20            # bytes, outside sims/
 MAX_SIM_FILE = 200 * 2**10      # bytes, inside sims/ (netlists and LTspice logs only)
 MAX_SIM_FILES = 60              # per run folder
+MAX_LLM_FILES_EACH_END = 20     # per llm/ folder of a runs/evo run (one file per model call): first and last
 
 
 def git(cwd, *args, check=True) -> subprocess.CompletedProcess:
@@ -67,11 +68,17 @@ def _collect(repo: Path):
     picked, sim_counts = [], defaultdict(int)
     listings = defaultdict(list)
     runs = repo / "runs"
+    llm_files = defaultdict(list)
     for f in sorted(runs.rglob("*")) if runs.exists() else []:
         if not f.is_file():
             continue
         rel = f.relative_to(repo)
         parts = rel.parts
+        if len(parts) > 2 and parts[1] == "evo" and "llm" in parts[:-1]:
+            # every prompt, reasoning and answer of a long run: thousands of files; the first and the last
+            # ones show how the run started and where it is
+            llm_files[Path(*parts[:parts.index("llm") + 1])].append((f, rel))
+            continue
         if "candidates" in parts[:-1]:
             # one circuit.json per evaluated design: tens of thousands of files over a benchmark, which made
             # the push too large for GitHub over HTTPS. candidates.csv holds their numbers, selected/ the winner.
@@ -87,6 +94,10 @@ def _collect(repo: Path):
             continue
         if f.suffix.lower() in KEEP_SUFFIXES and size <= MAX_FILE:
             picked.append((f, rel))
+    n = MAX_LLM_FILES_EACH_END
+    for files in llm_files.values():
+        keep = files if len(files) <= 2 * n else files[:n] + files[-n:]
+        picked += [(f, rel) for f, rel in keep if f.stat().st_size <= MAX_FILE]
     gen = repo / "paper" / "generated"
     for f in sorted(gen.rglob("*")) if gen.exists() else []:
         if f.is_file() and f.stat().st_size <= MAX_FILE:

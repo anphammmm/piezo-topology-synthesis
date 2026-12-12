@@ -311,3 +311,49 @@ also works (about 65 GB). From the repository folder in the notebook's terminal:
 4. Runs: `python3 -m piezo_synth.run ... --llm-endpoint runs/llm/endpoint.json`. `run_meta.json` records the
    model as `llm_model`. A missing endpoint file stops the run before any simulation.
 
+
+## Beat-the-human search (evo)
+
+A second search, separate from the benchmark above: can Gemma 4 31B (thinking, through the cluster's
+LiteLLM gateway) design a circuit that beats the best published human circuit in a calibrated arena?
+Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; constants and their sources:
+`docs/arenas/yue2024_sshi.md`.
+
+- **Arena** `yue2024_sshi` (JSSC 2024, DOI 10.1109/JSSC.2023.3313733): PEH-S128 bender, 40 nF, 230 Hz,
+  Voc 2 V, coupled electromechanical model, 5 V device rating. Metric G = (P_out - P_ctrl) / (f Cp Voc^2),
+  each circuit at its own best V_rect. Losses (switch on-resistance and gate charge, inductor ESR, comparator
+  power and delay) are fitted so the rebuilt FBR and SSHI (27/56/120 uH) land within 15 % of the paper.
+- **Human bar**: the rebuilt SSHI re-sized with the same CMA-ES budget the AI circuits get. A **win** is
+  G >= 1.10 x bar inside the same hardware class (2 switches, 120 uH, no capacitors, 2 phases), with the
+  energy-balance audit passed (ledger, 10x finer step, shifted window, all within 2 %) and the Monte Carlo
+  median (L, Ron, detector delay, diode Is, temperature) >= bar. The run continues after a win.
+- **Search**: 8 islands; each generation an island asks the model for 4 children with one operator
+  (mutate, crossover, invent, repair, refine_timing), screens them at their best V_rect, sizes the best two
+  with CMA-ES (200 evaluations), audits and stress-tests would-be archive entries; an analyst diagnoses each
+  island's best children from their energy ledgers; every 5 generations a lab head reads the archive and the
+  notebook of lessons and sets each island's research direction. MAP-Elites archive by (inductance, switches,
+  phases, in class); Pareto front of G against hardware cost. Stops: 48 h, 4 lab cycles without improvement,
+  or the model unreachable for 3 generations.
+
+Run (Panda jobs only; the key file stays on `/work` and is never printed):
+
+```bash
+python3 tools/panda_submit.py --name evo-itest -- "python3 -m unittest tests.test_evo_netlist tests.test_evo_humans -v"
+python3 tools/panda_submit.py --name evo-cal --timeout 14400 -- \
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal --calibrate-only"
+python3 tools/panda_submit.py --name evo-smoke --timeout 3600 -- \
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5 --calibration runs/evo/cal/calibration.json"
+python3 tools/panda_submit.py --name evo-yue --timeout 14400 -- \
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 --resume --hours 48 --session-hours 3.6 --calibration runs/evo/cal/calibration.json"
+```
+
+In that order, each after the previous one has worked (the `panda_sync` notebook tasks `evo_itest`,
+`evo_cal`, `evo_smoke`, `evo` submit the same commands). `evo-cal` exits with code 2 if a calibration
+target misses the 15 % gate: then the arena cannot be used. Resubmit `evo-yue` after each 4 h job until
+`outcome.json` shows a stop other than `session_time`. `--fake` is a wiring check without LTspice or the model.
+Outputs in the run folder: `calibration.json` (fitted losses, errors, human bar), `state.json` (checkpoint),
+`archive.json`, `events.jsonl` (`win`, `archive`, `audit_failed`, `labhead`, `generation`), `wins/<hash>.json`,
+`llm/` (every prompt, reasoning and answer), `llm_calls.csv`, `report.md`, `pareto.csv`, `pareto.png`.
+`python3 -m piezo_synth.evo_report runs/evo/yue2024-s0` rewrites the report at any time. The report screens
+each archived circuit against five classic topologies (`known:`, `known-stage:` or `new`); novelty against
+the literature is for the user to confirm before any paper claim.

@@ -17,6 +17,21 @@ from .evo_humans import calibrate, human_bar
 from .sim import Simulator, ltspice_backend, scratch_from_env
 
 
+def run_calibration(a0, sim, budget: int, bar_budget: int, seed: int, out: Path) -> dict:
+    """Fit the arena's unstated losses, then the human bar; writes <out>/calibration.json after each step."""
+    print(f"[cal] arena {a0.id}: calibrating {sorted(a0.fit_ranges)} with budget {budget}", flush=True)
+    a, rep = calibrate(a0, sim, budget=budget, seed=seed)
+    rep["arena"] = a0.id
+    print(f"[cal] passed={rep['passed']} errors " + json.dumps(rep["errors"]), flush=True)
+    (out / "calibration.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+    bar = human_bar(a, sim, budget=bar_budget, seed=seed)
+    rep["human_bar"] = bar
+    rep["sim_stats"] = dict(sim.stats)
+    (out / "calibration.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+    print(f"[cal] human bar G={bar['bar']} ({bar['best']}); paper G={bar['g_paper']:.3f}", flush=True)
+    return rep
+
+
 def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None) -> int:
     ap = argparse.ArgumentParser(prog="piezo_synth.evo_calibrate")
     ap.add_argument("--arena", default="yue2024_sshi")
@@ -31,16 +46,7 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None) -
     sim = Simulator(backend or ltspice_backend(), out, workers=args.workers, timeout=600,
                     scratch=None if backend else scratch_from_env())
     try:
-        a0 = arena(args.arena)
-        print(f"[cal] arena {a0.id}: calibrating {sorted(a0.fit_ranges)} with budget {args.budget}", flush=True)
-        a, rep = calibrate(a0, sim, budget=args.budget, seed=args.seed)
-        print(f"[cal] passed={rep['passed']} errors " + json.dumps(rep["errors"]), flush=True)
-        (out / "calibration.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
-        bar = human_bar(a, sim, budget=args.bar_budget, seed=args.seed)
-        rep["human_bar"] = bar
-        rep["sim_stats"] = dict(sim.stats)
-        (out / "calibration.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
-        print(f"[cal] human bar G={bar['bar']} ({bar['best']}); paper G={bar['g_paper']:.3f}", flush=True)
+        rep = run_calibration(arena(args.arena), sim, args.budget, args.bar_budget, args.seed, out)
     finally:
         sim.close()
     if not rep["passed"]:
