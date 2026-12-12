@@ -122,14 +122,26 @@ class NetlistTextTest(unittest.TestCase):
         b = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, fine=True)
         step = lambda net: float(lines_starting(net, ".tran ")[0].split()[4])
         self.assertAlmostEqual(step(b), step(a) / 10)
-        self.assertTrue(any("reltol=1e-4" in ln for ln in lines_starting(b, ".options")))
+        # the default already resolves a flip (trapezoidal phase error < 0.3 %); fine is 10x tighter
+        self.assertTrue(any("reltol=1e-4" in ln for ln in lines_starting(a, ".options")))
+        self.assertTrue(any("reltol=1e-5" in ln for ln in lines_starting(b, ".options")))
 
     def test_detector_has_delay_and_offset(self):
+        # a comparator with a 200 ns delay is inertial: a single-pole response (it ignores glitches shorter
+        # than its delay, e.g. switch-capacitance ringing) and a Schmitt output; a clean step passes in det_delay
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        (raw,) = lines_starting(net, "Bdf_Z1 ")
+        self.assertIn(f"if(V(out,pzp)>{evo_netlist.fmt(A.tech.det_offset_v)},1,0)", raw)
+        gf = evo_netlist.LATCH_C * math.log(1 / 0.4) / A.tech.det_delay_s
+        self.assertIn(evo_netlist.fmt(gf) + "*(", raw)
         (det,) = lines_starting(net, "Bdet_Z1 ")
-        self.assertIn(evo_netlist.fmt(A.tech.det_delay_s), det)
-        self.assertIn(evo_netlist.fmt(A.tech.det_offset_v), det)
-        self.assertIn("V(out,pzp)", det)
+        self.assertIn("V(evo_f_Z1)>0.6", det)
+        self.assertIn("V(evo_f_Z1)<0.4", det)
+        for n in ("Cdf_Z1", "Ct_Z1"):
+            self.assertEqual(len(lines_starting(net, n + " ")), 1, n)
+        self.assertNotIn("delay(", net)
+        slow = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, variation={"delay_scale": 2.0})
+        self.assertIn(evo_netlist.fmt(gf / 2) + "*(", lines_starting(slow, "Bdf_Z1 ")[0])
 
     def test_phases_are_one_shots(self):
         # a started phase runs its whole duration (a chattering detector cannot cut it), and starts again

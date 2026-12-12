@@ -16,6 +16,10 @@ Output: V_rect ramps up from 0 V over the first cycles (as a real output capacit
 triggered by the end of the bridge's conduction can start even when V_rect is above the open-circuit
 voltage; the window comes after the circuit has settled at the final V_rect.
 
+Detectors: a comparator with an inertial delay (a single pole with the time constant that makes a clean
+step cross 0.6 after det_delay, then a Schmitt latch at 0.4/0.6), so it ignores glitches shorter than
+its delay, e.g. the ringing of an inductor with the switch capacitance after a switch opens.
+
 Phases: a phase is a non-retriggerable one-shot. A detector-triggered phase is armed while its
 detector's output is 0 and starts when the output becomes 1; a chained "end:<id>" phase is armed
 while that phase runs and starts when it ends. Once started it runs for exactly its duration (a timer,
@@ -195,11 +199,18 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     secs = phase_seconds(g, a, l_scale, var.get("cp_scale", 1.0))
     if g.detectors:
         L.append("* switching program: comparators (offset, delay) -> one-shot phases -> gates")
+    gl = fmt(LATCH_G)
+    gf = fmt(LATCH_C * math.log(1 / 0.4) / det_delay)   # single pole: a clean step crosses 0.6 after det_delay
     for d in g.detectors:
         on, off = ("1", "0") if d.edge == "rise" else ("0", "1")
-        L.append(f"Bdet_{d.id} evo_t_{d.id} 0 V=delay(if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off}),"
-                 f"{fmt(det_delay)})")
-    gl = fmt(LATCH_G)
+        f, o = f"V(evo_f_{d.id})", f"V(evo_t_{d.id})"
+        L.append(f"Bdf_{d.id} 0 evo_f_{d.id} I={gf}*(if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off})-{f})")
+        L.append(f"Cdf_{d.id} evo_f_{d.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rdf_{d.id} evo_f_{d.id} 0 1G")
+        L.append(f"Bdet_{d.id} 0 evo_t_{d.id} I=if({f}>0.6,{gl}*(1-{o}),if({f}<0.4,-{gl}*{o},"
+                 f"if({o}>0.5,{gl}*(1-{o}),-{gl}*{o})))")
+        L.append(f"Ct_{d.id} evo_t_{d.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rt_{d.id} evo_t_{d.id} 0 1G")
     for ph in g.phases:
         if ph.trigger.startswith("end:"):          # armed while the phase it follows runs, starts when it ends
             src = f"V(evo_g_{ph.trigger[4:]})"
@@ -235,8 +246,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
           f".temp {fmt(27.0 + var.get('dtemp', 0.0))}",
           ".options plotwinsize=0"]
     maxstep = period / STEPS_PER_PERIOD / (10 if fine else 1)
-    if fine:
-        L.append(".options reltol=1e-4")
+    # trapezoidal steps inside a flip set its phase error (reltol 1e-3 gave ~1 %, a flip ending before the
+    # current zero); 1e-4 costs little (the slow parts are bounded by maxstep), fine is 10x tighter again
+    L.append(f".options reltol={'1e-5' if fine else '1e-4'}")
     L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
 
     def vi(terms, dissipative=False):

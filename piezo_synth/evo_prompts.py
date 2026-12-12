@@ -60,7 +60,7 @@ Loss models (fitted to the human paper's measurements):
   2 x {t.qg_c * 1e12:.3g} pC x {t.vdrive_v:g} V of gate-drive energy;
 - inductor: series resistance max(sqrt(L/Cp)/{t.l_q:.3g}, {t.esr_base_ohm:g} + {t.esr_per_h:g}*L) Ohm;
 - detector (comparator): {t.p_det_w * 1e9:.3g} nW quiescent, {t.det_delay_s * 1e9:.3g} ns delay,
-  {t.det_offset_v * 1e3:.3g} mV offset; each phase timer {t.p_timer_w * 1e9:.3g} nW;
+  {t.det_offset_v * 1e3:.3g} mV offset (it ignores pulses shorter than its delay); each phase timer {t.p_timer_w * 1e9:.3g} nW;
 - diodes: {', '.join(DIODE_MODELS)}. DSCH/DSI are passive (forward drop 0.2-0.7 V); DZ33 is a 3.3 V zener;
   DACT is an active diode (near-zero drop, {t.ron_ohm:.3g} Ohm) that costs one comparator ({t.p_det_w * 1e9:.3g} nW).
 
