@@ -85,6 +85,17 @@ class NetlistTextTest(unittest.TestCase):
             line = re.search(r"(?m)^Bdf_Z1 .*$", evo_netlist.build_arena_netlist(g, A, 2.0)).group(0)
             self.assertIn("if(V(evo_t_Z1)>0.5,1,0)", line, edge)
 
+    def test_a_switch_has_a_body_diode(self):
+        # S [a, b] is an NMOS, drain a, source b: off, it blocks only V(a) > V(b). Without the body diode a
+        # single S blocked both polarities, so two S in parallel beat the human's back-to-back pair for free
+        # (run yue2024-s0: G 8.33 from that alone)
+        t = evo_netlist.build_arena_netlist(sshi(), A, 2.0)
+        self.assertRegex(t, r"(?m)^Dbody_S1 y x DBODY$")
+        self.assertRegex(t, r"(?m)^Dbody_S2 pzn y DBODY$")
+        self.assertRegex(t, r"(?m)^\.model DBODY D\(")
+        e_diode = re.search(r"(?m)^\.meas TRAN e_diode .*$", t).group(0)
+        self.assertIn("I(Dbody_S1)", e_diode)                   # its losses are in the ledger
+
     def test_inductor_esr_resistor(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         lq = math.sqrt(120e-6 / A.cp_f) / A.tech.l_q

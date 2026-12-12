@@ -53,6 +53,13 @@ class HumansTest(unittest.TestCase):
                          {("out", "pzp", "rise"), ("out", "pzn", "rise")})
         self.assertEqual([p.dur_kind for p in g.phases], ["lc", "lc"])
 
+    def test_sshi_flip_switch_is_back_to_back(self):
+        # two NMOS sharing their source: together they block both polarities of the piezo voltage
+        g = evo_humans.sshi(A, 120e-6)
+        s1, s2 = [x for x in g.components if x.type == "S"]
+        self.assertEqual(s1.nodes[1], s2.nodes[1])
+        self.assertNotIn(s1.nodes[1], ("0", "pzp", "pzn", "out"))
+
     def test_flip_efficiency_closed_form(self):
         # series: ESR + two switches + the inductor's parallel resistance seen in series at the flip resonance
         z0 = math.sqrt(120e-6 / A.cp_f)

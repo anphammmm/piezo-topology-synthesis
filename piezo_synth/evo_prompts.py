@@ -57,7 +57,11 @@ Voltage rating: every node and every device voltage, averaged over 1 us, must st
 a circuit above it at every V_rect is rejected.
 
 Loss models (fitted to the human paper's measurements):
-- switch (type S): on-resistance {t.ron_ohm:.3g} Ohm, off 1 GOhm, {t.coss_f * 1e12:.3g} pF across it; each switch-on event costs
+- switch (type S, nodes [a, b]): an NMOS with drain a and source b. When off it blocks only V(a) > V(b): with
+  V(b) > V(a) its body diode (silicon, about 0.7 V) conducts, on or off. A switch that must block both polarities
+  (e.g. in a loop across the piezo) is two S in series back-to-back, sharing their source node: S1 [x, m],
+  S2 [y, m], as in the human circuit; two S in parallel, or one alone, conduct through a body diode.
+  On-resistance {t.ron_ohm:.3g} Ohm, off 1 GOhm, {t.coss_f * 1e12:.3g} pF across it; each switch-on event costs
   2 x {t.qg_c * 1e12:.3g} pC x {t.vdrive_v:g} V of gate-drive energy;
 - inductor: series resistance max(sqrt(L/Cp)/{t.l_q:.3g}, {t.esr_base_ohm:g} + {t.esr_per_h:g}*L) Ohm and a
   parallel resistance {t.l_rp_k:g}*sqrt(L/{t.coss_f * 1e12:.3g} pF) (core loss; it damps ringing with switch capacitance);

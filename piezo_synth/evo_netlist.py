@@ -193,7 +193,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
         elif x.type == "S":
             L.append(f"{n} {na} {nb} evo_gs_{x.id} 0 SWA")
             L.append(f"Coss_{x.id} {na} {nb} {fmt(t.coss_f)}")
+            L.append(f"Dbody_{x.id} {nb} {na} DBODY")   # NMOS: drain na, source nb, body diode source -> drain
             e_sw.append((na, nb, n))
+            e_diode.append((nb, na, f"Dbody_{x.id}"))
             stored.append((f"q_Coss_{x.id}", vd(na, nb), t.coss_f))
             rated.append((na, nb))
         else:
@@ -251,6 +253,7 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     L += [f".model SWA SW(Ron={fmt(ron)} Roff={fmt(t.roff_ohm)} Vt=0.5 Vh=-0.1)",
           f".model DACT D(Ron={fmt(ron)} Roff={fmt(t.roff_ohm)} Vfwd={fmt(t.det_offset_v)})",
           ".model DIDEAL D(Ron=1m Roff=1G Vfwd=0)",
+          ".model DBODY D(Is=1e-14 N=1 Rs=1 BV=30)",   # a switch's body diode: about 0.66 V at 1 mA
           models_text(var or None),
           f".temp {fmt(27.0 + var.get('dtemp', 0.0))}",
           ".options plotwinsize=0"]

@@ -159,6 +159,13 @@ class GenomeTest(unittest.TestCase):
         vals[i] = 9.0                                                          # clamped to the limit
         self.assertEqual(with_params(g, vals).detectors[0].hyst, evo_genome.MAX_HYST)
 
+    def test_hash_sees_switch_orientation(self):
+        # a switch has a body diode, so which node is its source is structure
+        a = parse_genome(SSHI)
+        obj = copy.deepcopy(SSHI)
+        obj["components"][6]["nodes"] = ["pzn", "y"]
+        self.assertNotEqual(genome_hash(a), genome_hash(parse_genome(obj)))
+
     def test_hash_ignores_names(self):
         obj = copy.deepcopy(SSHI)
         obj["components"][4]["nodes"] = ["pzp", "q"]

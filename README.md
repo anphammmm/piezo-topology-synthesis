@@ -344,6 +344,10 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   converts relative to P_FBR*; near 0 means a shorted or disconnected source) and a one-line cause for a
   failed simulation instead of the LTspice log.
 - **Netlist conventions**: genome elements are written as `<type>_<id>` (an R named `V1` stays a resistor);
+  a switch `S [a, b]` is an NMOS (drain a, source b) with a silicon body diode from b to a (`DBODY`, in the
+  `e_diode` ledger), so a switch that must block both polarities is two `S` back-to-back sharing their
+  source, as in the human SSHI (without it, two switches in parallel reached G 8.33 in run `yue2024-s0`,
+  an artefact; that run and `runs/evo/cal` predate the body diode, `cal2`/`yue2024-s1` include it);
   each switch has 20 pF across it (`coss_f`) and each inductor a parallel resistance
   `l_rp_k*sqrt(L/coss_f)` (core loss; it damps the MHz ringing of a residual inductor current with the
   switch capacitance in a few cycles instead of ~100 us, which also keeps simulations fast);
@@ -367,11 +371,11 @@ Run (Panda jobs only; the key file stays on `/work` and is never printed):
 ```bash
 python3 tools/panda_submit.py --name evo-itest -- "python3 -m unittest tests.test_evo_netlist tests.test_evo_humans -v"
 python3 tools/panda_submit.py --name evo-cal --timeout 14400 -- \
-  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal --calibrate-only"
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal2 --calibrate-only"
 python3 tools/panda_submit.py --name evo-smoke --timeout 3600 -- \
-  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5 --size-budget 48 --mc 4 --calibration runs/evo/cal/calibration.json"
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke --islands 1 --hours 0.5 --size-budget 48 --mc 4 --calibration runs/evo/cal2/calibration.json"
 python3 tools/panda_submit.py --name evo-yue --timeout 46800 -- \
-  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 --resume --hours 48 --session-hours 12 --calibration runs/evo/cal/calibration.json"
+  "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s1 --resume --hours 48 --session-hours 12 --calibration runs/evo/cal2/calibration.json"
 ```
 
 In that order, each after the previous one has worked (the `panda_sync` notebook tasks `evo_itest`,
@@ -385,6 +389,6 @@ stiff candidate then fails instead of holding a whole CMA-ES batch, and a run th
 Outputs in the run folder: `calibration.json` (fitted losses, errors, human bar), `state.json` (checkpoint),
 `archive.json`, `events.jsonl` (`win`, `archive`, `audit_failed`, `labhead`, `generation`), `wins/<hash>.json`,
 `llm/` (every prompt, reasoning and answer), `llm_calls.csv`, `report.md`, `pareto.csv`, `pareto.png`.
-`python3 -m piezo_synth.evo_report runs/evo/yue2024-s0` rewrites the report at any time. The report screens
+`python3 -m piezo_synth.evo_report runs/evo/yue2024-s1` rewrites the report at any time. The report screens
 each archived circuit against five classic topologies (`known:`, `known-stage:` or `new`); novelty against
 the literature is for the user to confirm before any paper claim.

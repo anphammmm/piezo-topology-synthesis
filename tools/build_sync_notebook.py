@@ -124,9 +124,9 @@ TASK_MD = """## 2. Chạy việc
   (một dòng, `chmod 600`); key không bao giờ được in ra.
 - Tìm mạch hơn con người (Gemma 4 31B thinking qua cổng LiteLLM, README mục "Beat-the-human search"), chạy theo
   thứ tự, mỗi bước sau khi bước trước đã ổn: `"evo_itest"` (kiểm tra cú pháp LTspice của netlist mới, vài phút),
-  `"evo_cal"` (hiệu chuẩn sân JSSC 2024 và tính mức của con người, khoảng 1-3 tiếng, vào `runs/evo/cal`),
+  `"evo_cal"` (hiệu chuẩn sân JSSC 2024 và tính mức của con người, khoảng 1-3 tiếng, vào `runs/evo/cal2`),
   `"evo_smoke"` (1 đảo, 30 phút, vào `runs/evo/smoke`), rồi `"evo"` (lần chạy thật 48 tiếng, vào
-  `runs/evo/yue2024-s0`; mỗi job tối đa 12 tiếng, tự lưu và dừng trước khi hết giờ, chạy lại `"evo"` để chạy tiếp cho tới khi
+  `runs/evo/yue2024-s1`; mỗi job tối đa 12 tiếng, tự lưu và dừng trước khi hết giờ, chạy lại `"evo"` để chạy tiếp cho tới khi
   `outcome.json` báo dừng khác `session_time`). Cần file key `/work/hpham/.litellm-key` (một dòng, `chmod 600`);
   key không bao giờ được in ra."""
 
@@ -236,11 +236,11 @@ elif TASK == "claude_probe":
     submit("piezo-claude-probe", " ; ".join(runs), 3 * 3600)
 elif TASK in ("evo_itest", "evo_cal", "evo_smoke", "evo"):
     EVO_KEY = Path("/work/hpham/.litellm-key")   # LiteLLM gateway key; read by the job, never printed
-    CAL = "runs/evo/cal/calibration.json"
+    CAL = "runs/evo/cal2/calibration.json"
     if TASK == "evo_itest":
         submit("evo-itest", "python3 -m unittest tests.test_evo_netlist tests.test_evo_humans -v", 3600)
     elif TASK == "evo_cal":
-        submit("evo-cal", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal "
+        submit("evo-cal", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/cal2 "
                           "--calibrate-only", 4 * 3600)
     else:
         assert EVO_KEY.exists(), f"chưa có file key {EVO_KEY}"
@@ -250,7 +250,7 @@ elif TASK in ("evo_itest", "evo_cal", "evo_smoke", "evo"):
             submit("evo-smoke", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/smoke "
                                 f"--islands 1 --hours 0.5 --size-budget 48 --mc 4 --llm-key {EVO_KEY} --calibration {CAL}", 3600)
         else:
-            submit("evo-yue", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s0 "
+            submit("evo-yue", "python3 -u -m piezo_synth.evo_run --arena yue2024_sshi --out runs/evo/yue2024-s1 "
                               f"--resume --hours 48 --session-hours 12 --llm-key {EVO_KEY} --calibration {CAL}",
                    13 * 3600)
 else:
@@ -284,7 +284,7 @@ if b3.exists():
     print(f"  post-hoc: runs/audit3 {'done' if (REPO / 'runs/audit3/audit.md').exists() else '-'}; "
           f"longH4 {len(list(b3.glob('*/*/seed*/longH4/reproduce.json')))}; "
           f"mc200 {len(list(b3.glob('*/*/seed*/mc200/robust.json')))}")
-for d in ("cal", "smoke", "yue2024-s0"):            # beat-the-human search
+for d in ("cal2", "smoke", "yue2024-s1"):            # beat-the-human search
     ev = REPO / "runs/evo" / d
     if ev.exists():
         pj = ev / "progress.json"

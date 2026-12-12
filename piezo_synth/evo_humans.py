@@ -67,7 +67,7 @@ def sshi(a: Arena, l_h: float) -> Genome:
         "name": f"human-sshi-{l_h * 1e6:.0f}u",
         "components": _bridge() + [{"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": l_h},
                                    {"id": "S1", "type": "S", "nodes": ["x", "y"]},
-                                   {"id": "S2", "type": "S", "nodes": ["y", "pzn"]}],
+                                   {"id": "S2", "type": "S", "nodes": ["pzn", "y"]}],   # back-to-back
         "detectors": [{"id": "Z1", "plus": "out", "minus": "pzp", "edge": "rise"},
                       {"id": "Z2", "plus": "out", "minus": "pzn", "edge": "rise"}],
         "phases": [dict(flip, id="F1", trigger="Z1"), dict(flip, id="F2", trigger="Z2")],

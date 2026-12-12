@@ -70,6 +70,8 @@ class PromptTest(unittest.TestCase):
         self.assertIn("conducts from its first node to its second", t)
         self.assertIn("pure delay", t)
         self.assertIn('"hyst"', t)
+        self.assertIn("body diode", t)
+        self.assertIn("back-to-back", t)
 
     def test_port_power_is_shown_and_explained(self):
         p = dict(parent(), port_vs_fbr=0.003, switch_ons_per_cycle=12.0)

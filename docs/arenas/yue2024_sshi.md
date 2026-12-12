@@ -58,6 +58,7 @@ All default, fitted in Task 6 within the range in brackets, except where a sourc
 | `esr_base_ohm`, `esr_per_h` | 2 Ω, 5 kΩ/H | fixed | the repository's existing inductor ESR floor (`netlist.py`) |
 | `l_rp_k` | 10 | fixed (assumed) | inductor parallel resistance `l_rp_k*sqrt(L/coss_f)` (core loss): damps the MHz ringing with `coss_f`; seen in series at the flip resonance it adds ~2 % to the flip loop's resistance (`evo_humans.flip_r`) |
 | `coss_f` | 20 pF | fixed (assumed, not in the paper) | output capacitance across each switch: an inductor current cut at switch-off rings with it instead of spiking through 1 GΩ; its energy is in the ledger (`e_cap_delta`) |
+| body diode | `DBODY` (Is 1e-14, N 1, Rs 1 Ω: about 0.66 V at 1 mA) | fixed (assumed) | every switch `S [a, b]` is an NMOS, drain a, source b, with its body diode from b to a; the human flip switch is two NMOS back-to-back (shared source), the usual way to block both polarities of the piezo voltage |
 
 ## Hardware budget (Tier A) = the human SSHI's hardware
 

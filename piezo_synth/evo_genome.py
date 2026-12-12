@@ -309,6 +309,8 @@ def genome_hash(g: Genome) -> str:
     comps = []
     for x in g.components:
         y = copy.copy(x)
+        if x.type == "S":   # a switch has a body diode, so which node is its source is structure
+            y.type, y.model = "D", "NMOS"
         y._orig = x.id
         comps.append(y)
     for d in g.detectors:   # a detector as a polar pseudo-component, so node roles enter the hash
