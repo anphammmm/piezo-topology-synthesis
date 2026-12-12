@@ -315,6 +315,10 @@ class Engine:
             with self._lock:
                 if h in self.seen or h in self._inflight or self.attempts.get(h, 0) >= cfg.max_attempts:
                     self.stats["duplicates"] += 1
+                    self.history.append({"name": g.name, "op": op, "g_net": None, "note": (
+                        "not evaluated: a duplicate of a structure already tried (same components, wiring and "
+                        "program; the sizer already tunes values and durations, so change the structure)"
+                        if h not in self._inflight else "not evaluated: another island is evaluating this structure")})
                     continue
                 self._inflight.add(h)
             genomes.append((g, h))

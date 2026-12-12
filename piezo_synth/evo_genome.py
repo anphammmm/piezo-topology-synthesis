@@ -211,8 +211,6 @@ def structure_problems(g: Genome) -> List[str]:
             pass
         else:
             p.append(f"{ph.id}: trigger {t!r} must be a detector id or \"end:<another phase id>\"")
-        if not ph.switches:
-            p.append(f"{ph.id}: closes no switch")
         for s in ph.switches:
             if s not in switches:
                 p.append(f"{ph.id}: {s} is not a switch (type S) of the circuit")

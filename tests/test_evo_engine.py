@@ -284,6 +284,17 @@ class EngineTest(unittest.TestCase):
         # resubmitting the human circuit unchanged is a duplicate, not a new structure
         self.assertIn(genome_hash(parse_genome(HUMAN["genome"])), e.seen)
 
+    def test_a_duplicate_is_reported_back_to_the_model(self):
+        # smoke3: 11 children were structural duplicates (values changed only) and the model never heard of it
+        dup = copy.deepcopy(HUMAN["genome"])
+        dup["name"] = "human-with-other-values"
+        dup["phases"][0]["dur"] = 0.97
+        e, _ = engine(RoleLLM([children_reply([dup])]), fake_sim(), cfg(n_islands=1))
+        e.run()
+        notes = [h for h in e.history if h["name"] == "human-with-other-values"]
+        self.assertTrue(notes and "duplicate" in notes[0]["note"], e.history)
+        self.assertIn("sizer", notes[0]["note"])
+
     def test_an_island_without_working_members_can_repair(self):
         e, _ = engine(RoleLLM([]), fake_sim(), cfg(n_islands=2))
         isl = e.islands[1]

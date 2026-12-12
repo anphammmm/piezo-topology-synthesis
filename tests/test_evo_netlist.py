@@ -48,6 +48,24 @@ class NetlistTextTest(unittest.TestCase):
             self.assertTrue(ln.rstrip().endswith(" SWA"), ln)
         self.assertIn(f".model SWA SW(Ron={evo_netlist.fmt(A.tech.ron_ohm)} ", net)
 
+    def test_a_phase_may_be_a_pure_delay(self):
+        # Gemma proposed "wait, then flip" four times in smoke3; a phase that closes nothing is a timer whose
+        # end starts the next phase, and it costs a timer's power like any phase
+        g = parse_genome({"name": "delayed", "components": bridge("DACT") + [
+            {"id": "L1", "type": "L", "nodes": ["pzp", "x"], "value": "120u"},
+            {"id": "S1", "type": "S", "nodes": ["x", "y"]},
+            {"id": "S2", "type": "S", "nodes": ["y", "pzn"]}],
+            "detectors": [{"id": "Z1", "plus": "out", "minus": "pzp", "edge": "rise"},
+                          {"id": "Z2", "plus": "out", "minus": "pzn", "edge": "rise"}],
+            "phases": [{"id": "W1", "trigger": "Z1", "switches": [], "dur_kind": "abs", "dur": 1e-4},
+                       {"id": "F1", "trigger": "end:W1", "switches": ["S1", "S2"], "dur_kind": "lc", "dur": 1.0,
+                        "lc": ["L1", "Cp"]},
+                       {"id": "F2", "trigger": "Z2", "switches": ["S1", "S2"], "dur_kind": "lc", "dur": 1.0,
+                        "lc": ["L1", "Cp"]}]})
+        t = evo_netlist.build_arena_netlist(g, A, 2.0)
+        self.assertIn("evo_g_W1", t)
+        self.assertRegex(t, r"(?m)^\.meas TRAN nflip PARAM .*0\*on_W1")
+
     def test_inductor_esr_resistor(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
         lq = math.sqrt(120e-6 / A.cp_f) / A.tech.l_q

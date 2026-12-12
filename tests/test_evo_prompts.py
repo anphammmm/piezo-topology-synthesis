@@ -68,6 +68,7 @@ class PromptTest(unittest.TestCase):
         t = text_of(evo_prompts.operator_messages("invent", A, [], "", 4, [], HUMAN))
         self.assertIn('["0", "pzp"]', t)
         self.assertIn("conducts from its first node to its second", t)
+        self.assertIn("pure delay", t)
 
     def test_port_power_is_shown_and_explained(self):
         p = dict(parent(), port_vs_fbr=0.003, switch_ons_per_cycle=12.0)

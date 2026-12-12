@@ -108,6 +108,8 @@ Rules:
   detector fires, or when another phase ends ("end:F1"). A phase is a one-shot: once started it
   runs its whole duration whatever its detector does meanwhile, and it can start again only after its
   detector's output went back to 0 (a chained phase: after the phase it follows ran again).
+  A phase may close no switch: it is then a pure delay (a timer, same cost as any phase) whose end can
+  start another phase, e.g. wait after a detector fires, then flip.
   An inductor whose current is cut by an opening switch rings with the switch capacitance and can exceed
   the rating: time phases so the current is near zero when they end. Every switch must be closed by some phase; every
   detector must trigger some phase. At most {MAX_DETECTORS} detectors and {MAX_PHASES} phases (class: {a.limits.n_phase}).
