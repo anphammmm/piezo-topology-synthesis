@@ -364,7 +364,8 @@ Design: `docs/superpowers/specs/2026-12-11-beat-human-evolution-design.md`; cons
   shorter glitches such as switch-capacitance ringing do not); `reltol` is 1e-4 so that a flip's
   trapezoidal phase error stays well below 1 %, also in the audit's fine run, which only divides the
   maximum time step by 10 (at `reltol` 1e-5 LTspice stops at the first step with a singular matrix,
-  the human SSHI included);
+  the human SSHI included); the fine run saves waveforms only from one period before the window (its
+  `.raw` is 10x a normal one: eight at once filled a job's 10 GiB scratch and the cluster evicted it);
   the rating (5 V) bounds every node and the voltage across every switch, diode and capacitor; the audit
   also requires steady state (stored energy change < 2 % of the port energy over the window).
 

@@ -19,7 +19,7 @@ def vrect_of(text):
 
 def is_fine(text):
     # the audit's fine run has a 10x smaller maximum time step
-    step = float(re.search(r"^\.tran 0 \S+ 0 (\S+)", text, re.M).group(1))
+    step = float(re.search(r"^\.tran 0 \S+ \S+ (\S+)", text, re.M).group(1))
     return step < 0.5 / (A.freq_hz * STEPS_PER_PERIOD)
 
 
