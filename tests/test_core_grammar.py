@@ -5,7 +5,7 @@ import unittest
 
 from piezo_synth import core_tokens as T
 from piezo_synth.core_grammar import Grammar, accepts
-from tests.test_core_tokens import chain_genome
+from tests.test_core_tokens import chain_genome, delay_genome
 
 
 def guided_sample(rng, max_len=400):
@@ -32,8 +32,9 @@ class GrammarTest(unittest.TestCase):
         for name, g in T.library().items():
             for s in T.augment(g, 24, seed=0):
                 self.assertTrue(accepts(s), (name, " ".join(s)))
-        for s in T.augment(chain_genome(), 24, seed=0):
-            self.assertTrue(accepts(s), " ".join(s))
+        for g in (chain_genome(), delay_genome()):
+            for s in T.augment(g, 24, seed=0):
+                self.assertTrue(accepts(s), (g.name, " ".join(s)))
 
     def test_rejects_an_unfinished_or_overlong_sequence(self):
         s = T.encode(T.library()["human-fbr"])

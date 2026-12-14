@@ -27,6 +27,16 @@ def chain_genome():
     return parse_genome(d)
 
 
+def delay_genome():
+    """SSHI whose first flip waits for a delay phase that closes no switch (a pattern Gemma uses often)."""
+    d = to_dict(T.library()["human-sshi-120u"])
+    flip = d["phases"][0]
+    d["phases"] = [{"id": "W1", "trigger": flip["trigger"], "switches": [], "dur_kind": "abs", "dur": 3e-6},
+                   dict(flip, id="F1", trigger="end:W1"), d["phases"][1]]
+    d["name"] = "delayed"
+    return parse_genome(d)
+
+
 def _kinds(g):
     out = {}
     for x in g.components:
@@ -111,6 +121,13 @@ class RoundTripTest(unittest.TestCase):
         self.assertEqual(len(ends), 1)
         self.assertEqual(by_id[ends[0].trigger[4:]].dur_kind, "lc")
 
+    def test_delay_phase_without_switches_survives(self):
+        g = delay_genome()
+        for s in T.augment(g, 8, seed=1):
+            g2 = T.decode(s)
+            self.assertEqual(genome_hash(g2), genome_hash(g), " ".join(s))
+            self.assertEqual(sorted(len(ph.switches) for ph in g2.phases), [0, 2, 2])
+
     def test_values_on_the_range_edges(self):
         d = sshi_dict_plus([{"id": "R9", "type": "R", "nodes": ["out", "0"], "value": LIMITS["R"][1]},
                             {"id": "C9", "type": "C", "nodes": ["pzp", "pzn"], "value": LIMITS["C"][0]}])
@@ -130,16 +147,13 @@ class EncodeErrorTest(unittest.TestCase):
         self.assertIn("La", " ".join(cm.exception.problems))
 
 
-    def test_phase_switch_lists_the_grammar_cannot_write(self):
-        # parse_genome accepts a phase that closes no switch or one switch twice; the language has no such phase
-        for sw in ([], ["S1", "S1", "S2"]):
-            d = to_dict(T.library()["human-sshi-120u"])
-            d["phases"][0]["switches"] = sw
-            if not sw:
-                d["phases"].append(dict(d["phases"][1], id="F3", trigger="Z1"))
-            with self.assertRaises(T.TokenError) as cm:
-                T.encode(parse_genome(d))
-            self.assertIn("F1", " ".join(cm.exception.problems))
+    def test_a_switch_closed_twice_by_one_phase_cannot_be_written(self):
+        # parse_genome accepts it; the language writes each phase's switches as a set
+        d = to_dict(T.library()["human-sshi-120u"])
+        d["phases"][0]["switches"] = ["S1", "S1", "S2"]
+        with self.assertRaises(T.TokenError) as cm:
+            T.encode(parse_genome(d))
+        self.assertIn("F1", " ".join(cm.exception.problems))
 
 
 class DecodeErrorTest(unittest.TestCase):

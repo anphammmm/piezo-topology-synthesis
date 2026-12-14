@@ -8,7 +8,7 @@ without a net (unless the partner sits on this hub), both pins of the next free 
 the harness partner (PZP-PZN, OUT-VSS). <attr> only at VSS once every pin has a net, PZP, PZN and OUT each hold
 a pin, every internal net holds two or more, and OUT reaches PZP through the devices.
 Sections: each R/C/L/D device gets one attribute of its kind; detectors (only when a switch exists) before
-phases; a phase is triggered by a detector or by the end of an EARLIER phase and closes distinct switches;
+phases; a phase is triggered by a detector or by the end of an EARLIER phase and closes distinct switches (none: a delay);
 <eos> once every switch is in a phase and every detector triggers one."""
 from __future__ import annotations
 
@@ -133,11 +133,9 @@ class Grammar:
         if e == "trig_p":
             return {f"P{k}" for k in range(1, self.n_ph)}
         if e == "sw":
-            a = self._devices("S") - self.rec["sw"]
-            if self.rec["sw"]:
-                a.add(ABS)
-                if self.count["L"]:
-                    a.add(LC)
+            a = (self._devices("S") - self.rec["sw"]) | {ABS}    # no switch at all: a delay phase
+            if self.count["L"]:
+                a.add(LC)
             return a
         if e == "lc_l":
             return self._devices("L")

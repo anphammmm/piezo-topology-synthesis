@@ -3,7 +3,7 @@
 Format (AnalogGenie's pin-level Eulerian walk, extended with values and the switching program):
 
     <bos> WALK <attr> (DEV ATTR)* (<det> Zk NET NET (RISE|FALL) [HYST Vnnn])*
-          (<ph> Pk (Zj | END Pj) Sx+ (ABS Vnnn | LC Vnnn Ly (Cz|CP)))* <eos>
+          (<ph> Pk (Zj | END Pj) Sx* (ABS Vnnn | LC Vnnn Ly (Cz|CP)))* <eos>
 
 - Graph: vertices are device pins `T<i>.1`, `T<i>.2` (T in R, C, L, D, S; pin 1 is nodes[0]: the diode's anode,
   the switch's drain) and net hubs `VSS` (node 0), `PZP`, `PZN`, `OUT`, `N1..N16` (internal nodes, decoded as
@@ -12,7 +12,8 @@ Format (AnalogGenie's pin-level Eulerian walk, extended with values and the swit
 - WALK: every edge becomes two opposite arcs, so an Eulerian circuit always exists; it runs from VSS back to VSS.
   Devices are numbered per type, internal nets N1.., in order of first appearance in the walk.
 - Attributes: one pair per R/C/L/D device: a value bin (R/C/L) or a diode model (D). Switches have none.
-- Detectors Z1.. and phases P1.. are numbered in emission order; `END Pj` names an earlier phase only.
+- Detectors Z1.. and phases P1.. are numbered in emission order; `END Pj` names an earlier phase only. A phase
+  may close no switch: it is then a pure delay that other phases can start from with `END Pj`.
 - Values: N_BINS log-spaced bins per quantity over the genome's limits; a decoded value is the bin's log-centre.
 
 The decoder is lenient (the walk is read as a set of undirected edges, so order, repeats and numbering gaps do
@@ -102,8 +103,8 @@ def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
         elif x.type == "D" and x.model not in _MODEL_SET:
             problems.append(f"{x.id}: diode model {x.model!r} has no token")
     for ph in g.phases:
-        if not ph.switches or len(set(ph.switches)) != len(ph.switches):
-            problems.append(f"{ph.id}: a phase must close one or more distinct switches")
+        if len(set(ph.switches)) != len(ph.switches):
+            problems.append(f"{ph.id}: a phase may not close the same switch twice")
     for t in DEV_TYPES:
         n = sum(x.type == t for x in comps)
         if n > MAX_DEV:
@@ -384,7 +385,7 @@ def _phase(rec: List[str]):
         sw.append(rec[k])
         k += 1
     tail = rec[k:]
-    if not sw or len(tail) < 2 or tail[1] not in _VAL_SET:
+    if len(tail) < 2 or tail[1] not in _VAL_SET:
         return bad
     ph = {"id": rec[1], "trigger": trig, "switches": sw}
     if tail[0] == ABS and len(tail) == 2:
