@@ -130,6 +130,18 @@ class EncodeErrorTest(unittest.TestCase):
         self.assertIn("La", " ".join(cm.exception.problems))
 
 
+    def test_phase_switch_lists_the_grammar_cannot_write(self):
+        # parse_genome accepts a phase that closes no switch or one switch twice; the language has no such phase
+        for sw in ([], ["S1", "S1", "S2"]):
+            d = to_dict(T.library()["human-sshi-120u"])
+            d["phases"][0]["switches"] = sw
+            if not sw:
+                d["phases"].append(dict(d["phases"][1], id="F3", trigger="Z1"))
+            with self.assertRaises(T.TokenError) as cm:
+                T.encode(parse_genome(d))
+            self.assertIn("F1", " ".join(cm.exception.problems))
+
+
 class DecodeErrorTest(unittest.TestCase):
     def test_problems_are_listed_not_raised_one_by_one(self):
         with self.assertRaises(T.TokenError) as cm:

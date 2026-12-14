@@ -101,6 +101,9 @@ def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
             problems.append(f"{x.id}: only two-terminal {', '.join(DEV_TYPES)} components can be written")
         elif x.type == "D" and x.model not in _MODEL_SET:
             problems.append(f"{x.id}: diode model {x.model!r} has no token")
+    for ph in g.phases:
+        if not ph.switches or len(set(ph.switches)) != len(ph.switches):
+            problems.append(f"{ph.id}: a phase must close one or more distinct switches")
     for t in DEV_TYPES:
         n = sum(x.type == t for x in comps)
         if n > MAX_DEV:
