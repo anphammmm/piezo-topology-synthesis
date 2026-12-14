@@ -262,9 +262,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     # current zero); 1e-4 costs little (the slow parts are bounded by maxstep). The fine run keeps it: at 1e-5
     # LTspice stops at the first step with a singular matrix at pzp, the human SSHI included
     L.append(".options reltol=1e-4")
-    # The fine run saves data from one period before the window (every .meas is inside it): its waveform file
-    # is 10x a normal one, and eight at once filled a job's 10 GiB scratch. Normal runs keep saving from 0
-    tsave = t0 - period if fine else 0.0
+    # Every run saves data from one period before the window (every .meas is inside it). Waveform files filled a
+    # job's 10 GiB scratch twice: fine runs (10x a normal file) and children crawling to the timeout with tiny steps
+    tsave = t0 - period
     L.append(f".tran 0 {ft(tstop)} {ft(tsave) if tsave > 0 else 0} {fmt(maxstep)} uic")
 
     def vi(terms, dissipative=False):

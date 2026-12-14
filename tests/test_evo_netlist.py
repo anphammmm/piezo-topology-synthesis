@@ -202,20 +202,19 @@ class NetlistTextTest(unittest.TestCase):
             self.assertTrue(any("reltol=1e-4" in ln for ln in lines_starting(net, ".options")))
             self.assertFalse(any("reltol=1e-5" in ln for ln in lines_starting(net, ".options")))
 
-    def test_fine_run_saves_only_the_window(self):
-        # A fine run's waveform file is 10x a normal one (290 MB for the human SSHI); 8 at once filled the job's
-        # 10 GiB scratch and the cluster evicted it. Only the window is measured, so the fine run saves data from
-        # one period before it; the normal runs keep saving from 0 (their cache keys and the calibration stand).
+    def test_every_run_saves_only_the_window(self):
+        # Waveform files filled a job's 10 GiB scratch twice and the cluster evicted it: fine runs (10x a normal
+        # file, 290 MB for the human SSHI) and children that crawl to the timeout with tiny steps. Only the window
+        # is measured, so every run saves data from one period before it.
         f = A.freq_hz
-        a = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, n_cycles=60, avg_cycles=10)
-        b = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, n_cycles=60, avg_cycles=10, fine=True)
         tstart = lambda net: float(lines_starting(net, ".tran ")[0].split()[3])
-        self.assertEqual(tstart(a), 0.0)
-        t0 = 50 / f
-        self.assertAlmostEqual(tstart(b), t0 - 1 / f, places=9)
-        times = [float(x) for ln in lines_starting(b, ".meas tran ") for x in re.findall(r"(?:FROM|AT)=(\S+)", ln)]
-        self.assertTrue(times)
-        self.assertGreaterEqual(min(times), tstart(b) + 0.5 / f)
+        for kw, t0 in (({}, 50 / f), ({"fine": True}, 50 / f), ({"window_shift": 3}, 47 / f)):
+            net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, n_cycles=60, avg_cycles=10, **kw)
+            self.assertAlmostEqual(tstart(net), t0 - 1 / f, places=9, msg=str(kw))
+            times = [float(x) for ln in lines_starting(net, ".meas tran ")
+                     for x in re.findall(r"(?:FROM|AT)=(\S+)", ln)]
+            self.assertTrue(times)
+            self.assertGreaterEqual(min(times), tstart(net) + 0.5 / f, msg=str(kw))
 
     def test_detector_has_delay_and_offset(self):
         # a comparator with a 200 ns delay is inertial: a single-pole response (it ignores glitches shorter
