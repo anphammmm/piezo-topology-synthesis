@@ -203,6 +203,22 @@ def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
     return toks
 
 
+def augment(g: Genome, n: int, seed: int) -> List[List[str]]:
+    """The fixed sequence first, then distinct random ones (other walks, other section orders): at most n in all,
+    fewer for a circuit with few distinct walks (it stops after 20 * n draws)."""
+    rng = random.Random(seed)
+    seqs = [encode(g)]
+    seen = {tuple(seqs[0])}
+    for _ in range(20 * n):
+        if len(seqs) >= n:
+            break
+        s = encode(g, rng)
+        if tuple(s) not in seen:
+            seen.add(tuple(s))
+            seqs.append(s)
+    return seqs
+
+
 def _phase_order(phases: Sequence[Phase], rng: Optional[random.Random]) -> List[Phase]:
     """A phase started by the end of another comes after it (genome order, or random, among the ready ones)."""
     done, order, left = set(), [], list(phases)

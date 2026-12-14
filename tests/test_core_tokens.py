@@ -146,5 +146,31 @@ class DecodeErrorTest(unittest.TestCase):
         self.assertTrue(any("not closed by any phase" in p for p in cm.exception.problems))
 
 
+class AugmentTest(unittest.TestCase):
+    def test_variants_are_distinct_and_decode_to_the_same_structure(self):
+        g = T.library()["human-sshi-120u"]
+        seqs = T.augment(g, 32, seed=0)
+        self.assertEqual(seqs[0], T.encode(g))
+        self.assertGreaterEqual(len(seqs), 16)
+        self.assertLessEqual(len(seqs), 32)
+        self.assertEqual(len({tuple(s) for s in seqs}), len(seqs))
+        for s in seqs:
+            self.assertEqual(genome_hash(T.decode(s)), genome_hash(g))
+
+    def test_same_seed_same_variants(self):
+        g = T.library()["sece"]
+        self.assertEqual(T.augment(g, 8, seed=3), T.augment(g, 8, seed=3))
+        self.assertNotEqual(T.augment(g, 8, seed=3), T.augment(g, 8, seed=4))
+
+    def test_end_triggers_always_follow_their_phase(self):
+        for s in T.augment(chain_genome(), 24, seed=1):
+            ph = [i for i, t in enumerate(s) if t == "<ph>"]
+            pid = {s[i + 1]: i for i in ph}
+            for i in ph:
+                if s[i + 2] == "END":
+                    self.assertLess(pid[s[i + 3]], i)
+            self.assertEqual(genome_hash(T.decode(s)), genome_hash(chain_genome()))
+
+
 if __name__ == "__main__":
     unittest.main()
