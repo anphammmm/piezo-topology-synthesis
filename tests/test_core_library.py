@@ -117,6 +117,18 @@ class LiteratureTest(unittest.TestCase):
             self.assertEqual((b.dur_kind, b.dur), ("lc", 1.0))           # bias flip: a whole half period
             self.assertEqual(sorted(b.switches), sorted(e.switches))     # the same H-bridge path
 
+    def test_energy_investing_borrows_from_the_output_first(self):
+        g = literature()["lit-energy-investing"]
+        self.assert_peak_detectors(g)
+        comps = {x.id: x for x in g.components}
+        by_id = {ph.id: ph for ph in g.phases}
+        inv, flip, harv = by_id["PI"], by_id["PH"], by_id["NH"]
+        self.assertEqual((inv.trigger, flip.trigger, harv.trigger), ("Z1", "end:PI", "Z2"))
+        self.assertTrue(all("out" in comps[s].nodes for s in inv.switches))      # the battery invests into L
+        self.assertEqual((inv.dur_kind, flip.dur_kind, harv.dur_kind), ("abs", "lc", "lc"))
+        self.assertEqual(harv.dur, 0.5)                                           # empty Cp into L, a quarter period
+        self.assertEqual(sorted(flip.switches), sorted(harv.switches))           # MN, both times
+
     def test_unwritten_circuits_give_a_reason(self):
         for k, why in NOT_WRITTEN.items():
             self.assertRegex(k, r"\d{7,8}")

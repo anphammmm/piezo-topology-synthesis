@@ -152,6 +152,31 @@ def biased_sece() -> Genome:
                  "the extraction every cycle, and the regulated buck output."})
 
 
+def energy_investing() -> Genome:
+    """Energy-investing harvester (Kwon and Rincon-Mora, ISSCC 2013, 6487645, Figs. 4.8.1-4.8.2): one inductor
+    from a switching node to ground. At the positive peak MP lets the battery invest energy into the inductor,
+    then MN connects the piezo, whose charge and the investment ring back into Cp as a larger negative voltage
+    (until the inductor current nears zero). At the negative peak MN empties Cp into the inductor for a quarter
+    period, and the inductor's current charges the battery through MP (an active diode, CP_CHG)."""
+    comps = ([{"id": "L1", "type": "L", "nodes": ["sw", "0"], "value": 330e-6},
+              {"id": "SP", "type": "S", "nodes": ["out", "sw"]},                     # MP: invest out -> sw
+              {"id": "D1", "type": "D", "nodes": ["sw", "out"], "model": "DACT"},    # MP while charging
+              {"id": "R2", "type": "R", "nodes": ["pzn", "0"], "value": 1.0}]        # piezo low side to ground
+             + _tg("SN", "pzp", "sw")                                                # MN, both polarities
+             + _lag("R1", "C1"))
+    lc = lambda dur: {"dur_kind": "lc", "dur": dur, "lc": ["L1", "Cp"]}
+    return parse_genome({
+        "name": "lit-energy-investing", "components": comps, "detectors": _extremes(),
+        "phases": [{"id": "PI", "trigger": "Z1", "switches": ["SP"], "dur_kind": "abs", "dur": 1.9e-6},
+                   dict(lc(0.9), id="PH", trigger="end:PI", switches=_sw("SN")),
+                   dict(lc(0.5), id="NH", trigger="Z2", switches=_sw("SN"))],
+        "notes": "Energy-investing harvester (ISSCC 2013 6487645 Fig. 4.8.1; L = 330 uH, tau_I = 1.9 us of Fig. "
+                 "4.8.5). The drain sensor that ends MN's pre-charge at zero inductor current is written as 0.9 of "
+                 "the L-Cp half period (the invested current shortens it); MN, a 15 V device whose substrate "
+                 "follows the negative peak, as a back-to-back pair; the piezo's low side tied to ground through "
+                 "1 Ohm; the RC peak detector across the piezo."})
+
+
 # Read but not written, with the reason (inputs for widening the language).
 NOT_WRITTEN = {
     "fcr-7phase (ISSCC 2017 7870416)": "21 switches and 7 phases per transition (14 in all): above 16 switches "
@@ -160,6 +185,13 @@ NOT_WRITTEN = {
                                                    "MAX_PHASES = 8",
     "N-step equal-split SSHI (ISSCC 2023 10067389)": "2 x Nflip steps of two phases each per transition (Nflip = 5: "
                                                      "20 phases, 40 a cycle) and a Cp reset; MAX_PHASES = 8",
+    "input-output-flying SC (ISSCC 2026 11409317)": "nine configurations of up to five sub-phases each per flip "
+                                                    "(about 40 phases) on four capacitors, the self-flip or "
+                                                    "charge-flip mode chosen every cycle; MAX_PHASES = 8",
+    "sense-and-track rectifier-less (ISSCC 2025 10904749)": "holds the piezo voltage at a V_MPP computed every half "
+                                                            "cycle with repeated transfer pulses: a comparator "
+                                                            "against a computed reference and a phase repeated "
+                                                            "a variable number of times are not in the language",
     "sense-and-set (ISSCC 2019 8662341)": "sets the piezo voltage every 400 us to V_MPP computed from a replica "
                                           "capacitor and a charge amplifier: comparators against computed "
                                           "references and phase lengths set at run time are not in the language",
@@ -167,5 +199,5 @@ NOT_WRITTEN = {
 
 
 def literature() -> Dict[str, Genome]:
-    gs = [sshc_1cap(), dssh(), saece(), biased_sece()]
+    gs = [sshc_1cap(), dssh(), saece(), biased_sece(), energy_investing()]
     return {g.name: g for g in gs}
