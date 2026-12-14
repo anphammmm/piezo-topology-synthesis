@@ -9,7 +9,7 @@ from piezo_synth import core_tokens as T
 from piezo_synth.circuit import RESERVED_NODES
 from piezo_synth.core_grammar import accepts
 from piezo_synth.core_library import NOT_WRITTEN, literature
-from piezo_synth.evo_genome import MAX_PHASES, genome_hash
+from piezo_synth.evo_genome import genome_hash
 
 
 def _signature(g, m):
@@ -76,10 +76,34 @@ class LiteratureTest(unittest.TestCase):
         self.assertEqual(sorted(by_id["P1"].switches), sorted(by_id["N3"].switches))
         self.assertEqual(sorted(by_id["P3"].switches), sorted(by_id["N1"].switches))
 
-    def test_dssh_uses_every_phase_the_language_allows(self):
+    def assert_peak_detectors(self, g):
+        """Two comparators on the piezo voltage and its RC-lagged copy (R from pzp to q, C from q to pzn): one
+        fires at the positive extreme, the other, inputs swapped, at the negative one. (A zero crossing cannot
+        time these circuits: after a flip the piezo voltage does not cross zero again before the next flip.)"""
+        r = [x for x in g.components if x.type == "R" and "pzp" in x.nodes]
+        self.assertEqual(len(r), 1)
+        q = next(n for n in r[0].nodes if n != "pzp")
+        c = [x for x in g.components if x.type == "C" and set(x.nodes) == {q, "pzn"}]
+        self.assertEqual(len(c), 1)
+        self.assertTrue(20e-6 < r[0].value * c[0].value < 1e-3)     # well under the 4.3 ms period at 230 Hz
+        self.assertEqual({(d.plus, d.minus, d.edge) for d in g.detectors}, {(q, "pzp", "rise"), ("pzp", q, "rise")})
+
+    def test_dssh_switches_at_the_voltage_extremes(self):
         g = literature()["lit-dssh"]
-        self.assertEqual(len(g.phases), MAX_PHASES)
-        self.assertEqual(sum(1 for ph in g.phases if not ph.switches), 4)   # two delays per half cycle
+        self.assert_peak_detectors(g)
+        self.assertEqual(len(g.phases), 4)
+        self.assertTrue(all(ph.switches for ph in g.phases))
+
+    def test_saece_accumulates_through_the_inductor(self):
+        g = literature()["lit-saece"]
+        self.assert_peak_detectors(g)
+        res = [ph for ph in g.phases if not ph.trigger.startswith("end:")]
+        self.assertEqual(len(res), 2)
+        for ph in res:                       # maximum-duty accumulation mode: 0.9 of the L-Cp half period
+            self.assertEqual((ph.dur_kind, ph.dur, ph.lc[1]), ("lc", 0.9, "Cp"))
+        # no rectifier: the piezo reaches the output only through the inductor
+        self.assertFalse([x for x in g.components if x.type == "D" and set(x.nodes) & {"pzp", "pzn"}
+                          and "out" in x.nodes])
 
     def test_unwritten_circuits_give_a_reason(self):
         for k, why in NOT_WRITTEN.items():

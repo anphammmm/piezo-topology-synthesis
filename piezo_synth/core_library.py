@@ -59,38 +59,70 @@ def sshc_1cap() -> Genome:
                  "(the 7-phase FCR uses Ctotal = 18 Cp)."})
 
 
+# Voltage extremes of a piezo that no rectifier loads: comparators on the piezo voltage and its RC-lagged copy, the
+# peak detector of the papers (an RC and a comparator). Across the piezo, so it draws no DC current; tau = 200 us.
+def _lag(rid: str, cid: str, q: str = "q") -> List[dict]:
+    return [{"id": rid, "type": "R", "nodes": ["pzp", q], "value": 2e6},
+            {"id": cid, "type": "C", "nodes": [q, "pzn"], "value": 100e-12}]
+
+
+def _extremes(q: str = "q") -> List[dict]:
+    return [{"id": "Z1", "plus": q, "minus": "pzp", "edge": "rise"},     # positive extreme: v(pzp) falls below its lag
+            {"id": "Z2", "plus": "pzp", "minus": q, "edge": "rise"}]     # negative extreme
+
+
 def dssh() -> Genome:
     """Double synchronized switch harvesting (Lallart et al., TUFFC 2008, 4638899, Figs. 1-2): a series SSHI
     front end (S1 and L1 in series with the piezo, into a bridge loading an intermediate capacitor Cint), then
     a buck-boost stage that empties Cint into an inductor L2 and releases it into the output through a diode.
     At each voltage extreme S1 closes for half of the L1-(Cp series Cint) period, then S2 for a quarter of the
     L2-Cint period."""
-    half = {"dur_kind": "lc", "dur": 1.0, "lc": ["L1", "Cp"]}           # Cp in series with Cint ~ Cp when Cint ~ 2 Cp
+    half = {"dur_kind": "lc", "dur": 0.82, "lc": ["L1", "Cp"]}    # Cp in series with Cint = 2 Cp: sqrt(2/3) of the Cp period
     quarter = {"dur_kind": "lc", "dur": 0.5, "lc": ["L2", "C1"]}
-    wait = 0.54e-3                                                       # two waits = a quarter period at 230 Hz
     comps = ([{"id": "S1a", "type": "S", "nodes": ["pzp", "m_s1"]}, {"id": "S1b", "type": "S", "nodes": ["x", "m_s1"]},
               {"id": "L1", "type": "L", "nodes": ["x", "r"], "value": 1e-3}]
              + _bridge(top="r", out="vint")
              + [{"id": "C1", "type": "C", "nodes": ["vint", "0"], "value": 80e-9},
                 {"id": "L2", "type": "L", "nodes": ["vint", "y"], "value": 1e-3},
                 {"id": "S2", "type": "S", "nodes": ["y", "0"]},
-                {"id": "D5", "type": "D", "nodes": ["y", "out"], "model": "DACT"}])
+                {"id": "D5", "type": "D", "nodes": ["y", "out"], "model": "DACT"}]
+             + _lag("R1", "C2"))
     phases = []
     for tag, trig in (("P", "Z1"), ("N", "Z2")):
-        phases += [{"id": f"{tag}W1", "trigger": trig, "switches": [], "dur_kind": "abs", "dur": wait},
-                   {"id": f"{tag}W2", "trigger": f"end:{tag}W1", "switches": [], "dur_kind": "abs", "dur": wait},
-                   dict(half, id=f"{tag}X", trigger=f"end:{tag}W2", switches=["S1a", "S1b"]),
+        phases += [dict(half, id=f"{tag}X", trigger=trig, switches=["S1a", "S1b"]),
                    dict(quarter, id=f"{tag}E", trigger=f"end:{tag}X", switches=["S2"])]
     return parse_genome({
-        "name": "lit-dssh", "components": comps,
-        "detectors": [{"id": "Z1", "plus": "pzp", "minus": "pzn", "edge": "rise"},
-                      {"id": "Z2", "plus": "pzp", "minus": "pzn", "edge": "fall"}],
-        "phases": phases,
+        "name": "lit-dssh", "components": comps, "detectors": _extremes(), "phases": phases,
         "notes": "DSSH (TUFFC 2008 4638899 Fig. 1). The paper's DSP switches at the voltage extremes; written as "
-                 "the open-circuit voltage's zero crossing plus two delay phases (a quarter period at 230 Hz; one "
-                 "delay is capped at 1 ms). The inverting buck-boost of Fig. 1 is written in the non-inverting "
-                 "arrangement of the library's SECE so that the output is positive. S1 (an analog switch) is a "
-                 "back-to-back pair. Cint = 2 Cp, near the paper's optimum x = 2/(1-gamma0) for low losses."})
+                 "an RC peak detector across the piezo (2 MOhm, 100 pF). The inverting buck-boost of Fig. 1 is "
+                 "written in the non-inverting arrangement of the library's SECE so that the output is positive. "
+                 "S1 (an analog switch) is a back-to-back pair. Cint = 2 Cp, near the paper's optimum "
+                 "x = 2/(1-gamma0) for low losses."})
+
+
+def saece() -> Genome:
+    """Battery-independent synchronous accumulated electric charge extraction (Jeong et al., A-SSCC 2025,
+    11349577, Figs. 2-3), maximum-duty accumulation mode: at each voltage extreme an H-bridge (S1-S4) puts the
+    inductor across the piezo for 0.9 of the L-Cp half period, so most of the charge comes back inverted
+    (the piezo voltage grows over the cycles, independently of the battery) and the inductor's remaining
+    current goes to the output (S7, S8, written as active diodes). No rectifier."""
+    res = {"dur_kind": "lc", "dur": 0.9, "lc": ["L1", "Cp"]}
+    comps = ([{"id": "L1", "type": "L", "nodes": ["a", "b"], "value": 600e-6},
+              {"id": "D1", "type": "D", "nodes": ["b", "out"], "model": "DACT"},     # S7 in extraction
+              {"id": "D2", "type": "D", "nodes": ["0", "a"], "model": "DACT"},       # S8 in extraction
+              {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": "DACT"},     # terminals stay above ground
+              {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DACT"}]
+             + _tg("SA", "pzp", "a") + _tg("SC", "pzn", "b")      # positive: pzp - L - pzn, current a to b
+             + _tg("SB", "pzn", "a") + _tg("SD", "pzp", "b")      # negative: pzn - L - pzp, current a to b
+             + _lag("R1", "C1"))
+    return parse_genome({
+        "name": "lit-saece", "components": comps, "detectors": _extremes(),
+        "phases": [dict(res, id="RP", trigger="Z1", switches=_sw("SA", "SC")),
+                   dict(res, id="RN", trigger="Z2", switches=_sw("SB", "SD"))],
+        "notes": "SAECE, maximum-duty accumulation mode (A-SSCC 2025 11349577 Fig. 2, DR = 0.9; L = 600 uH). Not "
+                 "written: the SECE mode (DR = 0.5) and the adaptive clamp at VLIM, which change DR at run time, "
+                 "the PV input and the start-up path. H-bridge switches as back-to-back pairs; the paper's RC peak "
+                 "detector as 2 MOhm and 100 pF across the piezo."})
 
 
 # Read but not written, with the reason (inputs for widening the language).
@@ -103,5 +135,5 @@ NOT_WRITTEN = {
 
 
 def literature() -> Dict[str, Genome]:
-    gs = [sshc_1cap(), dssh()]
+    gs = [sshc_1cap(), dssh(), saece()]
     return {g.name: g for g in gs}
