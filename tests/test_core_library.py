@@ -129,6 +129,20 @@ class LiteratureTest(unittest.TestCase):
         self.assertEqual(harv.dur, 0.5)                                           # empty Cp into L, a quarter period
         self.assertEqual(sorted(flip.switches), sorted(harv.switches))           # MN, both times
 
+    def test_hybrid_sshi_light_load_adds_a_parallel_flip(self):
+        lit = literature()
+        heavy, light = lit["lit-hybrid-sshi-heavy"], lit["lit-hybrid-sshi-light"]
+        for g in (heavy, light):
+            self.assert_peak_detectors(g)
+        self.assertEqual([(x.type, x.nodes) for x in heavy.components], [(x.type, x.nodes) for x in light.components])
+        comps = {x.id: x for x in light.components}
+        h, l = {ph.id: ph for ph in heavy.phases}, {ph.id: ph for ph in light.phases}
+        self.assertEqual(set(h), {"PS", "NP"})
+        self.assertEqual(set(l), {"PS", "PP", "NP"})
+        self.assertTrue(any("out" in comps[s].nodes for s in l["PS"].switches))      # series flip through the output
+        self.assertTrue(any("0" in comps[s].nodes for s in l["PP"].switches))        # parallel flip to ground
+        self.assertEqual((l["PP"].trigger, sorted(l["NP"].switches)), ("end:PS", sorted(l["PP"].switches)))
+
     def test_unwritten_circuits_give_a_reason(self):
         for k, why in NOT_WRITTEN.items():
             self.assertRegex(k, r"\d{7,8}")

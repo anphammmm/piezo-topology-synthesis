@@ -177,6 +177,31 @@ def energy_investing() -> Genome:
                  "1 Ohm; the RC peak detector across the piezo."})
 
 
+def hybrid_sshi(light: bool) -> Genome:
+    """Bridge-less hybrid SSHI (Wang, Zhang and Guo, CICC 2023, 10121268, Figs. 2-3): one inductor from the
+    piezo to a node that S1 connects to the output and S2 to ground. At the positive peak S1 flips the piezo
+    through the output (series SSHI, the only moment energy reaches the output); under a light load the
+    voltage is still positive after it, so S2 then flips it to ground (parallel SSHI); at the negative peak S2
+    flips it back. The chip picks the mode each cycle (a reverse-current detector at the end of the series
+    flip); each mode is written as its own program."""
+    half = {"dur_kind": "lc", "dur": 1.0, "lc": ["L1", "Cp"]}      # Cs >> Cp: the series flip is also ~ the Cp half period
+    comps = ([{"id": "L1", "type": "L", "nodes": ["pzp", "vpl"], "value": 1e-3},
+              {"id": "R2", "type": "R", "nodes": ["pzn", "0"], "value": 1.0}]        # piezo low side to ground
+             + _tg("S1", "vpl", "out") + _tg("S2", "vpl", "0") + _lag("R1", "C1"))
+    phases = [dict(half, id="PS", trigger="Z1", switches=_sw("S1"))]
+    if light:
+        phases.append(dict(half, id="PP", trigger="end:PS", switches=_sw("S2")))
+    phases.append(dict(half, id="NP", trigger="Z2", switches=_sw("S2")))
+    mode = "S1P2, light load: series then parallel flip" if light else "S1P1, heavy load: series flip only"
+    return parse_genome({
+        "name": f"lit-hybrid-sshi-{'light' if light else 'heavy'}", "components": comps,
+        "detectors": _extremes(), "phases": phases,
+        "notes": f"Hybrid SSHI (CICC 2023 10121268 Fig. 3; L = 1 mH), mode {mode} at the positive peak. Not "
+                 "written: the per-cycle choice between the modes. MP and MN (bulk switched to the extreme "
+                 "potential) as back-to-back pairs; the flips end at the current reversal, written as the L-Cp "
+                 "half period; the piezo's low side tied to ground through 1 Ohm."})
+
+
 # Read but not written, with the reason (inputs for widening the language).
 NOT_WRITTEN = {
     "fcr-7phase (ISSCC 2017 7870416)": "21 switches and 7 phases per transition (14 in all): above 16 switches "
@@ -199,5 +224,6 @@ NOT_WRITTEN = {
 
 
 def literature() -> Dict[str, Genome]:
-    gs = [sshc_1cap(), dssh(), saece(), biased_sece(), energy_investing()]
+    gs = [sshc_1cap(), dssh(), saece(), biased_sece(), energy_investing(), hybrid_sshi(False),
+          hybrid_sshi(True)]
     return {g.name: g for g in gs}
