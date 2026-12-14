@@ -396,3 +396,26 @@ Outputs in the run folder: `calibration.json` (fitted losses, errors, human bar)
 `python3 -m piezo_synth.evo_report runs/evo/yue2024-s1` rewrites the report at any time. The report screens
 each archived circuit against five classic topologies (`known:`, `known-stage:` or `new`); novelty against
 the literature is for the user to confirm before any paper claim.
+
+## Trained core model: data (Phase 1)
+
+The plan in `docs/proposals/2026-12-14-trained-core-model.md` trains a small open model on circuits instead of
+prompting Gemma. Phase 1 is the circuit language and the dataset; nothing here simulates or trains.
+
+- `core_tokens`: a genome as `<bos> WALK <attr> attributes detectors phases <eos>`. The walk is an Eulerian
+  circuit, from `VSS` back to `VSS`, of the pin/net graph with every edge doubled (AnalogGenie's
+  representation). Pins are `R1.1`, `S2.2`, ...; nets are `VSS PZP PZN OUT N1..`; the harness edges
+  `PZP-PZN` and `OUT-VSS` are part of the walk. Values are 128 log bins per quantity. The switching program
+  has its own tokens (`<det> Z1 OUT PZP RISE`, `<ph> P1 Z1 S1 S2 LC V087 L1 CP`). The vocabulary is fixed at
+  417 tokens. `augment` gives other walks and section orders of the same circuit.
+- `core_grammar`: the tokens allowed after any prefix, for masking a model's sampler. Whatever it lets through
+  to `<eos>` decodes into a genome that passes `parse_genome`.
+- `core_data`: `python3 -m piezo_synth.core_data --runs runs/evo/yue2024-s1 --out runs/core/data` collects the
+  human library and every genome of the run folders: archive, island members and failures, and the LLM
+  replies' children. It writes:
+  - `genomes.jsonl`: one record per structure and value bins, with G where known;
+  - `sequences.jsonl`: `--augment` walks per record;
+  - `vocab.json` and `stats.json`.
+
+  `--holdout sece` (the default) keeps a human design out of training, to test whether the model rediscovers it.
+  This is light work and runs in the notebook kernel.
