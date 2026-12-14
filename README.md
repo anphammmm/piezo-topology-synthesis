@@ -418,4 +418,16 @@ prompting Gemma. Phase 1 is the circuit language and the dataset; nothing here s
   - `vocab.json` and `stats.json`.
 
   `--holdout sece` (the default) keeps a human design out of training, to test whether the model rediscovers it.
-  This is light work and runs in the notebook kernel.
+  This is light work and runs in the notebook kernel. A run folder may also be a `core_synth` folder (below).
+- `core_library`: published circuits hand-encoded from the papers (SSHC, DSSH, SAECE, biased SECE,
+  energy-investing, hybrid SSHI in two modes), each citing its IEEE document number; `NOT_WRITTEN` lists the
+  circuits read but outside the language, with the reason. `core_canon.core_hash` names a structure whatever its
+  node and part names.
+- `core_synth`: the synthetic corpus. Random but grammatical mutations (values, durations, detectors, triggers,
+  switch sets, phases added or removed, parts added, removed, rewired or put in series) of the human and
+  published circuits, minus the held-out ones, each labelled with its arena G at its own values (no sizing, no
+  audit). It runs LTspice, so only as a Panda job, and only when no other LTspice job runs:
+  `python3 -u -m piezo_synth.core_synth --calibration runs/evo/yue2024-s1/calibration.json --n 2000
+  --out runs/core_synth/s0`. It writes `corpus.jsonl` (the mutants, fixed by `--seed`), `synth.jsonl` (one
+  labelled row per mutant: parent, operators, in class or not, G, error), `progress.json` and the simulation
+  cache. A rerun labels only what is missing; a larger `--n` extends the corpus.

@@ -2,7 +2,8 @@
 
 Sources: the human library (core_tokens.library), the hand-encoded published circuits (core_library) and, per
 evolution run folder, archive.json entries,
-state.json island members and failures, and the children in every llm/*.json reply. Each genome must pass
+state.json island members and failures, the children in every llm/*.json reply and the rows of a core_synth
+labelling run (synth.jsonl, source "synthetic"). Each genome must pass
 parse_genome and encode; the rest is counted (invalid, untokenizable, unreadable files), never fatal.
 Records with the same structure and the same value bins merge, keeping the one with a G (the highest G/bar,
 where bar is the human bar of the record's run from its progress.json: runs under different arena models
@@ -125,6 +126,20 @@ def run_records(run_dir: Path, stats: Counter) -> List[Record]:
             for e in isl.get("failures") or []:
                 if isinstance(e, dict) and e.get("genome") is not None:
                     add("failure", e.get("genome"))
+    if (run_dir / "synth.jsonl").exists():         # a core_synth labelling run
+        try:
+            lines = (run_dir / "synth.jsonl").read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            stats["unreadable"] += 1
+            lines = []
+        for line in lines:
+            try:
+                e = json.loads(line)
+            except ValueError:
+                stats["unreadable"] += 1
+                continue
+            if isinstance(e, dict):
+                add("synthetic", e.get("genome"), e.get("g_net") if e.get("ok") else None)
     for f in sorted(run_dir.glob("llm/*.json")):
         obj = _load(f, stats)
         reply = obj.get("reply") if isinstance(obj, dict) else None
