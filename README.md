@@ -431,3 +431,12 @@ prompting Gemma. Phase 1 is the circuit language and the dataset; nothing here s
   --out runs/core_synth/s0`. It writes `corpus.jsonl` (the mutants, fixed by `--seed`), `synth.jsonl` (one
   labelled row per mutant: parent, operators, in class or not, G, error), `progress.json` and the simulation
   cache. A rerun labels only what is missing; a larger `--n` extends the corpus.
+- `core_model` (no torch): the dataset as token ids, a sampler that draws each token from the model's
+  distribution restricted to what `core_grammar` allows next, and the sample metrics of the proposal: `valid`
+  (decodes, no structure problem), `unique`, `novel` (structure not in training), `rediscovered` (held-out human
+  circuits sampled) and `in_class`.
+- `core_train` (torch, option B of the proposal): a pre-LayerNorm GPT decoder trained from scratch on
+  `sequences.jsonl`. CPU is enough; on Panda run it as a job on an image with torch and no GPU:
+  `python3 tools/panda_submit.py --name core-b0 --image datascience-gpu -- "python3 -u -m piezo_synth.core_train
+  --data runs/core_data/v5 --out runs/core_model/b0"`. It writes `config.json`, `log.jsonl` (train and val loss
+  per epoch), `model.pt` (lowest val loss), `samples.jsonl` and `metrics.json`.
