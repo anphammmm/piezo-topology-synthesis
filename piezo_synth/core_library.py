@@ -100,6 +100,20 @@ def dssh() -> Genome:
                  "x = 2/(1-gamma0) for low losses."})
 
 
+def _hbridge(l_value: float) -> List[dict]:
+    """An inductor a-b that an H-bridge puts across the piezo either way round (current a to b both times) and
+    two active diodes that release its current into the output when the bridge opens; clamps keep both piezo
+    terminals above ground. Bridge switches are back-to-back pairs."""
+    return ([{"id": "L1", "type": "L", "nodes": ["a", "b"], "value": l_value},
+             {"id": "D1", "type": "D", "nodes": ["b", "out"], "model": "DACT"},
+             {"id": "D2", "type": "D", "nodes": ["0", "a"], "model": "DACT"},
+             {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": "DACT"},
+             {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DACT"}]
+            + _tg("SA", "pzp", "a") + _tg("SC", "pzn", "b")      # positive: pzp - L - pzn
+            + _tg("SB", "pzn", "a") + _tg("SD", "pzp", "b")      # negative: pzn - L - pzp
+            + _lag("R1", "C1"))
+
+
 def saece() -> Genome:
     """Battery-independent synchronous accumulated electric charge extraction (Jeong et al., A-SSCC 2025,
     11349577, Figs. 2-3), maximum-duty accumulation mode: at each voltage extreme an H-bridge (S1-S4) puts the
@@ -107,16 +121,8 @@ def saece() -> Genome:
     (the piezo voltage grows over the cycles, independently of the battery) and the inductor's remaining
     current goes to the output (S7, S8, written as active diodes). No rectifier."""
     res = {"dur_kind": "lc", "dur": 0.9, "lc": ["L1", "Cp"]}
-    comps = ([{"id": "L1", "type": "L", "nodes": ["a", "b"], "value": 600e-6},
-              {"id": "D1", "type": "D", "nodes": ["b", "out"], "model": "DACT"},     # S7 in extraction
-              {"id": "D2", "type": "D", "nodes": ["0", "a"], "model": "DACT"},       # S8 in extraction
-              {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": "DACT"},     # terminals stay above ground
-              {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DACT"}]
-             + _tg("SA", "pzp", "a") + _tg("SC", "pzn", "b")      # positive: pzp - L - pzn, current a to b
-             + _tg("SB", "pzn", "a") + _tg("SD", "pzp", "b")      # negative: pzn - L - pzp, current a to b
-             + _lag("R1", "C1"))
     return parse_genome({
-        "name": "lit-saece", "components": comps, "detectors": _extremes(),
+        "name": "lit-saece", "components": _hbridge(600e-6), "detectors": _extremes(),
         "phases": [dict(res, id="RP", trigger="Z1", switches=_sw("SA", "SC")),
                    dict(res, id="RN", trigger="Z2", switches=_sw("SB", "SD"))],
         "notes": "SAECE, maximum-duty accumulation mode (A-SSCC 2025 11349577 Fig. 2, DR = 0.9; L = 600 uH). Not "
@@ -125,15 +131,41 @@ def saece() -> Genome:
                  "detector as 2 MOhm and 100 pF across the piezo."})
 
 
+def biased_sece() -> Genome:
+    """Biased SECE (Lee and Kim, ISSCC 2025, 10904519, Fig. 31.2.2): at each voltage extreme the inductor takes
+    part of the piezo's energy (Cp from V_ACC down to V_EXT), delivers it to the output, then flips the residual
+    V_EXT to -V_B in a whole L-Cp half period, so the next half cycle starts biased. The geometric-mean MPPT
+    sets V_EXT = sqrt(V_ACC V_B) at run time; here the extraction is fixed at its measured steady state."""
+    path = {"P": ("Z1", _sw("SA", "SC")), "N": ("Z2", _sw("SB", "SD"))}
+    phases = []
+    for tag, (z, sw) in path.items():
+        phases += [{"id": f"{tag}E", "trigger": z, "switches": sw, "dur_kind": "lc", "dur": 0.16, "lc": ["L1", "Cp"]},
+                   {"id": f"{tag}D", "trigger": f"end:{tag}E", "switches": [], "dur_kind": "abs", "dur": 6e-6},
+                   {"id": f"{tag}B", "trigger": f"end:{tag}D", "switches": sw, "dur_kind": "lc", "dur": 1.0,
+                    "lc": ["L1", "Cp"]}]
+    return parse_genome({
+        "name": "lit-biased-sece", "components": _hbridge(1.5e-3), "detectors": _extremes(), "phases": phases,
+        "notes": "Biased SECE (ISSCC 2025 10904519 Fig. 31.2.2; Cp = 40 nF and L = 1.5 mH as measured). Phases "
+                 "E (extract: arccos(V_EXT/V_ACC)/pi = 0.16 of the half period for 4.87 V of 5.52 V, Fig. 31.2.5), "
+                 "D (deliver through the active diodes that stand for SW_BL and SW_LR,L; a fixed 6 us for the "
+                 "paper's zero-current detector) and B (bias flip). Not written: the GMC-MPPT, which changes "
+                 "the extraction every cycle, and the regulated buck output."})
+
+
 # Read but not written, with the reason (inputs for widening the language).
 NOT_WRITTEN = {
     "fcr-7phase (ISSCC 2017 7870416)": "21 switches and 7 phases per transition (14 in all): above 16 switches "
                                        "of one type and MAX_PHASES = 8",
     "multi-step bias-flip (ESSCIRC 2018 8494272)": "five steps of two phases each per transition (18 phases); "
                                                    "MAX_PHASES = 8",
+    "N-step equal-split SSHI (ISSCC 2023 10067389)": "2 x Nflip steps of two phases each per transition (Nflip = 5: "
+                                                     "20 phases, 40 a cycle) and a Cp reset; MAX_PHASES = 8",
+    "sense-and-set (ISSCC 2019 8662341)": "sets the piezo voltage every 400 us to V_MPP computed from a replica "
+                                          "capacitor and a charge amplifier: comparators against computed "
+                                          "references and phase lengths set at run time are not in the language",
 }
 
 
 def literature() -> Dict[str, Genome]:
-    gs = [sshc_1cap(), dssh(), saece()]
+    gs = [sshc_1cap(), dssh(), saece(), biased_sece()]
     return {g.name: g for g in gs}

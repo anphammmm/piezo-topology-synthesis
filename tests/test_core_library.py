@@ -105,6 +105,18 @@ class LiteratureTest(unittest.TestCase):
         self.assertFalse([x for x in g.components if x.type == "D" and set(x.nodes) & {"pzp", "pzn"}
                           and "out" in x.nodes])
 
+    def test_biased_sece_extracts_part_then_flips(self):
+        g = literature()["lit-biased-sece"]
+        self.assert_peak_detectors(g)
+        by_id = {ph.id: ph for ph in g.phases}
+        for tag, z in (("P", "Z1"), ("N", "Z2")):
+            e, d, b = by_id[f"{tag}E"], by_id[f"{tag}D"], by_id[f"{tag}B"]
+            self.assertEqual((e.trigger, d.trigger, b.trigger), (z, f"end:{tag}E", f"end:{tag}D"))
+            self.assertTrue(e.dur_kind == "lc" and e.dur < 0.5)           # Cp down to V_EXT, not to zero
+            self.assertEqual((d.switches, d.dur_kind), ([], "abs"))      # delivery through the active diodes
+            self.assertEqual((b.dur_kind, b.dur), ("lc", 1.0))           # bias flip: a whole half period
+            self.assertEqual(sorted(b.switches), sorted(e.switches))     # the same H-bridge path
+
     def test_unwritten_circuits_give_a_reason(self):
         for k, why in NOT_WRITTEN.items():
             self.assertRegex(k, r"\d{7,8}")
