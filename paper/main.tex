@@ -38,7 +38,7 @@ Automated topology synthesis of piezoelectric energy-harvesting interfaces is ch
 voltage, start-up, and ripple specifications require coordinating switching, rectification, clamping, and
 filtering. We present a closed-loop synthesis framework combining a large language model (LLM) topology
 proposer, a constant-voltage power screen, and a latency-hidden asynchronous $(1+8)$ evolution-strategy (ES)
-sizer, evaluated on a controlled six-specification, eight-arm, \BenchRuns{}-run benchmark under a hint-free
+sizer, evaluated on a six-specification, eight-arm, \BenchRuns{}-run benchmark under a hint-free
 prompt. Prior-free classical graph optimisers (simulated annealing, genetic algorithm, UCT tree search, random
 generation) met the search specification in 1/240 runs (Holm-adjusted stratified $p \le \StatsFullVsSaHolmP{}$).
 One-shot LLM prompting without simulator feedback solved \BenchOneshotSuccess{} runs (\BenchOneshotAll{}
@@ -49,9 +49,11 @@ which require a composite multi-diode clamp or post-rectifier adaptation. The un
 \BenchFullSuccess{} runs (\BenchFullAll{} held-out), versus \BenchHintedSuccess{} (\BenchHintedAll{}) with
 textbook prompt hints restored (exact stratified $p=\StatsFullVsHintedStratP{}$, Holm-adjusted
 $p=\StatsFullVsHintedHolmP{}$, pooled Fisher $p=\StatsFullVsHintedFisherP{}$, stratified budget-censored
-log-rank $p=\StatsFullVsHintedLogrankP{}$). Post-hoc self-powered UVLO re-simulation retains
-\UvloTotalSearch{} search-feasible designs (\UvloTotalAll{} all-condition). In a separate five-seed hinted P1
-ablation, model-based variants solved 35/35 runs versus 0/5 for random generation.
+log-rank $p=\StatsFullVsHintedLogrankP{}$). Post-hoc re-simulation retains \UvloTotalSearch{} search-feasible
+designs (\UvloTotalAll{} all-condition) under self-powered UVLO and \SdofLoTotalWinSearch{} in-window
+(\SdofLoTotalStrictSearch{} strict) under weak electromechanical coupling ($k^2 Q_m = 0.30$), versus 0/29
+strict for $k^2 Q_m \ge 1.50$. In a separate five-seed hinted P1 ablation, model-based variants solved 35/35
+runs versus 0/5 for random generation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -100,7 +102,8 @@ six specifications $\times$ eight structure-proposal arms $\times$ ten seeds, \B
 controls prompt leakage (neutral versus hinted prompts), compares against one-shot prompting, a twelve-circuit
 textbook library, and four prior-free classical graph optimisers (SA, GA, UCT, random) under a shared
 screening and sizing pipeline, and verifies winners on held-out operating corners, Monte Carlo tolerances, and
-post-hoc self-powered under-voltage lock-out (UVLO) cold start (Sections~\ref{sec:setup}--\ref{sec:results}).
+post-hoc self-powered under-voltage lock-out (UVLO) cold start and coupled electromechanical back-damping
+(Sections~\ref{sec:setup}--\ref{sec:results}).
 \item \emph{An empirical decomposition of priors, prompt leakage, template libraries, and closed-loop
 feedback}: prior-free classical graph search fails (\BenchSaSuccess{} SA; 1/240 combined) even with
 $\approx 3.1\times$ more simulator CPU time; textbook templates outperform the unhinted LLM across
@@ -198,7 +201,7 @@ AnalogGenie~\cite{gao2025analoggenie} & analog blocks & generative GPT & yes & e
 LaMAGIC(2), EXPLORE~\cite{chang2024lamagic,chang2025lamagic2,zhou2026explore} & power converters & fine-tuned LM (+MCTS) & yes & EXPLORE & no \\
 AnalogCoder, AnalogXpert~\cite{lai2025analogcoder,zhang2024analogxpert} & analog blocks & prompted LLM agent & no & yes & no \\
 Nau \emph{et al.}~\cite{nau2025smps} & switched-mode supplies & LLM workflow & no & yes & no \\
-This work & piezo harvesting interfaces & prompted LLM + screen + ES & no & yes & yes (+ MC + UVLO) \\
+This work & piezo harvesting interfaces & prompted LLM + screen + ES & no & yes & yes (+ MC + UVLO + SDOF) \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -731,41 +734,79 @@ P6 & \SpeccheckPsixRef{} & \SpeccheckPsixTextGiven{} & \SpeccheckPsixTextSized{}
 \end{tabular}}
 \end{table}
 
-\subsection{Post-hoc UVLO cold-start and 200-sample Monte Carlo checks}\label{sec:uvlo}
+\subsection{Post-hoc physical realism (UVLO, coupled SDOF) and 200-sample Monte Carlo checks}\label{sec:uvlo}
 \emph{Self-powered UVLO realism check.} During search, \texttt{SYNC} switches from $t=0$. To measure how many
 discovered designs survive realistic cold-start power gating without modifying the benchmark, we re-simulated
 all 29 search-feasible \emph{full} designs with an under-voltage lock-out controller (\texttt{uvlo}: switching
 inhibited until $V(\texttt{out}) \ge \SI{1.0}{V}$, supply current scaled with $V(\texttt{out})$, and 2\,\%
-period detector delay). Table~\ref{tab:uvlo} reports the survival counts: \UvloTotalSearch{} designs still pass
-all six search conditions and \UvloTotalAll{} pass all ten conditions. Across P1, P2, P4, and P6, passive bridge
-rectification charges \texttt{out} above \SI{1.0}{V} rapidly so 21/25 designs survive. On P3, however, 0/4
-survive: under weak excitation ($I_p = \text{8--12}\,\si{\micro A}$), even the piezo
-open-circuit amplitude is only \UvloPthreeVocV{}\,\si{V} and the loaded passive FBR rectified output $\bar{V}$
-reaches only \UvloPthreePassiveV{}\,\si{V}, below the \SI{1.0}{V} UVLO threshold, locking out synchronous
-switching permanently. This post-hoc check tests survival of existing ideal-\texttt{SYNC} winners rather than
-synthesis with UVLO in the loop; solving P3 under self-powered cold start requires an explicit passive start-up
-booster (e.g., voltage multiplier) or sub-\SI{1}{V} cold-start circuitry.
+period detector delay). Table~\ref{tab:uvlo} reports survival counts: \UvloTotalSearch{} designs still pass
+all six search conditions and \UvloTotalAll{} pass all ten conditions. Across P1, P2, P4, and P6, passive
+bridge rectification charges \texttt{out} above \SI{1.0}{V} rapidly so 21/25 designs survive (with the four
+failures arising from slow start or H4 settling). On P3, however, 0/4 survive: under weak excitation
+($I_p = \text{8--12}\,\si{\micro A}$), even the piezo open-circuit amplitude is only \UvloPthreeVocV{}\,\si{V}
+and the loaded passive FBR rectified output $\bar{V}$ reaches only \UvloPthreePassiveV{}\,\si{V}, below the
+\SI{1.0}{V} UVLO threshold, locking out synchronous switching permanently. Solving P3 under self-powered cold
+start therefore requires an explicit passive start-up booster or sub-\SI{1}{V} cold-start circuitry.
 
-\begin{table}[t]
+\emph{Coupled electromechanical SDOF back-damping check.} Search uses an uncoupled Norton current source
+(Section~\ref{sec:problem}). To quantify sensitivity to backward electromechanical damping post-hoc, we
+re-simulated all 29 \emph{full} search-feasible winners (87 ten-condition evaluations) under a coupled
+single-degree-of-freedom (SDOF) Butterworth--Van Dyke / force--voltage transducer model matched to each
+corner's $(I_p, f, C_p, R_p)$ at short-circuit resonance ($Q_m = 30$, $k^2 \in \{0.01, 0.05, 0.15\}$, i.e.\
+$k^2 Q_m \in \{0.30, 1.50, 4.50\}$, zero initial capacitor pre-charge $V_{C_p}(0)=0$), paired with
+self-synchronized beam-turnaround \texttt{SYNC} triggering on zero-crossings of
+$s_\phi = \cos(2\pi\phi)\,I(L_m) - \frac{\sin(2\pi\phi)}{\omega m}\,V_{L_m}$ (reducing identically to the
+fixed-clock trigger as $k^2 \to 0$ while tracking phase-shifted turnaround at strong coupling).
+Table~\ref{tab:uvlo} reports both strict \SI{0.8}{s} five-criterion survival and steady-state voltage-window
+$[V_{\min}, V_{\max}]$ survival alongside the median worst-search-corner ratio $\bar{V}/V_{\min}$:
+\begin{itemize}
+\item At weak-to-moderate coupling ($k^2 Q_m = 0.30$), \SdofLoTotalWinSearch{} (\SdofLoTotalWinSearchPct{})
+winners remain inside the steady-state voltage window across all six search corners (\SdofLoTotalWinAll{},
+\SdofLoTotalWinAllPct{} across all ten; \SdofLoNonPthreeWin{} or \SdofLoNonPthreeWinPct{} outside P3), with
+overall median worst-corner $\bar{V}/V_{\min} = \SdofLoTotalRatio{}$. Strict \SI{0.8}{s} five-criterion
+survival is \SdofLoTotalStrictSearch{} (\SdofLoTotalStrictSearchPct{} search; \SdofLoTotalStrictAll{},
+\SdofLoTotalStrictAllPct{} all-ten): P4 (\SdofLoPfourStrict{}) and P6 (\SdofLoPsixStrict{}) transfer cleanly,
+whereas P1 (\SdofLoPoneWin{} in-window, $\bar{V}/V_{\min}=\SdofLoPoneRatio{}$) and P2 (\SdofLoPtwoWin{}
+in-window, $\bar{V}/V_{\min}=\SdofLoPtwoRatio{}$) miss only the tight \SI{0.8}{s} settling or \SI{0.4}{s}
+start-up limits as mild back-damping stretches the charging tail (e.g., P2 seeds~9 and~10 pass 5/6 search
+corners and reach $>\SI{4.5}{V}$ on S4 in \SIrange[range-phrase=--]{0.553}{0.574}{s}). On P3, 0/4 survive even
+in-window ($\bar{V}/V_{\min}=\SdofLoPthreeRatio{}$, S1/S2 settling at \SIrange[range-phrase=--]{1.44}{1.56}{V}):
+because P3's tiny $V_{oc}$ relies on high-inversion SSHI boost ($\gamma \approx 0.8$), electrical damping
+$\frac{4}{\pi} k^2 Q_m \frac{1+\gamma}{1-\gamma} \approx 3.4\times$ mechanical damping attenuates beam
+velocity.
+\item Crossing the critical coupling threshold $k^2 Q_m \sim 1$~\cite{lefeuvre2006comparison,dicken2012power},
+strict survival drops to 0/29 (0/18 all-ten) at both $k^2 Q_m = 1.50$ and $4.50$, voltage-window survival falls
+to \SdofMidTotalWin{} and \SdofHiTotalWin{} (\SdofHiTotalWinAll{} all-ten), and overall median worst-corner
+$\bar{V}/V_{\min}$ drops monotonically from \SdofLoTotalRatio{} to \SdofMidTotalRatio{} and \SdofHiTotalRatio{}.
+This directly confirms classical harvesting theory: designs synthesised on an uncoupled Norton source transfer
+to weakly coupled transducers ($k^2 Q_m \lesssim 0.3$), whereas strongly coupled resonators
+($k^2 Q_m \ge 1.5$) and high-boost weak-$V_{oc}$ regimes over-damp under aggressive P-SSHI and require coupled
+electromechanical models inside the synthesis loop.
+\end{itemize}
+
+\begin{table*}[t]
 \centering\footnotesize
-\caption{Post-hoc self-powered UVLO cold-start re-simulation (\texttt{uvlo}, switching inhibited below
-\SI{1.0}{V}, 2\,\% period delay) across all 29 \emph{full} search-feasible designs in \texttt{runs/bench3}.
-Parentheses denote designs also passing all four held-out corners.}\label{tab:uvlo}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccl}
+\caption{Post-hoc physical-realism checks across all 29 \emph{full} winners (\texttt{runs/bench3}):
+self-powered UVLO (\SI{1.0}{V}, 2\,\% delay) and coupled SDOF back-damping ($Q_m = 30$, self-synchronized
+\texttt{SYNC}). Entries give search (all-10) survival; ``Strict'' enforces all five \SI{0.8}{s} criteria,
+``Window'' enforces $[V_{\min}, V_{\max}]$, and $\bar{V}/V_{\min}$ is the median worst-search-corner voltage
+ratio. Strict survival is 0/29 (0/18) across all specifications at $k^2 Q_m \in \{1.50, 4.50\}$.}\label{tab:uvlo}
+\begin{tabular}{lccccccc}
 \toprule
-Spec & Ideal & \texttt{uvlo} & Primary \texttt{uvlo} failure mode \\
+ & & & \multicolumn{3}{c}{SDOF $k^2 Q_m = 0.30$ ($k^2 = 0.01$)} & \multicolumn{2}{c}{Strong coupling ($Q_m = 30$, win / $\bar{V}/V_{\min}$)} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Spec & Ideal & \texttt{uvlo} & Strict & Window & $\bar{V}/V_{\min}$ & $k^2 Q_m = 1.50$ ($k^2=0.05$) & $k^2 Q_m = 4.50$ ($k^2=0.15$) \\
 \midrule
-P1 & \UvloPoneIdeal{} & \UvloPoneSurv{} & H4 settling / S2 start-up \\
-P2 & \UvloPtwoIdeal{} & \UvloPtwoSurv{} & S4 slow start \\
-P3 & \UvloPthreeIdeal{} & \UvloPthreeSurv{} & Passive FBR \UvloPthreePassiveV{}\,\si{V} $< \SI{1.0}{V}$ lock-out \\
-P4 & \UvloPfourIdeal{} & \UvloPfourSurv{} & Cold-start delay at low $f$ \\
-P6 & \UvloPsixIdeal{} & \UvloPsixSurv{} & Marginal S4 start-up \\
+P1 & \UvloPoneIdeal{} & \UvloPoneSurv{} & \SdofLoPoneStrict{} & \SdofLoPoneWin{} & \SdofLoPoneRatio{} & \SdofMidPone{} & \SdofHiPone{} \\
+P2 & \UvloPtwoIdeal{} & \UvloPtwoSurv{} & \SdofLoPtwoStrict{} & \SdofLoPtwoWin{} & \SdofLoPtwoRatio{} & \SdofMidPtwo{} & \SdofHiPtwo{} \\
+P3 & \UvloPthreeIdeal{} & \UvloPthreeSurv{} & \SdofLoPthreeStrict{} & \SdofLoPthreeWin{} & \SdofLoPthreeRatio{} & \SdofMidPthree{} & \SdofHiPthree{} \\
+P4 & \UvloPfourIdeal{} & \UvloPfourSurv{} & \SdofLoPfourStrict{} & \SdofLoPfourWin{} & \SdofLoPfourRatio{} & \SdofMidPfour{} & \SdofHiPfour{} \\
+P6 & \UvloPsixIdeal{} & \UvloPsixSurv{} & \SdofLoPsixStrict{} & \SdofLoPsixWin{} & \SdofLoPsixRatio{} & \SdofMidPsix{} & \SdofHiPsix{} \\
 \midrule
-Total & 29 (18) & \UvloTotalSearch{} (\UvloTotalAll{}) & 21/25 outside weak-ex.\ P3 \\
+Total & 29 (18) & \UvloTotalSearch{} (\UvloTotalAll{}) & \SdofLoTotalStrictSearch{} (\SdofLoTotalStrictAll{}) & \SdofLoTotalWinSearch{} (\SdofLoTotalWinAll{}) & \SdofLoTotalRatio{} & \SdofMidTotalWin{} (0/29) / \SdofMidTotalRatio{} & \SdofHiTotalWin{} (\SdofHiTotalWinAll{}) / \SdofHiTotalRatio{} \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{table*}
 
 \emph{200-sample Monte Carlo verification and boundary-stopping effect.} Table~\ref{tab:mc200} reports
 200-sample Monte Carlo tolerance verification (Section~\ref{sec:robust}) on the lowest-seed winning \emph{full}
@@ -896,7 +937,7 @@ model time/tokens), and total simulations; mean completion tokens.}\label{tab:co
 
 \begin{figure}[t]
 \centering
-\maybegraphic{generated/fig_variants.pdf}{\columnwidth}
+\maybegraphic{generated/fig_variants.pdf}{0.86\columnwidth}
 \caption{P1 ablation campaign (\texttt{runs/exp}): simulations to first search-feasible design per seed
 (diamonds also pass all four held-out corners; crosses mark unsolved runs at total simulations spent).}\label{fig:variants}
 \end{figure}
@@ -947,11 +988,13 @@ first success alongside wall time.
 \item \emph{Ideal \texttt{SYNC} during search.} Search uses ideal peak-locked switching from $t=0$. Although
 post-hoc UVLO re-simulation retains \UvloTotalSearch{} \emph{full} winners (Table~\ref{tab:uvlo}), it exposes
 passive cold-start lock-out on weak-excitation P3; bringing UVLO into the synthesis loop is future work.
-\item \emph{Uncoupled transducer model and generic devices.} Modelling the piezo as an independent current
-source neglects backward electromechanical damping, which reduces SSHI gain over FBR as the figure of merit
-$k^2 Q_m$ grows~\cite{dicken2012power,lefeuvre2006comparison}. Post-hoc verification under coupled
-mass--spring--damper transducers across realistic $k^2 Q_m$ regimes, together with discrete PCB validation,
-remains essential before hardware deployment.
+\item \emph{Uncoupled transducer model and generic devices.} Search models the piezo as an independent Norton
+source without backward electromechanical damping. Our post-hoc SDOF check (Table~\ref{tab:uvlo}) bounds this
+transfer boundary quantitatively: uncoupled-source designs retain \SdofLoTotalWinSearch{} in-window
+(\SdofLoTotalStrictSearch{} strict) survival at weak coupling ($k^2 Q_m = 0.30$), but over-damp at strong
+coupling ($k^2 Q_m \ge 1.50$, 0/29 strict) and on high-boost weak-$V_{oc}$ P3~\cite{dicken2012power,lefeuvre2006comparison}.
+Synthesising directly with coupled electromechanical models in the loop, alongside discrete PCB validation,
+remains necessary for strongly coupled harvesters.
 \item \emph{Power screen monotonicity and 10-cycle settling assumptions.} Inequality \eqref{eq:screen} assumes
 non-increasing $I(V)$ and quasi-steady behaviour within ten cycles; series-isolated or non-monotone topologies
 could be rejected, though our offline sweep lost \AlphaSweepLost{} winning circuits for any
@@ -976,8 +1019,10 @@ single-mechanism specifications P1, P4, and P6 pooled (27/30 versus 22/30), wher
 distinguishes itself by composing out-of-library adaptations---five-diode composite voltage clamps on P2 and
 post-rectifier RC/LC filters on P3---while asynchronous ES sizing hides
 \AsyncFullHiddenLbPct{}--\AsyncHintedHiddenLbPct{} of sizing wall time and generates \AsyncFullSizeWinnersPct{}
-of unhinted winners. Post-hoc UVLO re-simulation retains \UvloTotalSearch{} search-feasible designs
-(\UvloTotalAll{} all-condition) while revealing cold-start lock-out under weak excitation (P3), and a verified
+of unhinted winners. Post-hoc physical-realism checks retain \UvloTotalSearch{} search-feasible designs (\UvloTotalAll{}
+all-condition) under self-powered UVLO (exposing passive cold-start lock-out on weak-excitation P3) and
+\SdofLoTotalWinSearch{} in-window (\SdofLoTotalStrictSearch{} strict) under weak coupled electromechanical
+back-damping ($k^2 Q_m = 0.30$), while dropping to 0/29 strict for $k^2 Q_m \ge 1.50$; meanwhile, a verified
 13-component existence witness proves P5 feasible across all ten corners simultaneously. Future work will
 incorporate multi-family LLMs, budget-equalised template-seeded search, margin-maximising post-feasibility
 sizing, coupled electromechanical transducer models, and self-powered UVLO controllers directly inside the
