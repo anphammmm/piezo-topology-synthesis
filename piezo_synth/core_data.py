@@ -48,6 +48,11 @@ class Record:
 
 def record_key(g: Genome) -> str:
     """Structure hash plus the value bins, grouped by quantity and sorted (names and order do not count)."""
+    return core_hash(g) + ":" + value_key(g)
+
+
+def value_key(g: Genome) -> str:
+    """The value bins of record_key without the structure hash."""
     groups: Dict[str, List[int]] = {}
     for x in g.components:
         if x.type in ("R", "C", "L"):
@@ -57,7 +62,7 @@ def record_key(g: Genome) -> str:
     for d in g.detectors:
         if d.hyst > 0:
             groups.setdefault("hyst", []).append(value_bin("hyst", d.hyst))
-    return core_hash(g) + ":" + ";".join(f"{k}={','.join(map(str, sorted(v)))}" for k, v in sorted(groups.items()))
+    return ";".join(f"{k}={','.join(map(str, sorted(v)))}" for k, v in sorted(groups.items()))
 
 
 def _finite(x) -> Optional[float]:

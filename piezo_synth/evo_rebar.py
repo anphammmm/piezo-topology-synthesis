@@ -13,16 +13,17 @@ from pathlib import Path
 from typing import Callable, Dict, Optional, Sequence
 
 from .evo_arena import Arena, arena, with_tech
-from .evo_genome import Genome, validate_genome
+from .evo_genome import Genome, genome_hash, validate_genome
 
 SSHI_L = (120e-6, 250e-6, 500e-6, 1e-3, 2e-3)
+SSHC_K = (2, 4, 8)
 
 
 def class_humans(a: Arena) -> Dict[str, Genome]:
     """Human circuits inside a's class: the SSHI at each inductance of SSHI_L, the classic topologies
-    (series SSHI, SECE, doubler, FBR) and the circuits encoded from papers."""
-    from .core_data import record_key
-    from .core_library import literature
+    (series SSHI, SECE, doubler, FBR), the circuits encoded from papers and the SSHC with SSHC_K capacitors."""
+    from .core_data import value_key
+    from .core_library import literature, sshc_multi
     from .evo_humans import KNOWN_TOPOLOGIES, fbr, sshi
     cands: Dict[str, Genome] = {"fbr": fbr(a)}
     for l_h in SSHI_L:
@@ -31,10 +32,14 @@ def class_humans(a: Arena) -> Dict[str, Genome]:
     for k, g in KNOWN_TOPOLOGIES.items():
         cands.setdefault(f"known-{k}", g)
     cands.update(literature())
+    for k in SSHC_K:
+        g = sshc_multi(k, a.cp_f)
+        cands[g.name] = g
     out: Dict[str, Genome] = {}
     seen = set()
     for k, g in cands.items():                  # first name wins for a circuit listed twice (FBR, P-SSHI)
-        h = record_key(g)                       # structure and value bins: SSHIs at other inductors stay
+        h = genome_hash(g) + ":" + value_key(g)   # structure and value bins: SSHIs at other inductors stay
+                                                  # (not core_hash: it takes seconds on an 8-capacitor SSHC)
         if h not in seen and not validate_genome(g, a.limits):
             seen.add(h)
             out[k] = g

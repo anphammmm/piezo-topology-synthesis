@@ -158,3 +158,12 @@ def arena(name: str) -> Arena:
 _WIDE_LIMITS = ClassLimits(n_switch=4, n_cap=1, c_flying_f=200e-9, l_total_h=2e-3, n_ind=1, n_phase=6, n_act=4)
 ARENAS["yue2024_wide"] = replace(ARENAS["yue2024_sshi"], id="yue2024_wide", limits=_WIDE_LIMITS,
                                  human_limits={"wide": _WIDE_LIMITS})
+
+# The inductorless class (tier C of the literature's hardware tiers): no inductor, up to 8 flying capacitors of
+# 16 Cp in all (Du and Seshia use up to 8 SCs of Cp; the 7-phase FCR uses 18 Cp on chip), the switches and phases
+# of an 8-capacitor SSHC (4 transmission gates per capacitor plus the short, 17 phases per half cycle).
+# Its bar is rebuilt by evo_rebar from the SSHC with 1, 2, 4 and 8 capacitors and the FBR.
+_CAPS_LIMITS = ClassLimits(n_switch=66, n_cap=8, c_flying_f=16 * ARENAS["yue2024_sshi"].cp_f, l_total_h=0.0,
+                           n_ind=0, n_phase=34, n_act=4)
+ARENAS["yue2024_caps"] = replace(ARENAS["yue2024_sshi"], id="yue2024_caps", limits=_CAPS_LIMITS,
+                                 human_limits={"caps": _CAPS_LIMITS})

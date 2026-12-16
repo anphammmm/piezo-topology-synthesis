@@ -59,6 +59,37 @@ def sshc_1cap() -> Genome:
                  "(the 7-phase FCR uses Ctotal = 18 Cp)."})
 
 
+def sshc_multi(k: int, cp_f: float) -> Genome:
+    """SSHC with k flying capacitors (Du and Seshia, JSSC 2017, 8002575, Section III: "the SCs have the same
+    capacitance of the PT internal capacitor"; ISSCC 2018 8310229 and JSSC 2019 use up to 8). After each peak
+    the piezo shares charge with C1, C2, ... Ck in turn, is shorted, then takes Ck ... C1 back crossed, so the
+    capacitor charged at the highest voltage is returned last; the next half cycle mirrors it. 2k + 1 phases per
+    half cycle, four transmission gates per capacitor and one for the short. Not in literature() (the core model's
+    data); evo_rebar uses it for the inductorless class."""
+    t = 3e-6
+    comps = list(_bridge())
+    straight, crossed = [], []
+    for i in range(1, k + 1):
+        a, b = f"c{i}a", f"c{i}b"
+        comps += ([{"id": f"C{i}", "type": "C", "nodes": [a, b], "value": cp_f}]
+                  + _tg(f"S{i}A", "pzp", a) + _tg(f"S{i}B", "pzn", b)
+                  + _tg(f"S{i}C", "pzp", b) + _tg(f"S{i}D", "pzn", a))
+        straight.append(_sw(f"S{i}A", f"S{i}B"))
+        crossed.append(_sw(f"S{i}C", f"S{i}D"))
+    comps += _tg("SE", "pzp", "pzn")
+
+    def half(tag: str, trig: str, first: List[List[str]], back: List[List[str]]) -> List[dict]:
+        seq = first + [_sw("SE")] + back[::-1]
+        return [{"id": f"{tag}{j + 1}", "trigger": trig if j == 0 else f"end:{tag}{j}", "switches": sw,
+                 "dur_kind": "abs", "dur": t} for j, sw in enumerate(seq)]
+
+    return parse_genome({
+        "name": f"human-sshc-{k}cap", "components": comps, "detectors": _PEAK,
+        "phases": half("P", "Z1", straight, crossed) + half("N", "Z2", crossed, straight),
+        "notes": f"SSHC with {k} flying capacitors of Cp each (JSSC 2017 8002575; ISSCC 2018 8310229). "
+                 "Transmission gates written as back-to-back switch pairs."})
+
+
 # Voltage extremes of a piezo that no rectifier loads: comparators on the piezo voltage and its RC-lagged copy, the
 # peak detector of the papers (an RC and a comparator). Across the piezo, so it draws no DC current; tau = 200 us.
 def _lag(rid: str, cid: str, q: str = "q") -> List[dict]:

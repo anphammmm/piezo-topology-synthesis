@@ -21,7 +21,11 @@ EDGES = ("rise", "fall")
 DUR_KINDS = ("abs", "lc")
 DUR_LIMITS = {"abs": (1e-8, 1e-3), "lc": (0.05, 4.0)}
 MAX_DETECTORS = 4
-MAX_PHASES = 8
+# Genome size caps, above the main pipeline's LIMITS["max_components"] so that an 8-capacitor SSHC (4 bridge
+# diodes, 8 capacitors, 66 switches, 34 phases) can be written; the class limits of an arena are the real bound.
+# The trained core model keeps its own smaller caps (core_tokens.CORE_MAX_PHASES, MAX_DEV).
+MAX_COMPONENTS = 80
+MAX_PHASES = 34
 MAX_HYST = 0.5     # V, comparator hysteresis
 HYST_LIMITS = (0.005, MAX_HYST)   # sizing range of a detector that has hysteresis
 CP_REF = "Cp"     # the piezo's own capacitance, usable in an "lc" duration
@@ -179,8 +183,8 @@ def structure_problems(g: Genome) -> List[str]:
                 p.append(f"{x.id}: value {x.value} outside [{lo:g}, {hi:g}]")
         if x.type == "D" and x.model not in DIODE_MODELS:
             p.append(f"{x.id}: diode model must be one of {', '.join(DIODE_MODELS)}")
-    if len(g.components) > LIMITS["max_components"]:
-        p.append(f"{len(g.components)} components; at most {LIMITS['max_components']} allowed")
+    if len(g.components) > MAX_COMPONENTS:
+        p.append(f"{len(g.components)} components; at most {MAX_COMPONENTS} allowed")
     # connectivity, as in the main pipeline
     count: Dict[str, int] = dict(circuit.HARNESS_CONNECTIONS)
     for x in g.components:

@@ -412,6 +412,12 @@ jobs separate the inductor from the structure, on the fitted device models of `y
   `python3 -u -m piezo_synth.evo_rebar --arena yue2024_wide --calibration runs/evo/yue2024-s1/calibration.json
   --out runs/evo/wide-bar`, then `python3 -u -m piezo_synth.evo_run --arena yue2024_wide --out runs/evo/wide-s1
   --hours 48 --session-hours 23 --llm-key <key file> --calibration runs/evo/wide-bar/calibration.json`.
+- `yue2024_caps` is the inductorless class (the literature's SSHC/FCR tier): no inductor, up to 8 flying
+  capacitors of 16 Cp in all, 66 switches and 34 phases (an 8-capacitor SSHC with transmission gates), 4 active
+  diodes. Its bar comes from the FBR and the SSHC with 1, 2, 4 and 8 capacitors of Cp each (Du and Seshia, JSSC
+  2017): `python3 -u -m piezo_synth.evo_rebar --arena yue2024_caps --calibration
+  runs/evo/yue2024-s1/calibration.json --out runs/evo/caps-bar`. The genome language allows 80 components and 34
+  phases for this; the trained core model keeps its 16-per-type and 8-phase vocabulary and refuses larger genomes.
 
 ## Trained core model: data (Phase 1)
 

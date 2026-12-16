@@ -17,7 +17,8 @@ from typing import Dict, Optional, Sequence, Set
 
 from .core_tokens import (ABS, ATTR, BOS, DET, DEV_TYPES, END, EOS, FALL, HYST, HUB_OF, LC, MAX_DEV, MAX_NETS,
                           MODELS, PH, RISE, VALUED, VALUES, CP, TokenError)
-from .evo_genome import MAX_DETECTORS, MAX_PHASES
+from .core_tokens import CORE_MAX_PHASES as MAX_PHASES
+from .evo_genome import MAX_DETECTORS
 
 _RESERVED = set(HUB_OF.values())
 _PARTNER_HUB = {"PZP": "PZN", "PZN": "PZP", "OUT": "VSS", "VSS": "OUT"}
