@@ -190,11 +190,11 @@ Panda (CAIR cluster):
 | Tier C bar, first try | `runs/evo/caps-bar/` | 4.902 (SSHC 2 caps); 4- and 8-cap runs failed (bugs since fixed); superseded |
 | Tier C bar, rerun | job `caps-bar2`, `runs/evo/caps-bar2/`, `runs/logs/caps-bar2.log` | submitted 2026-12-16, result pending |
 | Core model b1 | `runs/logs/core-b1.log`, `runs/core_model/b1-d256-v6` | 12 epochs, val loss 0.523 (dataset v6, not comparable to b0); generation quality not yet evaluated |
-| Evo best circuit `lowL-sym-single` | `runs/evo/yue2024-s1/report.md` and archive | G 8.359: bridge of 4 active diodes, two blocking diodes, L 1.01 mH, 2 switches, 2 phases; audit passed with a warning (raw peak 8.34 V vs 5 V rating on 1 us averages). **It fits tier M; 8.359 / 7.551 = 1.107, just over the 1.10 win line.** |
+| Evo best circuit `lowL-sym-single` | `runs/evo/yue2024-s1/report.md` and archive | G 8.359: bridge of 4 active diodes, two blocking diodes, L 1.01 mH, 2 switches, 2 phases; audit passed with a warning (raw peak 8.34 V vs 5 V rating on 1 us averages). **It does NOT fit tier M** (checked 2026-12-16 in the Panda archive: all six diodes, including the two blocking diodes, are DACT, so `n_act = 6` against the limit of 4; `in_class: false`). The 8.359 / 7.551 = 1.107 ratio is therefore not a win. Its in-class variants with passive blocking diodes reach only G 7.12-7.51, below the 7.551 bar. Note also that `hardware()` counts only DACT diodes; passive diodes are free (`evo_genome.py:281`). |
 
 ## 6. Known open concerns (the previous agent's own list; add yours)
 
-1. **Is 1.107x in tier M a real win?** The margin is 0.7 % over the line. Check: the audit (energy
+1. **Is there any in-class win?** `lowL-sym-single` (1.107x) is out of tier M (6 active diodes > 4), so no AI circuit beats the bar in any class yet. For any future candidate, check: the audit (energy
    balance, 10x time step, window position), the raw 8.34 V peak against the 5 V rating (is "rating on
    1 us averages" defensible to a circuits reviewer?), Monte Carlo robustness, and whether the human bar
    was sized with the same budget and the same class. Check novelty: a diode-blocked SSHI may already be
