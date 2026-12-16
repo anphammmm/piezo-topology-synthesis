@@ -702,13 +702,16 @@ class SdofPiezoTest(unittest.TestCase):
         self.assertEqual(spec.PIEZO["name"], "ideal")
         for t in (text, scr):
             self.assertNotIn("Ipz ", t)
+            self.assertNotIn("PULSE(", t)
             for tok in ("Vf pzm1 0 SINE(", "Lm pzm1 pzm2", "Rm pzm2 pzm3", "Em pzm3 pzi pzp pzn",
-                        "Cm pzi 0", "Bpz pzn pzp I=", "Cpz pzp pzn", "Rpz pzp pzn 2e+07", "* piezo sdof:"):
+                        "Cm pzi 0", "Bpz pzn pzp I=", "Cpz pzp pzn 2.5e-08", "Rpz pzp pzn 2e+07", "* piezo sdof:",
+                        "BG1_s G1_s 0 V=", "idt(1,0,", "BG1_g 0 G1_g I="):
                 self.assertIn(tok, t)
+            self.assertNotRegex(t, r"(?m)^Cpz .* ic=")                   # cold-start 0 V on Cpz (no pre-charge)
         self.assertIn("I(Bpz)", text)
         self.assertIn(".meas TRAN pext AVG V(pzp,pzn)*I(Bpz)", text)
         self.assertNotIn("I(Ipz)", text)
-        # the initial vibration state (ic= on Lm, Cm, Cpz) is only used by LTspice with uic
+        # the initial vibration state (ic= on Lm, Cm) is only used by LTspice with uic
         for t in (text, scr):
             self.assertRegex(t, r"(?m)^\.tran .* uic$")
         ideal = build_netlist(witness_circuit(), c, title="t") + build_screen_netlist(witness_circuit(), c, title="t")
@@ -719,7 +722,7 @@ class SdofPiezoTest(unittest.TestCase):
         for sp in spec.SPECS:
             with spec.using(sp):
                 for cond in spec.CONDITIONS:
-                    for k2 in (0.01, 0.05, 0.15):
+                    for k2 in (1e-6, 0.01, 0.05, 0.15):
                         p = sdof_params(cond, k2, 30.0)
                         w = 2 * math.pi * cond.freq
                         self.assertAlmostEqual(p["k"], p["m"] * w ** 2, delta=p["k"] * 1e-9)   # resonance at f
@@ -732,10 +735,90 @@ class SdofPiezoTest(unittest.TestCase):
                         voc = cond.ip / (w * cond.cp)
                         self.assertAlmostEqual(abs(vph) / voc, 1.0, places=6)
                         vel = ye * vph / p["alpha"]
+                        # vel has phase 0 (I(Lm)(t) = |vel| sin(w t)), matching ideal Ipz = Ip sin(w t)
+                        self.assertAlmostEqual(vel.imag / abs(vel), 0.0, places=6)
+                        self.assertGreater(vel.real, 0.0)
+                        self.assertEqual(p["v0"], 0.0)
                         x = vel / (1j * w)
-                        self.assertAlmostEqual(x.imag / abs(x), 0.0, places=6)        # x(0) = 0: spring at rest
-                        self.assertAlmostEqual(p["v0"], vel.imag, delta=abs(vel) * 1e-6)
-                        self.assertAlmostEqual(p["vcp0"], vph.imag, delta=voc * 1e-6)
+                        self.assertAlmostEqual(p["x0"], -abs(vel) / w, delta=abs(x) * 1e-6)
+                        self.assertEqual(p["vcp0"], 0.0)                              # cold start: Cpz at 0 V
+
+    def test_sdof_sync_trigger_matches_sync_timing_and_uvlo(self):
+        from piezo_synth.netlist import sdof_params, sdof_sync_coeffs, sync_timing
+        cond = spec.search_conditions()[0]
+        w = 2 * math.pi * cond.freq
+        p = sdof_params(cond, 1e-6, 30.0)
+        # In the weak-coupling sinusoidal limit I(Lm)(t) = A sin(w t), V(pzm1,pzm2)(t) = m w A cos(w t),
+        # s_phi(t) = c_p * I(Lm) - s_p * V(pzm1,pzm2) must cross zero at exact sync_timing() instants
+        for edges in ("pos", "neg", "both"):
+            for phase in (-0.25, -0.05, -0.008, 0.0, 0.022, 0.05, 0.25):
+                for uvlo in (False, True):
+                    phi_p = phase + (spec.CONTROLLERS["uvlo"]["delay_frac"] if uvlo else 0.0)
+                    c_p, s_p = sdof_sync_coeffs(cond.freq, p["m"], phi_p)
+
+                    def s_phi(t):
+                        return c_p * math.sin(w * t) - s_p * (w * p["m"] * math.cos(w * t))
+
+                    t0, period = sync_timing(34e-6, phase, edges, cond.freq)
+                    if uvlo:
+                        t0 += spec.CONTROLLERS["uvlo"]["delay_frac"] / cond.freq
+                    # Check t0 and t0 + period: s_phi(t) == 0 with the exact expected crossing direction
+                    eps = 1e-6
+                    for k in (0, 1):
+                        tk = t0 + k * period
+                        self.assertAlmostEqual(s_phi(tk), 0.0, places=9, msg=(edges, phase, uvlo, tk))
+                        slope = (s_phi(tk + eps) - s_phi(tk - eps)) / (2 * eps)
+                        if edges == "pos":
+                            self.assertLess(slope, 0.0)          # positive -> negative zero crossing
+                        elif edges == "neg":
+                            self.assertGreater(slope, 0.0)       # negative -> positive zero crossing
+                        else:
+                            self.assertGreater(abs(slope), 1.0)  # alternating +/- crossings every T/2
+        # Verify emitted netlist arms for pos, neg, both, non-zero phase, and uvlo gating
+        base = witness_circuit()
+        with spec.using_piezo("sdof", k2=0.05, qm=30.0):
+            for edges, phase in (("pos", 0.022), ("neg", -0.05), ("both", -0.008)):
+                circ = Circuit("s", [Component(c.id, c.type, c.nodes, c.value, c.model, c.ctrl, c.ton,
+                                               phase if c.type == "SYNC" else c.phase,
+                                               edges if c.type == "SYNC" else c.edges) for c in base.components])
+                t = build_netlist(circ, cond, title="t")
+                self.assertIn("V(pzm1,pzm2)", t)
+                self.assertEqual("G1_bp" in t, edges in ("pos", "both"))
+                self.assertEqual("G1_bn" in t, edges in ("neg", "both"))
+                self.assertNotIn("V(out)>1", t)
+                with spec.using_controller("uvlo"):
+                    tu = build_netlist(circ, cond, title="t")
+                    self.assertIn("(V(out)>1)", tu)
+                    self.assertNotIn("PULSE(", tu)
+
+    def test_sdof_sync_both_arms_cross_reset_and_inhibit_on_rebound(self):
+        cond = spec.search_conditions()[0]
+        with spec.using_piezo("sdof", k2=0.15, qm=30.0):
+            text = build_netlist(witness_circuit(), cond, title="t")
+        # Extract emitted B-source I= expressions for ap, bp, an, bn and check cross-reset & cross-inhibit
+        exprs = dict(re.findall(r"^B(G1_(?:ap|bp|an|bn)) 0 \1 I=(.+)$", text, re.M))
+        self.assertEqual(set(exprs), {"G1_ap", "G1_bp", "G1_an", "G1_bn"})
+        self.assertIn("(V(G1_bp)>0.5)|(V(G1_bn)>0.5)", exprs["G1_ap"])
+        self.assertIn("(V(G1_bn)>0.5)|(V(G1_bp)>0.5)", exprs["G1_an"])
+        self.assertIn("(V(G1_bn)<0.5)", exprs["G1_bp"])
+        self.assertIn("(V(G1_bp)<0.5)", exprs["G1_bn"])
+
+        def eval_b(expr: str, nodes: dict) -> float:
+            py_expr = re.sub(r"V\(([^)]+)\)", lambda m: f"n[{m.group(1)!r}]", expr)
+            py_expr = py_expr.replace("&", " and ").replace("|", " or ").replace("if(", "_if(")
+            return float(eval(py_expr, {"__builtins__": {}, "_if": lambda c, a, b: a if c else b}, {"n": nodes}))
+
+        # Scenario: N just fired (bn=1.0, tmn=28e-6 < t_blank), stale ap=1.0 from earlier glitch, and
+        # velocity rebounds negative (G1_s = -1e-6 < 0) during the SSHI flip!
+        state = {"G1_s": -1e-6, "G1_ap": 1.0, "G1_bp": 0.0, "G1_tmp": 0.0,
+                 "G1_an": 0.0, "G1_bn": 1.0, "G1_tmn": 28e-6}
+        self.assertLess(eval_b(exprs["G1_ap"], state), 0.0)     # ap must discharge (cross-reset by bn)
+        self.assertLessEqual(eval_b(exprs["G1_bp"], state), 0.0) # bp must NOT fire while bn > 0.5 (cross-inhibit)
+        # Symmetric scenario: P just fired (bp=1.0, tmp=28e-6), stale an=1.0, velocity rebounds positive
+        state2 = {"G1_s": +1e-6, "G1_ap": 0.0, "G1_bp": 1.0, "G1_tmp": 28e-6,
+                  "G1_an": 1.0, "G1_bn": 0.0, "G1_tmn": 0.0}
+        self.assertLess(eval_b(exprs["G1_an"], state2), 0.0)
+        self.assertLessEqual(eval_b(exprs["G1_bn"], state2), 0.0)
 
     def test_analytic_backend_reads_the_sdof_source(self):
         from piezo_synth.run import analytic_backend

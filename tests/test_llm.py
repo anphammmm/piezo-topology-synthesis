@@ -203,6 +203,36 @@ class OtherModelTest(unittest.TestCase):
                 client_from_endpoint(Path(d) / "missing.json")
             self.assertIn("panda_llm_server", str(e.exception))
 
+    def test_client_from_endpoint_forwards_api_key_file_and_timeout(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from piezo_synth.llm import client_from_endpoint
+        with tempfile.TemporaryDirectory() as d:
+            kf = Path(d) / "litellm.key"
+            kf.write_text("sk-endpoint-secret\n", encoding="utf-8")
+            p = Path(d) / "endpoint.json"
+            p.write_text(json.dumps({
+                "url": "http://litellm.local:4000/v1/chat/completions",
+                "model": "gpt-oss-20b-vllm",
+                "reasoning": "effort",
+                "api_key_file": str(kf),
+                "timeout": 240,
+            }), encoding="utf-8")
+            c = client_from_endpoint(p)
+            self.assertEqual(c.timeout, 240.0)
+            self.assertEqual(c._key, "sk-endpoint-secret")
+            seen = []
+
+            def post(url, json, timeout, headers=None):
+                seen.append((url, timeout, headers))
+                return _Resp(200, BODY)
+            c.post = post
+            r = c.ask([{"role": "user", "content": "x"}], think=True)
+            self.assertIsNone(r.error)
+            self.assertEqual(seen[0][1], 240.0)
+            self.assertEqual(seen[0][2]["Authorization"], "Bearer sk-endpoint-secret")
+
     def test_default_client_is_unchanged(self):
         c = GemmaClient()
         self.assertEqual((c.model, c.reasoning), ("google/gemma-4-31b", "template"))

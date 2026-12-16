@@ -55,6 +55,11 @@ def sync_timing(ton: float, phase: float, edges: str, freq: float) -> Tuple[floa
     return t0, period
 
 
+SYNC_LATCH_G = 1e-4    # S: with SYNC_LATCH_C = 1 pF, 10 ns RC edge (well below min ton = 100 ns)
+SYNC_LATCH_C = 1e-12   # F
+SYNC_ARM_THR = 1e-9    # A: pre-trigger arming threshold on s_phi so t = 0 noise cannot false-fire
+
+
 def sdof_params(cond: Condition, k2: float, qm: float) -> dict:
     """Coupled single-degree-of-freedom piezo matched to one condition (spec.PIEZOS["sdof"]), in the force-voltage
     analogue of evo_netlist.py: Vf (force) drives Lm (mass m), Rm (damping c), Em (back-EMF alpha V(pzp,pzn)) and
@@ -62,11 +67,9 @@ def sdof_params(cond: Condition, k2: float, qm: float) -> dict:
     condition's frequency (k = m w^2), coupling k2 = alpha^2 / (k Cp + alpha^2), quality factor qm = sqrt(k m) / c,
     and a force amplitude whose open-circuit voltage amplitude (with Cp and Rp) equals the ideal source's,
     Ip / (w Cp). Only the electrical port matters and it sees Z_m / alpha^2, so the gauge alpha = 1 is used (the
-    loop is then the Butterworth-Van Dyke branch in electrical units). The force phase makes the steady
-    open-circuit vibration pass through rest position (x = 0) at t = 0 with maximum velocity, so the run starts
-    in the steady vibration (like the ideal source, which is at full amplitude from t = 0) with Cp nearly
-    discharged (no initial charge handed to the circuit): v0, x0 and vcp0 are the initial velocity, displacement
-    and piezo voltage."""
+    loop is then the Butterworth-Van Dyke branch in electrical units). The force phase aligns the open-circuit
+    velocity to phase 0 (I(Lm)(t) = |vel| sin(w t), matching ideal Ipz = Ip sin(w t) with v0 = 0 and
+    x0 = -|vel| / w), while Cpz starts at cold-start 0 V (vcp0 = 0, no pre-charge handed to the circuit)."""
     w = 2 * math.pi * cond.freq
     alpha = 1.0
     k = alpha ** 2 * (1.0 - k2) / (k2 * cond.cp)
@@ -77,14 +80,81 @@ def sdof_params(cond: Condition, k2: float, qm: float) -> dict:
     h = alpha / (zm * ye + alpha ** 2)                # open-circuit piezo voltage per unit force
     force = cond.ip / (w * cond.cp) / abs(h)
     vel_f = ye * h / alpha                              # velocity per unit force
-    phi = (math.pi / 2 - cmath.phase(vel_f)) % (2 * math.pi)
+    phi = (-cmath.phase(vel_f)) % (2 * math.pi)         # open-circuit vel phase 0 -> |vel| sin(w t)
     fph = force * cmath.exp(1j * phi)
-    vel, vcp = vel_f * fph, h * fph
+    vel = vel_f * fph
+    v0 = 0.0 if abs(vel.imag) <= 1e-12 * abs(vel) else vel.imag
+    x0 = (vel / (1j * w)).imag
     return {"m": m, "k": k, "c": c, "alpha": alpha, "force": force, "phase_deg": math.degrees(phi),
-            "v0": vel.imag, "x0": (vel / (1j * w)).imag, "vcp0": vcp.imag}
+            "v0": v0, "x0": x0, "vcp0": 0.0}
 
 
-def _piezo_lines(cond: Condition) -> list:
+def sdof_sync_coeffs(freq: float, m: float, phase: float) -> Tuple[float, float]:
+    """(c_p, s_p) so s_phi = c_p * I(Lm) - s_p * V(pzm1,pzm2) equals A * sin(theta(t) - 2*pi*phase) for
+    sinusoidal beam velocity I(Lm) = A * sin(theta(t)) at frequency `freq` (since V(pzm1,pzm2) = m dI(Lm)/dt)."""
+    w = 2 * math.pi * freq
+    ang = 2 * math.pi * phase
+    c_raw, s_raw = math.cos(ang), math.sin(ang)
+    c_p = 0.0 if abs(c_raw) < 1e-12 else c_raw
+    s_p = 0.0 if abs(s_raw) < 1e-12 else s_raw / (w * m)
+    return c_p, s_p
+
+
+def _sdof_sync_lines(x: Component, cond: Condition, m: float, uvlo: bool, ctl: dict) -> list:
+    """Self-synchronized beam-turnaround trigger for SYNC under --piezo sdof. Tracks zero-crossings of
+    s_phi = cos(2*pi*phi_p)*I(Lm) - (sin(2*pi*phi_p)/(w*m))*V(pzm1,pzm2) using non-retriggerable idt + RC
+    latches with a quarter-period blanking window (immune to back-EMF steps on V(pzm1,pzm2) during SSHI flips).
+    Reduces to sync_timing() as k2 -> 0 while tracking true coupled beam turnaround at strong coupling."""
+    edges = x.edges or "both"
+    phi_p = (x.phase or 0.0) + (ctl["delay_frac"] if uvlo else 0.0)
+    c_p, s_p = sdof_sync_coeffs(cond.freq, m, phi_p)
+    t_blank = max(x.ton, 0.25 / cond.freq)
+    gl, lc, thr = fmt(SYNC_LATCH_G), fmt(SYNC_LATCH_C), fmt(SYNC_ARM_THR)
+    if s_p == 0.0 and c_p == 1.0:
+        s_expr = "I(Lm)"
+    elif s_p < 0.0:
+        s_expr = f"({fmt(c_p)})*I(Lm)+({fmt(-s_p)})*V(pzm1,pzm2)"
+    else:
+        s_expr = f"({fmt(c_p)})*I(Lm)-({fmt(s_p)})*V(pzm1,pzm2)"
+    sig = f"V({x.id}_s)"
+    lines = [f"B{x.id}_s {x.id}_s 0 V={s_expr}"]
+    cmds = []
+
+    def add_arm(tag: str, pre: str, go: str, other_b: Optional[str] = None) -> None:
+        a, b, tm = f"{x.id}_a{tag}", f"{x.id}_b{tag}", f"{x.id}_tm{tag}"
+        va, vb, vtm = f"V({a})", f"V({b})", f"V({tm})"
+        rst = f"({vb}>0.5)|({other_b}>0.5)" if other_b else f"{vb}>0.5"
+        go_g = f"({go})&({other_b}<0.5)" if other_b else go
+        lines.append(f"B{tm} {tm} 0 V=idt(1,0,{vb}<0.5)")
+        lines.append(f"B{a} 0 {a} I=if({rst},-{gl}*{va},if(({pre})|({va}>0.5),{gl}*(1-{va}),-{gl}*{va}))")
+        lines.append(f"C{a} {a} 0 {lc}")
+        lines.append(f"R{a} {a} 0 1G")
+        lines.append(f"B{b} 0 {b} I=if({vtm}>={fmt(t_blank)},-{gl}*{vb},"
+                     f"if(({vb}>0.5)|(({go_g})&({va}>0.5)),{gl}*(1-{vb}),-{gl}*{vb}))")
+        lines.append(f"C{b} {b} 0 {lc}")
+        lines.append(f"R{b} {b} 0 1G")
+        cmds.append(f"({vb}>0.5)&({vtm}<{fmt(x.ton)})")
+
+    if edges in ("pos", "both"):
+        ob = f"V({x.id}_bn)" if edges == "both" else None
+        pre = f"({sig}>{thr})&({ob}<0.5)" if ob else f"{sig}>{thr}"
+        add_arm("p", pre, f"{sig}<0", ob)
+    if edges in ("neg", "both"):
+        ob = f"V({x.id}_bp)" if edges == "both" else None
+        pre = f"({sig}<-{thr})&({ob}<0.5)" if ob else f"{sig}<-{thr}"
+        add_arm("n", pre, f"{sig}>0", ob)
+
+    cmd = "|".join(f"({c})" for c in cmds) if len(cmds) > 1 else cmds[0]
+    if uvlo:
+        cmd = f"({cmd})&(V(out)>{fmt(ctl['uvlo_v'])})"
+    vg = f"V({x.id}_g)"
+    lines.append(f"B{x.id}_g 0 {x.id}_g I=if({cmd},{gl}*(1-{vg}),-{gl}*{vg})")
+    lines.append(f"C{x.id}_g {x.id}_g 0 {lc}")
+    lines.append(f"R{x.id}_g {x.id}_g 0 1G")
+    return lines
+
+
+def _piezo_lines(cond: Condition, p: Optional[dict] = None) -> list:
     """The piezo: the ideal Norton source (default; its text is unchanged, so are the simulation cache keys) or
     the matched SDOF model (spec.PIEZO)."""
     if spec.PIEZO["name"] == "ideal":
@@ -92,7 +162,7 @@ def _piezo_lines(cond: Condition) -> list:
                 f"Cpz pzp pzn {fmt(cond.cp)}",
                 f"Rpz pzp pzn {fmt(cond.rp)}"]
     k2, qm = spec.PIEZO["k2"], spec.PIEZO["qm"]
-    p = sdof_params(cond, k2, qm)
+    p = sdof_params(cond, k2, qm) if p is None else p
     return [f"* piezo sdof: ip={fmt(cond.ip)} freq={fmt(cond.freq)} k2={fmt(k2)} qm={fmt(qm)} (matched open-circuit "
             f"voltage {fmt(cond.ip / (2 * math.pi * cond.freq * cond.cp))} V)",
             f"Vf pzm1 0 SINE(0 {fmt(p['force'])} {fmt(cond.freq)} 0 0 {fmt(p['phase_deg'])})",
@@ -101,7 +171,7 @@ def _piezo_lines(cond: Condition) -> list:
             f"Em pzm3 pzi pzp pzn {fmt(p['alpha'])}",
             f"Cm pzi 0 {fmt(1.0 / p['k'])} ic={fmt(p['k'] * p['x0'])}",
             f"Bpz pzn pzp I={fmt(p['alpha'])}*I(Lm)",
-            f"Cpz pzp pzn {fmt(cond.cp)} ic={fmt(p['vcp0'])}",
+            f"Cpz pzp pzn {fmt(cond.cp)}",
             f"Rpz pzp pzn {fmt(cond.rp)}"]
 
 
@@ -132,8 +202,10 @@ def _component_line(x: Component) -> str:
 
 def _bench(cc: Circuit, cond: Condition, title: str, load_lines) -> list:
     """Piezo, load lines, controller sinks, proposed components, pulse sources, bleeds, models, .temp."""
+    sdof = spec.PIEZO["name"] == "sdof"
+    p = sdof_params(cond, spec.PIEZO["k2"], spec.PIEZO["qm"]) if sdof else None
     lines = [f"* {title or cc.name} | condition {cond.id}",
-             *_piezo_lines(cond),
+             *_piezo_lines(cond, p),
              *load_lines]
     syncs = [x for x in cc.components if x.type == "SYNC"]
     ctl = spec.CONTROLLER
@@ -147,13 +219,16 @@ def _bench(cc: Circuit, cond: Condition, title: str, load_lines) -> list:
         if x.type != "SYNC":
             lines.append(_component_line(x))
     for x in syncs:
-        t0, period = sync_timing(x.ton, x.phase, x.edges or "both", cond.freq)
-        if uvlo:
-            t0 += ctl["delay_frac"] / cond.freq
-            lines.append(f"V{x.id} {x.id}_p 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
-            lines.append(f"B{x.id} {x.id}_g 0 V=V({x.id}_p)*(V(out)>{fmt(ctl['uvlo_v'])})")
+        if sdof:
+            lines.extend(_sdof_sync_lines(x, cond, p["m"], uvlo, ctl))
         else:
-            lines.append(f"V{x.id} {x.id}_g 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
+            t0, period = sync_timing(x.ton, x.phase, x.edges or "both", cond.freq)
+            if uvlo:
+                t0 += ctl["delay_frac"] / cond.freq
+                lines.append(f"V{x.id} {x.id}_p 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
+                lines.append(f"B{x.id} {x.id}_g 0 V=V({x.id}_p)*(V(out)>{fmt(ctl['uvlo_v'])})")
+            else:
+                lines.append(f"V{x.id} {x.id}_g 0 PULSE(0 1 {fmt(t0)} 100n 100n {fmt(x.ton)} {fmt(period)})")
     # bleed resistors: internal nodes, and the piezo terminals (a design may couple them only through capacitors)
     internal = ["pzp", "pzn"] + sorted({n for x in cc.components for n in x.nodes} - {"0", "pzp", "pzn", "out"})
     for n in internal:

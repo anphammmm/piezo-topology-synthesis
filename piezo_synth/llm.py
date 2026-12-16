@@ -125,15 +125,19 @@ class GemmaClient:
 
 
 def client_from_endpoint(path) -> GemmaClient:
-    """The client for a model served by tools/panda_llm_server.py, which writes {"url", "model", "reasoning"}
-    to its endpoint file once the server answers, and removes the file when the server stops."""
+    """The client for a model served by tools/panda_llm_server.py or an authenticated gateway, which writes
+    {"url", "model", "reasoning"} (plus optional "api_key_file" and "timeout") to its endpoint file."""
     from pathlib import Path
     p = Path(path)
     if not p.exists():
         raise SystemExit(f"no endpoint file {p}: the model server is not running. Start it with "
                          f"python3 tools/panda_llm_server.py and wait until it writes this file.")
     d = json.loads(p.read_text(encoding="utf-8"))
-    return GemmaClient(url=d["url"], model=d["model"], reasoning=d.get("reasoning", "template"))
+    kw = {"url": d["url"], "model": d["model"], "reasoning": d.get("reasoning", "template"),
+          "api_key_file": d.get("api_key_file")}
+    if d.get("timeout") is not None:
+        kw["timeout"] = float(d["timeout"])
+    return GemmaClient(**kw)
 
 
 CLAUDE_URL = "https://api.anthropic.com/v1/messages"
