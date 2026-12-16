@@ -418,6 +418,12 @@ jobs separate the inductor from the structure, on the fitted device models of `y
   2017): `python3 -u -m piezo_synth.evo_rebar --arena yue2024_caps --calibration
   runs/evo/yue2024-s1/calibration.json --out runs/evo/caps-bar`. The genome language allows 80 components and 34
   phases for this; the trained core model keeps its 16-per-type and 8-phase vocabulary and refuses larger genomes.
+  The arena sets LTspice's `cshunt` to 1 fF: without it every SSHC run stopped with a singular matrix at pzn
+  (floating capacitor islands tied to the rest only through 1 GOhm), and the 8-capacitor SSHC also needed the
+  rating maxima written as a balanced `max()` tree (a 129-deep chain overflowed LTspice's parser).
+- Under the 5 V rating the series-type circuits do not work: the bridge-less hybrid SSHI (CICC 2023, JSSC 2025)
+  and the series SSHI deliver 100-366 uW only with the piezo at 15-21 V, and at most G 0.18 within 5 V. The
+  papers measured them in 0.18 um BCD at Voc = 1 V; here they stay in the medium class's bar with that G.
 
 ## Trained core model: data (Phase 1)
 

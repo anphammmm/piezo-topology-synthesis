@@ -400,3 +400,49 @@ class NetlistLTspiceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExpressionDepthTest(unittest.TestCase):
+    """LTspice's parser overflows its stack on deeply nested expressions ("Stack overflow during parsing"):
+    an 8-capacitor SSHC (128 rated voltages) failed with a 129-deep max() chain, a 4-capacitor one (69) did not."""
+
+    @staticmethod
+    def depth(line: str) -> int:
+        d = m = 0
+        for ch in line:
+            d += ch == "("
+            d -= ch == ")"
+            m = max(m, d)
+        return m
+
+    def test_rating_maxima_of_a_large_circuit_stay_shallow(self):
+        from piezo_synth.core_library import sshc_multi
+        a = evo_arena.arena("yue2024_caps")
+        txt = evo_netlist.build_arena_netlist(sshc_multi(8, a.cp_f), a, 3.0)
+        lines = [ln for ln in txt.splitlines() if ln.startswith((".meas TRAN vmax_abs", ".meas TRAN vpeak_abs"))]
+        self.assertEqual(len(lines), 2)
+        for ln in lines:
+            self.assertLessEqual(self.depth(ln), 20, ln[:60])
+        n_rated = sum(ln.startswith("Brt") for ln in txt.splitlines())
+        self.assertEqual(lines[0].count("abs(V(evo_rt"), n_rated)    # every rated voltage is still in the maximum
+        self.assertEqual(lines[1].count("abs("), n_rated)
+
+
+class CshuntTest(unittest.TestCase):
+    """Floating capacitor islands (a flying capacitor and the middle nodes of its transmission gates, tied to the
+    rest only through 1 GOhm off-switches and bleeds) left LTspice with a singular matrix at pzn in every SSHC run
+    of the inductorless class; 1 fF from every node to ground (cshunt) fixed it on Panda (diag-sshc5)."""
+
+    def test_inductorless_arena_adds_cshunt(self):
+        from piezo_synth.core_library import sshc_multi
+        a = evo_arena.arena("yue2024_caps")
+        txt = evo_netlist.build_arena_netlist(sshc_multi(4, a.cp_f), a, 3.0)
+        self.assertIn(".options reltol=1e-4 cshunt=1e-15", txt.splitlines())
+
+    def test_other_arenas_keep_their_netlists(self):
+        from piezo_synth.evo_humans import sshi
+        for name in ("yue2024_sshi", "yue2024_wide"):
+            a = evo_arena.arena(name)
+            txt = evo_netlist.build_arena_netlist(sshi(a, 120e-6), a, 3.0)
+            self.assertNotIn("cshunt", txt)
+            self.assertIn(".options reltol=1e-4", txt.splitlines())

@@ -58,6 +58,7 @@ class Arena:
     fit_ranges: dict
     family_bound_g: float = float("inf")
     sources: str = ""
+    cshunt_f: float = 0.0   # LTspice cshunt (a capacitance from every node to ground); 0 = not set
 
 
 @dataclass(frozen=True)
@@ -165,5 +166,8 @@ ARENAS["yue2024_wide"] = replace(ARENAS["yue2024_sshi"], id="yue2024_wide", limi
 # Its bar is rebuilt by evo_rebar from the SSHC with 1, 2, 4 and 8 capacitors and the FBR.
 _CAPS_LIMITS = ClassLimits(n_switch=66, n_cap=8, c_flying_f=16 * ARENAS["yue2024_sshi"].cp_f, l_total_h=0.0,
                            n_ind=0, n_phase=34, n_act=4)
+# cshunt: floating capacitor islands (a flying capacitor and its transmission gates' middle nodes, tied to the
+# rest only through 1 GOhm) gave LTspice a singular matrix at pzn in every SSHC run; 1 fF per node fixes it and
+# stores a negligible energy (diag-sshc5 on Panda: 160 uW with it, 158 uW with 10 MOhm bleeds instead).
 ARENAS["yue2024_caps"] = replace(ARENAS["yue2024_sshi"], id="yue2024_caps", limits=_CAPS_LIMITS,
-                                 human_limits={"caps": _CAPS_LIMITS})
+                                 human_limits={"caps": _CAPS_LIMITS}, cshunt_f=1e-15)

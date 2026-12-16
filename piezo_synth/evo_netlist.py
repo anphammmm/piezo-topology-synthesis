@@ -126,6 +126,15 @@ def _schedule(g: Genome, secs: Dict[str, float]) -> Dict[str, Tuple[str, float]]
     return out
 
 
+def _max_tree(xs: List[str]) -> str:
+    """max() of xs as a balanced tree: a chain as deep as xs is long overflowed LTspice's parser ("Stack
+    overflow during parsing") at 128 rated voltages."""
+    xs = list(xs)
+    while len(xs) > 1:
+        xs = [f"max({xs[i]},{xs[i + 1]})" if i + 1 < len(xs) else xs[i] for i in range(0, len(xs), 2)]
+    return xs[0]
+
+
 def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[int] = None,
                         avg_cycles: int = 10, window_shift: int = 0, fine: bool = False,
                         variation: Optional[dict] = None, title: str = "") -> str:
@@ -261,7 +270,7 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     # trapezoidal steps inside a flip set its phase error (reltol 1e-3 gave ~1 %, a flip ending before the
     # current zero); 1e-4 costs little (the slow parts are bounded by maxstep). The fine run keeps it: at 1e-5
     # LTspice stops at the first step with a singular matrix at pzp, the human SSHI included
-    L.append(".options reltol=1e-4")
+    L.append(".options reltol=1e-4" + (f" cshunt={fmt(a.cshunt_f)}" if a.cshunt_f > 0 else ""))
     # Every run saves data from one period before the window (every .meas is inside it). Waveform files filled a
     # job's 10 GiB scratch twice: fine runs (10x a normal file) and children crawling to the timeout with tiny steps
     tsave = t0 - period
@@ -296,14 +305,15 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     rated_v = ["V(out)"] + [f"V({nd})" for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] +
                             [f"evo_l_{x.id}" for x in g.components if x.type == "L"]]
     rated_v += [vd(na, nb) for na, nb in sorted(set(rated)) if "0" not in (na, nb)]
-    peak, vmax, grt = "", "", fmt(LATCH_C / RATING_TAU)
+    grt = fmt(LATCH_C / RATING_TAU)
+    peaks, vmaxs = [], []
     for i, q in enumerate(rated_v):
         L.append(f"Brt{i} 0 evo_rt{i} I={grt}*({q}-V(evo_rt{i}))")
         L.append(f"Crt{i} evo_rt{i} 0 {fmt(LATCH_C)}")
         L.append(f"Rrt{i} evo_rt{i} 0 1G")
-        peak = f"max(abs({q}),{peak})" if peak else f"abs({q})"
-        vmax = f"max(abs(V(evo_rt{i})),{vmax})" if vmax else f"abs(V(evo_rt{i}))"
-    L.append(f".meas TRAN vmax_abs MAX {vmax} {win}")
-    L.append(f".meas TRAN vpeak_abs MAX {peak} {win}")
+        peaks.append(f"abs({q})")
+        vmaxs.append(f"abs(V(evo_rt{i}))")
+    L.append(f".meas TRAN vmax_abs MAX {_max_tree(vmaxs)} {win}")
+    L.append(f".meas TRAN vpeak_abs MAX {_max_tree(peaks)} {win}")
     L.append(".end")
     return "\n".join(L) + "\n"
