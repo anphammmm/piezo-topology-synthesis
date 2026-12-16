@@ -777,13 +777,14 @@ of draws pass all ten conditions (\McTwoHundredPoneCi{}), limited entirely by he
 (\texttt{seed1}, Fig.~\ref{fig:topologies}c), \McTwoHundredPthreePass{} of draws pass all ten conditions
 (\McTwoHundredPthreeCi{}), limited by strong-excitation ripple on \McTwoHundredPthreeWorst{}, and on P4
 (\texttt{seed1}), \McTwoHundredPfourPass{} pass all ten conditions (\McTwoHundredPfourCi{}, worst corner
-\McTwoHundredPfourWorst{}). Across P1--P4,
-the recurring $\approx 40\text{--}55\,\%$ yields on active constraints reflect a structural property of
-feasibility-stopping sizing (Algorithm~\ref{alg:es}): halting ES at the \emph{first} design with $n_c = 6$
-systematically pins winners near binding thresholds (e.g., S3 ripple \SI{49.99}{mV} and S4 start-up
-\SI{0.399}{s} on P2/\texttt{seed8}; S3 ripple \SI{47.9}{mV} on P3/\texttt{seed1}), so roughly half of
-symmetric tolerance draws cross the boundary. Margin-maximising post-feasibility sizing is therefore a direct
-lever for boosting yield.
+\McTwoHundredPfourWorst{}). By contrast, on development-clean P6 (\texttt{seed1}), \McTwoHundredPsixPass{} of
+draws (200/200; \McTwoHundredPsixCi{}) pass all ten conditions. This split reflects a structural property of
+feasibility-stopping sizing (Algorithm~\ref{alg:es}): on P1--P4, halting ES at the \emph{first} design with
+$n_c = 6$ systematically pins winners near binding thresholds (e.g., S3 ripple \SI{49.99}{mV} and S4 start-up
+\SI{0.399}{s} on P2/\texttt{seed8}; S3 ripple \SI{47.9}{mV} on P3/\texttt{seed1}), leaving roughly
+$40\text{--}55\,\%$ yield under symmetric tolerances, whereas P6/\texttt{seed1} solved directly from its round-1
+interior LLM proposal (27 simulations, zero ES boundary grazing) with ample margin across every corner.
+Margin-maximising post-feasibility sizing is therefore a direct lever for boosting yield.
 
 \begin{table}[t]
 \centering\footnotesize
