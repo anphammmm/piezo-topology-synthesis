@@ -20,7 +20,8 @@ from pathlib import Path
 from . import spec
 from .circuit import design_hash, to_dict, topology_hash
 from .evaluate import Evaluation
-from .baselines import AnnealingProposer, GeneticProposer, OneShotLLM, RandomProposer, TemplateProposer
+from .baselines import (AnnealingProposer, GeneticProposer, OneShotLLM, RandomProposer, SeededAnnealingProposer,
+                        SeededGeneticProposer, TemplateMultiStartProposer, TemplateProposer)
 from .llm import MODEL, ClaudeClient, GemmaClient, ScriptedLLM, client_from_endpoint
 from .netlist import reference_circuit, spec_witness, witness_circuit
 from .prompts import PROMPT_VERSION
@@ -43,14 +44,25 @@ def _uses(text: str, model: str) -> bool:
     return re.search(rf"^[DS]\w* .* {model}$", text, re.M) is not None
 
 
+def _source(text: str):
+    """(Ip, f, Cp) of the piezo in a netlist: the ideal Norton source, or the SDOF model's matched equivalent
+    (netlist.py writes it on its '* piezo sdof:' line)."""
+    m = re.search(r"^Ipz pzn pzp SINE\(0 (\S+) (\S+)\)", text, re.M)
+    if m:
+        ip, f = float(m.group(1)), float(m.group(2))
+    else:
+        m = re.search(r"^\* piezo sdof: ip=(\S+) freq=(\S+) ", text, re.M)
+        ip, f = float(m.group(1)), float(m.group(2))
+    cp = float(re.search(r"^Cpz pzp pzn (\S+)", text, re.M).group(1))
+    return ip, f, cp
+
+
 def analytic_backend(text: str, folder: str, timeout: float):
     """Plausible, deterministic numbers for a dry run (NOT a circuit simulation)."""
     Path(folder).mkdir(parents=True, exist_ok=True)
     (Path(folder) / "circuit.net").write_text(text, encoding="utf-8")
-    ip = float(re.search(r"^Ipz pzn pzp SINE\(0 (\S+) (\S+)\)", text, re.M).group(1))
+    ip, f, cp = _source(text)
     if re.search(r"^Vst vsn 0 ", text, re.M):          # screening bench: net power at 1.8 V
-        f = float(re.search(r"^Ipz pzn pzp SINE\(0 \S+ (\S+)\)", text, re.M).group(1))
-        cp = float(re.search(r"^Cpz pzp pzn (\S+)$", text, re.M).group(1))
         p = (2.5 if _uses(text, "SWI") else 0.5) * ip ** 2 / (4 * math.pi ** 2 * f * cp)
         return _FakeResult({"isn": p * spec.SCREEN["rsense"] / spec.SCREEN["vstore"], "vout": spec.SCREEN["vstore"]}, folder)
     rl = float(re.search(r"^RL out 0 (\S+)$", text, re.M).group(1))
@@ -156,15 +168,27 @@ def load_config(path) -> SearchConfig:
     return SearchConfig(**{k: v for k, v in raw.items() if k in known})
 
 
-MODEL_FREE_SEARCH = ("sa", "ga", "uct")
+MODEL_FREE_SEARCH = ("sa", "ga", "uct", "seeded_sa", "seeded_ga")
+TEMPLATE_BASELINES = ("template", "template_v2", "template_ms", "template_v2_ms")
 
 
 def _model_free_search(name: str):
-    """Simulated annealing, genetic algorithm or UCT tree search over structure (baselines.py, uct.py)."""
+    """Simulated annealing, genetic algorithm or UCT tree search over structure (baselines.py, uct.py); the
+    seeded_* variants start from the template library instead of random structures."""
     if name == "uct":
         from .uct import UCTProposer
         return UCTProposer
-    return {"sa": AnnealingProposer, "ga": GeneticProposer}[name]
+    return {"sa": AnnealingProposer, "ga": GeneticProposer, "seeded_sa": SeededAnnealingProposer,
+            "seeded_ga": SeededGeneticProposer}[name]
+
+
+def _template_proposer(name: str, seed: int, per_round: int):
+    """template (benchmark 3's library), template_v2 (boost SECE and flying-capacitor SSHC), and their multi-start
+    variants *_ms, which keep restarting the library from new values until the budget is spent."""
+    version = 2 if "v2" in name else 1
+    if name.endswith("_ms"):
+        return TemplateMultiStartProposer(seed=seed, per_round=per_round, version=version)
+    return TemplateProposer(seed=seed, per_round=per_round, version=version)
 
 
 def main(argv=None) -> int:
@@ -173,8 +197,10 @@ def main(argv=None) -> int:
     ap.add_argument("--config")
     ap.add_argument("--smoke", action="store_true", help="reference and witness only, no model")
     ap.add_argument("--fake", action="store_true", help="scripted model + analytic stand-in for LTspice")
-    ap.add_argument("--baseline", choices=["random", "template", "oneshot", *MODEL_FREE_SEARCH],
-                    help="replace the model by a model-free proposer (sa, ga, uct: classical structure optimisers)")
+    ap.add_argument("--baseline", choices=["random", *TEMPLATE_BASELINES, "oneshot", *MODEL_FREE_SEARCH],
+                    help="replace the model by a model-free proposer (sa, ga, uct: classical structure optimisers; "
+                         "seeded_sa/seeded_ga: the same from the template library; template_v2: corrected SECE "
+                         "and SSHC; *_ms: multi-start template sizing that spends the whole budget)")
     ap.add_argument("--label", default="", help="variant name recorded in run_meta.json (for experiments.py)")
     ap.add_argument("--seed", type=int, help="overrides the config's seed")
     ap.add_argument("--spec", default="P1", choices=list(spec.SPECS), help="which specification (spec.SPECS)")
@@ -192,10 +218,14 @@ def main(argv=None) -> int:
     ap.add_argument("--cost-cap", type=float, default=None,
                     help="stop calling the model once this run's API cost reaches this many USD (list prices)")
     ap.add_argument("--controller", default="ideal", choices=list(spec.CONTROLLERS), help="synchronous-controller model")
+    ap.add_argument("--piezo", default="ideal", choices=list(spec.PIEZOS),
+                    help="piezo model: ideal Norton source (default) or a coupled SDOF electromechanical model")
+    ap.add_argument("--k2", type=float, default=None, help="with --piezo sdof: electromechanical coupling k^2")
+    ap.add_argument("--qm", type=float, default=None, help="with --piezo sdof: mechanical quality factor")
     ap.add_argument("--workers", type=int, default=8, help="parallel LTspice simulations")
     ap.add_argument("--sim-timeout", type=float, default=120.0, help="seconds per simulation")
     a = ap.parse_args(argv)
-    with spec.using(a.spec), spec.using_controller(a.controller):
+    with spec.using(a.spec), spec.using_controller(a.controller), spec.using_piezo(a.piezo, k2=a.k2, qm=a.qm):
         return _main(a, argv)
 
 
@@ -212,12 +242,13 @@ def _main(a, argv) -> int:
                               base_url=a.claude_base_url)
     else:
         client = client_from_endpoint(a.llm_endpoint) if a.llm_endpoint else None
-    uses_model = a.baseline not in ("template", "random", *MODEL_FREE_SEARCH)
+    uses_model = a.baseline not in (*TEMPLATE_BASELINES, "random", *MODEL_FREE_SEARCH)
     backend = analytic_backend if (a.fake or a.fake_sim) else ltspice_backend()
     sim = Simulator(backend, out, workers=a.workers, timeout=a.sim_timeout, scratch=scratch_from_env())
     rec = RunRecorder(out)
     rec.write_json("run_meta.json", {"label": a.label, "baseline": a.baseline, "fake": a.fake, "fake_sim": a.fake_sim, "smoke": a.smoke,
-                                     "seed": cfg.seed, "spec": a.spec, "controller": a.controller, "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
+                                     "seed": cfg.seed, "spec": a.spec, "controller": a.controller,
+                                     "piezo": dict(spec.PIEZO), "size_cap": spec.SIZE_CAP, "size_budget": cfg.size_budget,
                                      "prompt": ("hinted" if cfg.hinted_prompt else PROMPT_VERSION)
                                      + ("+uvlo" if a.controller == "uvlo" else ""),
                                      # template and random never call the model: their "prompt" is unused
@@ -242,8 +273,8 @@ def _main(a, argv) -> int:
                 llm = RandomProposer(seed=cfg.seed, per_round=cfg.proposals_per_round)
             elif a.baseline in MODEL_FREE_SEARCH:
                 llm = _model_free_search(a.baseline)(seed=cfg.seed, per_round=cfg.proposals_per_round)
-            elif a.baseline == "template":
-                llm = TemplateProposer(seed=cfg.seed, per_round=cfg.proposals_per_round)
+            elif a.baseline in TEMPLATE_BASELINES:
+                llm = _template_proposer(a.baseline, cfg.seed, cfg.proposals_per_round)
             else:
                 llm = ScriptedLLM(_fake_replies()) if a.fake else (client or GemmaClient())
                 if a.baseline == "oneshot":

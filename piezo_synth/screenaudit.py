@@ -5,8 +5,9 @@
 
 Every structure with status "screen_failed" in the given run folders is collected (distinct topologies
 only), a random sample is screened again at the active spec's screen voltage (exactly the search
-screen: spec.SCREEN["vstore"], 1.8 V for P1, 4.5 V for P2) and MONOTONE_DV above it, and sized in full
-on the search conditions with the per-structure cap spec.SIZE_CAP. A false rejection is a rejected structure whose
+screen: spec.SCREEN["vstore"], 1.8 V for P1, 4.5 V for P2), its best preset is screened again MONOTONE_DV
+above it (the same circuit), and that preset is sized in full on the search conditions with the
+per-structure cap spec.SIZE_CAP. A false rejection is a rejected structure whose
 sizing meets the spec. The alpha sweep shows how the rate depends on the screen's threshold; the two
 screen voltages test the screen's assumption that the output current does not increase with the
 storage voltage (the sensed current is p_net / vstore). Unreadable or unmatched inputs are skipped
@@ -132,9 +133,11 @@ def audit(items: List[dict], sim, budget: Optional[int] = None, seed: int = 1, d
             label = f"audit{n:03d}"
             v_low = spec.SCREEN["vstore"]
             v_high = v_low + MONOTONE_DV
+            # the search screen picks the best of its presets; monotonicity is a property of ONE circuit, so the
+            # high screen runs that same preset only, and sizing starts from it (as search.py sizes scr.circuit)
             lo = screen(c, sim, random.Random(seed), f"{label}-low", vstore=None)
-            hi = screen(c, sim, random.Random(seed), f"{label}-high", vstore=v_high)
-            _, sz = _size(c, sim, budget, seed, label)
+            hi = screen(lo.circuit, sim, random.Random(seed), f"{label}-high", n_presets=1, vstore=v_high)
+            _, sz = _size(lo.circuit, sim, budget, seed, label)
             i_lo, i_hi = _current(lo, v_low), _current(hi, v_high)
             out.append({"run": it["run"], "spec": it["spec"], "name": it["name"],
                         "topo_hash": topology_hash(c), "vstore_low": v_low, "vstore_high": v_high,

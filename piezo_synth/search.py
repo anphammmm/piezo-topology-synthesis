@@ -88,6 +88,8 @@ class _Topo:
     order: int = 0
     notes: List[str] = field(default_factory=list)
     n_size_evals: int = 0                     # sizing evaluations spent on this structure, all paths together
+    restart_of: Optional[str] = None          # value restart (multi-start sizing) of this known structure
+    coord_state: dict = field(default_factory=dict)   # resumable coordinate search (sizer="coord")
 
     def sizing_status(self) -> str:
         s = self.sizer
@@ -113,7 +115,8 @@ class _Search:
         self.history: List[set] = []
         self.t = {"model_s": 0.0, "model_calls": 0, "prompt_tokens": 0, "completion_tokens": 0,
                   "reasoning_tokens": 0, "size_s": 0.0, "screen_s": 0.0, "model_errors": 0,
-                  "n_screen_sims": 0, "n_proposals": 0, "n_screen_pass": 0, "n_invalid": 0, "n_duplicate": 0}
+                  "n_screen_sims": 0, "n_proposals": 0, "n_screen_pass": 0, "n_invalid": 0, "n_duplicate": 0,
+                  "n_restarts": 0}
         self.iteration = 0
 
     # ---------------------------------------------------------------- bookkeeping
@@ -254,7 +257,9 @@ class _Search:
         return True
 
     def _coord(self, topo: _Topo, keep_going) -> None:
-        """Ablation: the original coordinate search, run once per structure."""
+        """Ablation: the original coordinate search. It is resumable: a pass interrupted (the model answered, the
+        budget ran out, another structure met the spec) continues on the next call from where it stopped; the
+        structure is finished only when the search ends by itself (spec met, steps converged, cap used)."""
         def ev_fn(c: Circuit) -> Evaluation:
             dh = design_hash(c)
             if dh in self.by_design:
@@ -264,10 +269,21 @@ class _Search:
             self._new_candidate(c, ev, "refine", topo.root.id, topo)
             return ev
         t = time.time()
-        refine(topo.root.circuit, topo.root.evaluation, ev_fn, self._size_room(topo), self.rng,
-               should_stop=lambda: not keep_going() or not self._budget_left() or self._size_room(topo) <= 0)
-        topo.sizer.n_evals = topo.n_size_evals
-        topo.sizer.done, topo.sizer.reason = True, "budget"
+        st = topo.coord_state
+        best, best_ev, _ = refine(topo.root.circuit, topo.root.evaluation, ev_fn, self._size_room(topo), self.rng,
+                                  should_stop=lambda: (not keep_going() or not self._budget_left() or self._met()
+                                                       or self._size_room(topo) <= 0),
+                                  state=st)
+        sz = topo.sizer
+        sz.n_evals = topo.n_size_evals
+        if is_better(best_ev, sz.best_ev, sz.ncomp, sz.ncomp):
+            sz.best, sz.best_ev = best, best_ev
+        if best_ev.all_pass:
+            sz.done, sz.reason = True, "spec_met"
+        elif self._size_room(topo) <= 0:
+            sz.done, sz.reason = True, "budget"
+        elif st.get("finished"):
+            sz.done, sz.reason = True, st.get("reason") or "budget"
         self.t["size_s"] += time.time() - t
 
     def _met(self) -> bool:
@@ -374,6 +390,8 @@ class _Search:
         th = topology_hash(circuit)
         if th in self.topos:
             prev = self.topos[th]
+            if isinstance(obj, dict) and obj.get("restart") and getattr(self.llm, "value_restarts", False):
+                return self._restart(k, circuit, th, prev)
             self.t["n_duplicate"] += 1
             of = prev.root.id if prev.root else prev.name
             rec.event("duplicate", iteration=self.iteration, k=k, of=of, name=circuit.name)
@@ -382,9 +400,27 @@ class _Search:
             return {"kind": "duplicate", "name": circuit.name, "id": of}
         topo = _Topo(th, circuit.name, order=len(self.topos))
         self.topos[th] = topo
-        rec.event("proposal", iteration=self.iteration, k=k, move=circuit.move, name=circuit.name,
+        return self._screen_and_evaluate(k, circuit, th, topo, circuit.move)
+
+    def _restart(self, k: int, circuit: Circuit, th: str, prev: _Topo) -> dict:
+        """Value restart of a known structure, for a model-free proposer that asks for it (value_restarts, e.g.
+        baselines.TemplateMultiStartProposer): the same topology from new values gets its own screen, full
+        evaluation and sizer, with its own size_budget, so a fixed library can spend the whole simulation budget
+        as a multi-start evolution strategy instead of stopping once every structure was sized once."""
+        self.t["n_restarts"] += 1
+        key = f"{th}~r{self.t['n_restarts']}"
+        topo = _Topo(key, circuit.name, order=len(self.topos), restart_of=th)
+        self.topos[key] = topo
+        of = prev.root.id if prev.root else prev.name
+        self.rec.event("restart", iteration=self.iteration, k=k, of=of, name=circuit.name, topo_hash=th,
+                       n_restart=self.t["n_restarts"])
+        return self._screen_and_evaluate(k, circuit, th, topo, "value_restart", of=of)
+
+    def _screen_and_evaluate(self, k: int, circuit: Circuit, th: str, topo: _Topo, move: str, **row) -> dict:
+        rec, cfg = self.rec, self.cfg
+        rec.event("proposal", iteration=self.iteration, k=k, move=move, name=circuit.name,
                   rationale=circuit.rationale, circuit=to_dict(circuit))
-        rec.log("eval", f"round {self.iteration} design {k}: {circuit.move} '{circuit.name}' "
+        rec.log("eval", f"round {self.iteration} design {k}: {move} '{circuit.name}' "
                         f"({len(circuit.components)} parts)")
         start = circuit
         scr_cols = {}
@@ -397,8 +433,8 @@ class _Search:
             if not scr.passed:
                 hs = hints(None, scr)
                 self.history.append(codes(hs))
-                self._row(k, circuit.name, "screen_failed", move=circuit.move, topo_hash=th,
-                          hints=" | ".join(h.code for h in hs), **scr_cols)
+                self._row(k, circuit.name, "screen_failed", move=move, topo_hash=th,
+                          hints=" | ".join(h.code for h in hs), **scr_cols, **row)
                 if cfg.screen_audit:
                     self._audit(topo, scr.circuit)
                 return {"kind": "screen_failed", "name": circuit.name, "topo_hash": th,
@@ -417,8 +453,8 @@ class _Search:
             topo.sizer = Sizer(start, ev, cfg.size_budget, random.Random(self.rng.random()), lam=cfg.size_lambda)
         elif dead:
             rec.log("size", f"not sizing {cand.id} ({cand.name}): output never reaches {dead_v():g} V")
-        self._row(k, circuit.name, "evaluated", move=circuit.move, topo_hash=th, candidate=cand.id,
-                  hints=" | ".join(h.code for h in hs), **scr_cols)
+        self._row(k, circuit.name, "evaluated", move=move, topo_hash=th, candidate=cand.id,
+                  hints=" | ".join(h.code for h in hs), **scr_cols, **row)
         return dict(self._entry(cand, topo), kind="evaluated")
 
     def _audit(self, topo: _Topo, start: Circuit) -> None:
@@ -584,7 +620,8 @@ class _Search:
                   "size_s": round(self.t["size_s"], 1), "screen_s": round(self.t["screen_s"], 1),
                   "n_screen_sims": self.t["n_screen_sims"], "n_proposals": self.t["n_proposals"],
                   "n_invalid": self.t["n_invalid"], "n_duplicate": self.t["n_duplicate"],
-                  "n_topologies": len(self.topos), "n_screen_pass": self.t["n_screen_pass"],
+                  "n_topologies": sum(1 for t in self.topos.values() if t.restart_of is None),
+                  "n_restarts": self.t["n_restarts"], "n_screen_pass": self.t["n_screen_pass"],
                   "rounds": self.iteration,
                   "note": "model calls overlap sizing and simulations run in parallel, so the sums can exceed wall_s"}
         rec.timing(timing)

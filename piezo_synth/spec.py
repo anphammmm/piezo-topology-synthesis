@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from typing import List
+from typing import List, Optional
 
 
 @dataclass(frozen=True)
@@ -213,6 +213,41 @@ def using_controller(name: str):
         use_controller(prev)
 
 
+# Piezo models. "ideal": the Norton source Ip sin(2 pi f t) with Cp and Rp (every benchmark so far). "sdof": a
+# single-degree-of-freedom electromechanical model (the Line B arena's force-voltage analogue: series m, c, 1/k
+# loop coupled to Cp by a transformer of ratio alpha), matched per condition: short-circuit resonance at the
+# condition's frequency, global coupling k2 = alpha^2 / (k Cp + alpha^2), mechanical quality factor qm, and a
+# force giving the same open-circuit voltage amplitude as the ideal source, Ip / (2 pi f Cp). With weak coupling
+# it behaves like the ideal source; with k2 * qm of order 1 the circuit damps the vibration it harvests.
+PIEZOS = {"ideal": {}, "sdof": {"k2": 0.05, "qm": 30.0}}
+PIEZO = {"name": "ideal"}
+
+
+def use_piezo(name: str, k2: Optional[float] = None, qm: Optional[float] = None) -> None:
+    """Make `name` the active piezo model (PIEZO is changed in place); k2/qm override the sdof defaults."""
+    p = dict(PIEZOS[name])
+    if name == "sdof":
+        if k2 is not None:
+            p["k2"] = float(k2)
+        if qm is not None:
+            p["qm"] = float(qm)
+        if not (0.0 < p["k2"] < 1.0) or p["qm"] <= 0:
+            raise ValueError(f"sdof piezo needs 0 < k2 < 1 and qm > 0, got k2={p['k2']}, qm={p['qm']}")
+    PIEZO.clear()
+    PIEZO.update(name=name, **p)
+
+
+@contextmanager
+def using_piezo(name: str, k2: Optional[float] = None, qm: Optional[float] = None):
+    prev = dict(PIEZO)
+    use_piezo(name, k2=k2, qm=qm)
+    try:
+        yield PIEZO
+    finally:
+        PIEZO.clear()
+        PIEZO.update(prev)
+
+
 ACTIVE = "P1"
 CONDITIONS: List[Condition] = list(_P1_CONDITIONS)
 CRITERIA: List[Criterion] = list(_P1_CRITERIA)
@@ -275,7 +310,7 @@ def _jsonable(v):
 
 
 def spec_dict() -> dict:
-    return {
+    d = {
         "name": ACTIVE,
         "title": SPECS[ACTIVE].title,
         "conditions": [asdict(c) for c in CONDITIONS],
@@ -286,3 +321,6 @@ def spec_dict() -> dict:
         "screen": {k: _jsonable(v) for k, v in SCREEN.items()},
         "tolerances": dict(TOLERANCES),
     }
+    if PIEZO["name"] != "ideal":           # recorded only when it differs, so ideal runs write what they always did
+        d["piezo"] = dict(PIEZO)
+    return d

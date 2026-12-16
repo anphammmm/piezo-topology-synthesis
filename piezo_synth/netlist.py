@@ -6,6 +6,8 @@ models, the 0.8 s cold-start transient and the measurements.
 """
 from __future__ import annotations
 
+import cmath
+import math
 from typing import Optional, Tuple
 
 from .circuit import Circuit, Component, canonical
@@ -53,6 +55,67 @@ def sync_timing(ton: float, phase: float, edges: str, freq: float) -> Tuple[floa
     return t0, period
 
 
+def sdof_params(cond: Condition, k2: float, qm: float) -> dict:
+    """Coupled single-degree-of-freedom piezo matched to one condition (spec.PIEZOS["sdof"]), in the force-voltage
+    analogue of evo_netlist.py: Vf (force) drives Lm (mass m), Rm (damping c), Em (back-EMF alpha V(pzp,pzn)) and
+    Cm (compliance 1/k); Bpz injects alpha * velocity into Cp || Rp. Matching: short-circuit resonance at the
+    condition's frequency (k = m w^2), coupling k2 = alpha^2 / (k Cp + alpha^2), quality factor qm = sqrt(k m) / c,
+    and a force amplitude whose open-circuit voltage amplitude (with Cp and Rp) equals the ideal source's,
+    Ip / (w Cp). Only the electrical port matters and it sees Z_m / alpha^2, so the gauge alpha = 1 is used (the
+    loop is then the Butterworth-Van Dyke branch in electrical units). The force phase makes the steady
+    open-circuit vibration pass through rest position (x = 0) at t = 0 with maximum velocity, so the run starts
+    in the steady vibration (like the ideal source, which is at full amplitude from t = 0) with Cp nearly
+    discharged (no initial charge handed to the circuit): v0, x0 and vcp0 are the initial velocity, displacement
+    and piezo voltage."""
+    w = 2 * math.pi * cond.freq
+    alpha = 1.0
+    k = alpha ** 2 * (1.0 - k2) / (k2 * cond.cp)
+    m = k / w ** 2
+    c = math.sqrt(k * m) / qm
+    zm = complex(c, w * m - k / w)
+    ye = complex(1.0 / cond.rp, w * cond.cp)
+    h = alpha / (zm * ye + alpha ** 2)                # open-circuit piezo voltage per unit force
+    force = cond.ip / (w * cond.cp) / abs(h)
+    vel_f = ye * h / alpha                              # velocity per unit force
+    phi = (math.pi / 2 - cmath.phase(vel_f)) % (2 * math.pi)
+    fph = force * cmath.exp(1j * phi)
+    vel, vcp = vel_f * fph, h * fph
+    return {"m": m, "k": k, "c": c, "alpha": alpha, "force": force, "phase_deg": math.degrees(phi),
+            "v0": vel.imag, "x0": (vel / (1j * w)).imag, "vcp0": vcp.imag}
+
+
+def _piezo_lines(cond: Condition) -> list:
+    """The piezo: the ideal Norton source (default; its text is unchanged, so are the simulation cache keys) or
+    the matched SDOF model (spec.PIEZO)."""
+    if spec.PIEZO["name"] == "ideal":
+        return [f"Ipz pzn pzp SINE(0 {fmt(cond.ip)} {fmt(cond.freq)})",
+                f"Cpz pzp pzn {fmt(cond.cp)}",
+                f"Rpz pzp pzn {fmt(cond.rp)}"]
+    k2, qm = spec.PIEZO["k2"], spec.PIEZO["qm"]
+    p = sdof_params(cond, k2, qm)
+    return [f"* piezo sdof: ip={fmt(cond.ip)} freq={fmt(cond.freq)} k2={fmt(k2)} qm={fmt(qm)} (matched open-circuit "
+            f"voltage {fmt(cond.ip / (2 * math.pi * cond.freq * cond.cp))} V)",
+            f"Vf pzm1 0 SINE(0 {fmt(p['force'])} {fmt(cond.freq)} 0 0 {fmt(p['phase_deg'])})",
+            f"Lm pzm1 pzm2 {fmt(p['m'])} Rser=0 ic={fmt(p['v0'])}",
+            f"Rm pzm2 pzm3 {fmt(p['c'])}",
+            f"Em pzm3 pzi pzp pzn {fmt(p['alpha'])}",
+            f"Cm pzi 0 {fmt(1.0 / p['k'])} ic={fmt(p['k'] * p['x0'])}",
+            f"Bpz pzn pzp I={fmt(p['alpha'])}*I(Lm)",
+            f"Cpz pzp pzn {fmt(cond.cp)} ic={fmt(p['vcp0'])}",
+            f"Rpz pzp pzn {fmt(cond.rp)}"]
+
+
+def _source_name() -> str:
+    """The element whose current is the piezo's source current (for .save and the P_ext measurement)."""
+    return "Ipz" if spec.PIEZO["name"] == "ideal" else "Bpz"
+
+
+def _tran(tstop: float) -> str:
+    """.tran line; the SDOF piezo adds uic, without which LTspice ignores the ic= of its initial vibration state
+    (it would solve an operating point with the force applied and ring up from rest instead)."""
+    return f".tran 0 {fmt(tstop)} 0 {fmt(SIM['maxstep'])}" + ("" if spec.PIEZO["name"] == "ideal" else " uic")
+
+
 def _component_line(x: Component) -> str:
     a, b = x.nodes if x.nodes else ("", "")
     if x.type in ("R", "C"):
@@ -70,9 +133,7 @@ def _component_line(x: Component) -> str:
 def _bench(cc: Circuit, cond: Condition, title: str, load_lines) -> list:
     """Piezo, load lines, controller sinks, proposed components, pulse sources, bleeds, models, .temp."""
     lines = [f"* {title or cc.name} | condition {cond.id}",
-             f"Ipz pzn pzp SINE(0 {fmt(cond.ip)} {fmt(cond.freq)})",
-             f"Cpz pzp pzn {fmt(cond.cp)}",
-             f"Rpz pzp pzn {fmt(cond.rp)}",
+             *_piezo_lines(cond),
              *load_lines]
     syncs = [x for x in cc.components if x.type == "SYNC"]
     ctl = spec.CONTROLLER
@@ -109,7 +170,7 @@ def build_screen_netlist(c: Circuit, cond: Condition, title: str = "", vstore: O
     tstop = SCREEN["cycles"] / cond.freq
     w0 = tstop - SCREEN["avg_cycles"] / cond.freq
     lines = _bench(cc, cond, title, [f"Rsense out vsn {fmt(rs)}", f"Vst vsn 0 {fmt(vst)}"])
-    lines += [f".tran 0 {fmt(tstop)} 0 {fmt(SIM['maxstep'])}",
+    lines += [_tran(tstop),
               ".save V(out) V(vsn)",
               f".meas TRAN isn AVG V(out,vsn) FROM={fmt(w0)} TO={fmt(tstop)}",
               f".meas TRAN vout AVG V(out) FROM={fmt(w0)} TO={fmt(tstop)}",
@@ -123,9 +184,10 @@ def build_netlist(c: Circuit, cond: Condition, title: str = "", save_all: bool =
     p0, p1 = SIM["win_prev"]
     tstop = SIM["tstop"]
     lines = _bench(cc, cond, title, [f"RL out 0 {fmt(cond.rl)}"])
-    lines.append(f".tran 0 {fmt(tstop)} 0 {fmt(SIM['maxstep'])}")
+    lines.append(_tran(tstop))
+    src = _source_name()
     if not save_all:
-        lines.append(".save V(out) V(pzp) V(pzn) I(Ipz)")
+        lines.append(f".save V(out) V(pzp) V(pzn) I({src})")
     lines += [
         f".meas TRAN vavg AVG V(out) FROM={fmt(w0)} TO={fmt(w1)}",
         f".meas TRAN vavg_prev AVG V(out) FROM={fmt(p0)} TO={fmt(p1)}",
@@ -133,7 +195,7 @@ def build_netlist(c: Circuit, cond: Condition, title: str = "", save_all: bool =
         f".meas TRAN vmax MAX V(out) FROM=0 TO={fmt(tstop)}",
         f".meas TRAN tup FIND time WHEN V(out)={fmt(spec.vmin())} RISE=1",
         f".meas TRAN pload AVG V(out)*V(out)/{fmt(cond.rl)} FROM={fmt(w0)} TO={fmt(w1)}",
-        f".meas TRAN pext AVG V(pzp,pzn)*I(Ipz) FROM={fmt(w0)} TO={fmt(w1)}",
+        f".meas TRAN pext AVG V(pzp,pzn)*I({src}) FROM={fmt(w0)} TO={fmt(w1)}",
         ".end",
     ]
     return "\n".join(lines) + "\n"

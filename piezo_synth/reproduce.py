@@ -44,6 +44,10 @@ def main(argv=None) -> int:
     ap.add_argument("--conditions", default="all", help="search | heldout | all | comma list such as S1,H2")
     ap.add_argument("--spec", default=None, help="specification (default: the run's spec.json, else P1)")
     ap.add_argument("--controller", default="ideal", choices=list(spec.CONTROLLERS), help="synchronous-controller model")
+    ap.add_argument("--piezo", default="ideal", choices=list(spec.PIEZOS),
+                    help="piezo model: ideal Norton source (default) or the matched coupled SDOF model")
+    ap.add_argument("--k2", type=float, default=None, help="with --piezo sdof: electromechanical coupling k^2")
+    ap.add_argument("--qm", type=float, default=None, help="with --piezo sdof: mechanical quality factor")
     ap.add_argument("--waveforms", action="store_true", help="save all signals, uncompressed .raw")
     ap.add_argument("--fake", action="store_true", help="analytic stand-in for LTspice (dry run)")
     ap.add_argument("--workers", type=int, default=8)
@@ -59,8 +63,8 @@ def main(argv=None) -> int:
             spec.SIM.update(tstop=T, win=(T - 0.1, T), win_prev=(T - 0.2, T - 0.1))
         if a.maxstep is not None:
             spec.SIM["maxstep"] = a.maxstep
-        with spec.using(name), spec.using_controller(a.controller):
-            print(f"spec {name}: {spec.SPECS[name].title}; controller {a.controller}; "
+        with spec.using(name), spec.using_controller(a.controller), spec.using_piezo(a.piezo, k2=a.k2, qm=a.qm):
+            print(f"spec {name}: {spec.SPECS[name].title}; controller {a.controller}; piezo {dict(spec.PIEZO)}; "
                   f"tstop {spec.SIM['tstop']:g} maxstep {spec.SIM['maxstep']:g}", flush=True)
             return _main(a)
     finally:
@@ -108,7 +112,7 @@ def _main(a) -> int:
         if not r.ok:
             print(f"{cond.id}: simulation failed: {r.error[:300]}")
     (Path(a.out) / "reproduce.json").write_text(json.dumps({
-        "circuit": a.circuit, "conditions": [c.id for c in conds], "all_pass": ev.all_pass,
+        "circuit": a.circuit, "conditions": [c.id for c in conds], "piezo": dict(spec.PIEZO), "all_pass": ev.all_pass,
         "checks": [asdict(c) for c in ev.checks], "meas": ev.meas, "raw_files": waves}, indent=1), encoding="utf-8")
     if a.mc > 0:
         import random

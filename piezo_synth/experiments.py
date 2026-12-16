@@ -41,6 +41,18 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     "sa": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline sa"),
     "ga": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline ga"),
     "uct": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline uct"),
+    # Q1 controls (E2, E3). template_v2: the library with a true boost SECE and a flying-capacitor SSHC (the
+    # template arm's SECE is a buck stage and its SSHC never inverts). *_ms: the library as a multi-start
+    # evolution strategy that spends the whole budget (value restarts, each sized in full before the next round)
+    # instead of stopping once every template was sized once. seeded_sa / seeded_ga: SA and GA that start from
+    # the twelve templates instead of random structures.
+    "template_v2": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4, "drain_top": 12}, "--baseline template_v2"),
+    "template_ms": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4, "drain_top": 12, "async_sizing": False},
+                    "--baseline template_ms"),
+    "template_v2_ms": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4, "drain_top": 12, "async_sizing": False},
+                       "--baseline template_v2_ms"),
+    "seeded_sa": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline seeded_sa"),
+    "seeded_ga": ({"stagnation": 10 ** 6, "max_rounds": 10 ** 4}, "--baseline seeded_ga"),
     "audit": ({"screen_audit": True}, ""),
     # prompt-leakage control: the original prompt, whose JSON example is the SSHI branch and which gives
     # the switch-timing formula and the bridge and zener-clamp wiring (every other variant is neutral)
@@ -49,7 +61,8 @@ VARIANTS: Dict[str, Tuple[dict, str]] = {
     "sync_sizing": ({"async_sizing": False}, ""),
 }
 # arms that exist only for the benchmark runs: the default P1 campaign (runs/exp) leaves them out
-BENCH_ONLY_VARIANTS = {"hinted", "template", "oneshot", "sync_sizing", "sa", "ga", "uct"}
+BENCH_ONLY_VARIANTS = {"hinted", "template", "oneshot", "sync_sizing", "sa", "ga", "uct", "template_v2", "template_ms",
+                       "template_v2_ms", "seeded_sa", "seeded_ga"}
 CAMPAIGN_BASE = {"max_sims": 3000, "wall_clock_s": 3600, "mc_samples": 16,
                  "size_budget": SIZE_CAP}
 
@@ -108,7 +121,12 @@ BENCH3_UVLO_SPECS = ["P1", "P4"]
 BENCH3_ABLATION_BLOCKS = {"a": range(11, 21), "b": range(21, 31)}
 # classical optimisers on every spec (a separate wave; "all" keeps the original 14 jobs)
 BENCH3_CLASSIC_ARMS = {"sa": 10, "ga": 10, "uct": 10}
-BENCH3_PARTS = ("all", "main", "ablation", "uvlo", "classic")
+# Q1 wave (W1-E2/E3): corrected templates on every spec; multi-start templates and template-seeded SA/GA on the
+# specs where the model's edge is in question
+BENCH3_Q1 = {"template_v2": list(spec.SPECS), "template_ms": ["P2", "P3", "P5"], "seeded_sa": ["P2", "P3", "P5"],
+             "seeded_ga": ["P2", "P3", "P5"]}
+BENCH3_Q1_SEEDS = range(1, 11)
+BENCH3_PARTS = ("all", "main", "ablation", "uvlo", "classic", "q1")
 INCOMPLETE = ".incomplete-"      # marker of a seed folder moved aside by the resume guard
 
 
@@ -154,6 +172,11 @@ def bench3_jobs(part: str = "all") -> List[Tuple[str, str]]:
         for sp in spec.SPECS:
             jobs.append((f"piezo-bench3-classic-{sp.lower()}",
                          _bench3_seed_major(sp, list(BENCH3_CLASSIC_ARMS), range(1, n + 1))))
+    if part == "q1":
+        for sp in spec.SPECS:
+            arms = [a for a, specs in BENCH3_Q1.items() if sp in specs]
+            if arms:
+                jobs.append((f"piezo-bench3-q1-{sp.lower()}", _bench3_seed_major(sp, arms, BENCH3_Q1_SEEDS)))
     if part in ("all", "uvlo"):
         for sp in BENCH3_UVLO_SPECS:
             jobs.append((f"piezo-bench3-uvlo-{sp.lower()}",
@@ -228,7 +251,7 @@ RUN_FIELDS = ["spec", "variant", "seed", "run", "stop_reason", "met_search", "me
               "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims", "n_screen_sims", "wall_s",
               "model_s", "model_calls", "prompt_tokens", "completion_tokens", "first_met_t", "first_met_sims",
               "heldout_pass", "mc_pass_all", "selected_name", "selected_origin", "sel_scalar", "worst_vout",
-              "worst_pout_uw", "ref_selected"]
+              "worst_pout_uw", "ref_selected", "worst_power_ratio", "sim_seconds", "max_sims"]
 
 
 def _json(p: Path, default=None):
@@ -254,8 +277,11 @@ def _selected_perf(run: Path, cid: str, origin: Optional[str] = None) -> dict:
     lowest power into the load (vavg^2 / RL, in uW). That is the selected design, unless the run selected the
     reference circuit (nothing proposed beat it): then the best proposed design, so an arm is not credited with
     the reference's output. A failed simulation or a reversed output counts as no power. Runs written before
-    measurements.csv existed leave the cells empty."""
-    perf = {"sel_scalar": None, "worst_vout": None, "worst_pout_uw": None, "ref_selected": origin == "reference"}
+    measurements.csv existed leave the cells empty. worst_power_ratio is the dimensionless worst-condition
+    min_c P_out / P_req = min_c (vavg / vout_min)^2, comparable across specs whose loads differ by 100x (None
+    without the spec's vout_min in spec.json)."""
+    perf = {"sel_scalar": None, "worst_vout": None, "worst_pout_uw": None, "ref_selected": origin == "reference",
+            "worst_power_ratio": None}
     cand = run / "candidates.csv"
     if cand.exists():
         with cand.open(newline="", encoding="utf-8") as f:
@@ -287,6 +313,9 @@ def _selected_perf(run: Path, cid: str, origin: Optional[str] = None) -> dict:
             ps.append(v * v / rl[r["condition"]] * 1e6)
     if vs:
         perf["worst_vout"], perf["worst_pout_uw"] = min(vs), min(ps)
+        vmin = next((c.get("limit") for c in sj.get("criteria") or [] if c.get("id") == "vout_min"), None)
+        if vmin:
+            perf["worst_power_ratio"] = min((v / vmin) ** 2 for v in vs)
     return perf
 
 
@@ -307,8 +336,10 @@ def _run_row(run: Path) -> Optional[dict]:
            "selected_name": outcome.get("selected_name"), "selected_origin": outcome.get("selected_origin")}
     row.update(_selected_perf(run, outcome["selected_id"], outcome.get("selected_origin")))
     for k in ("rounds", "n_proposals", "n_invalid", "n_duplicate", "n_topologies", "n_screen_pass", "n_sims",
-              "n_screen_sims", "wall_s", "model_s", "model_calls", "prompt_tokens", "completion_tokens"):
+              "n_screen_sims", "wall_s", "model_s", "model_calls", "prompt_tokens", "completion_tokens",
+              "sim_seconds"):
         row[k] = t.get(k)
+    row["max_sims"] = cfg.get("max_sims")              # the run's simulation budget (0 or None: unlimited)
     return row
 
 
@@ -399,6 +430,8 @@ def aggregate(root) -> Tuple[List[dict], List[dict]]:
             "mean_heldout_pass": _mean(r["heldout_pass"] for r in rs),
             "median_worst_vout": _median(r["worst_vout"] for r in rs),
             "median_worst_pout_uw": _median(r["worst_pout_uw"] for r in rs),
+            "median_worst_power_ratio": _median(r.get("worst_power_ratio") for r in rs),
+            "median_sim_cpu_s": _median(r.get("sim_seconds") for r in rs),
             "median_wall_min": _min_of(_median(r["wall_s"] for r in rs)),
             "median_model_min": _min_of(_median(r["model_s"] for r in rs)),
             "sims_per_success": (sum(r["n_sims"] or 0 for r in rs) / sum(r["met_search"] for r in rs)
@@ -619,6 +652,16 @@ def _bench_table(summary: List[dict], variants=None) -> str:
                     2 + max(1, len(variants)))
 
 
+_DIGITS = ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
+
+
+def _camel(v: str) -> str:
+    """A variant name as part of a LaTeX macro name: CamelCase letters only (template_v2 -> TemplateVTwo; digits
+    are not allowed in \\newcommand names)."""
+    s = "".join(w.capitalize() for w in v.split("_"))
+    return "".join(_DIGITS[int(ch)] if ch.isdigit() else ch for ch in s if ch.isalnum())
+
+
 def bench_macros(summary: List[dict], variants=None) -> str:
     """Pooled counts over the specs per variant (Bench<Variant>Success: runs meeting the search spec,
     Bench<Variant>All: also held-out) and two-sided Fisher p-values between every pair of variants."""
@@ -626,7 +669,7 @@ def bench_macros(summary: List[dict], variants=None) -> str:
         return "\\newcommand{\\" + name + "}{" + (val if val is not None else r"\textbf{[pending]}") + "}\n"
 
     def camel(v):
-        return "".join(w.capitalize() for w in v.split("_"))
+        return _camel(v)
 
     variants = [v for v in (variants or BENCH_VARIANTS) if any(s["variant"] == v for s in summary)]
     tot = {}
@@ -643,8 +686,9 @@ def bench_macros(summary: List[dict], variants=None) -> str:
     return out
 
 
-CLASSIC_ORDER = ["full", "hinted", "oneshot", "uct", "sa", "ga", "random", "template"]
-CLASSIC_VS_FULL = ["uct", "sa", "ga", "random"]
+CLASSIC_ORDER = ["full", "hinted", "oneshot", "uct", "sa", "ga", "random", "template", "template_v2", "template_ms",
+                 "template_v2_ms", "seeded_sa", "seeded_ga"]
+CLASSIC_VS_FULL = ["uct", "sa", "ga", "random", "template_ms", "template_v2_ms", "seeded_sa", "seeded_ga"]
 # the seeds every compared arm has (bench3 main and classic waves); the ablation wave adds full runs with seeds
 # 11-30 on P2/P4/P5 only, which would weight those specs twice in the full row
 CLASSIC_SEEDS = range(1, 11)
@@ -664,14 +708,28 @@ def _classic_rows(runs: List[dict]) -> Dict[str, dict]:
         pout = [r["worst_pout_uw"] for r in rs if r["worst_pout_uw"] is not None]
         out[arm] = {"n": len(rs), "k": k, "all": sum(r["met_all"] for r in rs),
                     "pout": _median(pout), "pout_lo": _min(pout), "pout_hi": _max(pout),
+                    "power_ratio": _median(r.get("worst_power_ratio") for r in rs),
+                    "sim_cpu_s": _median(r.get("sim_seconds") for r in rs),
                     "sims_to_success": _median(r["first_met_sims"] for r in rs if r["met_search"]),
                     "sims_per_success": (sum(r["n_sims"] or 0 for r in rs) / k) if k else None,
                     "wall_min": _min_of(_median(r["wall_s"] for r in rs)),
                     "model_min": _min_of(_median(r["model_s"] for r in rs)),
                     "sims_used": _median(r["n_sims"] for r in rs),
                     "screen_sims": _median(r["n_screen_sims"] for r in rs), "stops": stops,
-                    "ref_selected": sum(bool(r.get("ref_selected")) for r in rs)}
+                    "ref_selected": sum(bool(r.get("ref_selected")) for r in rs),
+                    "specs": sorted({r["spec"] for r in rs})}
     return out
+
+
+def _full_vs(runs: List[dict], rows_by: Dict[str, dict], arm: str) -> Tuple[int, int, float, bool]:
+    """(full's successes, full's runs, two-sided Fisher p, restricted): full is compared on the specs the arm ran
+    only (the Q1 arms run on P2/P3/P5), so a 3-spec arm is not tested against full's 6-spec total; restricted is
+    True when that subset differs from full's own specs."""
+    specs = set(rows_by[arm]["specs"])
+    fr = [r for r in runs if r["variant"] == "full" and (r.get("seed") or 0) in CLASSIC_SEEDS and r["spec"] in specs]
+    kf, nf = sum(r["met_search"] for r in fr), len(fr)
+    a = rows_by[arm]
+    return kf, nf, fisher_two_sided(kf, nf, a["k"], a["n"]), specs != set(rows_by["full"]["specs"])
 
 
 def _classic_table(runs: List[dict]) -> str:
@@ -683,25 +741,30 @@ def _classic_table(runs: List[dict]) -> str:
     for arm, c in rows_by.items():
         rng = "" if c["pout"] is None else f" ({c['pout_lo']:.1f}--{c['pout_hi']:.1f})"
         rows.append([tex(arm), f"{c['k']}/{c['n']}", f"{c['all']}/{c['n']}",
-                     _num(c["pout"], "{:.1f}") + rng, _num(c["sims_used"]), _num(c["screen_sims"]),
-                     _num(c["sims_to_success"]), _num(c["sims_per_success"]),
-                     _num(c["wall_min"], "{:.1f}"), _num(c["model_min"], "{:.1f}")])
-    head = ["Arm", "Spec met", "Also held-out", r"Worst $P_{out}$ [$\mu$W]", "Sims used", "Screen sims",
-            "Sims to 1st success", "Sims per success", "Wall [min]", "Model [min]"]
-    text = _tabular("lrrrrrrrrr", head, rows, 10)
+                     _num(c["pout"], "{:.1f}") + rng, _num(c["power_ratio"], "{:.2f}"), _num(c["sims_used"]),
+                     _num(c["screen_sims"]), _num(c["sims_to_success"]), _num(c["sims_per_success"]),
+                     _num(c["sim_cpu_s"]), _num(c["wall_min"], "{:.1f}"), _num(c["model_min"], "{:.1f}")])
+    head = ["Arm", "Spec met", "Also held-out", r"Worst $P_{out}$ [$\mu$W]", r"Worst $P_{out}/P_{req}$", "Sims used",
+            "Screen sims", "Sims to 1st success", "Sims per success", "Sim CPU [s]", "Wall [min]", "Model [min]"]
+    text = _tabular("lrrrrrrrrrrr", head, rows, 12)
     text += (f"% seeds {CLASSIC_SEEDS.start}-{CLASSIC_SEEDS.stop - 1} of every arm, pooled over specs (the ablation "
-             f"seeds of full are left out). Sims used and screen sims are medians per run.\n")
+             f"seeds of full are left out). Sims used, screen sims and simulator CPU seconds are medians per run; "
+             f"P_out/P_req = min over the search conditions of (vavg / vout_min)^2, comparable across specs.\n")
     text += "% stop reasons: " + "; ".join(
         f"{tex(a)}: " + ", ".join(f"{tex(k)} {v}" for k, v in sorted(c["stops"].items()))
         for a, c in rows_by.items()) + "\n"
     text += ("% reference selected: " + ", ".join(f"{tex(a)} {c['ref_selected']}/{c['n']}" for a, c in rows_by.items())
              + " (nothing proposed beat the reference; P_out is then that of the arm's best proposed design)\n")
     if "full" in rows_by:
-        f = rows_by["full"]
-        ps = [f"{tex(a)} p={fisher_two_sided(f['k'], f['n'], rows_by[a]['k'], rows_by[a]['n']):.2g}"
-              for a in CLASSIC_VS_FULL if a in rows_by]
+        ps = []
+        for a in CLASSIC_VS_FULL:
+            if a in rows_by:
+                kf, nf, p, restricted = _full_vs(runs, rows_by, a)
+                ps.append(f"{tex(a)} p={p:.2g}" + (f" (full {kf}/{nf} on {','.join(rows_by[a]['specs'])})"
+                                                   if restricted else ""))
         if ps:
-            text += "% Two-sided Fisher exact test of spec met against full: " + ", ".join(ps) + "\n"
+            text += ("% Two-sided Fisher exact test of spec met against full (on the specs the arm ran): "
+                     + ", ".join(ps) + "\n")
     return text
 
 
@@ -710,19 +773,19 @@ def classic_macros(runs: List[dict]) -> str:
         return "\\newcommand{\\" + name + "}{" + (val if val is not None else r"\textbf{[pending]}") + "}\n"
 
     def camel(v):
-        return "".join(w.capitalize() for w in v.split("_"))
+        return _camel(v)
     rows_by = _classic_rows(runs)
     out = ""
     for arm, c in rows_by.items():
         out += (m(f"ClassicSuccess{camel(arm)}", f"{c['k']}/{c['n']}") + m(f"ClassicAll{camel(arm)}", f"{c['all']}/{c['n']}")
                 + m(f"ClassicPout{camel(arm)}", None if c["pout"] is None else f"{c['pout']:.1f}")
+                + m(f"ClassicPowerRatio{camel(arm)}", None if c["power_ratio"] is None else f"{c['power_ratio']:.2f}")
+                + m(f"ClassicSimCpu{camel(arm)}", None if c["sim_cpu_s"] is None else f"{c['sim_cpu_s']:.0f}")
                 + m(f"ClassicWall{camel(arm)}", None if c["wall_min"] is None else f"{c['wall_min']:.1f}"))
     if "full" in rows_by:
-        f = rows_by["full"]
         for a in CLASSIC_VS_FULL:
             if a in rows_by:
-                out += m(f"ClassicFullVs{camel(a)}P",
-                         f"{fisher_two_sided(f['k'], f['n'], rows_by[a]['k'], rows_by[a]['n']):.2g}")
+                out += m(f"ClassicFullVs{camel(a)}P", f"{_full_vs(runs, rows_by, a)[2]:.2g}")
     return out
 
 
@@ -815,14 +878,18 @@ def write_stats(gen_dir, root, comparisons, seeds=None) -> dict:
     specs = sorted({r["spec"] for r in runs})
 
     def surv(rs):
-        """(times, events, skipped): success time = first_met_sims, censored at n_sims; a run with no
-        usable time is skipped."""
+        """(times, events, skipped): success time = first_met_sims. A run that never met the spec is censored at
+        its simulation budget (max_sims from config.json), the common horizon every arm was allowed: censoring it
+        where it stopped (n_sims) would treat an early stop (one-shot, template, stagnation) as uninformative and
+        count the post-search Monte Carlo sims. Runs without a budget fall back to n_sims; a run with no usable
+        time is skipped."""
         t, e, skipped = [], [], 0
         for r in rs:
             if r["met_search"]:
                 ok, time = bool(r["first_met_sims"]), r["first_met_sims"]
             else:
-                ok, time = r["n_sims"] is not None, r["n_sims"]
+                time = r.get("max_sims") or r["n_sims"]
+                ok = time is not None
             if ok:
                 t.append(float(time))
                 e.append(bool(r["met_search"]))
