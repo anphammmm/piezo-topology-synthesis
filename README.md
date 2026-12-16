@@ -397,6 +397,22 @@ Outputs in the run folder: `calibration.json` (fitted losses, errors, human bar)
 each archived circuit against five classic topologies (`known:`, `known-stage:` or `new`); novelty against
 the literature is for the user to confirm before any paper claim.
 
+### Inductor check and the wider class
+
+In the narrow class no AI circuit beat the SSHI; the best out-of-class circuits used about 1 mH. Two Panda
+jobs separate the inductor from the structure, on the fitted device models of `yue2024-s1`:
+
+- `evo_lcheck` re-sizes the human SSHI from given inductances without the class limits, as the engine sizes
+  out-of-class AI structures: `python3 -u -m piezo_synth.evo_lcheck --calibration
+  runs/evo/yue2024-s1/calibration.json --out runs/evo/lcheck --l-uh 120 1000` (writes `lcheck.json`).
+- `yue2024_wide` is a medium class on the same piezo and 5 V rating: 4 switches, one capacitor up to 200 nF,
+  one inductor up to 2 mH, 6 phases, 4 active diodes. Its bar is rebuilt from every human circuit that fits
+  (SSHI from 120 uH to 2 mH, parallel and series SSHI, the published hybrid SSHI and energy-investing circuits,
+  FBR, doubler; SECE needs 5 active diodes and stays out), each sized inside the class:
+  `python3 -u -m piezo_synth.evo_rebar --arena yue2024_wide --calibration runs/evo/yue2024-s1/calibration.json
+  --out runs/evo/wide-bar`, then `python3 -u -m piezo_synth.evo_run --arena yue2024_wide --out runs/evo/wide-s1
+  --hours 48 --session-hours 23 --llm-key <key file> --calibration runs/evo/wide-bar/calibration.json`.
+
 ## Trained core model: data (Phase 1)
 
 The plan in `docs/proposals/2026-12-14-trained-core-model.md` trains a small open model on circuits instead of

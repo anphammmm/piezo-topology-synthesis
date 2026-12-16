@@ -6,7 +6,7 @@ coupling factor alpha), so a circuit that pulls more charge also damps the beam,
 current source. Its short-circuit resonance is at the excitation frequency, as in the measurements."""
 import dataclasses
 import math
-from dataclasses import dataclass, field
+from dataclasses import replace, dataclass, field
 from typing import Dict, Tuple
 
 
@@ -150,3 +150,11 @@ def arena(name: str) -> Arena:
         return ARENAS[name]
     except KeyError:
         raise KeyError(f"unknown arena {name!r}; known: {sorted(ARENAS)}") from None
+
+# A wider ("medium") hardware class on the same calibrated piezo and 5 V rating: up to 4 switches, one capacitor
+# up to 200 nF, one inductor up to 2 mH, 6 phases, 4 active diodes. Its human bar is not the narrow one: it is
+# rebuilt by evo_rebar from every human circuit that fits this class (SSHI at larger inductors, the published
+# hybrid SSHI and energy-investing circuits), each sized inside the class with the AI's CMA-ES budget.
+_WIDE_LIMITS = ClassLimits(n_switch=4, n_cap=1, c_flying_f=200e-9, l_total_h=2e-3, n_ind=1, n_phase=6, n_act=4)
+ARENAS["yue2024_wide"] = replace(ARENAS["yue2024_sshi"], id="yue2024_wide", limits=_WIDE_LIMITS,
+                                 human_limits={"wide": _WIDE_LIMITS})
