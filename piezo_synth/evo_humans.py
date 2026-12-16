@@ -176,14 +176,17 @@ def calibrate(a: Arena, sim, budget: int = 240, seed: int = 0) -> Tuple[Arena, d
     return ab, report
 
 
-def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str, Genome]] = None) -> dict:
+def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str, Genome]] = None,
+              in_class: bool = True) -> dict:
     """Each human circuit as rebuilt and as re-sized by the same CMA-ES budget the AI's structures get;
-    the bar is the best re-sized G (re-sizing never lowers a circuit below its rebuilt value)."""
+    the bar is the best re-sized G (re-sizing never lowers a circuit below its rebuilt value).
+    in_class=False sizes without the class limits, as the engine sizes out-of-class AI structures."""
     circuits = circuits or {"sshi": sshi(a, max(TARGET_L))}
     out = {}
     for name, g in circuits.items():
         rebuilt = evaluate_genome(g, a, sim, f"human-{name}")
-        g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized", limits=a.limits)
+        g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized",
+                                     limits=a.limits if in_class else None)
         if not sized.ok or (rebuilt.ok and rebuilt.g_net >= sized.g_net):
             g2, sized = g, rebuilt
         out[name] = {"g_rebuilt": rebuilt.g_net if rebuilt.ok else None,

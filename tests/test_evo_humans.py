@@ -122,6 +122,18 @@ class HumansTest(unittest.TestCase):
         g = parse_genome(bar["genome"])
         self.assertEqual(validate_genome(g, A.limits), [])
 
+    def test_human_bar_out_of_class_may_size_beyond_the_class(self):
+        # the AI's out-of-class structures are sized without the class limits; the matching human check must be too
+        def fn(text):
+            lv = inductance(text) or 1e-5
+            return meas(evo_arena.p_fbr_star(A) * (2.0 + math.log10(lv / 1e-5)) * (1 - 0.05 * (vrect(text) - 2.0) ** 2),
+                        vmax=vrect(text) + 0.3)
+        bar = evo_humans.human_bar(A, self.sim(fn), budget=24, seed=0,
+                                   circuits={"sshi-1000u": evo_humans.sshi(A, 1e-3)}, in_class=False)
+        g = parse_genome(bar["genome"])
+        l1 = next(c.value for c in g.components if c.id == "L1")
+        self.assertGreater(l1, A.limits.l_total_h)
+
     def test_sshi_flip_ends_at_the_current_zero(self):
         # dur is in units of pi*sqrt(L*Cp), half the LC period; the damped flip's current returns to zero a
         # little later, at pi/omega_d
