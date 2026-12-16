@@ -1,0 +1,90 @@
+% fig_topologies.tex -- three synthesized harvester topologies from runs/bench3 (origin/results).
+% Needs \usepackage{circuitikz} and \usepackage{siunitx} in the preamble (main.tex already loads siunitx).
+% Values are those of the selected designs (selected/circuit.json) of
+%   (a) P1/full/seed9 (sshi_correct_bridge), (b) P2/full/seed8 (SSHI_pi_filter), (c) P3/full/seed1 (sshi_filtered).
+% Diode node order in circuit.json is [anode, cathode]; all three share the front end on the left.
+\begin{circuitikz}[american, font=\footnotesize, line width=0.5pt,
+  lab/.style={font=\scriptsize, align=left, inner sep=1pt},
+  note/.style={font=\scriptsize\itshape, text=black!70, align=center, inner sep=1pt},
+  ttl/.style={font=\footnotesize, anchor=south west, inner sep=0pt},
+  grp/.style={draw=black!45, dashed, rounded corners=2pt, line width=0.4pt}]
+\ctikzset{bipoles/length=0.85cm, diodes/scale=0.85, sources/scale=0.9, switches/scale=0.9}
+\providecommand*{\TopoLbl}[2]{\shortstack[l]{#1\\#2}}
+% ------------------------------------------------------------------ shared front end
+\begin{scope}[shift={(0,0.33)}]
+\def\yb{4.2}\def\yt{7.2}\def\ym{5.7}
+\draw[grp] (-0.75,3.95) rectangle (2.95,7.45);
+\node[note] at (1.1,3.75) {piezo model};
+\draw (0,\yb) to[I, l=$I_p$] (0,\yt);
+\draw (1.1,\yb) to[C, l_=$C_p$, *-*] (1.1,\yt);
+\draw (2.2,\yb) to[R, l_=$R_p$, *-*] (2.2,\yt);
+\draw (3.7,\yb) to[L, l_=$L_1$, *-] (3.7,\ym) to[nos, l=$S_1$, -*] (3.7,\yt);
+\draw (0,\yt) -- (7.4,\yt) (0,\yb) -- (7.4,\yb);
+\node[draw, rounded corners=1.5pt, align=center, inner sep=2pt, font=\scriptsize] (sync) at (5.0,6.45)
+  {\textbf{SYNC}\\$t_\mathrm{on}$ at $v_p$ peaks};
+\draw[dashed, -{Stealth[length=1.6mm]}] (sync.west) -- (4.0,6.45);
+\coordinate (BL) at (6.2,\ym); \coordinate (BT) at (7.4,\yt);
+\coordinate (BB) at (7.4,\yb); \coordinate (BR) at (8.6,\ym);
+\draw (BL) to[D*] (BT) to[D*] (BR);
+\draw (BL) to[D*] (BB) to[D*] (BR);
+\node[font=\scriptsize, align=center] at (7.4,\ym) {4$\times$\\DSCH};
+\draw (BL) node[ground]{};
+\draw (BR) to[short, -o] (9.3,\ym) node[above] {$v_r$};
+\node[note] at (3.7,3.75) {parallel SSHI};
+\node[note] at (7.4,3.75) {Schottky full bridge};
+\node[ttl] at (-0.75,7.82) {\textbf{Shared front end} (all three designs)};
+% per-design front-end values
+\node[anchor=north, font=\scriptsize, inner sep=0pt] at (4.3,2.75) {%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & Run (\texttt{runs/bench3}) & $L_1$ & $t_\mathrm{on}$ & Held-out & Sims to 1st \\
+\midrule
+(a) & P1 / full / seed 9 & \SI{1.69}{mH} & \SI{20.9}{\micro s} & 4/4 & 147 \\
+(b) & P2 / full / seed 8 & \SI{10.0}{mH} & \SI{44.6}{\micro s} & 2/4 & 867 \\
+(c) & P3 / full / seed 1 & \SI{1.53}{mH} & \SI{20.5}{\micro s} & 4/4 & 513 \\
+\bottomrule
+\end{tabular}};
+\end{scope}
+% ------------------------------------------------------------------ output stages
+% (a) standard clamped parallel SSHI
+\begin{scope}[shift={(10.3,5.9)}]
+\def\h{1.7}
+\node[ttl] at (0,\h+0.55) {\textbf{(a)} Standard clamped parallel SSHI};
+\draw (0,\h) node[left] {$v_r$} to[short, o-] (4.3,\h) to[short, -o] (5.0,\h) node[right] {$v_\mathrm{out}$};
+\draw (0,0) node[ground]{} -- (4.3,0);
+\draw (1.2,0) to[C, l_={\TopoLbl{$C_\mathrm{out}$}{\SI{1.98}{\micro F}}}, *-*] (1.2,\h);
+\draw (2.75,0) to[zD*, l_={\TopoLbl{DZ33}{\SI{3.3}{V}}}, *-*] (2.75,\h);
+\draw (4.3,0) to[R, l_=$R_L$] (4.3,\h);
+\node[note, anchor=north] at (2.75,-0.12) {3.3\,V zener clamp};
+\end{scope}
+% (b) high-voltage composite clamp + LC pi filter
+\begin{scope}[shift={(10.3,2.85)}]
+\def\h{1.7}
+\node[ttl] at (0,\h+0.55) {\textbf{(b)} HV composite clamp + LC $\pi$-filter SSHI};
+\draw (0,\h) node[left] {$v_r$} to[short, o-] (0.9,\h)
+  to[L, l={$L_\mathrm{filt}$ \SI{1.24}{mH}}, *-*] (2.6,\h) -- (5.6,\h) to[short, -o] (6.2,\h)
+  node[right] {$v_\mathrm{out}$};
+\draw (0,0) node[ground]{} -- (5.6,0);
+\draw (0.9,0) to[C, l_={\TopoLbl{$C_\mathrm{mid}$}{\SI{1.15}{\micro F}}}, *-] (0.9,\h);
+\draw (2.6,0) to[C, l_={\TopoLbl{$C_\mathrm{out}$}{\SI{0.73}{\micro F}}}, *-] (2.6,\h);
+\draw (4.15,0) to[zD*, l_=DZ33, *-] (4.15,0.85) to[D*, invert, l_={4$\times$DSI}, -*] (4.15,\h);
+\draw (5.6,0) to[R, l_=$R_L$] (5.6,\h);
+\node[note, anchor=north] at (1.75,-0.12) {LC $\pi$-filter};
+\node[note, anchor=north] at (4.15,-0.12) {series clamp $\approx$\SI{5.5}{V}};
+\end{scope}
+% (c) weak-excitation RC-buffered parallel SSHI
+\begin{scope}[shift={(10.3,-0.2)}]
+\def\h{1.7}
+\node[ttl] at (0,\h+0.55) {\textbf{(c)} Weak-excitation RC-buffered SSHI};
+\draw (0,\h) node[left] {$v_r$} to[short, o-] (0.9,\h)
+  to[R, l={$R_\mathrm{filt}$ \SI{2.65}{k\ohm}}, *-*] (2.6,\h) -- (5.6,\h) to[short, -o] (6.2,\h)
+  node[right] {$v_\mathrm{out}$};
+\draw (0,0) node[ground]{} -- (5.6,0);
+\draw (0.9,0) to[C, l_={\TopoLbl{$C_\mathrm{store}$}{\SI{70}{nF}}}, *-] (0.9,\h);
+\draw (2.6,0) to[C, l_={\TopoLbl{$C_\mathrm{out}$}{\SI{243}{nF}}}, *-] (2.6,\h);
+\draw (4.15,0) to[zD*, l_={\TopoLbl{DZ33}{\SI{3.3}{V}}}, *-*] (4.15,\h);
+\draw (5.6,0) to[R, l_=$R_L$] (5.6,\h);
+\node[note, anchor=north] at (0.9,-0.12) {fast start};
+\node[note, anchor=north] at (2.6,-0.12) {ripple $<$\SI{50}{mV}};
+\end{scope}
+\end{circuitikz}

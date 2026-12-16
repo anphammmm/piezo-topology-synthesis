@@ -1,18 +1,18 @@
-\begin{tabular}{lrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrr}
 \toprule
-Arm & Spec met & Also held-out & Worst $P_{out}$ [$\mu$W] & Sims used & Screen sims & Sims to 1st success & Sims per success & Wall [min] & Model [min] \\
+Arm & Spec met & Also held-out & Worst $P_{out}$ [$\mu$W] & Worst $P_{out}/P_{req}$ & Sims used & Screen sims & Sims to 1st success & Sims per success & Sim CPU [s] & Wall [min] & Model [min] \\
 \midrule
-full & 29/60 & 18/60 & 2.5 (0.0--5.3) & 630 & 75 & 171 & 1650 & 28.6 & 24.5 \\
-hinted & 40/60 & 24/60 & 2.5 (0.0--5.3) & 726 & 75 & 216 & 1317 & 30.2 & 20.9 \\
-oneshot & 6/60 & 4/60 & 2.5 (0.0--6.3) & 185 & 15 & 201 & 2499 & 7.3 & 3.9 \\
-uct & 0/60 & 0/60 & 0.5 (0.0--6.7) & 3167 & 2700 & -- & -- & 57.2 & 0.0 \\
-sa & 1/60 & 1/60 & 0.7 (0.0--7.3) & 3172 & 2175 & 2907 & 176400 & 50.7 & 0.0 \\
-ga & 0/60 & 0/60 & 0.9 (0.0--5.8) & 3175 & 2145 & -- & -- & 44.6 & 0.0 \\
-random & 0/60 & 0/60 & 0.5 (0.0--5.8) & 3167 & 2706 & -- & -- & 53.2 & 0.0 \\
-template & 27/60 & 16/60 & 2.5 (0.1--5.3) & 909 & 147 & 303 & 2158 & 16.5 & 0.0 \\
+full & 29/60 & 18/60 & 2.5 (0.0--5.3) & 3.16 & 630 & 75 & 171 & 1650 & 5996 & 28.6 & 24.5 \\
+hinted & 40/60 & 24/60 & 2.5 (0.0--5.3) & 3.40 & 726 & 75 & 216 & 1317 & 6063 & 30.2 & 20.9 \\
+oneshot & 6/60 & 4/60 & 2.5 (0.0--6.3) & 1.47 & 185 & 15 & 201 & 2499 & 1428 & 7.3 & 3.9 \\
+uct & 0/60 & 0/60 & 0.5 (0.0--6.7) & 0.20 & 3167 & 2700 & -- & -- & 20066 & 57.2 & 0.0 \\
+sa & 1/60 & 1/60 & 0.7 (0.0--7.3) & 0.28 & 3172 & 2175 & 2907 & 176400 & 18481 & 50.7 & 0.0 \\
+ga & 0/60 & 0/60 & 0.9 (0.0--5.8) & 0.35 & 3175 & 2145 & -- & -- & 17333 & 44.6 & 0.0 \\
+random & 0/60 & 0/60 & 0.5 (0.0--5.8) & 0.29 & 3167 & 2706 & -- & -- & 19334 & 53.2 & 0.0 \\
+template & 27/60 & 16/60 & 2.5 (0.1--5.3) & 2.38 & 909 & 147 & 303 & 2158 & 7120 & 16.5 & 0.0 \\
 \bottomrule
 \end{tabular}
-% seeds 1-10 of every arm, pooled over specs (the ablation seeds of full are left out). Sims used and screen sims are medians per run.
+% seeds 1-10 of every arm, pooled over specs (the ablation seeds of full are left out). Sims used, screen sims and simulator CPU seconds are medians per run; P_out/P_req = min over the search conditions of (vavg / vout_min)^2, comparable across specs.
 % stop reasons: full: round\_budget 6, search\_spec\_met 28, stagnation 17, time\_budget 9; hinted: model\_done 1, round\_budget 4, search\_spec\_met 38, stagnation 15, time\_budget 2; oneshot: model\_done 36, round\_budget 22, search\_spec\_met 2; uct: sim\_budget 42, time\_budget 18; sa: search\_spec\_met 1, sim\_budget 44, time\_budget 15; ga: sim\_budget 52, time\_budget 8; random: sim\_budget 48, time\_budget 12; template: model\_done 40, search\_spec\_met 20
 % reference selected: full 10/60, hinted 0/60, oneshot 46/60, uct 45/60, sa 33/60, ga 32/60, random 44/60, template 0/60 (nothing proposed beat the reference; P_out is then that of the arm's best proposed design)
-% Two-sided Fisher exact test of spec met against full: uct p=4.1e-11, sa p=8.2e-10, ga p=4.1e-11, random p=4.1e-11
+% Two-sided Fisher exact test of spec met against full (on the specs the arm ran): uct p=4.1e-11, sa p=8.2e-10, ga p=4.1e-11, random p=4.1e-11

@@ -112,9 +112,9 @@
         ]
       ],
       "survival_skipped": 0,
-      "p_stratified": 0.013236141435808348,
-      "p_logrank": 0.12925607268541003,
-      "p_holm": 0.026472282871616695
+      "p_stratified": 0.01323614143580835,
+      "p_logrank": 0.01018818508072616,
+      "p_holm": 0.0264722828716167
     },
     {
       "a": "full",
@@ -162,9 +162,9 @@
         ]
       ],
       "survival_skipped": 0,
-      "p_stratified": 0.79847821009362,
-      "p_logrank": 0.4011477907976557,
-      "p_holm": 0.79847821009362
+      "p_stratified": 0.7984782100936202,
+      "p_logrank": 0.6743040528925002,
+      "p_holm": 0.7984782100936202
     },
     {
       "a": "full",
@@ -213,7 +213,7 @@
       ],
       "survival_skipped": 0,
       "p_stratified": 1.031168856470163e-06,
-      "p_logrank": 0.007345325637404064,
+      "p_logrank": 8.455065392878777e-07,
       "p_holm": 3.0935065694104892e-06
     },
     {
@@ -263,7 +263,7 @@
       ],
       "survival_skipped": 0,
       "p_stratified": 1.4654397960064942e-10,
-      "p_logrank": 5.001819265693248e-13,
+      "p_logrank": 2.2437351849079386e-10,
       "p_holm": 5.861759184025977e-10
     },
     {
@@ -313,7 +313,7 @@
       ],
       "survival_skipped": 0,
       "p_stratified": 7.811100977395869e-12,
-      "p_logrank": 5.001819265693248e-13,
+      "p_logrank": 7.26006329657779e-11,
       "p_holm": 5.467770684177108e-11
     },
     {
@@ -363,7 +363,7 @@
       ],
       "survival_skipped": 0,
       "p_stratified": 7.811100977395869e-12,
-      "p_logrank": 5.45331014071508e-13,
+      "p_logrank": 7.26006329657779e-11,
       "p_holm": 5.467770684177108e-11
     },
     {
@@ -413,7 +413,7 @@
       ],
       "survival_skipped": 0,
       "p_stratified": 7.811100977395869e-12,
-      "p_logrank": 5.001819265693248e-13,
+      "p_logrank": 7.26006329657779e-11,
       "p_holm": 5.467770684177108e-11
     }
   ],
@@ -421,31 +421,31 @@
     "full": {
       "P1/H4/ripple": 3,
       "P1/H4/settled": 6,
-      "P2/H3/ripple": 3,
       "P2/H4/vout_min": 3,
       "P2/H4/startup": 3,
       "P2/H3/vout_max": 3,
+      "P2/H3/ripple": 3,
       "P3/H4/ripple": 1,
       "P3/H4/settled": 1,
-      "P4/H1/vout_max": 1,
-      "P4/H1/settled": 1,
-      "P4/H1/startup": 1,
       "P4/H1/ripple": 1,
+      "P4/H1/settled": 1,
+      "P4/H1/vout_max": 1,
       "P4/H1/vout_min": 1,
-      "P4/H3/ripple": 1
+      "P4/H3/ripple": 1,
+      "P4/H1/startup": 1
     },
     "hinted": {
       "P1/H4/settled": 7,
       "P1/H4/ripple": 3,
-      "P2/H4/startup": 3,
       "P2/H4/vout_min": 3,
+      "P2/H4/startup": 3,
       "P2/H3/vout_max": 3,
       "P2/H3/ripple": 1,
       "P3/H4/ripple": 4,
       "P3/H4/settled": 4,
       "P4/H4/ripple": 1,
-      "P4/H4/settled": 2,
-      "P4/H1/settled": 1
+      "P4/H1/settled": 1,
+      "P4/H4/settled": 2
     },
     "oneshot": {
       "P1/H4/settled": 1,
