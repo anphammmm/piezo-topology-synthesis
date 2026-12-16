@@ -1,57 +1,57 @@
 \documentclass[journal]{IEEEtran}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+\fi
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{siunitx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[RPvoltages]{circuitikz}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{url}
 \usepackage{cite}
-\usepackage{siunitx}
 
-% Text that can only be written once the experiment campaign has run. Search for \pending before submission.
+% Placeholders only for still-running Panda post-checks (search for \pending before submission).
 \newcommand{\pending}[1]{\textcolor{red}{\textit{[#1]}}}
-% Figures produced by the notebook's Aggregate cell; a placeholder box until they exist.
 \newcommand{\maybegraphic}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
   \fbox{\parbox{#2}{\centering\vspace{1.5em}\pending{figure pending: #1}\vspace{1.5em}}}}}
 \input{generated/macros.tex}
 \input{generated/macros_bench.tex}
+\input{generated/macros_classic.tex}
+\input{generated/macros_postcheck.tex}
 
 \begin{document}
 
-\title{Language-Model-Guided Topology Synthesis of Piezoelectric Energy-Harvesting Interfaces with Power Screening and Asynchronous Sizing}
+\title{Closed-Loop Language-Model Topology Synthesis for Piezoelectric Harvesting Interfaces: A Controlled Multi-Specification Benchmark}
 
 \author{\pending{Author list and affiliations}}
 
 \maketitle
 
 \begin{abstract}
-Choosing the structure of a piezoelectric energy-harvesting interface is the step that decides whether a
-specification can be met at all, and it is still done by hand. We present a closed-loop synthesis method in
-which a large language model (LLM) proposes circuit structures, a circuit simulator evaluates them under
-several operating conditions, and the measured results are fed back for the next proposal. Three
-mechanisms make the loop practical. First, a physics-based power screen rejects unsized structures that
-cannot deliver the load's power at the minimum supply voltage, using short simulations with the storage
-node fixed at that voltage; for interfaces whose average output current does not increase with the
-storage voltage it is a necessary condition for meeting the minimum-voltage requirement. Second, an
-evolution strategy sizes the surviving structures in parallel batches while the model is reasoning, so
-the model's latency hides the sizing cost. Third, results are returned to the model with plain-language
-diagnoses that name the failing function of the circuit. On a specification that a full-bridge rectifier
-fails under five of six search conditions, and on which the screen agrees with full simulation in every
-calibration case, the full method met the search specification in \FullSuccess{} of its
-runs, as did every other model-based variant (35 of 35 runs), against \RandomSuccess{} for a model-free
-baseline (two-sided Fisher exact test, $p=\RandomVsFullP{}$), with a median of \FullSimsToSuccess{}
-simulations to the first design meeting the specification. Every selected design is a synchronous-switch
-(SSHI) interface with a full bridge and a zener clamp. Only 8 of the 35 designs also pass the four held-out
-conditions: all others fail at the hottest, most heavily loaded condition, which the hand-made witness fails
-as well. With five seeds per variant, the ablations do not separate the screen, the diagnoses or the
-sizing strategy from one another; on this specification the language model's prior does most of the work.
-The prompt used there contained fragments of the textbook answer. On a benchmark of five specifications
-with a prompt free of them, the method met the search specification in \BenchFullSuccess{} runs, against
-\BenchHintedSuccess{} with the original prompt (two-sided Fisher exact test, $p=\BenchFullVsHintedP{}$) and
-\BenchRandomSuccess{} for the model-free baseline ($p=\BenchFullVsRandomP{}$).
+Automated topology synthesis of piezoelectric energy-harvesting interfaces is challenging because multi-corner
+voltage, start-up, and ripple specifications require coordinating switching, rectification, clamping, and
+filtering. We present a closed-loop synthesis framework combining a large language model (LLM) topology
+proposer, a constant-voltage power screen, and a latency-hidden asynchronous $(1+8)$ evolution-strategy (ES)
+sizer, evaluated on a controlled six-specification, eight-arm, \BenchRuns{}-run benchmark under a hint-free
+prompt. Prior-free classical graph optimisers (simulated annealing, genetic algorithm, UCT tree search, random
+generation) met the search specification in 1/240 runs ($p \le \num{\ClassicFullVsSaP}$). One-shot LLM
+prompting without simulator feedback solved \BenchOneshotSuccess{} runs (\BenchOneshotAll{} held-out). A
+twelve-circuit textbook library with identical screening and ES sizing solved \BenchTemplateSuccess{} runs
+(\BenchTemplateAll{} held-out), matching or beating the unhinted LLM on three single-mechanism specifications
+(27/30 versus 22/30 on P1, P4, P6) while solving 0/20 on P2 and P3, which require a composite multi-diode clamp
+or post-rectifier adaptation. The unhinted closed-loop LLM solved \BenchFullSuccess{} runs (\BenchFullAll{}
+held-out), versus \BenchHintedSuccess{} (\BenchHintedAll{}) with textbook prompt hints restored (exact
+stratified $p=\StatsFullVsHintedStratP{}$, Holm-adjusted $p=\StatsFullVsHintedHolmP{}$, pooled Fisher
+$p=\StatsFullVsHintedFisherP{}$, stratified budget-censored log-rank $p=\StatsFullVsHintedLogrankP{}$).
+Post-hoc self-powered UVLO re-simulation retains \UvloTotalSearch{} search-feasible designs (\UvloTotalAll{}
+all-condition). In a separate five-seed hinted P1 ablation, model-based variants solved 35/35 runs versus 0/5
+for random generation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -61,163 +61,131 @@ sizing, evolution strategies, design automation.
 
 \section{Introduction}
 \IEEEPARstart{A}{} piezoelectric transducer on a vibrating structure delivers a small alternating current
-through a large internal capacitance. Turning it into a regulated supply for a sensor node requires an
-interface circuit, and the interface's \emph{structure} bounds what it can achieve. A full-bridge
-rectifier (FBR) can extract at most $f C_p V_{oc}^2$ from a source with open-circuit amplitude $V_{oc}$,
-capacitance $C_p$ and frequency $f$, and much less when diode drops are a sizeable fraction of
-$V_{oc}$~\cite{lefeuvre2006comparison}. Synchronized switch harvesting on an inductor
-(SSHI)~\cite{guyomar2005sshi}, synchronous charge extraction (SECE)~\cite{lefeuvre2005sece} and
-bias-flip rectifiers~\cite{ramadass2010biasflip} raise this limit by adding switches and inductors
-whose timing is locked to the vibration. A specification that combines weak excitation, heavy loads and
-an upper voltage limit under strong excitation forces the designer to combine such mechanisms, and
-choosing which ones is the step that decides feasibility; sizing can only tune a structure that is
-already capable.
+through a large internal capacitance. Converting that charge into a regulated supply for a sensor node requires
+an interface circuit whose \emph{topology} bounds what any sizing can achieve. A passive full-bridge rectifier
+(FBR) can extract at most $P^\star = f C_p V_{oc}^2$ from a source with open-circuit amplitude $V_{oc}$,
+capacitance $C_p$, and frequency $f$, and substantially less once diode forward drops become a significant
+fraction of $V_{oc}$~\cite{lefeuvre2006comparison}. Synchronized switch harvesting on an inductor
+(SSHI)~\cite{guyomar2005sshi}, synchronous electric charge extraction (SECE)~\cite{lefeuvre2005sece}, and
+bias-flip rectifiers~\cite{ramadass2010biasflip} raise this power bound by adding switches and inductors locked
+to the vibration extrema. When a specification simultaneously imposes weak-excitation extraction, heavy-load
+regulation, strong-excitation overvoltage clamping, fast cold start, and low ripple across operating corners,
+choosing and combining these mechanisms decides feasibility before sizing begins.
 
-Automated topology synthesis has a long history for amplifiers. Genetic programming over
-building blocks~\cite{mcconaghy2011mojito}, graph composition and decomposition~\cite{meissner2015feats,
-zhao2020gctg}, knowledge mining~\cite{jiao2015kmr} and deep reinforcement learning (DRL)~\cite{zhao2022drl}
-generate candidate structures and verify them by simulation-in-loop sizing. These methods spend most of
-their effort on evaluation: the DRL method of Zhao and Zhang generates $10^4$ or more candidate topologies
-per run and relies on a hash table, a symbolic fast-evaluation filter and parallel sizing to bring the
-number of sized topologies down to tens~\cite{zhao2022drl}. The policy itself starts without design
-knowledge and learns it from rewards within each run.
+Automated topology synthesis has been studied extensively for operational amplifiers and switched-mode power
+converters using genetic programming~\cite{koza1997analog,mcconaghy2011mojito}, graph composition and
+decomposition~\cite{meissner2015feats,zhao2020gctg}, knowledge mining~\cite{jiao2015kmr}, deep reinforcement
+learning (DRL)~\cite{zhao2022drl}, and learned generative
+models~\cite{dong2023cktgnn,gao2025analoggenie,chang2024lamagic,chang2025lamagic2,zhou2026explore}.
+Simulation-in-the-loop methods spend most of their compute on evaluation: Zhao and Zhang's DRL framework
+generates $10^4$ to $2.8\times 10^4$ candidate op-amp topologies per run and relies on a canonical hash table,
+a relaxed fast-evaluation filter, and feasibility-stopping sizing to reduce the number of full sizings to
+tens~\cite{zhao2022drl}. Generative neural models avoid online search from scratch, but require large curated
+datasets of simulated topologies of the target circuit class.
 
-Large language models carry a broad prior over circuit structures and can reason about why a circuit
-fails. Recent work uses them to write netlists or code for analog
-circuits~\cite{lai2025analogcoder,chen2024artisan} and to generate topologies of power
-converters~\cite{chang2024lamagic}. Two obstacles limit their use as the proposer in a synthesis loop.
-Their proposals are structurally unreliable: in a pilot run reported in Section~\ref{sec:pilot}, every
-proposal of the model connected a clamp diode backwards. And each proposal takes minutes of reasoning, so
-a loop that waits for the model and then sizes each proposal serially is slow.
+Prompted large language models (LLMs) bring a broad structural prior over analog circuits without task-specific
+retraining~\cite{lai2025analogcoder,zhang2024analogxpert,chen2024artisan,nau2025smps}. Yet prior evaluations
+rarely disentangle \emph{where} an LLM's apparent gain comes from: how much is attributable to domain priors
+absent from classical graph search, how much is inflated by subtle circuit hints leaked into the system prompt,
+how much a simple library of textbook templates already achieves under the same sizer, and how much genuinely
+depends on closed-loop SPICE feedback and structural composition beyond known motifs. Furthermore, LLM
+proposals are structurally error-prone---in an early pilot (Section~\ref{sec:pilot}), every proposal wired a
+clamp diode backwards---and minutes-long reasoning latency makes serial propose-then-size loops slow.
 
-This paper adapts the evaluation pipeline of simulation-based topology synthesis (structural rules, a
-hash table, a fast filter for unsized topologies and feasibility sizing~\cite{zhao2022drl}) to a loop in
-which an LLM is the proposer, and applies it to piezoelectric harvesting interfaces. Its contributions
-are:
+This paper addresses both the engineering and the empirical evaluation questions on piezoelectric
+energy-harvesting interfaces. Its contributions are:
 \begin{enumerate}
-\item A closed-loop method in which the model proposes \emph{structures} and the program owns values,
-the test bench and all measurements, with validation, canonical hashing of structures and feedback
-rebuilt from a compact state every round (Section~\ref{sec:method}).
-\item A power screen for unsized harvesting interfaces: net power into a storage node fixed at the
-minimum supply voltage, from short runs over a few value presets, with a derivation of when it is a
-necessary condition for the minimum-voltage requirement (Section~\ref{sec:screen}).
-\item Asynchronous sizing by an evolution strategy whose parallel generations run during the model's
-reasoning time (Section~\ref{sec:sizing}), and diagnostic feedback that names the failing function of a
-circuit (Section~\ref{sec:diag}).
-\item An evaluation protocol with held-out operating conditions, Monte Carlo robustness, ablations and a
-model-free baseline at an equal simulation budget (Sections~\ref{sec:setup}--\ref{sec:results}).
+\item \emph{A controlled multi-specification benchmark and evaluation protocol} (\texttt{runs/bench3},
+six specifications $\times$ eight structure-proposal arms $\times$ ten seeds, \BenchRuns{} runs) that
+controls prompt leakage (neutral versus hinted prompts), compares against one-shot prompting, a twelve-circuit
+textbook library, and four prior-free classical graph optimisers (SA, GA, UCT, random) under a shared
+screening and sizing pipeline, and verifies winners on held-out operating corners, Monte Carlo tolerances, and
+post-hoc self-powered under-voltage lock-out (UVLO) cold start (Sections~\ref{sec:setup}--\ref{sec:results}).
+\item \emph{An empirical decomposition of priors, prompt leakage, template libraries, and closed-loop
+feedback}: prior-free classical graph search fails (\BenchSaSuccess{} SA; 1/240 combined) even with
+$\approx 3.1\times$ more simulator CPU time; textbook templates match or outperform the unhinted LLM on
+single-mechanism specifications (27/30 versus 22/30 on P1, P4, P6) but fail (0/20) on specifications
+requiring multi-diode composite clamping (P2) or post-rectifier adaptation (P3); closed-loop feedback lifts
+success over one-shot prompting (\BenchFullSuccess{} versus \BenchOneshotSuccess{}, and
+\OneshotValidSolved{} on valid one-shot runs); and restoring textbook prompt hints lifts success from
+\BenchFullSuccess{} to \BenchHintedSuccess{} (stratified exact $p=\StatsFullVsHintedStratP{}$,
+budget-censored log-rank $p=\StatsFullVsHintedLogrankP{}$).
+\item \emph{A simulation-in-the-loop synthesis architecture} separating topology proposal (LLM) from numerical
+sizing and test-bench verification (program), supported by canonical Weisfeiler--Lehman hashing, diagnostic
+feedback, a relaxed constant-voltage power screen (rejecting \BenchFullScreenRejPct{} of unhinted LLM
+proposals and \BenchClassicalScreenRejRange{} of classical mutations while losing \AlphaSweepLost{} winning
+topologies across $\alpha \in [0.25, 1.25]$), and an asynchronous $(1+8)$-ES sizer that hides
+\AsyncFullHiddenLbPct{}--\AsyncHintedHiddenLbPct{} of sizing wall time behind model reasoning while producing
+\AsyncFullSizeWinnersPct{} of unhinted winners (Section~\ref{sec:method} and Section~\ref{sec:eff}).
 \end{enumerate}
 
 \section{Literature Review}\label{sec:lit}
-This section reviews the two fields the method joins (interface circuits for piezoelectric harvesters and
-automated topology synthesis), the recent use of language models in circuit design, and how such methods
-are evaluated. Table~\ref{tab:related} positions the closest works.
+This section positions our work across piezoelectric harvesting interfaces, classical and learned topology
+synthesis, and LLM-in-the-loop circuit design (Table~\ref{tab:related}).
 
 \subsection{Interface circuits for piezoelectric harvesters}
-\emph{Passive rectification and its limit.} The full-bridge rectifier wastes, every half cycle, the charge
-needed to swing the piezoelectric capacitance between the positive and the negative rectified voltage, so
-the power it can deliver is bounded by $P^\star = f C_p V_{oc}^2$ even with ideal diodes, and diode drops
-reduce it further when $V_{oc}$ is a few volts~\cite{lefeuvre2006comparison}. Szarka \emph{et al.} review
-power conditioning for kinetic harvesters below \SI{10}{mW} and judge circuits by efficiency, quiescent
-power, start-up behaviour and how well they use the harvester relative to an optimal load~\cite{szarka2012review};
-these are the properties that our specification encodes as a voltage window, a start-up time and an
-explicit supply current for every controller.
+\emph{Passive rectification and its limit.} An FBR discharges the piezoelectric capacitance $C_p$ every half
+cycle, bounding ideal extracted power at $P^\star = f C_p V_{oc}^2$ and degrading sharply when diode drops
+approach $V_{oc}$~\cite{lefeuvre2006comparison}. Szarka \emph{et al.} evaluate micro-scale kinetic harvesting
+conditioners by extraction efficiency, quiescent current, cold-start behaviour, and load
+adaptation~\cite{szarka2012review}---the metrics captured here as a regulated voltage window, start-up time,
+ripple, settling, and explicit controller supply current.
 
-\emph{Synchronous switching.} Guyomar \emph{et al.} introduced synchronized switch harvesting on an
-inductor (SSHI), which closes an inductive path at the extrema of the piezoelectric voltage so that the
-voltage is inverted rather than discharged~\cite{guyomar2005sshi}. Synchronous electric charge
-extraction (SECE) instead removes the whole charge at each extremum through an inductor, which makes the
-extracted power independent of the load; its authors reported a fourfold gain over impedance
-adaptation~\cite{lefeuvre2005sece}. Dicken \emph{et al.} compared the main extraction circuits in one
-analytical framework under realistic constraints and found that the ranking depends on the inductor's
-quality factor and on whether the transducer is weakly or strongly coupled~\cite{dicken2012power};
-Lefeuvre \emph{et al.} reached a similar conclusion about the dependence on excitation and
-load~\cite{lefeuvre2006comparison}.
-
-\emph{Integrated implementations.} The bias-flip rectifier of Ramadass and Chandrakasan shares one
-inductor between the flipping circuit and DC--DC converters and extracts more than four times the power of
-a full bridge~\cite{ramadass2010biasflip}. Synchronized switch harvesting on capacitors (SSHC) flips the
-voltage with switched capacitors and so removes the inductor~\cite{du2017sshc}, and the sense-and-set
-rectifier adds maximum-power-point tracking, reporting 512\,\% and 541\,\% of the power of an ideal full
-bridge on and off resonance~\cite{peng2019senseset}. Two observations from this line of work shape our
-study. First, results are reported as a figure of merit normalised to the ideal full-bridge power
-$P^\star$~\cite{ramadass2010biasflip,peng2019senseset}, which our screen measures for every structure.
-Second, every one of these structures was conceived by hand from an analysis of the charge flow in a half
-cycle. Optimisation in the harvesting literature tunes parameters of a chosen circuit or of the
-transducer; to our knowledge no prior work searches over interface \emph{topologies} automatically.
+\emph{Synchronous switching and integrated realizations.} SSHI inserts a synchronous inductive flip branch at
+voltage extrema to invert rather than discharge $C_p$~\cite{guyomar2005sshi}; SECE extracts the full charge
+at each extremum into an inductor for load-independent power~\cite{lefeuvre2005sece}. Analytical comparisons
+show that circuit rankings depend strongly on inductor quality factor, electromechanical coupling, excitation
+level, and load~\cite{dicken2012power,lefeuvre2006comparison}. Integrated designs include the shared-inductor
+bias-flip rectifier ($>4\times$ FBR power)~\cite{ramadass2010biasflip}, inductorless multi-capacitor
+SSHC~\cite{du2017sshc}, and sense-and-set MPPT rectification (512--541\,\% of $P^\star$)~\cite{peng2019senseset}.
+Two features guide our benchmark: performance is naturally normalised to $P^\star$~\cite{ramadass2010biasflip,peng2019senseset},
+and prior harvesting optimisation tunes parameters of hand-selected topologies rather than searching interface
+\emph{structures} automatically.
 
 \subsection{Automated analog topology synthesis}
-Koza \emph{et al.} evolved both the topology and the sizing of analog circuits by genetic programming from
-a small problem description~\cite{koza1997analog}, at the price of very large populations and circuit
-evaluation counts. MOJITO restricted genetic programming to trustworthy, hierarchically composed building
-blocks of operational amplifiers~\cite{mcconaghy2011mojito}; FEATS and GCTG construct topologies from
-building blocks by graph composition and decomposition~\cite{meissner2015feats,zhao2020gctg} and face a
-combinatorial explosion as the allowed size grows; knowledge-mining approaches refine known circuits with
-mined design knowledge~\cite{jiao2015kmr}. Zhao and Zhang cast topology construction as a sequential
-decision process and train a policy-gradient network online for each specification~\cite{zhao2022drl}.
-Their evaluation pipeline is the direct model for ours: a hash table of evaluated topologies, a symbolic
-DC-gain filter for unsized circuits whose threshold is deliberately relaxed (at \SI{30}{dB} for a
-\SI{60}{dB} specification, 99\,\% of rejected circuits also failed full sizing), and NSGA-II
-sizing~\cite{deb2002nsga2} that stops at the first feasible design. With this pipeline, 10k to 28k
-generated topologies per run reduce to 73--174 fast evaluations and 20--86 sizings, in 3--9 hours.
-Fast-evaluation filters for unsized topologies were studied separately in~\cite{zhao2018fast}.
+Classical topology synthesis evolved op-amps and filters via genetic programming~\cite{koza1997analog},
+hierarchical trustworthy building blocks (MOJITO~\cite{mcconaghy2011mojito}), graph composition/decomposition
+(FEATS~\cite{meissner2015feats}, GCTG~\cite{zhao2020gctg}), and knowledge mining~\cite{jiao2015kmr}. Zhao and
+Zhang formulate op-amp synthesis as online policy-gradient DRL~\cite{zhao2022drl}; their evaluation pipeline
+directly motivates ours: canonical hashing, a relaxed symbolic fast-evaluation filter (at \SI{30}{dB} for a
+\SI{60}{dB} target, 99\,\% of rejected topologies also failed sizing; see also~\cite{zhao2018fast}), and
+feasibility-stopping NSGA-II sizing~\cite{deb2002nsga2}, compressing $10^4$--$2.8\times 10^4$ generated
+topologies per run to 73--174 fast evaluations and 20--86 sizings in 3--9\,h.
 
-\subsection{Learned generative models of topology}
-Graph neural networks learn to generate and evaluate operational-amplifier topologies from datasets of
-simulated circuits~\cite{dong2023cktgnn}. AnalogGenie trains a GPT-style model to emit a circuit pin by
-pin and scales to topologies with more than fifty devices~\cite{gao2025analoggenie}. LaMAGIC fine-tunes
-a language model to generate power-converter topologies from a specification and measures success as the
-fraction of generated circuits whose simulated performance falls within a tolerance of the
-target~\cite{chang2024lamagic}; it notes that a reinforcement-learning baseline needs about 500 simulation
-queries for each new design. LaMAGIC2 improves the circuit formulation~\cite{chang2025lamagic2}, and
-EXPLORE adds simulator-guided Monte Carlo tree search to language-model decoding so that the simulation
-budget is spent on topology-altering choices~\cite{zhou2026explore}. These methods require a training set
-of simulated circuits of the target class, and the converter benchmarks contain circuits of a few
-components.
+\subsection{Learned generative models and LLM circuit agents}
+Graph neural networks (CktGNN~\cite{dong2023cktgnn}), autoregressive pin-level transformers
+(AnalogGenie~\cite{gao2025analoggenie}), and fine-tuned converter generators
+(LaMAGIC~\cite{chang2024lamagic}, LaMAGIC2~\cite{chang2025lamagic2}, and simulator-guided MCTS decoding in
+EXPLORE~\cite{zhou2026explore}) learn structural distributions from pre-simulated circuit datasets.
+Training-free LLM agents instead pair general pretrained models with simulator feedback: AnalogCoder solves
+20/24 circuit coding tasks with a verified sub-circuit library~\cite{lai2025analogcoder}; AnalogXpert raises
+success on real topology-synthesis tasks from 3\,\% (GPT-4o) to 23\,\% via chain-of-thought and
+proofreading~\cite{zhang2024analogxpert}; Artisan fine-tunes an op-amp LLM coupled with $g_m/I_D$
+sizing~\cite{chen2024artisan}; and Nau \emph{et al.} show on 269 switched-mode power-supply tasks that SPICE
+feedback lifts solve rate from 15\,\% to 91\,\%, with parameter tuning mostly solved and topology adaptation
+remaining the primary bottleneck~\cite{nau2025smps}. LLMs and RL have also been used specifically for
+sizing~\cite{yin2024adollm,settaluri2020autockt}. Viewing the LLM as a semantic variation operator follows
+evolution through large models~\cite{lehman2022elm}, FunSearch~\cite{romera2024funsearch}, and
+AlphaEvolve~\cite{novikov2025alphaevolve}, adapted here with a physical power screen and asynchronous ES
+sizing.
 
-\subsection{Language-model agents with a simulator in the loop}
-AnalogCoder prompts a general LLM to write circuit code, checks it with a simulator, feeds errors back and
-keeps a library of verified sub-circuits; it solved 20 of 24 benchmark tasks without
-training~\cite{lai2025analogcoder}. AnalogXpert adds a sub-circuit library, chain-of-thought prompting
-and a proofreading step, and reports 40\,\% and 23\,\% success on synthetic and real topology-synthesis
-sets against 3\,\% for GPT-4o alone~\cite{zhang2024analogxpert}. Artisan fine-tunes a model on
-operational-amplifier knowledge and sizes the result with the $g_m/I_D$ method~\cite{chen2024artisan}.
-For switched-mode power supplies, Nau \emph{et al.} found that SPICE feedback and reasoning raise the solve
-rate on 269 tasks from 15\,\% to 91\,\%, that parameter-tuning tasks are mostly solved, and that adapting
-the topology remains the weak point~\cite{nau2025smps}. Language models have also been combined with
-Bayesian optimisation for sizing~\cite{yin2024adollm}. Reinforcement learning has also been used for sizing alone~\cite{settaluri2020autockt}. Our division of labour follows these findings: the
-model chooses structures, and values are left to a numerical optimiser.
-
-\subsection{Language models as variation operators}
-Evolution through large models uses an LLM as the mutation operator of genetic
-programming~\cite{lehman2022elm}. FunSearch pairs an LLM that proposes programs with an automatic
-evaluator and feeds the best programs back into the prompt, and found new constructions in
-combinatorics~\cite{romera2024funsearch}; AlphaEvolve extends the pattern to whole
-code bases~\cite{novikov2025alphaevolve}. Our loop is an instance of this pattern for circuits. What is
-specific to the domain is the evaluator: a cheap physical necessary condition before the expensive
-transient simulations, analogous to the filter of~\cite{zhao2022drl}, and a sizer that runs while the
-proposer reasons.
-
-\subsection{How synthesis methods are evaluated}
-The works above report different things: success within a tolerance of the
-specification~\cite{chang2024lamagic,zhang2024analogxpert}, tasks solved~\cite{lai2025analogcoder,nau2025smps},
-the fraction of valid circuits~\cite{gao2025analoggenie}, and the number of circuit evaluations or
-simulations and the run time~\cite{koza1997analog,zhao2022drl}. Circuit papers in the harvesting field
-report the power gain over an ideal full bridge~\cite{ramadass2010biasflip,peng2019senseset}. Few report
-how a synthesised design behaves under operating conditions or component values that were not used
-during the search, and results obtained with pretrained language models can be inflated when the
-answer is in the training data~\cite{xu2024contamination}. Section~\ref{sec:setup} defines a protocol that
-measures all of these quantities.
+\subsection{Evaluation practice and contamination control}
+Existing studies emphasize in-distribution specification match~\cite{chang2024lamagic,zhang2024analogxpert},
+task pass count~\cite{lai2025analogcoder,nau2025smps}, netlist validity~\cite{gao2025analoggenie}, or
+evaluation count~\cite{koza1997analog,zhao2022drl}, while rarely testing held-out operating corners,
+Monte Carlo tolerances, prompt-leakage sensitivity~\cite{xu2024contamination}, or non-LLM textbook baselines
+under an identical sizing pipeline (Table~\ref{tab:related}).
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Closest related approaches. ``Training'': needs a dataset of simulated circuits of the target class.
-``Unseen conditions'': the synthesised design is evaluated under operating conditions not used in the search.}
+\caption{Closest related approaches. ``Training'': requires a pre-simulated dataset of topologies in the target
+circuit class. ``Held-out corners'': synthesized designs are evaluated under operating conditions withheld from
+search, scoring, and selection.}
 \label{tab:related}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllccc}
 \toprule
-Work & Domain & Proposer & Training & Simulator in loop & Unseen conditions \\
+Work & Domain & Proposer & Training & Simulator in loop & Held-out corners \\
 \midrule
 Koza \emph{et al.}~\cite{koza1997analog} & filters, amplifiers & genetic programming & no & yes & no \\
 MOJITO~\cite{mcconaghy2011mojito} & op-amps & GP over building blocks & no & yes & no \\
@@ -227,66 +195,67 @@ AnalogGenie~\cite{gao2025analoggenie} & analog blocks & generative GPT & yes & e
 LaMAGIC(2), EXPLORE~\cite{chang2024lamagic,chang2025lamagic2,zhou2026explore} & power converters & fine-tuned LM (+MCTS) & yes & EXPLORE & no \\
 AnalogCoder, AnalogXpert~\cite{lai2025analogcoder,zhang2024analogxpert} & analog blocks & prompted LLM agent & no & yes & no \\
 Nau \emph{et al.}~\cite{nau2025smps} & switched-mode supplies & LLM workflow & no & yes & no \\
-This work & piezo harvesting interfaces & prompted LLM + screen + ES & no & yes & yes (+ Monte Carlo) \\
+This work & piezo harvesting interfaces & prompted LLM + screen + ES & no & yes & yes (+ MC + UVLO) \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
 \section{Problem Formulation}\label{sec:problem}
-\subsection{Source, load and conditions}
+\subsection{Source, load and operating corners}
 The transducer is modelled as a current source $i_p(t) = I_p\sin(2\pi f t)$ in parallel with $C_p$ and a
-\SI{20}{\mega\ohm} leakage resistance, between terminals $p^+$ and $p^-$. The interface must supply a
-resistive load $R_L$ from a storage capacitor at node \texttt{out}. Table~\ref{tab:conditions} lists the
-ten operating conditions. Six \emph{search} conditions vary load, excitation, frequency, $C_p$ and
-temperature; four \emph{held-out} conditions are used only after the search has stopped.
+\SI{20}{\mega\ohm} leakage resistance between terminals \texttt{pzp} and \texttt{pzn}. The interface must power
+a resistive load $R_L$ from a storage capacitor at node \texttt{out}. Table~\ref{tab:conditions} lists the ten
+operating conditions for the baseline specification (P1): six \emph{search} conditions varying load,
+excitation, frequency, $C_p$, and temperature, plus four \emph{held-out} conditions withheld from the proposer,
+scorer, and stopping logic. Five additional specifications (P2--P6, Section~\ref{sec:bench}) apply the same
+six-search / four-held-out structure across distinct voltage, excitation, frequency, and ripple regimes.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Operating conditions. Held-out conditions are never shown to the model nor used for scoring,
-selection or stopping.}\label{tab:conditions}
+\caption{Operating conditions for P1. Held-out conditions are never shown to the proposer nor used for scoring,
+selection, or stopping.}\label{tab:conditions}
 \resizebox{\columnwidth}{!}{\input{generated/tab_conditions.tex}}
 \end{table}
 
-\subsection{Specification}
-Every criterion of Table~\ref{tab:criteria} must hold under every condition in a \SI{0.8}{s} transient
-that starts from \SI{0}{V}. Together they require the output to stay in a $[1.8, 3.6]$~V window with
-small ripple, to start up within \SI{0.4}{s}, and to have settled by the end of the run.
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{Pass/fail criteria (all conditions).}\label{tab:criteria}
-\resizebox{\columnwidth}{!}{\input{generated/tab_criteria.tex}}
-\end{table}
-
-\subsection{Why the specification is hard}
-At the nominal condition $V_{oc} = I_p/(2\pi f C_p) \approx \SI{3.2}{V}$. An FBR charging a storage
-voltage $V_r$ through two diodes with drop $V_D$ delivers on average
+\subsection{Specification criteria and analytical hardness}
+Every criterion of Table~\ref{tab:criteria} must hold simultaneously under every condition in a \SI{0.8}{s}
+transient starting from \SI{0}{V}. At P1's nominal corner, $V_{oc} = I_p/(2\pi f C_p) \approx \SI{3.2}{V}$. An
+FBR charging a storage voltage $V_r$ through two diodes with forward drop $V_D$ delivers average power
 \begin{equation}\label{eq:fbr}
 P_{\mathrm{FBR}}(V_r) = 4 f C_p V_r\,(V_{oc} - V_r - 2V_D),
 \end{equation}
-whose maximum over $V_r$ for $V_D=0$ is $P^\star = f C_p V_{oc}^2 = I_p^2/(4\pi^2 f C_p)$~\cite{lefeuvre2006comparison}.
-With Schottky drops of about \SI{0.25}{V}, \eqref{eq:fbr} gives \SI{16}{\micro W} at $V_r=\SI{1.8}{V}$ for
-S2, below the \SI{21.6}{\micro W} that a \SI{150}{\kilo\ohm} load draws at \SI{1.8}{V}; under S4
-($V_{oc}\approx\SI{1.9}{V} < V_r + 2V_D$) the bridge cannot deliver any current at \SI{1.8}{V}; under S3 the unloaded output rises
-towards $V_{oc}-2V_D\approx\SI{5.9}{V}$. Meeting all conditions therefore needs a structure that extracts
-more power at low excitation \emph{and} limits the output at high excitation.
+whose ideal maximum ($V_D=0$) is $P^\star = f C_p V_{oc}^2 = I_p^2/(4\pi^2 f C_p)$~\cite{lefeuvre2006comparison}.
+With Schottky drops $V_D \approx \SI{0.25}{V}$, \eqref{eq:fbr} yields \SI{16}{\micro W} at $V_r=\SI{1.8}{V}$
+under S2, below the \SI{21.6}{\micro W} drawn by a \SI{150}{\kilo\ohm} load; under S4 ($V_{oc}\approx\SI{1.9}{V}
+< V_r + 2V_D$), the bridge delivers no net charging current at \SI{1.8}{V}; under S3, the lightly loaded output
+climbs toward $V_{oc}-2V_D\approx\SI{5.9}{V}$. Feasibility therefore demands both enhanced weak-excitation
+extraction and strong-excitation voltage limiting.
 
-\subsection{Design space}
-A design is a list of at most 16 components over the vocabulary $\{R, C, L, D, S, \mathrm{SYNC}\}$
-connected through named nodes, with reserved nodes \texttt{0}, \texttt{pzp}, \texttt{pzn} and
-\texttt{out}. Diodes are a low-drop Schottky, a silicon small-signal diode or a \SI{3.3}{V} zener.
-Inductors carry a series resistance of $2\,\Omega + 5\,\Omega$/mH. A switch ($R_{on}=2\,\Omega$) is driven
-by a SYNC controller that closes it for $t_{on}$ at the extrema of the piezo voltage (both, positive or
-negative), optionally shifted by a phase; each controller draws \SI{0.5}{\micro A} from \texttt{out}.
-At most four switches and two controllers are allowed. The controller is an abstraction of the
-peak detectors used in SSHI and SECE circuits~\cite{guyomar2005sshi,ramadass2010biasflip}; its timing
-is perturbed in the robustness check (Section~\ref{sec:robust}).
+\begin{table}[t]
+\centering\footnotesize
+\caption{Pass/fail criteria for P1 (evaluated identically on all ten conditions; P2--P6 adjust voltage, start-up,
+ripple, or settling limits as noted in Section~\ref{sec:bench}).}\label{tab:criteria}
+\resizebox{\columnwidth}{!}{\input{generated/tab_criteria.tex}}
+\end{table}
+
+\subsection{Component vocabulary}
+A design is a list of at most 16 components over $\{R, C, L, D, S, \mathrm{SYNC}\}$ wired through named nodes
+including reserved terminals \texttt{0}, \texttt{pzp}, \texttt{pzn}, and \texttt{out}. Diode models are a
+low-drop Schottky (\texttt{DSCH}), a small-signal silicon diode (\texttt{DSI}), and a \SI{3.3}{V} zener diode
+(\texttt{DZ33}); no higher-voltage zener is provided. Inductors carry series resistance
+$2\,\Omega + 5\,\Omega/\text{mH}$. Each switch ($R_{on}=2\,\Omega$) is driven by a \texttt{SYNC} controller
+that closes it for $t_{on}$ at the extrema of $v_p$ (both, positive, or negative), optionally phase-shifted,
+while drawing \SI{0.5}{\micro A} from \texttt{out}. At most four switches and two controllers are permitted.
+The \texttt{SYNC} block abstracts peak detectors in SSHI/SECE circuits~\cite{guyomar2005sshi,ramadass2010biasflip};
+its timing is perturbed in Monte Carlo testing (Section~\ref{sec:robust}), and cold-start power-gating realism
+is checked post-hoc via a self-powered UVLO controller (Section~\ref{sec:uvlo}).
 
 \section{Method}\label{sec:method}
-Fig.~\ref{fig:flow} shows the loop. Each round, the model receives the specification, the best
-structures so far and the results of its previous round, and proposes up to $k$ new structures. Each
-new structure is screened, evaluated in full if it passes, and queued for sizing. Sizing runs while the
-model reasons about the next round.
+Fig.~\ref{fig:flow} summarizes the closed-loop synthesis architecture. In each round, the proposer receives the
+specification, the best structures discovered so far, and structured diagnostics from the prior round, and emits
+up to $k=3$ candidate structures. Each validated, canonical-hash-unique topology enters the constant-voltage
+power screen; survivors are evaluated on all six search conditions and queued for asynchronous $(1+8)$-ES
+sizing while the LLM reasons about the next round.
 
 \begin{figure}[t]
 \centering
@@ -298,7 +267,7 @@ model reasons about the next round.
 \node[box, below=of val] (scr) {power screen\\ (short runs,\\ presets)};
 \node[box, below=of scr] (full) {full evaluation\\ (6 conditions)};
 \node[box, left=of full] (size) {ES sizing queue\\ (during LLM call)};
-\node[box, below=of llm, yshift=-4mm] (fb) {feedback: tables,\\ powers, diagnoses};
+\node[box, left=of scr] (fb) {feedback: tables,\\ powers, diagnoses};
 \draw[arr] (llm) -- (val);
 \draw[arr] (val) -- node[right]{new} (scr);
 \draw[arr] (scr) -- node[right]{pass} (full);
@@ -308,422 +277,630 @@ model reasons about the next round.
 \draw[arr] (fb) -- (llm);
 \draw[arr] (val.north) |- ++(0,3mm) -| node[above, pos=0.25]{invalid / repeat} (llm.north);
 \end{tikzpicture}
-\caption{The synthesis loop. Held-out conditions and the Monte Carlo check run only after the loop stops.}
+\caption{The closed-loop synthesis pipeline. Held-out operating corners, Monte Carlo tolerances, and post-hoc
+UVLO checks run only after the search loop terminates.}
 \label{fig:flow}
 \end{figure}
 
-\subsection{Representation, validation and structure hashing}
-The model replies with JSON: a list of proposals, each a list of components with type, nodes and
-values, a move label and a rationale. The program adds the piezo model, the load, the controller supply
-currents, \SI{1}{\giga\ohm} bleed resistors on all non-ground nodes, the device models and the
-measurements, so the model can change connectivity freely but cannot change the test. Validation checks
-types, value ranges, controller references, dangling nodes, connectivity between \texttt{out} and the
-piezo, component counts, and a rule added after the pilot run: a diode from \texttt{out} to ground is
-rejected with a message stating the correct orientation of a clamp. Each structure is reduced to a
-canonical form by Weisfeiler--Lehman relabelling~\cite{shervashidze2011wl} of its component--node graph,
-with polar pins for diodes and values ignored; its hash identifies repeats, which are not simulated
-again whatever their values. Simulations are also cached by the exact netlist text.
+\subsection{Representation, validation and canonical hashing}
+Proposers output JSON lists of circuits with component types, node names, initial values, a move label, and a
+brief rationale. The harness injects the piezo source, load $R_L$, controller supply currents,
+\SI{1}{\giga\ohm} DC convergence bleeds on non-ground nodes, SPICE models, and measurement directives, so
+proposers cannot alter the test bench. Structural validation enforces component bounds, valid controller links,
+no dangling nodes, piezo-to-\texttt{out} connectivity, and---following the pilot failure of
+Section~\ref{sec:pilot}---rejects any single diode wired directly from \texttt{out} (anode) to \texttt{0}
+(cathode) with a message stating the clamp orientation convention. Each valid circuit graph (with directed
+diode pins and numerical values stripped) is canonicalised by Weisfeiler--Lehman (WL)
+relabelling~\cite{shervashidze2011wl}; repeated topologies are skipped without re-simulation, and exact netlists
+are cached.
 
-\subsection{Power screen for unsized structures}\label{sec:screen}
-A full evaluation of one design costs six \SI{0.8}{s} transients. To avoid spending it, and the sizing
-that would follow, on structures that cannot work, each new structure first goes through a screen. The
-storage node is fixed at $V_s = \SI{1.8}{V}$ by a voltage source behind a \SI{100}{\ohm} sense resistor,
-the load is removed, and the net power into the source, $P_{net}(V_s)$, is averaged over the last four
-cycles of a ten-cycle run. The controller supply currents remain connected, so $P_{net}$ is net of
-their cost.
+\subsection{Constant-voltage power screen}\label{sec:screen}
+To avoid committing expensive sizing runs to structurally incapable circuits, every new topology undergoes a
+constant-voltage power screen. Node \texttt{out} is clamped to $V_s = V_{\min}$ (\SI{1.8}{V} on P1, P3--P5;
+\SI{4.5}{V} on P2; \SI{2.5}{V} on P6) through a \SI{100}{\ohm} sense resistor with $R_L$ removed, and net
+average power $P_{net}(V_s)$ into the clamp source (net of controller supply current) is measured over the last
+four cycles of a ten-cycle transient ($10/f$).
 
-\emph{Necessary condition.} Let $I(V)$ be the average current an interface delivers into a storage node
-held at $V$. Suppose the output can be held at some $V\ge V_s$ in steady state with load $R_L$; then
-$I(V) = V/R_L$. If $I$ is non-increasing in $V$, as it is for rectifier-based interfaces including
-\eqref{eq:fbr} and the SSHI family, then $I(V_s) \ge I(V) = V/R_L \ge V_s/R_L$, so
+\emph{Condition for a fixed sizing.} Let $I(V)$ denote the steady-state average current delivered into a
+storage node held at $V$ for a fixed topology and parameter vector. Sustaining $V \ge V_s$ across load $R_L$
+requires $I(V) = V/R_L$. Whenever $I(V)$ is non-increasing in $V$---which holds for FBR \eqref{eq:fbr} and
+SSHI rectifiers---$I(V_s) \ge I(V) = V/R_L \ge V_s/R_L$, yielding
 \begin{equation}\label{eq:screen}
 P_{net}(V_s) = V_s I(V_s) \;\ge\; V_s^2/R_L .
 \end{equation}
-A structure violating \eqref{eq:screen} on any condition therefore fails the minimum-voltage criterion
-there, whatever its storage capacitor. The screen tests \eqref{eq:screen} on the three conditions with
-the highest demand relative to supply (S2, S4, S6).
+For a fixed sizing obeying monotonicity, violating \eqref{eq:screen} on any condition precludes meeting
+$V_{\min}$ regardless of storage capacitance. The screen tests the three highest-demand search conditions
+(S2, S4, S6 on P1).
 
-\emph{Relaxation and presets.} The structure's values are untuned at this point, so the screen evaluates
-up to four value presets: the proposed values; for every structure with a controller and an inductor,
-$t_{on} = \pi\sqrt{L C_p}$ (a half resonance period of the inductor with the nominal $C_p$, which inverts
-the piezo voltage) and half of it; and random log-uniform perturbations within a factor of three. A
-structure passes if its best preset reaches $\alpha = 0.5$ of the right-hand side of \eqref{eq:screen} on
-every screen condition. As with the relaxed DC-gain threshold of~\cite{zhao2022drl}, $\alpha<1$ trades a
-few unnecessary evaluations for fewer wrong rejections; the \texttt{audit} variant measures the rate of
-wrong rejections (Section~\ref{sec:audit}). One screen costs $3\times 4$ runs of $10/f$, about one
-eighth of a full evaluation, and the best preset becomes the starting point of sizing. The screen also
-yields a figure of merit, $P_{net}(V_s)/P^\star$, the power relative to the ideal-bridge maximum.
+\emph{Relaxed heuristic over presets and actual wall-clock cost.} Because an incoming proposal's component
+values are untuned, the screen is applied as a relaxed heuristic over up to four value presets: the proposed
+values; for switched-inductor topologies, $t_{on} = \pi\sqrt{L C_p}$ (half the nominal $L C_p$ inversion
+period) and half that value; and log-uniform perturbations within $3\times$. A topology passes if its best
+preset achieves at least $\alpha = 0.5$ of $V_s^2/R_L$ on all three screen conditions (analogous to the relaxed
+DC-gain threshold of~\cite{zhao2022drl}), and that best preset seeds sizing. In simulated time, $3\times 4 = 12$
+ten-cycle runs at \SI{100}{Hz} total \SI{\ScreenSimTimeS}{s}, one quarter (not one eighth) of a six-condition
+\SI{0.8}{s} full evaluation (\SI{\FullEvalSimTimeS}{s}). On our eight-worker Wine/LTspice pool, those 12 runs
+occupy two worker waves and take a median of \ScreenWallMedRange{}\,\si{s} across arms
+(\SI{\ScreenWallFullMed}{s} median, \SI{\ScreenWallFullMean}{s} mean in \emph{full}), comparable to a single
+one-wave six-simulation full evaluation (\SI{\EvalWallFullMed}{s} median in \emph{full}). The screen's real
+payoff is therefore avoiding a full $48\times 6 = 288$-simulation ES sizing run
+(\SI{\EsSizingWallFullMed}{s} median, \SI{\EsSizingWallFullMean}{s} mean in \emph{full}), saving
+\ScreenWallSavingRange{} in wall time per rejected topology while rejecting \BenchFullScreenRejPct{} of
+unhinted LLM proposals and \BenchClassicalScreenRejRange{} of classical mutations (Section~\ref{sec:eff}). The
+screen also logs the ideal-bridge figure of merit $P_{net}(V_s)/P^\star$.
 
-\subsection{Asynchronous sizing}\label{sec:sizing}
-Structures that pass the screen are evaluated in full and queued for sizing by an elitist $(1+\lambda)$
-evolution strategy~\cite{rechenberg1973,hansen2016cma} over all numeric parameters, in logarithmic
-coordinates for $R$, $C$, $L$ and $t_{on}$ and additive coordinates for phase
-(Algorithm~\ref{alg:es}). Each generation of $\lambda=8$ designs is simulated as one batch of
-$8\times 6$ parallel transients. The step size grows by 1.3 after a generation that improves the
-parent and shrinks by 0.82 otherwise, a success rule in the spirit of~\cite{rechenberg1973}. A sizer
-stops when its parent meets the specification (feasibility, as in~\cite{zhao2022drl}), when it has used
-its budget of 48 evaluations, or when the step size falls below 0.02. Sizers are resumable: while the
-model is reasoning, the loop repeatedly advances the unfinished sizer with the best parent, so the
-model's latency (minutes per call) pays for the sizing. After the last round the two best unfinished
-structures are sized to completion. Structures whose output never exceeds \SI{0.9}{V} are not sized,
-because no choice of values fixes a wiring error.
+\subsection{Asynchronous $(1+8)$-ES sizing}\label{sec:sizing}
+Screen survivors are evaluated on all six search conditions and queued for sizing by a resumable elitist
+$(1+\lambda)$ evolution strategy~\cite{rechenberg1973,hansen2016cma} ($\lambda=8$, Algorithm~\ref{alg:es})
+acting in log-coordinates on $R$, $C$, $L$, and $t_{on}$ and additive coordinates on controller phase. Each
+generation simulates $8\times 6 = 48$ transients in parallel batches; step size $\sigma$ scales by $1.3$ on
+improvement and $0.82$ otherwise~\cite{rechenberg1973}. Sizing halts upon feasibility~\cite{zhao2022drl}, at
+48 evaluations, or when $\sigma < 0.02$. While the LLM reasons about round $r+1$, the harness repeatedly
+advances the highest-scoring unfinished sizer in the background, hiding sizing latency behind model inference
+(quantified in Section~\ref{sec:eff}); after the final round, the top two unfinished sizers drain to
+completion. Topologies whose initial output never reaches $0.5\,V_{\min}$ (\SI{0.9}{V} on P1, \SI{2.25}{V} on
+P2, \SI{1.25}{V} on P6) are not sized, because parameter scaling rarely rescues gross wiring faults.
 
 \begin{algorithm}[t]
 \caption{Resumable $(1+\lambda)$-ES sizing step}\label{alg:es}
 \begin{algorithmic}[1]
 \Require parent $x$ with evaluation $e$, step $\sigma$, budget $B$, evaluations used $n$
-\State $X \gets$ up to $\min(\lambda, B-n)$ new designs: $x_i \gets x \odot \exp(\sigma z)$, $z\sim\mathcal{N}(0,I)$ (phase: $+0.1\sigma z$), clamped to the limits
-\State $E \gets$ evaluate all of $X$ on the search conditions in one parallel batch
-\If{some $x_i$ is better than $x$} \State $x, e \gets$ best of $X$; $\sigma \gets 1.3\sigma$
+\State $X \gets$ up to $\min(\lambda, B-n)$ designs: $x_i \gets x \odot \exp(\sigma z)$, $z\sim\mathcal{N}(0,I)$ (phase: $+0.1\sigma z$), clamped to bounds
+\State $E \gets$ evaluate $X$ across the six search conditions in parallel
+\If{some $x_i$ beats $x$} \State $x, e \gets$ best of $X$; $\sigma \gets 1.3\sigma$
 \Else \State $\sigma \gets 0.82\sigma$ \EndIf
-\State $n \gets n + |X|$; stop if $e$ meets the specification, $n\ge B$ or $\sigma < 0.02$
+\State $n \gets n + |X|$; stop if $e$ meets the specification, $n\ge B$, or $\sigma < 0.02$
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Scoring and selection}
-Each check yields a margin $m = (y - \ell)/s$ for a measurement $y$, limit $\ell$ and scale $s$ (sign
-chosen so that $m\ge 0$ passes; a missing measurement counts as $m=-1$). The score of a design is
-$10\,n_{c} + n_{k} + \sum \min(0,\max(m,-1)) + 0.05\sum \min(\max(m,0),0.5)$, where $n_c$ counts conditions
-with every check passed and $n_k$ checks passed; ties go to fewer components. The selected design is the
-best on the search conditions, the reference included.
+\subsection{Scoring, diagnostic feedback and prompt-leakage control}\label{sec:diag}
+Each criterion produces a signed margin $m = (y - \ell)/s$ ($m\ge 0$ passing; missing measurements count as
+$m=-1$). Candidate fitness is
+$10\,n_c + n_k + \sum\min(0,\max(m,-1)) + 0.05\sum\min(\max(m,0),0.5)$, where $n_c$ counts fully passing search
+conditions and $n_k$ counts passing checks (ties favour fewer components). The selected design is the highest
+scorer on the search conditions, including the FBR reference.
 
-\subsection{Feedback to the model}\label{sec:diag}
-Prompts are rebuilt every round from a compact state rather than accumulated: the specification and
-reference results (system prompt), the four best structures with their sized values, per-condition
-tables, screen powers and sizing status, every result of the previous round (invalid, repeated, rejected
-by the screen with its powers, or evaluated), and the list of structures explored. Each result also
-carries \emph{diagnoses} derived from the measurements: an output that never exceeds \SI{0.9}{V} (with the
-note that something may conduct from \texttt{out} to ground), insufficient power on named conditions,
-overvoltage, slow start, drift, ripple, or simulation failure. Diagnoses name the symptom and the
-function that fails, not a remedy, so that they do not steer the model toward a known topology. If the
-last three designs share a major diagnosis, the prompt says so explicitly.
+Prompts are rebuilt each round from compact state: the specification and reference measurements, the top four
+sized structures with per-condition tables and screen power ratios, every outcome of the previous round
+(invalid, canonical repeat, screen rejection with ratios, or evaluated), and the explored-structure log. Each
+result carries symptom-only \emph{diagnoses}: output below $0.5\,V_{\min}$, underpower on named conditions,
+overvoltage, slow start, unsettled drift, excessive ripple, or SPICE failure, plus a warning if the last three
+proposals share a failure mode. Diagnoses never name a remedy topology.
 
-\paragraph{Prompt hints.} The system prompt used for the P1 campaign contained fragments of the textbook
-answer: its JSON syntax example was a parallel-SSHI branch (inductor, switch and synchronous controller
-with the witness's values), it stated the inversion time $t_{on}\approx\pi\sqrt{L C_p}$, and it illustrated
-diode orientation with full-bridge and zener-clamp wiring. The benchmark of five specifications uses a
-neutral prompt without these fragments for every variant; the \emph{hinted} variant restores the original
-prompt, so that the difference between the two measures how much the results depend on the hints.
+\paragraph{Prompt-leakage control}
+The system prompt originally written for our P1 ablation study (\texttt{runs/exp}) inadvertently contained
+fragments of the textbook solution: its JSON example illustrated a parallel-SSHI switch-inductor branch with
+witness-like values, stated $t_{on}\approx\pi\sqrt{L C_p}$, and illustrated full-bridge and zener-clamp
+orientations. For the six-specification benchmark (\texttt{runs/bench3}), all LLM arms except \emph{hinted} use
+a neutral prompt stripped of these circuit hints; \emph{hinted} restores the original prompt to quantify prompt
+leakage directly.
 
-\subsection{Stopping, held-out check and robustness}\label{sec:robust}
-The loop stops at the first of: a design meeting the specification on the search conditions; the model
-declaring that no structural change can help; three failed model calls; five rounds without improving
-the best proposed design; or the wall-clock, simulation or round budget. Then the selected design and
-the reference are evaluated once on the held-out conditions, and the selected design is simulated on all
-ten conditions for 16 Monte Carlo samples with $R$ $\pm$5\,\%, $C$ $\pm$20\,\%, $L$ $\pm$10\,\%,
-$t_{on}$ $\pm$5\,\% and switch timing $\pm$2\,\% of a period (uniform).
+\subsection{Stopping, held-out verification and Monte Carlo robustness}\label{sec:robust}
+Search stops at the first of: a design passing all six search conditions; proposer termination
+(\texttt{done}); three failed LLM calls; five rounds without improving the best proposed design; or the
+joint cap of 12 rounds, 3000 simulations, or \SI{1}{h} wall-clock time. Afterwards, the selected design and
+reference are simulated once on the four held-out conditions (8 simulations), and the selected design undergoes
+16-sample Monte Carlo verification across all ten conditions (160 simulations; extended to 200 samples in
+post-benchmark verification) with uniform perturbations on $R$ ($\pm 5\,\%$), $C$ ($\pm 20\,\%$), $L$
+($\pm 10\,\%$), $t_{on}$ ($\pm 5\,\%$), switch phase ($\pm 2\,\%$ of a period), zener breakdown voltage
+($\pm 3\,\%$), ambient temperature ($\pm\SI{5}{\celsius}$), and log-uniform diode saturation-current scaling in
+$[1/1.5,\,1.5]$.
 
 \section{Experimental Setup}\label{sec:setup}
 \subsection{Implementation}
-The proposer is Gemma~4 31B~\cite{gemma4} served by vLLM, with reasoning enabled and temperature 1.0;
-repairs of unusable replies use one call without reasoning. Simulations use LTspice~\cite{ltspice} in
-batch mode under Wine, eight in parallel, with a \SI{2}{\micro s} maximum time step; waveform files are
-deleted once the measurements are read. Each run has a budget of 12 rounds of up to $k=3$ proposals,
-\SI{1}{h} of wall-clock time and 3000 simulations.
+All LLM arms query Gemma~4 31B~\cite{gemma4} served via vLLM with reasoning enabled and temperature $1.0$;
+unparseable replies trigger a single non-reasoning syntax-repair call. Circuit simulations run
+LTspice~\cite{ltspice} in batch mode under Wine across eight parallel workers (\SI{2}{\micro s} maximum step).
+The joint search cap per run is 12 rounds of up to $k=3$ proposals, 3000 simulations, or \SI{1}{h} wall clock.
 
-\subsection{Baselines and variants}
-No published method addresses this design problem, and the generative models of
-Section~\ref{sec:lit} would need a training set of harvesting interfaces, so we compare against four
-references that isolate what each part of the method contributes:
-(i) the full-bridge rectifier, the standard passive interface;
-(ii) a hand-designed SSHI interface with a zener clamp (the \emph{witness}), standing for the expert
-solution from the literature~\cite{guyomar2005sshi};
-(iii) a model-free baseline that proposes random valid circuits over the same vocabulary through the same
-screen and sizing, which measures the value of the language model's prior at equal simulation cost; and
-(iv) ablations of the full method: without the screen, without diagnoses, one proposal per round (with 24
-rounds), coordinate search instead of the evolution strategy, and without model reasoning. The
-\texttt{audit} variant equals the full method but also sizes every structure the screen rejects, outside
-selection, to measure the screen's error rate as in~\cite{zhao2022drl}. Every variant runs five seeds.
+\subsection{Strictly separated campaigns and benchmark arms}
+To avoid ever mixing prompt versions or seed counts in one table, we report two strictly separated campaigns:
 
-\subsection{Metrics}
-Following the practice reviewed in Section~\ref{sec:lit}, we report:
-\begin{enumerate}
-\item \emph{Success rate}: the fraction of runs whose selected design meets every criterion on the six
-search conditions~\cite{chang2024lamagic,zhang2024analogxpert}, and on all ten conditions including the
-held-out ones (generalisation).
-\item \emph{Cost to success}: simulations, and minutes, until the first design meeting the specification;
-total simulations, model calls and tokens per run~\cite{koza1997analog,zhao2022drl}. Variants are compared
-by simulations, which do not depend on the load of the shared model server.
-\item \emph{Validity}: the fraction of proposals rejected by validation, and of structures that repeat
-earlier ones~\cite{gao2025analoggenie}.
-\item \emph{Screen accuracy}: agreement of the screen with full simulation, and the fraction of rejected
-structures that sizing could still make feasible (\texttt{audit}).
-\item \emph{Circuit quality}: the power gain over an ideal full bridge, $P_{net}(V_s)/P^\star$, the
-figure of merit of~\cite{ramadass2010biasflip,peng2019senseset}, and the end-to-end efficiency
-$P_{load}/P_{ext}$.
-\item \emph{Robustness}: the Monte Carlo pass rate of the selected design under component tolerances and
-switch-timing error.
-\item \emph{Novelty}: whether the selected structure belongs to a known family (bridge, SSHI, SECE, SSHC,
-voltage multiplier, clamp) or combines them in a way not found in the cited literature, judged from its
-netlist.
-\end{enumerate}
+\emph{1) Six-specification, eight-arm benchmark (\texttt{runs/bench3}, ten seeds per cell, \BenchRuns{} runs).}
+All eight arms share the same power screen, 48-evaluation $(1+8)$-ES sizer, WL hash table, joint cap (3000
+simulations or \SI{1}{h}), and held-out/Monte Carlo protocol, differing in structure proposal:
+\begin{itemize}
+\item \emph{full}: closed-loop LLM with the neutral, hint-free prompt;
+\item \emph{hinted}: identical loop with the hinted prompt (prompt-leakage control);
+\item \emph{oneshot}: a single neutral-prompt LLM call in round~1 with no simulator feedback. Because the
+wrapper cached the first round-1 reply and blocked the non-reasoning syntax-repair retry, \OneshotBrokenRuns{}
+(\OneshotBrokenPct{}) of runs replayed malformed round-1 JSON through round~12 (\OneshotTotalInvalid{} invalid
+entries, zero valid topologies simulated); we therefore report both pooled (\BenchOneshotSuccess{}) and
+valid-run conditional (\OneshotValidSolved{}) solve rates;
+\item \emph{template}: a model-free proposer submitting twelve textbook harvesting structures in seed-shuffled
+order---FBR, voltage doubler, parallel SSHI, series SSHI, a step-down switched-inductor extraction stage
+(labelled SECE in \texttt{runs/bench3}), and a single-switch switched-capacitor charge-sharing stage (labelled
+SSHC; full polarity-inverting SSHC~\cite{du2017sshc} requires multi-switch commutation), each with and without
+a \SI{3.3}{V} zener clamp. Each topology starts from P1-witness component values (\SI{4.7}{mH}, \SI{34}{\micro s},
+\SI{2.2}{\micro F}) and is sized once before terminating (\texttt{model\_done}), so \emph{template} consumes
+fewer simulations than the 3000-simulation cap (median 909 total simulations; Table~\ref{tab:classic});
+\item \emph{sa}, \emph{ga}, \emph{uct}, and \emph{random}: domain-agnostic graph optimisers---simulated
+annealing, genetic algorithm, UCT Monte Carlo tree search over single-component/rewiring mutations, and random
+valid graph generation---guided by the identical post-screen and post-sizing scalar fitness.
+\end{itemize}
+
+\emph{2) Single-specification P1 component ablations (\texttt{runs/exp}, five seeds per variant, hinted prompt).}
+Kept strictly separate from \texttt{runs/bench3}, this earlier 40-run campaign compares \emph{full}, five
+ablations (\texttt{no\_screen}, \texttt{no\_diag}, \texttt{single} with $k=1$ over 24 rounds, coordinate search
+\texttt{coord}, and \texttt{no\_think}), \texttt{random}, and \texttt{audit} (which sizes every screen-rejected
+topology outside selection~\cite{zhao2022drl}) against the FBR reference and hand-designed P-SSHI+Z witness.
+
+\subsection{Evaluation metrics}
+Following Section~\ref{sec:lit}, we report: (1)~\emph{success rate} on the six search conditions and on all ten
+conditions including held-out corners; (2)~\emph{cost} in total simulations, simulations to first success,
+simulator CPU-seconds (accounting for shorter screen runs), wall-clock and model minutes, and asynchronous
+sizing overlap; (3)~\emph{validity and repeat rate} (validation rejections and canonical WL duplicates);
+(4)~\emph{screen accuracy and $\alpha$-sensitivity} (audit false-rejection checks and offline $\alpha$ sweep
+over all winning topologies); (5)~\emph{circuit quality} via dimensionless worst-condition power ratio
+$\min_c (P_{\mathrm{out}}/P_{\mathrm{req}}) = \min_c (\bar{V}/V_{\min})^2$ (comparable across specifications
+whose load resistances span $146\times$) and ideal-bridge gain $P_{net}(V_s)/P^\star$; (6)~\emph{robustness and
+realism} via 16- and 200-sample Monte Carlo pass rates and post-hoc UVLO cold-start survival; and
+(7)~\emph{structural composition} classifying every winner relative to the textbook library.
 
 \section{Results}\label{sec:results}
-\subsection{Calibration: reference, witness and screen}\label{sec:pilot}
-A smoke test simulates the reference full bridge (four Schottky diodes, \SI{2.2}{\micro F}) and the
-witness (parallel SSHI with \SI{4.7}{mH} and $t_{on}=\SI{34}{\micro s}$, the bridge and a \SI{3.3}{V}
-zener clamp) on all ten conditions, and runs the screen on both (Tables~\ref{tab:reference}
-and~\ref{tab:screenval}). It took 26 simulations and \SI{32}{s} of wall time with eight in parallel,
-about \SI{4.7}{s} of simulator time per simulation.
-
-The reference fails five of the six search conditions and three of the four held-out ones. Its mean
-output is \SI{1.76}{V} under S2 and \SI{1.51}{V} under S4, below \SI{1.8}{V} as \eqref{eq:fbr} predicts;
-under strong excitation and light load it rises to \SI{5.7}{V} (S3) and \SI{6.9}{V} (H3); at S1 and S5 it
-holds the voltage window but has not settled by \SI{0.8}{s}. The witness meets every criterion on all six
-search conditions and fails only the settling criterion under H4 (\SI{85}{\celsius}), so the
-specification is feasible but not trivial, and the held-out set can expose a design that only fits the
-search conditions.
+\subsection{Calibration, reference, witness and pilot search}\label{sec:pilot}
+A calibration run simulates the P1 FBR reference (four Schottky diodes, \SI{2.2}{\micro F}) and hand-designed
+P-SSHI+Z witness (\SI{4.7}{mH}, \SI{34}{\micro s}, \SI{3.3}{V} zener) across all ten corners plus the power
+screen (Tables~\ref{tab:reference}--\ref{tab:screenval}; 26 simulations, \SI{32}{s} wall time). The FBR fails
+five of six search conditions and three of four held-out corners, delivering \SI{1.76}{V} on S2 and
+\SI{1.51}{V} on S4 (consistent with \eqref{eq:fbr}) and rising to \SI{5.68}{V} on S3 and \SI{6.90}{V} on H3.
+The witness passes all six search conditions and H1--H3, failing only H4 settling (\SI{85}{\celsius}), showing
+that held-out corners stress margins unconstrained by the search set. Table~\ref{tab:screenval} confirms
+6/6 directional agreement between the screen and full transients, including the near-miss FBR on S2 (96\,\% of
+load need, settling at \SI{1.76}{V}), and witness gains of 2.14--3.44$\times P^\star$~\cite{ramadass2010biasflip}.
+This calibration also caught an unparameterised Schottky temperature default that previously collapsed both
+circuits at \SI{85}{\celsius}, fixed before all experiments.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Reference (FBR) and witness on every condition: mean and peak output and overall verdict.}\label{tab:reference}
+\caption{P1 reference (FBR) and hand-designed P-SSHI+Z witness across all ten operating conditions.}\label{tab:reference}
 \resizebox{\columnwidth}{!}{\input{generated/tab_reference.tex}}
 \end{table}
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{The screen against full simulation. $P_{net}$: net power into the storage node fixed at
-\SI{1.8}{V}; need: $V_s^2/R_L$; prediction from \eqref{eq:screen}; simulated $\bar V$: mean output of the
-\SI{0.8}{s} cold-start run.}\label{tab:screenval}
+\caption{Power screen calibration against \SI{0.8}{s} cold-start simulation on P1 ($V_s=\SI{1.8}{V}$).}\label{tab:screenval}
 \resizebox{\columnwidth}{!}{\input{generated/tab_screen_validation.tex}}
 \end{table}
 
-The screen agrees with the full simulation in all six cases of Table~\ref{tab:screenval}, including the
-near-miss of the reference under S2, where it delivers 96\,\% of the load's need at \SI{1.8}{V} and the
-simulated output settles at \SI{1.76}{V}. Under S4 the reference's net power is slightly negative: the
-open-circuit voltage (\SI{1.9}{V}) is below \SI{1.8}{V} plus two diode drops, so the bridge never conducts
-and the storage node only loses the diodes' reverse leakage. The witness delivers 2.1--3.4 times the
-ideal full-bridge power $P^\star$, the range reported for SSHI-type interfaces~\cite{ramadass2010biasflip}.
-The smoke test also exposed a modelling error, fixed before all runs reported here: without temperature
-parameters, the Schottky model took silicon defaults and its saturation current at \SI{85}{\celsius}
-approached the piezo current, collapsing both circuits under H4.
+An early unscreened pilot without validation rules or diagnoses (coordinate tuning, one proposal per
+\SIrange{110}{220}{s} model call) proposed sensible families by name (clamped SSHI, SECE, switched bridge), but
+wired the \SI{3.3}{V} zener anode-to-\texttt{out} in all four distinct proposals, pinning \texttt{out} near
+\SI{0.66}{V} and stalling after \SI{20}{min}. That failure motivated both the explicit clamp-orientation
+validator rule and avoiding sizing when $V_{\max} < 0.5\,V_{\min}$.
 
-\emph{A pilot search} with an earlier version of the loop (one proposal per call, no screen, no diagnoses,
-coordinate-search tuning) is instructive. Each model call took \SIrange{110}{220}{s} with 4.6k--8.7k
-completion tokens. The model proposed sensible structures by name (parallel SSHI with a clamp, SECE,
-a synchronous switched bridge), but all four distinct proposals connected the \SI{3.3}{V} zener with its
-anode at the output, which forward-biases it and pins the output near \SI{0.66}{V}; one also reversed the
-bridge's return diodes. No output exceeded about \SI{0.7}{V} on any condition, value tuning could not
-change that (three of the four scores did not move at all), and the run stopped on stagnation after
-\SI{20}{min}, returning the reference. Two lessons shaped the method: structural
-errors of a predictable kind should be caught by validation and named in the feedback, and effort spent
-sizing a structure that cannot work should be avoided, which the screen and the \SI{0.9}{V} rule do.
-
-\subsection{A first run of the full method}\label{sec:single}
-Before the campaign, one run of the full method (seed 1) shows the loop end to end. In round~1 the model
-proposed three structures: a parallel SSHI with a full bridge and a \SI{3.3}{V} zener clamp, the same
-bridge with only the clamp, and the SSHI bridge without the clamp. All three were valid. The screen
-rejected the clamped bridge: it has the reference's power ratios (96\,\% at S2, $-3$\,\% at S4), which the
-calibration of Table~\ref{tab:screenval} shows to be fatal. It passed the two SSHI structures, which
-deliver about 2.5 times the load's need at S2 and 2.1--3.4 times $P^\star$.
-
-With the proposed values, the clamped SSHI met only one condition. The evolution strategy, running while
-the model was answering round~2, raised it to five conditions after two generations and to all six after
-four (32 evaluations). The first design meeting the specification appeared after \SI{404}{s} and 249
-simulations, of which 51 were screen runs. The model answered round~2 after \SI{266}{s} with a
-dual-switch variant, which was evaluated but did not improve on the result.
-
-The selected design sizes the inductor to its upper limit (\SI{10}{mH}), the storage capacitor to
-\SI{2.0}{\micro F} and the switch on-time to \SI{55}{\micro s}, 11\,\% longer than the half resonance
-period $\pi\sqrt{L C_p}$ at nominal $C_p$. It passes three of the four held-out conditions. At H4
-(\SI{85}{\celsius}, heavy load) it holds the voltage window but is still rising at \SI{0.8}{s}: the mean
-output changes by \SI{89}{mV} between the last two windows, against a limit of \SI{20}{mV}. The hand-made
-witness fails the same check. In the Monte Carlo check, all 16 samples pass every search condition and
-H1--H3, and 25\,\% pass H4, so H4 is the design's only weak point. The run used two model calls (8.9k
-prompt and 17.8k completion tokens, \SI{437}{s} in the model), 531 simulations and \SI{11}{min} of wall
-time, including the held-out and Monte Carlo checks.
-
-Two observations matter for the campaign. First, the model's first proposal was the textbook structure
-for this problem, so this specification tests whether the loop can complete and size a known
-mechanism, not whether it can invent one (Section~\ref{sec:discussion}). Second, the specification was
-met during the model's second call, but this run still waited for that answer and evaluated it. The
-loop now stops as soon as sizing meets the specification. This does not change the time to the first
-success; it only removes the evaluation that came after it.
-
-\subsection{Comparison of variants}
-Table~\ref{tab:variants} and Fig.~\ref{fig:variants} summarise \NRuns{} runs.
-Every one of the 35 runs of the seven model-based variants met the
-search specification within its budget; none of the five random-baseline runs did. The random baseline
-proposed 15 structures per run, none of which passed the screen, so its selected design remained the
-reference full bridge, after a median of \RandomMedianSims{} simulations. The difference between the full
-method and the random baseline is significant even with five seeds (two-sided Fisher exact test,
-$p=\RandomVsFullP{}$).
-
-Between the model-based variants, the five seeds do not support any ranking. Success on the search
-conditions is 100\,\% everywhere, success on all ten conditions ranges from 0 to 2 runs of 5, and the
-smallest Fisher $p$ over all pairs of variants and both success measures is \MinPairP{}. The number of
-simulations to the first success spreads over more than an order of magnitude within each variant
-(Fig.~\ref{fig:variants}): in 13 of the 35 runs the model's first proposal met the specification with its
-own component values (27 simulations: 15 screen runs, 6 full evaluations and the reference), and in the
-others the specification was reached by sizing (16 runs) or by a value-only refinement from the model (2
-runs). This bimodality, set by whether the first proposal happens to be well sized, dominates the medians
-in Table~\ref{tab:variants}, so we do not read the differences in median simulations as effects of the
-ablated mechanisms. Two observations are consistent across seeds. Without reasoning (\texttt{no\_think})
-no first proposal met the specification as proposed, the model needed more proposals (median 5 against
-3), and its invalid-proposal rate was the highest (11\,\%); in exchange its model time per run was a
-quarter of the full method's (Table~\ref{tab:cost}). Validation rejected 5 of the 90 model proposals
-overall, so diagnoses had little left to correct on this specification: the orientation errors that
-dominated the pilot run (Section~\ref{sec:pilot}) did not reappear once the prompt stated the diode
-convention.
+\subsection{Six-specification benchmark (\texttt{runs/bench3})}\label{sec:bench}
+To test generalisation beyond P1 and separate domain priors, textbook libraries, closed-loop feedback, and
+prompt hints, \texttt{runs/bench3} spans six specifications across eight arms (ten seeds per cell,
+\BenchRuns{} runs; Tables~\ref{tab:bench}--\ref{tab:stats} and Fig.~\ref{fig:bench3}):
+\begin{itemize}
+\item \textbf{P1} (1.8--3.6\,V sensor supply): baseline corners of Tables~\ref{tab:conditions}--\ref{tab:criteria};
+\item \textbf{P2} (4.5--5.5\,V high-voltage rail): $V_{oc}$ lies below \SI{4.5}{V} on most corners, while the
+only vocabulary zener breaks down at \SI{3.3}{V};
+\item \textbf{P3} (1.8--3.6\,V weak excitation, $I_p = \SIrange{8}{40}{\micro A}$): $V_{oc} < \SI{0.9}{V}$ on
+weak corners coupled with a \SI{50}{mV} ripple limit across a $5\times$ excitation swing;
+\item \textbf{P4} (1.8--3.6\,V wide band): 50--200\,Hz ($4\times$ frequency range) and $C_p \pm 30\,\%$, with
+the \SI{85}{\celsius} heavy-load corner inside the search set;
+\item \textbf{P5} (1.8--3.6\,V fast start and low ripple): P1 tightened to start-up $\le\SI{0.15}{s}$, ripple
+$\le\SI{20}{mV}$, and settling $\le\SI{10}{mV}$;
+\item \textbf{P6} (2.5--3.6\,V low-frequency supply, 45--70\,Hz, $C_p=\SI{47}{nF}$): held out entirely during
+prompt and pipeline development.
+\end{itemize}
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Variants over five seeds with a budget of 3000 simulations per run. ``Spec met'': runs whose
-selected design meets every criterion on the six search conditions; ``+held-out'': also on the four
-held-out conditions; simulations to success: median [min--max] over successful runs; minutes to success:
-median; ``Sims'': median simulations per run including the held-out and Monte Carlo checks; ``Invalid'':
-proposals rejected by validation; ``MC pass'': median fraction of Monte Carlo samples passing all ten
-conditions.}\label{tab:variants}
+\caption{Six-specification benchmark (\texttt{runs/bench3}, ten seeds per cell, \BenchRuns{} runs): runs
+meeting the search specification / 10 (parentheses: also passing all four held-out corners), followed by median
+simulations to the first search-feasible design. Every arm uses the neutral prompt except \emph{hinted}.}\label{tab:bench}
+\resizebox{\textwidth}{!}{\input{generated/tab_bench.tex}}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Pooled comparison across P1--P6 in \texttt{runs/bench3} (60 runs per arm, seeds 1--10).
+``Worst $P_{out}$'' and dimensionless ``Worst $P_{out}/P_{req}$'' ($\min_c (\bar{V}/V_{\min})^2$, comparable
+across specifications) are medians over runs with at least one evaluated proposal (excluding runs where every
+proposal failed validation or the screen, e.g.\ 46/60 reference-selected runs in \emph{oneshot}). ``Sims used''
+(including 8 held-out and 160 Monte Carlo runs), ``Screen sims'', ``Sim CPU [s]'', and wall/model times are
+medians across all 60 runs.}\label{tab:classic}
+\resizebox{\textwidth}{!}{\input{generated/tab_classic.tex}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\maybegraphic{generated/fig_bench3.pdf}{\textwidth}
+\caption{Six-specification benchmark (\texttt{runs/bench3}, \BenchRuns{} runs, seeds 1--10).
+(a)~Runs meeting the search specification out of ten seeds per specification; hatched portions also pass all
+four held-out corners. \emph{classical} shows the best of SA, GA, UCT, and random per specification (only SA,
+once on P6, succeeded). No arm solved P5 within the \SI{1}{h} cap.
+(b)~Empirical cumulative success fraction over all 60 runs per arm versus LTspice simulations (\emph{hinted}
+\BenchHintedSuccess{}, \emph{full} \BenchFullSuccess{}, \emph{template} \BenchTemplateSuccess{}, \emph{oneshot}
+\BenchOneshotSuccess{}, SA \BenchSaSuccess{} at 2907 simulations; GA, UCT, and random \BenchGaSuccess{}).
+Dotted lines mark median total simulations per run for \emph{full} (630) versus pooled classical arms (3171,
+$5.0\times$ in simulation count and $\approx 3.1\times$ in simulator CPU-seconds: \ClassicSimCpuFull{} versus
+\ClassicSimCpuGa{}--\ClassicSimCpuUct{}\,CPU-s).}
+\label{fig:bench3}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Exact conditional tests stratified by specification (P1--P6), Holm--Bonferroni adjusted $p$-values
+across all seven comparisons against \emph{full}, stratified log-rank tests on simulations to first success
+with non-solving runs censored at the fixed 3000-simulation budget horizon, and exact 95\,\% Clopper--Pearson
+confidence intervals for pooled search-specification success in \texttt{runs/bench3}.}\label{tab:stats}
+\input{generated/tab_stats.tex}
+\end{table*}
+
+\emph{Classical graph search versus unhinted closed-loop LLM.} Pooled over P1--P6 (Table~\ref{tab:classic}),
+the unhinted closed-loop LLM (\emph{full}) met the search specification in \BenchFullSuccess{} runs
+(\BenchFullAll{} held-out; 95\,\% CI $[0.35, 0.62]$), with median worst-condition power ratio
+$P_{\mathrm{out}}/P_{\mathrm{req}} = \ClassicPowerRatioFull{}$, 630 median total simulations (171 to first
+success), and \SI{\ClassicSimCpuFull}{s} median simulator CPU time. Prior-free classical optimisers with the
+identical screen and $(1+8)$-ES sizer collapsed: SA solved \BenchSaSuccess{} (on P6 at 2907 simulations, using
+a passive zener voltage doubler), while GA, UCT, and random solved \BenchGaSuccess{} each (1/240 combined;
+unstratified Fisher $p \le \num{\ClassicFullVsSaP}$, Holm-adjusted stratified exact
+$p \le \StatsFullVsSaHolmP{}$, budget-censored stratified log-rank $p \le \StatsFullVsSaLogrankP{}$;
+Table~\ref{tab:stats}). Across the classical arms, median worst-condition power ratio stayed at
+\ClassicPowerRatioUct{}--\ClassicPowerRatioGa{} despite consuming \ClassicSimCpuGa{}--\ClassicSimCpuUct{}
+simulator CPU-seconds ($\approx 3.1\times$ \emph{full}'s simulator compute; $5.0\times$ in simulation count),
+and 32--45 of 60 runs per arm failed to beat the passive FBR reference. Because a working SSHI harvester
+requires a bridge, inductor, switch, synchronous controller, capacitor, and clamp wired coherently together,
+single-component graph edits from random starting graphs encounter severe fitness cliffs.
+
+\emph{Closed-loop feedback versus one-shot prompting.} Removing simulator feedback dropped solve rate from
+\BenchFullSuccess{} (\BenchFullSolvedPct{}) to \BenchOneshotSuccess{} (\BenchOneshotAll{} held-out; stratified
+exact $p = \StatsFullVsOneshotStratP{}$, Holm $p = \StatsFullVsOneshotHolmP{}$, budget-censored log-rank
+$p = \StatsFullVsOneshotLogrankP{}$). Even after excluding the \OneshotBrokenRuns{} runs crippled by the
+round-1 JSON-replay bug (Section~\ref{sec:setup}), \emph{oneshot} solved only \OneshotValidSolved{}
+(\OneshotValidSolvedPct{}) of its \OneshotValidRuns{} valid runs versus \BenchFullSuccess{}
+(\BenchFullSolvedPct{}) for \emph{full} (two-sided Fisher exact $p = \OneshotValidVsFullFisherP{}$), confirming
+that multi-round simulator diagnostics are essential even when syntax repair succeeds.
+
+\emph{Prompt-leakage control.} Restoring the original textbook hints lifted pooled search success from
+\BenchFullSuccess{} (\emph{full}) to \BenchHintedSuccess{} (\emph{hinted}, \BenchHintedAll{} held-out;
+$P_{\mathrm{out}}/P_{\mathrm{req}} = \ClassicPowerRatioHinted{}$). Under the exact conditional test stratified
+by specification (Table~\ref{tab:stats}), this gain is statistically significant
+($p = \StatsFullVsHintedStratP{}$, Holm-adjusted $p = \StatsFullVsHintedHolmP{}$), whereas the unstratified
+pooled Fisher test---diluted by the degenerate 0/10 versus 0/10 P5 stratum---sits just above 5\,\%
+($p = \StatsFullVsHintedFisherP{}$). With non-solving runs properly censored at the 3000-simulation budget
+horizon, the stratified log-rank test agrees closely ($p = \StatsFullVsHintedLogrankP{}$). On textbook-adjacent
+specifications (P1, P4, P6), hints raised success from 22/30 to 30/30, proving why hint-free prompts are
+mandatory for unbiased LLM synthesis benchmarks.
+
+\emph{Twelve-circuit textbook template library.} Without an LLM, \emph{template} solved
+\BenchTemplateSuccess{} runs (\BenchTemplateAll{} held-out; $P_{\mathrm{out}}/P_{\mathrm{req}} =
+\ClassicPowerRatioTemplate{}$, \SI{\ClassicSimCpuTemplate}{s} median simulator CPU time), which is not shown to
+differ from \emph{full} in pooled totals (stratified exact $p = \StatsFullVsTemplateStratP{}$, budget-censored
+log-rank $p = \StatsFullVsTemplateLogrankP{}$; the benchmark is not powered as an equivalence test). Per
+specification (Table~\ref{tab:bench}), however, \emph{template} and \emph{full} split sharply by structural
+novelty.
+
+\subsection{Structural split, synthesized topologies and P5 feasibility}\label{sec:topo}
+Fig.~\ref{fig:topologies} presents representative circuits synthesized by \emph{full}, drawn directly from
+\texttt{selected/circuit.json}. Every winning LLM design across P1--P4 and P6 shares a parallel-SSHI front end
+and Schottky full bridge, diverging cleanly in the output stage by specification:
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{generated/fig_topologies.tex}}
+\caption{Representative harvester topologies synthesized by the unhinted closed-loop LLM (\emph{full}) in
+\texttt{runs/bench3}, drawn from \texttt{selected/circuit.json}. Left: shared front end---parallel SSHI flip
+branch ($S_1$, $L_1$, \texttt{SYNC} at $v_p$ extrema) ahead of a Schottky full bridge (4$\times$\texttt{DSCH})---with
+per-design $L_1$, $t_{on}$, held-out pass count, and simulations to first search success. Right: output stages.
+(a)~P1, seed~9: standard storage capacitor and \SI{3.3}{V} zener clamp, representing the textbook motif solving
+P1, P4, and P6. (b)~P2, seed~8: LC $\pi$-filter ($C_\mathrm{mid}$, $L_\mathrm{filt}$, $C_\mathrm{out}$) and
+five-diode series clamp (\texttt{DZ33} + 4$\times$\texttt{DSI}, $\approx\SI{5.5}{V}$), absent from all twelve
+templates. (c)~P3, seed~1: single-stage RC buffer ($C_\mathrm{store}$, $R_\mathrm{filt}$, $C_\mathrm{out}$)
+decoupling weak-excitation start-up from strong-excitation ripple ($<\SI{50}{mV}$). Piezo source, load $R_L$,
+controller supply currents, and \SI{1}{\giga\ohm} bleeds are injected by the harness.}
+\label{fig:topologies}
+\end{figure*}
+
+\begin{itemize}
+\item \textbf{Single-mechanism specifications (P1, P4, P6).} Standard clamped parallel SSHI
+(Fig.~\ref{fig:topologies}a) satisfies all three specifications. Here \emph{template} solved 27/30 runs (16/30
+held-out), matching or beating \emph{full} (22/30 search, 15/30 held-out), including 10/10 on the
+development-clean P6 corner.
+\item \textbf{High-voltage rail P2 (4.5--5.5\,V; \emph{template} 0/10, \emph{full} 3/10, \emph{hinted} 3/10).}
+Inspecting all six winning netlists (\emph{full} seeds~8, 9, 10; \emph{hinted} seeds~4, 6, 8) shows that every
+winner composed a five-diode series clamp combining the single \SI{3.3}{V} \texttt{DZ33} with four
+forward-biased silicon diodes (\texttt{DSI}) to synthesize a $\approx\SI{5.5}{V}$ clamp absent from the device
+library and all twelve templates. Three winners used plain 13-component clamped P-SSHI (\emph{full} seeds~9,
+10; \emph{hinted} seed~6), while three added distinct 15-component output stages: an LC $\pi$-filter
+(\emph{full} seed~8, Fig.~\ref{fig:topologies}b), a single-stage RC filter (\emph{hinted} seed~4), and a
+Schottky-diode-isolated dual-capacitor buffer (\emph{hinted} seed~8, adding \texttt{D\_filter} \texttt{DSCH}
+between $C_\mathrm{store}$ and $C_\mathrm{out}$). All six failed held-out corners H3 (cold open-load
+overvoltage/ripple) and H4 (\SI{85}{\celsius} heavy-load undervoltage/start-up).
+\item \textbf{Weak excitation P3 (\emph{template} 0/10, \emph{full} 4/10, \emph{hinted} 7/10, \emph{oneshot} 1/10).}
+All twelve winning netlists (\emph{full} seeds~1, 5, 7, 10; \emph{hinted} seeds~2, 3, 4, 5, 6, 7, 9;
+\emph{oneshot} seed~1) kept the parallel-SSHI switch and \texttt{SYNC} controller. Seven added out-of-library
+post-rectifier filters to decouple weak-excitation start-up (S4, \SI{8}{\micro A}) from strong-excitation
+ripple (S3, \SI{40}{\micro A}): four used a single-stage RC buffer ($2\,C, 1\,R$; \emph{full} seeds~1, 10 and
+\emph{hinted} seeds~6, 9, with \emph{full} seed~1 shown in Fig.~\ref{fig:topologies}c passing 4/4 held-out),
+while \emph{hinted} seeds~2, 3, and~4 added LC stages ($2\,L, 1\,C$; $3\,L, 2\,C$; and dual-switch $3\,L,
+2\,S, 2\,\mathrm{SYNC}, 1\,C$). The remaining five (\emph{full} seeds~5, 7; \emph{hinted} seeds~5, 7;
+\emph{oneshot} seed~1) used the plain nine-component \texttt{P-SSHI+Z} topology present in \emph{template}.
+Crucially, tracing their initial proposals shows that \SIrange[range-phrase=--]{0.37}{0.47}{\micro F} was the
+\emph{post-sizing} capacitance, not the initial proposal: three of the five (\emph{full} seed~7, \emph{hinted}
+seed~7, \emph{oneshot} seed~1) started from the exact same $C=\SI{2.2}{\micro F}$ as \emph{template} while
+proposing smaller initial inductors ($L = \text{0.1--1.0}\,\si{mH}$ versus \emph{template}'s
+P1-witness \SI{4.7}{mH}); the remaining two proposed $C=\SI{1.0}{\micro F}$ (\emph{full} seed~5 in round~2 with
+$L=\SI{1.0}{mH}$, and \emph{hinted} seed~5 with $L=\SI{10}{mH}$). From those initialisations, the 48-evaluation
+ES located the narrow feasible corridor. Indeed, \emph{template} seed~1 reached $C=\SI{\PthreeTemplateCfinUf}{\micro F}$ and passed 5/6 search
+plus 4/4 held-out conditions, missing S3 ripple by only \SI{0.39}{mV} (\SI{\PthreeTemplateRippleMv}{mV} versus
+\SI{50.0}{mV}), while plain \emph{full} seed~5 achieved an \PthreeFullSeedFiveMcPct{} 16-sample Monte Carlo
+pass rate across all ten conditions---the highest of any P3 winner. Thus P3 combines genuine out-of-library
+filtering (7/12 winners) with better-conditioned parameter initialisation on a library structure (5/12).
+\item \textbf{Feasibility of P5 (\texttt{speccheck} and existence witness).} No arm in \texttt{runs/bench3}
+solved P5 within \SI{1}{h} (0/80 runs). Table~\ref{tab:speccheck} summarises our model-free feasibility probe
+(\texttt{speccheck}) across P1--P6: under the 48-evaluation sizing budget, standard nine-component textbook and
+witness circuits solve P1, P4, and P6, but reach at most 2/6 search conditions on P5. Nevertheless, P5
+\emph{is} feasible under this component vocabulary and simulator: re-simulating a \PfiveWitnessParts{}-component
+two-stage RC-filtered parallel-SSHI design (\texttt{c0236}, found in an earlier pilot run
+\texttt{runs/bench2/P5/full/seed3}) on the current simulator passes \PfiveWitnessSearch{} search conditions
+($\bar{V}=\text{\PfiveWitnessVavgRange}\,\si{V}$, $V_{pp}=\text{\PfiveWitnessVppRange}\,\si{mV} \le \SI{20}{mV}$,
+$t_{up}=\text{\PfiveWitnessTupRange}\,\si{s} \le \SI{0.15}{s}$) and \PfiveWitnessHeldout{} held-out conditions
+(failing only H4 start-up at \SI{\PfiveWitnessHfourTup}{s} versus \SI{0.15}{s}). P5 therefore represents a
+verified feasible, \SI{1}{h}-budget-limited hard tier rather than an infeasible specification.
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Model-free specification check (\texttt{speccheck}, 48-evaluation ES budget) on P1--P6. Search
+conditions passed (/6) by the FBR reference, textbook \texttt{P-SSHI+Z} as given and sized, hand-designed
+witness sized, and held-out corners passed (/4) by the best sized circuit. P5 is separately proved feasible by
+a verified \PfiveWitnessParts{}-part two-stage RC-filtered P-SSHI existence witness (\PfiveWitnessSearch{}
+search, \PfiveWitnessHeldout{} held-out; text).}\label{tab:speccheck}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccl}
+\toprule
+Spec & Ref & Text.\ given & Text.\ sized & Wit.\ sized & Held-out & Verdict \\
+\midrule
+P1 & \SpeccheckPoneRef{} & \SpeccheckPoneTextGiven{} & \SpeccheckPoneTextSized{} & \SpeccheckPoneWitSized{} & \SpeccheckPoneHeldout{} & \SpeccheckPoneVerdict{} \\
+P2 & \SpeccheckPtwoRef{} & \SpeccheckPtwoTextGiven{} & \SpeccheckPtwoTextSized{} & \SpeccheckPtwoWitSized{} & \SpeccheckPtwoHeldout{} & \SpeccheckPtwoVerdict{} \\
+P3 & \SpeccheckPthreeRef{} & \SpeccheckPthreeTextGiven{} & \SpeccheckPthreeTextSized{} & \SpeccheckPthreeWitSized{} & \SpeccheckPthreeHeldout{} & \SpeccheckPthreeVerdict{} \\
+P4 & \SpeccheckPfourRef{} & \SpeccheckPfourTextGiven{} & \SpeccheckPfourTextSized{} & \SpeccheckPfourWitSized{} & \SpeccheckPfourHeldout{} & \SpeccheckPfourVerdict{} \\
+P5 & \SpeccheckPfiveRef{} & \SpeccheckPfiveTextGiven{} & \SpeccheckPfiveTextSized{} & \SpeccheckPfiveWitSized{} & \SpeccheckPfiveHeldout{} & \SpeccheckPfiveVerdict{} \\
+P6 & \SpeccheckPsixRef{} & \SpeccheckPsixTextGiven{} & \SpeccheckPsixTextSized{} & \SpeccheckPsixWitSized{} & \SpeccheckPsixHeldout{} & \SpeccheckPsixVerdict{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Post-hoc UVLO cold-start and 200-sample Monte Carlo checks}\label{sec:uvlo}
+\emph{Self-powered UVLO realism check.} During search, \texttt{SYNC} switches from $t=0$. To measure how many
+discovered designs survive realistic cold-start power gating without modifying the benchmark, we re-simulated
+all 29 search-feasible \emph{full} designs with an under-voltage lock-out controller (\texttt{uvlo}: switching
+inhibited until $V(\texttt{out}) \ge \SI{1.0}{V}$, supply current scaled with $V(\texttt{out})$, and 2\,\%
+period detector delay). Table~\ref{tab:uvlo} reports the survival counts: \UvloTotalSearch{} designs still pass
+all six search conditions and \UvloTotalAll{} pass all ten conditions. Across P1, P2, P4, and P6, passive bridge
+rectification charges \texttt{out} above \SI{1.0}{V} rapidly so 21/25 designs survive. On P3, however, 0/4
+survive: under weak excitation ($I_p = \SIrange{8}{12}{\micro A}$), passive FBR open-circuit voltage reaches
+only \UvloPthreePassiveV{}\,\si{V}, below the \SI{1.0}{V} UVLO threshold, locking out synchronous switching
+permanently. This post-hoc check tests survival of existing ideal-\texttt{SYNC} winners rather than synthesis
+with UVLO in the loop; solving P3 under self-powered cold start requires an explicit passive start-up booster
+(e.g., voltage multiplier) or sub-\SI{1}{V} cold-start circuitry.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Post-hoc self-powered UVLO cold-start re-simulation (\texttt{uvlo}, switching inhibited below
+\SI{1.0}{V}, 2\,\% period delay) across all 29 \emph{full} search-feasible designs in \texttt{runs/bench3}.
+Parentheses denote designs also passing all four held-out corners.}\label{tab:uvlo}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccl}
+\toprule
+Spec & Ideal & \texttt{uvlo} & Primary \texttt{uvlo} failure mode \\
+\midrule
+P1 & \UvloPoneIdeal{} & \UvloPoneSurv{} & H4 settling / S2 start-up \\
+P2 & \UvloPtwoIdeal{} & \UvloPtwoSurv{} & S4 slow start \\
+P3 & \UvloPthreeIdeal{} & \UvloPthreeSurv{} & FBR \UvloPthreePassiveV{}\,\si{V} $< \SI{1.0}{V}$ lock-out \\
+P4 & \UvloPfourIdeal{} & \UvloPfourSurv{} & Cold-start delay at low $f$ \\
+P6 & \UvloPsixIdeal{} & \UvloPsixSurv{} & Marginal S4 start-up \\
+\midrule
+Total & 29 (18) & \UvloTotalSearch{} (\UvloTotalAll{}) & 21/25 outside weak-ex.\ P3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{200-sample Monte Carlo verification.} Table~\ref{tab:mc200} reports 200-sample Monte Carlo tolerance
+verification (Section~\ref{sec:robust}) on the lowest-seed winning \emph{full} design per solved specification.
+On P1 (\texttt{seed9}), \McTwoHundredPonePass{} of draws pass all ten conditions (\McTwoHundredPoneCi{} 95\,\%
+CI), limited entirely by held-out H4. On P2 (\texttt{seed8}, explicitly flagged as \emph{met search only}),
+all-10-condition yield is \McTwoHundredPtwoPass{} (\McTwoHundredPtwoCi{}) because nominal held-out H3 and H4
+already fail, whereas per-condition search yields reach 100\,\% on S1, S2, S5, and S6, \McTwoHundredPtwoSthree{}
+on S3, and \McTwoHundredPtwoSfour{} on S4. On P3 (\texttt{seed1}, RC-filtered P-SSHI, Fig.~\ref{fig:topologies}c),
+\McTwoHundredPthreePass{} of draws pass all ten conditions (\McTwoHundredPthreeCi{}), limited by
+strong-excitation ripple on \McTwoHundredPthreeWorst{}.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{200-sample Monte Carlo verification across all ten conditions for representative \emph{full} winners
+in \texttt{runs/bench3} (exact 95\,\% Clopper--Pearson CI). P2/seed8 met the six search conditions only (S1,
+S2, S5, S6: 100\,\%; S3: \McTwoHundredPtwoSthree{}; S4: \McTwoHundredPtwoSfour{}).}\label{tab:mc200}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Design (\texttt{bench3}) & Nominal status & All-10 pass & 95\,\% CI & Worst corner \\
+\midrule
+P1 / full / seed 9 & met all (10/10) & \McTwoHundredPonePass{} & \McTwoHundredPoneCi{} & \McTwoHundredPoneWorst{} \\
+P2 / full / seed 8 & met search only (6/6) & \McTwoHundredPtwoPass{} & \McTwoHundredPtwoCi{} & \McTwoHundredPtwoWorst{} \\
+P3 / full / seed 1 & met all (10/10) & \McTwoHundredPthreePass{} & \McTwoHundredPthreeCi{} & \McTwoHundredPthreeWorst{} \\
+P4 / full / seed 1 & met all (10/10) & \McTwoHundredPfourPass{} & \McTwoHundredPfourCi{} & \McTwoHundredPfourWorst{} \\
+P6 / full / seed 1 & met all (10/10) & \McTwoHundredPsixPass{} & \McTwoHundredPsixCi{} & \McTwoHundredPsixWorst{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Screen accuracy, $\alpha$-sensitivity, validity and asynchronous sizing efficiency}\label{sec:eff}
+\emph{Validity and canonical repeats.} Across all 60 \emph{full} runs in \texttt{runs/bench3}, the proposer
+submitted \BenchFullProposals{} candidate circuits, of which \BenchFullInvalid{} (\BenchFullInvalidPct{})
+failed structural validation and \BenchFullDup{} (\BenchFullDupPct{}) were canonical WL duplicates, leaving
+\BenchFullUnique{} unique screened topologies (\emph{hinted}: \BenchHintedInvalidPct{} invalid,
+\BenchHintedDupPct{} duplicate across \BenchHintedProposals{} proposals).
+
+\emph{Power screen rejection rates, audit and offline $\alpha$-sensitivity.} In \texttt{runs/bench3}, the
+screen rejected \BenchFullScreenRej{}/\BenchFullUnique{} (\BenchFullScreenRejPct{}) of unique \emph{full}
+topologies (\BenchHintedScreenRejPct{} in \emph{hinted}, \BenchTemplateScreenRejPct{} in \emph{template}, and
+\BenchClassicalScreenRejRange{} across the four classical arms), avoiding 288-simulation ES sizing on every
+rejected structure (a \ScreenWallSavingRange{} wall-clock saving per rejection; Section~\ref{sec:screen}).
+In \emph{full}, \BenchFullScreenNeg{}/\BenchFullScreenRej{} rejected structures had negative worst-condition
+power ratio and only \BenchFullScreenNearAlpha{}/\BenchFullScreenRej{} fell in $[0.25, 0.5)$. Across all
+\BenchTotalWinners{} winning topologies in \texttt{runs/bench3}, the minimum logged screen worst ratio is
+\AlphaSweepMinRatio{} (median \AlphaSweepMedRatio{}), so an offline sensitivity sweep over
+$\alpha \in [0.25, 1.25]$ loses \AlphaSweepLost{} winning designs. In the earlier P1 \texttt{audit} variant
+(Table~\ref{tab:audit}), \AuditMet{}/\AuditN{} audited rejections became feasible after sizing; because
+$N=\AuditN{}$ is small, a larger stratified audit is in progress: \AuditThreeResult{}.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Screen audit in \texttt{runs/exp}: rejected topologies evaluated and sized outside selection.}\label{tab:audit}
+\resizebox{\columnwidth}{!}{\input{generated/tab_screen_audit.tex}}
+\end{table}
+
+\emph{Asynchronous ES sizing latency hiding.} Across all 60 \emph{full} runs in \texttt{runs/bench3}, total
+search wall time was \SI{\AsyncFullSearchWallH}{h} against \SI{\AsyncFullModelH}{h} of LLM inference and
+\SI{\AsyncFullSizeH}{h} of ES sizing wall time. Summing the strict per-run overlap lower bound
+$\max(0,\,t_{\mathrm{model}} + t_{\mathrm{screen}} + t_{\mathrm{size}} - t_{\mathrm{search}})$ shows that
+at least \SI{\AsyncFullHiddenLbH}{h} (\AsyncFullHiddenLbPct{} of sizing wall time;
+\AsyncFullHiddenWithEvalPct{} when initial full evaluations are included, median \AsyncFullRunMedHiddenPct{}
+per run) ran concurrently with LLM reasoning, giving a \AsyncFullSpeedup{} aggregate wall-time speedup over
+serial execution (\emph{hinted}: \SI{\AsyncHintedSearchWallH}{h} search wall versus \SI{\AsyncHintedModelH}{h}
+model and \SI{\AsyncHintedSizeH}{h} sizing, hiding $\ge\SI{\AsyncHintedHiddenLbH}{h}$ or
+\AsyncHintedHiddenLbPct{} of sizing wall time---\AsyncHintedHiddenWithEvalPct{} including initial full
+evaluations, median \AsyncHintedRunMedHiddenPct{} per run---for a \AsyncHintedSpeedup{} aggregate speedup). Crucially, ES sizing itself produced \AsyncFullSizeWinners{} (\AsyncFullSizeWinnersPct{}) of
+\emph{full}'s winning designs and \AsyncHintedSizeWinners{} (\AsyncHintedSizeWinnersPct{}) of \emph{hinted}'s,
+confirming that the LLM proposes workable structures while asynchronous ES finishes their numerical tuning.
+
+\subsection{Single-specification component ablations on P1 (\texttt{runs/exp})}\label{sec:single}
+To document how individual loop components behave when the prompt already exposes the SSHI motif, we keep our
+earlier 40-run P1 campaign (\texttt{runs/exp}, five seeds per variant, hinted prompt) strictly separate from
+\texttt{runs/bench3} (Tables~\ref{tab:variants} and~\ref{tab:cost}, Figs.~\ref{fig:variants}--\ref{fig:progress}).
+
+\emph{End-to-end trace (seed~1).} In round~1, the LLM proposed three valid structures: clamped P-SSHI, clamped
+FBR, and unclamped P-SSHI. The screen rejected the clamped FBR (96\,\% need on S2, $-3$\,\% on S4) and passed
+both SSHI variants (2.1--3.4$\times P^\star$). Clamped P-SSHI met 1/6 conditions as proposed; asynchronous ES
+running during round~2 raised it to 6/6 in four generations (32 evaluations, 249 simulations including 51 screen
+runs, \SI{404}{s}), sizing $L=\SI{10}{mH}$, $C=\SI{2.0}{\micro F}$, and $t_{on}=\SI{55}{\micro s}$ and passing
+H1--H3 while failing only H4 settling (89 versus \SI{20}{mV}, mirroring the witness).
+
+\emph{Ablation summary.} Every run of all seven model-based variants met P1's search specification (35/35),
+versus \RandomSuccess{} for random generation (two-sided Fisher $p=\RandomVsFullP{}$, median \RandomMedianSims{}
+simulations; Table~\ref{tab:variants}). All 35 winners belong to the clamped P-SSHI family (29 single-inductor;
+6 with a secondary inductor), with 16 produced by ES sizing and 13 passing straight from round-1 proposed
+values (27 simulations). That bimodality dominates per-variant medians (Fig.~\ref{fig:variants}), and five
+seeds cannot rank the seven model-based variants (smallest pairwise Fisher $p=\MinPairP{}$; held-out pass
+0--2/5, every failure at H4 settling). Disabling reasoning (\texttt{no\_think}) cut median model time from 6.4
+to \SI{1.6}{min} (Table~\ref{tab:cost}) at the cost of higher invalid rate (11\,\%), more proposals (median 5
+versus 3), and 0/5 held-out passes. Across \texttt{runs/exp}, \emph{full} took a median of \SI{11.1}{min} wall
+time (\SI{6.4}{min} in the model, 2 calls, 8.6k completion tokens) and 315 total simulations, including the 8
+held-out and 160 Monte Carlo final checks.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Single-specification component-ablation campaign on P1 (\texttt{runs/exp}: hinted prompt, five seeds
+per variant, budget 3000 simulations; strictly separated from \texttt{runs/bench3}). ``Sims to success'':
+median [min--max] over solving runs; ``Sims'': median total simulations including 8 held-out and 160 Monte
+Carlo runs; ``MC pass'': median 16-sample pass rate across all ten conditions.}\label{tab:variants}
 \input{generated/tab_variants.tex}
 \end{table*}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Cost per run in the P1 ablation campaign (\texttt{runs/exp}, hinted prompt, five seeds): medians of
+wall time, model time, calls, and simulations; mean completion tokens.}\label{tab:cost}
+\resizebox{\columnwidth}{!}{\input{generated/tab_cost.tex}}
+\end{table}
 
 \begin{figure}[t]
 \centering
 \maybegraphic{generated/fig_variants.pdf}{\columnwidth}
-\caption{Simulations until the first design meeting the search specification, one marker per seed
-(diamonds: the selected design also passes the held-out conditions). Crosses: runs that never met it,
-drawn at the simulations they used.}\label{fig:variants}
+\caption{P1 ablation campaign (\texttt{runs/exp}): simulations to first search-feasible design per seed
+(diamonds also pass all four held-out corners; crosses mark unsolved runs at total simulations spent).}\label{fig:variants}
 \end{figure}
-
-\subsection{How often does the screen reject a workable structure?}\label{sec:audit}
-In the \texttt{audit} variant every structure rejected by the screen was evaluated and sized with the
-same budget, outside selection. Table~\ref{tab:audit} reports how many of them still met the
-specification. Over the 70 structures screened in the six screened
-model-based variants, the screen rejected 27. In the audit runs \AuditN{} rejected structures were sized
-with the full sizing budget and \AuditMet{} of them met the specification, so no rejection was shown to be
-wrong. The sample is small, because the model's first proposals usually passed, and it covers only the
-structures the model happened to propose: a synchronously switched bridge, a bridge with a clamp
-and a larger capacitor, and a voltage doubler with a clamp. In all three the screen's worst power ratio
-was negative, far from the threshold, so the audit does not probe the relaxation near $\alpha$. It is consistent with the calibration of Table~\ref{tab:screenval} and with
-the high rate of correct rejections reported for the relaxed filter of~\cite{zhao2022drl}, but it does not
-establish a false-rejection rate; for that, the relaxation $\alpha$ would have to be varied over a larger
-set of rejected structures.
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{Screen audit: structures rejected by the screen and sized anyway.}\label{tab:audit}
-\input{generated/tab_screen_audit.tex}
-\end{table}
-
-\subsection{Synthesized designs}
-All 35 selected designs share one structure
-family: a parallel SSHI interface (an inductor and a switch across the transducer, driven by the ideal
-synchronous controller at both voltage extrema), a full bridge of four Schottky diodes, a storage
-capacitor and a \SI{3.3}{V} zener clamp across the output. Twenty-nine use one inductor; six add a
-second inductor, either as an output filter or in series with the switch, and one of these adds a second
-capacitor. The model named the mechanism in its rationale in every run (for example ``SSHI to boost power
-extraction (fixing S2, S4) with a full-bridge rectifier and a Zener clamp (fixing S3)''), so these designs
-recombine mechanisms that are textbook for this problem~\cite{guyomar2005sshi,lefeuvre2006comparison}
-rather than invent new ones. Sizing mattered: in 16 runs the selected design came from the evolution
-strategy rather than from the model's values.
-
-The held-out results are uniform. Every selected design passes H1--H3, and every failure is at H4
-(\SI{85}{\celsius}, heavy load): of the 27 designs that fail it, the failing criteria are settling (27
-designs) and, for 12 of them, ripple. The Monte Carlo results show the same pattern: the median pass rate
-over the 35 designs is 100\,\% for every condition except H4, where it is 25\,\%. The worst design on a
-search condition still passes 31\,\% of samples at S2. H4 thus marks the edge of the specification, which
-the search conditions do not constrain: no search condition combines the highest temperature with the
-heaviest load. Fig.~\ref{fig:progress} shows how the best number of search conditions passed grows with
-simulations in the runs of the full method and of the variant without the screen.
 
 \begin{figure}[t]
 \centering
 \maybegraphic{generated/fig_progress.pdf}{\columnwidth}
-\caption{Best number of search conditions passed
-against simulations, for every seed of the full method and of the variant without the screen. Runs whose
-first proposal met the specification appear as single points at 6.}\label{fig:progress}
+\caption{P1 ablation campaign (\texttt{runs/exp}): best number of search conditions passed versus simulations
+for \emph{full} and \texttt{no\_screen} (runs solved on their first proposal appear as single points at 6).}\label{fig:progress}
 \end{figure}
 
-\subsection{Benchmark of five specifications and prompt hints}\label{sec:bench}
-A single specification cannot show whether the method generalizes, and the prompt of the campaign above
-contained fragments of the textbook answer (Section~\ref{sec:diag}). We therefore ran a benchmark of five
-specifications (Table~\ref{tab:bench}): P1 is the specification above; P2 asks for a 4.5--5.5\,V rail, above
-the open-circuit voltage on most conditions, with only a 3.3\,V zener in the vocabulary; P3 has an
-excitation so weak that the synchronous controller's supply current is comparable to the load's need; P4
-spans 50--200\,Hz with the source capacitance varying by $\pm$30\,\%; P5 keeps P1's conditions but demands
-a ripple of at most 20\,mV together with a start-up within 0.15\,s. Each specification was run with the full
-method and a neutral prompt (five seeds), with the original prompt (\emph{hinted}, five seeds), and with the
-model-free random baseline (three seeds), all with the same budget.
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{Benchmark: runs meeting the search specification / runs (in parentheses: also passing the
-held-out conditions), and the median number of simulations to the first such design. \emph{full}: neutral
-prompt; \emph{hinted}: original prompt; \emph{random}: model-free baseline.}\label{tab:bench}
-\resizebox{\columnwidth}{!}{\input{generated/tab_bench.tex}}
-\end{table}
-
-Pooled over the five specifications, the full method met the search specification in \BenchFullSuccess{}
-runs (\BenchFullAll{} also held-out), the hinted variant in \BenchHintedSuccess{} (\BenchHintedAll{}) and
-the random baseline in \BenchRandomSuccess{}. Both model-based variants beat the random baseline
-($p=\BenchFullVsRandomP{}$ and $p=\BenchHintedVsRandomP{}$). The difference between the two prompts is
-not significant at five seeds per specification ($p=\BenchFullVsHintedP{}$), but its direction is
-consistent on P1--P4: without the hints the model needed more simulations on P1 and P4 and solved neither
-P2 nor P3 in five attempts. The hints therefore carry part of the success reported for the campaign,
-which is why its results should be read as conditional on that prompt.
-
-Two results are not recombinations of the hinted fragments. On P2 both successful hinted runs composed a
-clamp near 5\,V from the 3.3\,V zener in series with three or four silicon diodes, a structure the prompt
-does not mention and that the hand-made witness of P2 did not size into a solution. On P5, which no hinted
-run met, one neutral run met the search specification with a two-stage RC filter between the bridge and
-the clamped output, trading series resistance for ripple at the start-up the specification allows. The
-held-out condition H4 remains the common failure, as in the campaign. A first version of the neutral
-prompt, whose syntax example showed only resistors and capacitors, made the model reject most of its own
-proposals for malformed component fields; the runs reported here use a corrected example that shows every
-field of every component type without forming a known interface, and their invalid-proposal rate is
-close to that of the hinted prompt.
-
-\subsection{Cost}
-Table~\ref{tab:cost} reports the cost per run. A run of
-the full method took a median of 11 minutes of wall time, of which 6.4 minutes were spent waiting for the
-model, with two model calls and 8.6k completion tokens, and 315 simulations, including the 10 held-out
-and 160 Monte Carlo simulations of the final checks. Screen runs were about 8\,\% of all simulations in the
-screened variants. The search itself is therefore cheap in simulations; its cost is dominated by model
-latency, and the reasoning mode accounts for most of it: without reasoning, model time fell to 1.6 minutes
-per run at the price of more proposals, and none of its five designs passed the held-out conditions.
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{Cost per run: medians of wall time, model time, model calls and simulations; mean completion
-tokens.}\label{tab:cost}
-\resizebox{\columnwidth}{!}{\input{generated/tab_cost.tex}}
-\end{table}
-
 \section{Discussion}\label{sec:discussion}
-\emph{What the language model contributes.} The model supplies structures from a prior that includes
-the literature on nonlinear piezo interfaces. That makes it efficient on specifications whose solution
-recombines known mechanisms, which is the case here, and the random baseline quantifies how much this
-prior is worth at equal simulation cost. It also means that success on this specification does not show
-that the method invents new structures; a benchmark whose solutions are not in the literature would be
-needed for that claim.
+\emph{Disentangling what the language model actually buys.} Combining all eight arms of \texttt{runs/bench3}
+yields a nuanced, empirically bounded conclusion. An LLM is \emph{not} a generic black-box optimiser that beats
+curated domain libraries everywhere: on specifications solvable by a standard clamped SSHI (P1, P4, P6),
+running twelve textbook structures through the identical power screen and $(1+8)$-ES sizer matched or beat the
+unhinted LLM (27/30 versus 22/30) at zero model latency. Conversely, domain-agnostic graph mutations (SA, GA,
+UCT, random) failed almost completely (1/240) despite spending $\approx 3.1\times$ more simulator CPU time,
+because assembling a resonant switch-bridge-clamp interface from random graphs offers no smooth single-edge
+fitness path. The LLM's genuine value sits in the regime between those two extremes: carrying a flexible
+circuit prior that \emph{composes} multi-component adaptations beyond a fixed library---stacking four silicon
+diodes onto a \SI{3.3}{V} zener on P2 (6/6 winners) and adding post-rectifier RC/LC filters on P3 (7/12
+winners)---provided it receives closed-loop SPICE feedback (\BenchFullSuccess{} versus \BenchOneshotSuccess{},
+or \OneshotValidSolved{} on valid one-shot runs) and numerical ES sizing (\AsyncFullSizeWinnersPct{} of
+\emph{full} winners). Equally important, prompt leakage is large enough to swing significance
+(\BenchHintedSuccess{} versus \BenchFullSuccess{}, stratified $p=\StatsFullVsHintedStratP{}$), making neutral
+prompts and non-LLM template controls indispensable in future synthesis benchmarks.
 
-\emph{Comparison with DRL synthesis.} The DRL method of~\cite{zhao2022drl} learns a policy from scratch
-within each run and needs thousands of episodes; once trained, it returns a solution for the same
-specification immediately. The LLM-based loop needs no training and few proposals but pays minutes per
-proposal and has no memory across runs. The domains (amplifiers there, harvesting interfaces here) and
-the evaluation stacks differ, so we do not compare numbers directly.
+\emph{Comparison with DRL synthesis.} Zhao and Zhang's policy-gradient DRL framework~\cite{zhao2022drl} learns
+a domain-specific policy online without pretraining, generating $10^4$--$2.8\times 10^4$ candidate op-amp
+topologies and running 20--86 NSGA-II sizings (order $10^4$ circuit evaluations across 3--9\,h) per
+specification. Our LLM loop needs zero training and explores a median of fewer than ten unique topologies per
+run (median 630 total LTspice runs, \SI{\ClassicSimCpuFull}{s} simulator CPU time), trading simulator
+evaluations for reasoning latency (\SI{24.5}{min} median model time) without retaining cross-run memory.
+Because the domains (op-amps versus transient switched harvesters) and simulators differ, we treat these
+figures as architectural regimes rather than a direct head-to-head ranking.
 
-\emph{Threats to validity.} The controller is ideal apart from the timing perturbation of the Monte
-Carlo check; real peak detectors add delay and start-up power. Device models are generic and there is no
-mechanical coupling: the piezo current does not depend on the electrical load, which favours
-interfaces that would damp a real resonator. The screen's necessary-condition argument assumes an
-average output current that does not increase with the storage voltage; structures that violate it
-could be rejected wrongly, which the audit measures. The model is not deterministic and is served on a
-shared cluster, so we report medians over seeds and compare by simulations rather than time. The
-specification was set by the authors and checked only for feasibility with one witness circuit.
+\emph{Threats to validity and limitations.} Seven limitations bound our conclusions and directly frame ongoing
+work:
+\begin{enumerate}
+\item \emph{Single model family.} All LLM runs used Gemma~4 31B~\cite{gemma4}; cross-family replication and
+direct pass@$k$ contamination probes~\cite{xu2024contamination} are required to separate model-specific
+pretraining recall from general LLM reasoning.
+\item \emph{Template initialisation, early stopping, and library wiring.} In \texttt{runs/bench3},
+\emph{template} sized each structure once from P1-witness initial values and stopped at \texttt{model\_done}
+(median 909 of 3000 simulations), while its SECE and SSHC entries used a step-down switched-inductor stage and
+a single-switch charge-sharing stage rather than boost-SECE or multi-switch SSHC. Budget-equalised multi-start
+templates, corrected boost-SECE, and template-seeded classical graph search (SA/GA initialised from the twelve
+templates) are natural stronger controls for follow-up evaluation.
+\item \emph{Joint simulation and wall-clock cap.} The \SI{1}{h} wall-clock ceiling bound \ClassicalTimeCapRange{} of
+classical runs and 4/10 \emph{full} runs on P5, and LLM latency depends on shared vLLM cluster load; we
+therefore report simulator CPU-seconds and simulations to first success alongside wall time.
+\item \emph{Ideal \texttt{SYNC} during search.} Search uses ideal peak-locked switching from $t=0$. Although
+post-hoc UVLO re-simulation retains \UvloTotalSearch{} \emph{full} winners (Table~\ref{tab:uvlo}), it exposes
+passive cold-start lock-out on weak-excitation P3; bringing UVLO into the synthesis loop is future work.
+\item \emph{Uncoupled transducer model and generic devices.} Modelling the piezo as an independent current
+source neglects backward electromechanical damping, which reduces SSHI gain over FBR as the figure of merit
+$k^2 Q_m$ grows~\cite{dicken2012power,lefeuvre2006comparison}. Post-hoc verification under coupled
+mass--spring--damper transducers across realistic $k^2 Q_m$ regimes, together with discrete PCB validation,
+remains essential before hardware deployment.
+\item \emph{Power screen monotonicity assumption.} Inequality \eqref{eq:screen} assumes non-increasing $I(V)$
+for a fixed sizing; exotic non-monotone topologies could theoretically be rejected, though our offline sweep
+lost \AlphaSweepLost{} winning circuits across $\alpha\in[0.25,1.25]$ and a stratified $N=30$ screen audit is
+underway.
+\item \emph{Author-defined specifications.} P1--P5 were authored alongside pipeline development; only P6 was
+held out completely before running \texttt{runs/bench3} (where \emph{full} solved 7/10 and \emph{template}
+10/10, all passing held-out corners).
+\end{enumerate}
 
 \section{Conclusion}
-We presented a closed-loop method in which a language model proposes the structures of piezoelectric
-harvesting interfaces and a simulation pipeline (validation, structure hashing, a power screen for
-unsized structures, asynchronous evolution-strategy sizing and diagnostic feedback) turns the proposals
-into verified, sized designs, checked on held-out conditions and under component tolerances.
-On a specification that a full-bridge rectifier
-fails, every model-based run produced a design meeting it on all search conditions within a few hundred
-simulations, while random structures at the same cost did not, but most designs failed the hottest
-held-out condition, and the ablations did not separate the contributions of the screen, the diagnoses and
-the sizing strategy. Future work includes a benchmark of specifications whose
-solutions are not textbook circuits, realistic controller and transducer models, and sharing learned
-structures across runs.
+We presented a closed-loop topology synthesis framework for piezoelectric energy-harvesting interfaces pairing
+an LLM structure proposer with canonical WL hashing, a relaxed constant-voltage power screen, an asynchronous
+$(1+8)$-ES sizer, and symptom-based diagnostics, evaluated across a 480-run, six-specification, eight-arm
+controlled benchmark. Disentangling structural priors, prompt hints, textbook libraries, and closed-loop
+feedback shows that prior-free classical graph search fails (1/240 despite $\approx 3.1\times$ higher simulator
+CPU time), one-shot prompting without simulator feedback degrades sharply (\BenchOneshotSuccess{} overall;
+\OneshotValidSolved{} on valid runs), and textbook prompt hints substantially inflate reliability
+(\BenchHintedSuccess{} versus \BenchFullSuccess{}, stratified $p=\StatsFullVsHintedStratP{}$, budget-censored
+log-rank $p=\StatsFullVsHintedLogrankP{}$). Against a twelve-circuit textbook library
+(\BenchTemplateSuccess{}), fixed templates match or outperform the unhinted LLM on single-mechanism
+specifications (27/30 versus 22/30 on P1, P4, P6), whereas the closed-loop LLM distinguishes itself by
+composing out-of-library adaptations---five-diode composite voltage clamps on P2 and post-rectifier RC/LC
+filters on P3---while asynchronous ES sizing hides \AsyncFullHiddenLbPct{}--\AsyncHintedHiddenLbPct{} of sizing
+wall time and generates \AsyncFullSizeWinnersPct{} of unhinted winners. Post-hoc UVLO re-simulation retains
+\UvloTotalSearch{} search-feasible designs (\UvloTotalAll{} all-condition), while revealing cold-start lock-out
+under weak excitation (P3). Future work will incorporate multi-family LLMs, budget-equalised template-seeded
+search, coupled electromechanical transducer models, and self-powered UVLO controllers directly inside the
+synthesis loop.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

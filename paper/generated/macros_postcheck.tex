@@ -1,0 +1,194 @@
+% Verified post-check, bench3 mined metrics, and Panda verification macros.
+% Regenerated/updated independently of tab_*.tex / macros_bench.tex / macros_classic.tex.
+% Do NOT mix runs/exp (5-seed hinted P1) with runs/bench3 (60-run/arm neutral/hinted).
+
+% --- Stratified exact, Holm-Bonferroni, and budget-censored (3000-sim) log-rank p-values (paper/generated/stats.json) ---
+\newcommand{\StatsFullVsHintedStratP}{0.013}
+\newcommand{\StatsFullVsHintedHolmP}{0.026}
+\newcommand{\StatsFullVsHintedFisherP}{0.064}
+\newcommand{\StatsFullVsHintedLogrankP}{0.010}
+\newcommand{\StatsFullVsTemplateStratP}{0.798}
+\newcommand{\StatsFullVsTemplateLogrankP}{0.674}
+\newcommand{\StatsFullVsOneshotStratP}{1.0\times 10^{-6}}
+\newcommand{\StatsFullVsOneshotHolmP}{3.1\times 10^{-6}}
+\newcommand{\StatsFullVsOneshotLogrankP}{8.5\times 10^{-7}}
+\newcommand{\StatsFullVsSaStratP}{1.5\times 10^{-10}}
+\newcommand{\StatsFullVsSaHolmP}{5.9\times 10^{-10}}
+\newcommand{\StatsFullVsSaLogrankP}{2.2\times 10^{-10}}
+\newcommand{\StatsFullVsClassicalLogrankMinP}{7.3\times 10^{-11}}
+
+% --- Pooled bench3 validity, canonical repeats, and screen rejection rates (origin/results:runs/bench3) ---
+\newcommand{\BenchFullProposals}{472}
+\newcommand{\BenchFullInvalid}{12}
+\newcommand{\BenchFullInvalidPct}{2.5\%}
+\newcommand{\BenchFullDup}{57}
+\newcommand{\BenchFullDupPct}{12.1\%}
+\newcommand{\BenchFullUnique}{403}
+\newcommand{\BenchFullScreenRej}{220}
+\newcommand{\BenchFullScreenRejPct}{54.6\%}
+\newcommand{\BenchFullScreenNeg}{212}
+\newcommand{\BenchFullScreenNearAlpha}{1}
+
+\newcommand{\BenchHintedProposals}{412}
+\newcommand{\BenchHintedInvalid}{6}
+\newcommand{\BenchHintedInvalidPct}{1.5\%}
+\newcommand{\BenchHintedDup}{40}
+\newcommand{\BenchHintedDupPct}{9.7\%}
+\newcommand{\BenchHintedUnique}{366}
+\newcommand{\BenchHintedScreenRej}{131}
+\newcommand{\BenchHintedScreenRejPct}{35.8\%}
+
+\newcommand{\BenchTemplateScreenRej}{330}
+\newcommand{\BenchTemplateUnique}{634}
+\newcommand{\BenchTemplateScreenRejPct}{52.1\%}
+\newcommand{\BenchClassicalScreenRejRange}{87.8--99.3\%}
+
+% --- OneShotLLM Round-1 JSON-replay disclosure (origin/results:runs/bench3) ---
+\newcommand{\OneshotBrokenRuns}{22/60}
+\newcommand{\OneshotBrokenPct}{36.7\%}
+\newcommand{\OneshotTotalInvalid}{609}
+\newcommand{\OneshotValidRuns}{38/60}
+\newcommand{\OneshotValidSolved}{6/38}
+\newcommand{\OneshotValidSolvedPct}{15.8\%}
+\newcommand{\BenchFullSolvedPct}{48.3\%}
+\newcommand{\OneshotValidVsFullFisherP}{0.0011}
+
+% --- Power screen timing & offline alpha-sensitivity across all 103 bench3 winners (E5b) ---
+\newcommand{\ScreenSimTimeS}{1.2}
+\newcommand{\FullEvalSimTimeS}{4.8}
+\newcommand{\ScreenWallMedRange}{8.0--12.4}
+\newcommand{\ScreenWallFullMed}{8.8}
+\newcommand{\ScreenWallFullMean}{11.1}
+\newcommand{\EvalWallFullMed}{8.6}
+\newcommand{\EsSizingWallFullMed}{394}
+\newcommand{\EsSizingWallFullMean}{580}
+\newcommand{\ScreenWallSavingRange}{\ensuremath{45\text{--}52\times}}
+\newcommand{\BenchTotalWinners}{103}
+\newcommand{\AlphaSweepMinRatio}{1.598}
+\newcommand{\AlphaSweepMedRatio}{2.536}
+\newcommand{\AlphaSweepLost}{0/103}
+
+% --- Asynchronous ES sizing latency hiding across 120 LLM runs (E8) ---
+\newcommand{\AsyncFullSearchWallH}{34.22}
+\newcommand{\AsyncFullModelH}{25.63}
+\newcommand{\AsyncFullSizeH}{17.64}
+\newcommand{\AsyncFullHiddenLbH}{10.43}
+\newcommand{\AsyncFullHiddenLbPct}{59.1\%}
+\newcommand{\AsyncFullHiddenWithEvalPct}{62.9\%}
+\newcommand{\AsyncFullSpeedup}{\ensuremath{1.30\times}}
+\newcommand{\AsyncFullRunMedHiddenPct}{78.6\%}
+\newcommand{\AsyncFullSizeWinners}{18/29}
+\newcommand{\AsyncFullSizeWinnersPct}{62.1\%}
+
+\newcommand{\AsyncHintedSearchWallH}{26.50}
+\newcommand{\AsyncHintedModelH}{18.93}
+\newcommand{\AsyncHintedSizeH}{17.96}
+\newcommand{\AsyncHintedHiddenLbH}{11.35}
+\newcommand{\AsyncHintedHiddenLbPct}{63.2\%}
+\newcommand{\AsyncHintedHiddenWithEvalPct}{68.2\%}
+\newcommand{\AsyncHintedSpeedup}{\ensuremath{1.43\times}}
+\newcommand{\AsyncHintedRunMedHiddenPct}{82.5\%}
+\newcommand{\AsyncHintedSizeWinners}{24/40}
+\newcommand{\AsyncHintedSizeWinnersPct}{60.0\%}
+
+% --- Classical wall-clock cap binding range (tab_classic.tex: ga 8/60, random 12/60, sa 15/60, uct 18/60) ---
+\newcommand{\ClassicalTimeCapRange}{13.3--30.0\%}
+
+% --- P3 plain-SSHI & template near-miss verified metrics ---
+\newcommand{\PthreeTemplateRippleMv}{50.39}
+\newcommand{\PthreeTemplateCfinUf}{0.30}
+\newcommand{\PthreeFullSeedFiveMcPct}{81.2\%}
+
+% --- HEAD-verified P5 existence witness (c0236 from runs/bench2/P5/full/seed3, verified on ce5e2fdd7) ---
+\newcommand{\PfiveWitnessParts}{13}
+\newcommand{\PfiveWitnessSearch}{6/6}
+\newcommand{\PfiveWitnessHeldout}{3/4}
+\newcommand{\PfiveWitnessVavgRange}{2.21--3.39}
+\newcommand{\PfiveWitnessVppRange}{7.33--14.9}
+\newcommand{\PfiveWitnessTupRange}{0.0285--0.144}
+\newcommand{\PfiveWitnessHfourTup}{0.195}
+
+% --- Model-free speccheck P1-P6 results (48-eval HEAD Panda run, runs/speccheck) ---
+\newcommand{\SpeccheckPoneRef}{1/6}
+\newcommand{\SpeccheckPoneTextGiven}{6/6}
+\newcommand{\SpeccheckPoneTextSized}{6/6}
+\newcommand{\SpeccheckPoneWitSized}{6/6}
+\newcommand{\SpeccheckPoneHeldout}{3/4}
+\newcommand{\SpeccheckPoneVerdict}{\texttt{textbook\_solves}}
+
+\newcommand{\SpeccheckPtwoRef}{0/6}
+\newcommand{\SpeccheckPtwoTextGiven}{0/6}
+\newcommand{\SpeccheckPtwoTextSized}{0/6}
+\newcommand{\SpeccheckPtwoWitSized}{4/6}
+\newcommand{\SpeccheckPtwoHeldout}{0/4}
+\newcommand{\SpeccheckPtwoVerdict}{\texttt{unproven}}
+
+\newcommand{\SpeccheckPthreeRef}{0/6}
+\newcommand{\SpeccheckPthreeTextGiven}{1/6}
+\newcommand{\SpeccheckPthreeTextSized}{1/6}
+\newcommand{\SpeccheckPthreeWitSized}{1/6}
+\newcommand{\SpeccheckPthreeHeldout}{1/4}
+\newcommand{\SpeccheckPthreeVerdict}{\texttt{unproven}}
+
+\newcommand{\SpeccheckPfourRef}{0/6}
+\newcommand{\SpeccheckPfourTextGiven}{4/6}
+\newcommand{\SpeccheckPfourTextSized}{6/6}
+\newcommand{\SpeccheckPfourWitSized}{6/6}
+\newcommand{\SpeccheckPfourHeldout}{4/4}
+\newcommand{\SpeccheckPfourVerdict}{\texttt{textbook\_solves}}
+
+\newcommand{\SpeccheckPfiveRef}{0/6}
+\newcommand{\SpeccheckPfiveTextGiven}{1/6}
+\newcommand{\SpeccheckPfiveTextSized}{2/6}
+\newcommand{\SpeccheckPfiveWitSized}{2/6}
+\newcommand{\SpeccheckPfiveHeldout}{1/4}
+\newcommand{\SpeccheckPfiveVerdict}{\texttt{unproven}}
+
+\newcommand{\SpeccheckPsixRef}{0/6}
+\newcommand{\SpeccheckPsixTextGiven}{6/6}
+\newcommand{\SpeccheckPsixTextSized}{6/6}
+\newcommand{\SpeccheckPsixWitSized}{6/6}
+\newcommand{\SpeccheckPsixHeldout}{4/4}
+\newcommand{\SpeccheckPsixVerdict}{\texttt{textbook\_solves}}
+
+% --- Post-hoc self-powered UVLO verification (reproduce --controller uvlo on all 29 full met_search winners) ---
+\newcommand{\UvloPoneIdeal}{7 (1)}
+\newcommand{\UvloPoneSurv}{6 (0)}
+\newcommand{\UvloPtwoIdeal}{3 (0)}
+\newcommand{\UvloPtwoSurv}{2 (0)}
+\newcommand{\UvloPthreeIdeal}{4 (3)}
+\newcommand{\UvloPthreeSurv}{0 (0)}
+\newcommand{\UvloPfourIdeal}{8 (7)}
+\newcommand{\UvloPfourSurv}{7 (5)}
+\newcommand{\UvloPsixIdeal}{7 (7)}
+\newcommand{\UvloPsixSurv}{6 (6)}
+\newcommand{\UvloTotalSearch}{21/29}
+\newcommand{\UvloTotalAll}{11/18}
+\newcommand{\UvloPthreePassiveV}{0.33--0.57}
+
+% --- 200-sample Monte Carlo verification (paper1-mc200 on Panda) ---
+\newcommand{\McTwoHundredPonePass}{55.0\%}
+\newcommand{\McTwoHundredPoneCi}{[47.8\%, 62.0\%]}
+\newcommand{\McTwoHundredPoneWorst}{H4}
+
+\newcommand{\McTwoHundredPtwoPass}{0.0\%}
+\newcommand{\McTwoHundredPtwoCi}{[0.0\%, 1.8\%]}
+\newcommand{\McTwoHundredPtwoWorst}{H3, H4}
+\newcommand{\McTwoHundredPtwoSthree}{52.0\%}
+\newcommand{\McTwoHundredPtwoSfour}{53.0\%}
+
+\newcommand{\McTwoHundredPthreePass}{50.0\%}
+\newcommand{\McTwoHundredPthreeCi}{[42.9\%, 57.1\%]}
+\newcommand{\McTwoHundredPthreeWorst}{S3}
+
+% Still-running Panda jobs (updated in Pass 2 via macros_postcheck.tex only):
+
+\newcommand{\McTwoHundredPfourPass}{\pending{running}}
+\newcommand{\McTwoHundredPfourCi}{\pending{--}}
+\newcommand{\McTwoHundredPfourWorst}{\pending{--}}
+
+\newcommand{\McTwoHundredPsixPass}{\pending{running}}
+\newcommand{\McTwoHundredPsixCi}{\pending{--}}
+\newcommand{\McTwoHundredPsixWorst}{\pending{--}}
+
+\newcommand{\AuditThreeResult}{\pending{N=30 stratified screen audit (runs/audit3\_llm) running on Panda}}
