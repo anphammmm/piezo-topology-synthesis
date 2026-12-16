@@ -119,8 +119,12 @@ Panda (CAIR cluster):
 2. **Hostnames.** The laptop's `C:\Windows\System32\drivers\etc\hosts` already maps
    `notebook-hpham.apps.panda.cair.cluster.local` and `oauth-openshift.apps.panda.cair.cluster.local` to
    `127.0.0.2` (the second forward). Do not change it.
-3. **Browser.** Use a browser on the laptop that the user is signed into: the previous agent used Claude in
-   Chrome (the user's own Chrome). Open `https://notebook-hpham.apps.panda.cair.cluster.local/lab`. If it
+3. **Browser.** Use **Claude in Chrome** (the user's own Chrome), as the previous agent did. The desktop app's
+   built-in browser pane does not work here (tested 2026-12-16 with the tunnel up): it stops with
+   `ERR_CERT_AUTHORITY_INVALID`, because AVG Antivirus on the laptop intercepts HTTPS and re-signs the
+   cluster's certificate (not trusted by Windows) with its "AVG Web/Mail Shield Untrusted Root". Do not try to
+   bypass certificate checks; the only real fix is the user installing the cluster's CA certificate from
+   CAIR IT. Open `https://notebook-hpham.apps.panda.cair.cluster.local/lab`. If it
    redirects to `oauth-openshift...`, the user signs in there (you never do). Pages fail to load = the
    tunnel is down: ask the user to restart step 1.
 4. **Work through JupyterLab, from the page's JavaScript** (same origin, so the session cookie applies):
