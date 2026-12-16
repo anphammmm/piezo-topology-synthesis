@@ -31,7 +31,7 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 from .evo_arena import Arena, piezo_params
-from .evo_genome import CP_REF, Genome
+from .evo_genome import CP_REF, Genome, expand_phases
 from .netlist import fmt, models_text
 
 LEDGER_NAMES = ("e_port", "e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_delta")
@@ -138,6 +138,7 @@ def _max_tree(xs: List[str]) -> str:
 def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[int] = None,
                         avg_cycles: int = 10, window_shift: int = 0, fine: bool = False,
                         variation: Optional[dict] = None, title: str = "") -> str:
+    g = expand_phases(g)
     var = variation or {}
     t = a.tech
     p = piezo_params(a)
@@ -246,7 +247,24 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
                  f"-{gl}*{arm}))")
         L.append(f"Ca_{ph.id} evo_a_{ph.id} 0 {fmt(LATCH_C)}")
         L.append(f"Rla_{ph.id} evo_a_{ph.id} 0 1G")     # a DC path for the latch node (the drive holds it)
-        L.append(f"Bs_{ph.id} 0 evo_g_{ph.id} I=if({tm}>={fmt(secs[ph.id])},-{gl}*{s},"
+        stop_cond = f"{tm}>={fmt(secs[ph.id])}"
+        if ph.until is not None:
+            if ph.until.startswith("zcs:"):
+                il = f"I(L_{ph.until[4:]})"
+                zp, zn = f"V(evo_zp_{ph.id})", f"V(evo_zn_{ph.id})"
+                L.append(f"Bzp_{ph.id} 0 evo_zp_{ph.id} I=if({s}<0.5,-{gl}*{zp},"
+                         f"if(({il}>5e-6)|({zp}>0.5),{gl}*(1-{zp}),-{gl}*{zp}))")
+                L.append(f"Czp_{ph.id} evo_zp_{ph.id} 0 {fmt(LATCH_C)}")
+                L.append(f"Rzp_{ph.id} evo_zp_{ph.id} 0 1G")
+                L.append(f"Bzn_{ph.id} 0 evo_zn_{ph.id} I=if({s}<0.5,-{gl}*{zn},"
+                         f"if(({il}<-5e-6)|({zn}>0.5),{gl}*(1-{zn}),-{gl}*{zn}))")
+                L.append(f"Czn_{ph.id} evo_zn_{ph.id} 0 {fmt(LATCH_C)}")
+                L.append(f"Rzn_{ph.id} evo_zn_{ph.id} 0 1G")
+                stop_cond = f"({stop_cond})|(({zp}>0.5)&({il}<=0))|(({zn}>0.5)&({il}>=0))"
+            elif ph.until.startswith("det:"):
+                zid = ph.until[4:]
+                stop_cond = f"({stop_cond})|(({tm}>{fmt(2 * det_delay)})&(V(evo_t_{zid})>0.5))"
+        L.append(f"Bs_{ph.id} 0 evo_g_{ph.id} I=if({stop_cond},-{gl}*{s},"
                  f"if(({s}>0.5)|(({go})&({arm}>0.5)),{gl}*(1-{s}),-{gl}*{s}))")
         L.append(f"Cs_{ph.id} evo_g_{ph.id} 0 {fmt(LATCH_C)}")
         L.append(f"Rls_{ph.id} evo_g_{ph.id} 0 1G")

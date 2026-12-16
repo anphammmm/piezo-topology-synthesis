@@ -91,7 +91,7 @@ def fake_sim(gain_by_l=None):
 
 def cfg(**kw):
     base = dict(n_islands=2, children_per_call=2, g_lab=2, size_budget=8, stagnation_cycles=4, llm_concurrency=2,
-                mc_samples=2, seed=0, max_generations=1)
+                mc_samples=2, seed=0, max_generations=1, ban_reduced_duplicates=False, max_novelty_retries=0)
     base.update(kw)
     return EvoConfig(**base)
 

@@ -25,12 +25,13 @@ import random
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .circuit import CircuitError
-from .evo_genome import (CP_REF, DIODE_MODELS, DUR_LIMITS, HYST_LIMITS, MAX_DETECTORS, Genome,
+from .evo_genome import (CP_REF, DIODE_MODELS, DUR_LIMITS, HYST_LIMITS, Genome,
                          Phase, parse_genome)
 from .spec import LIMITS
 
 N_BINS = 128
 MAX_DEV = LIMITS["max_components"]
+CORE_MAX_DETECTORS = 4   # fixed by the trained models' 417-token vocabulary
 CORE_MAX_PHASES = 8      # fixed by the trained models' vocabulary, below the genome language's evo_genome.MAX_PHASES
 MAX_NETS = 16
 DEV_TYPES = ("R", "C", "L", "D", "S")
@@ -49,7 +50,7 @@ DEVICES = [f"{t}{i}" for t in DEV_TYPES for i in range(1, MAX_DEV + 1)]
 PINS = [f"{d}.{p}" for d in DEVICES for p in (1, 2)]
 VALUES = [f"V{k:03d}" for k in range(N_BINS)]
 MODELS = list(DIODE_MODELS)
-DET_IDS = [f"Z{k}" for k in range(1, MAX_DETECTORS + 1)]
+DET_IDS = [f"Z{k}" for k in range(1, CORE_MAX_DETECTORS + 1)]
 PH_IDS = [f"P{k}" for k in range(1, CORE_MAX_PHASES + 1)]
 VOCAB: List[str] = ([PAD, BOS, EOS, ATTR, DET, PH, RISE, FALL, HYST, END, ABS, LC, CP] + HUBS + DEVICES + PINS
                     + VALUES + MODELS + DET_IDS + PH_IDS)
@@ -106,6 +107,12 @@ def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
     for ph in g.phases:
         if len(set(ph.switches)) != len(ph.switches):
             problems.append(f"{ph.id}: a phase may not close the same switch twice")
+        if getattr(ph, "until", None) is not None:
+            problems.append(f"{ph.id}: phase 'until'={ph.until!r} has no token in the 417-token core vocabulary")
+        if getattr(ph, "repeat", 1) > 1:
+            problems.append(f"{ph.id}: phase 'repeat'={ph.repeat} has no token in the 417-token core vocabulary")
+    if len(g.detectors) > CORE_MAX_DETECTORS:
+        problems.append(f"{len(g.detectors)} detectors; at most {CORE_MAX_DETECTORS} can be written")
     if len(g.phases) > CORE_MAX_PHASES:
         problems.append(f"{len(g.phases)} phases; at most {CORE_MAX_PHASES} can be written")
     for t in DEV_TYPES:

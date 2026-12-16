@@ -10,7 +10,7 @@ each call stands alone. The human circuit appears once, labelled, as a format ex
 from __future__ import annotations
 
 import json
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from .evo_arena import Arena, p_fbr_star
 from .evo_genome import DIODE_MODELS, DUR_LIMITS, MAX_DETECTORS, MAX_PHASES
@@ -148,7 +148,8 @@ def _entry_text(e: dict) -> str:
 
 
 def operator_messages(op: str, a: Arena, parents: List[dict], directive: str, n_children: int,
-                      history: List[dict], human: dict) -> List[dict]:
+                      history: List[dict], human: dict,
+                      tabu_motifs: Optional[List[str]] = None) -> List[dict]:
     if op not in _OP_TEXT:
         raise ValueError(f"unknown operator {op!r}; known: {', '.join(OPERATORS)}")
     system = ("You are a senior analog power-electronics researcher. Your job is to invent piezoelectric "
@@ -159,18 +160,54 @@ def operator_messages(op: str, a: Arena, parents: List[dict], directive: str, n_
               "unusual switching sequences, multiple flips per half cycle, partial or staged transfers, "
               "inductor-based extraction, using the coupling of the beam, anything physical is allowed.\n\n"
               + _arena_text(a, human) + "\n\n" + _schema_text(a, human))
-    hist = "\n".join(f"- {h.get('name')} ({h.get('op', '?')}): G = {h.get('g_net')}" +
-                     (f", {h['note']}" if h.get("note") else "") for h in history[-40:]) or "- (none yet)"
+    hist = "\n".join(f"- {h.get('name')} ({h.get('op', '?')})"
+                     + (f" [{h['motif']}]" if h.get("motif") else "")
+                     + f": G = {h.get('g_net')}"
+                     + (f", {h['note']}" if h.get("note") else "") for h in history[-40:]) or "- (none yet)"
+    tabu_txt = ""
+    if tabu_motifs:
+        lines = "\n".join(f"- {m}" for m in tabu_motifs)
+        tabu_txt = ("TABU STRUCTURAL MOTIFS (already evaluated — proposing any isomorphic or "
+                    "series/parallel-bloated version of these is automatically rejected):\n"
+                    f"{lines}\n\n")
     user = (f"OPERATOR: {_OP_TEXT[op]}\n\n"
             f"RESEARCH DIRECTION for this island (from the lab head):\n{directive or '(none: use your judgment)'}\n\n"
             f"PARENTS ({len(parents)}), with their scores, energy losses (fraction of the converted energy) and "
             f"the analyst's diagnosis ({FIELDS_TEXT}):\n" + ("\n".join(_entry_text(p) for p in parents) or "(none)")
             + "\n\n"
             f"RECENTLY TRIED in this run (avoid repeating what failed):\n{hist}\n\n"
+            f"{tabu_txt}"
             f"Return exactly {n_children} children as one JSON object {{\"children\": [genome, ...]}} in a ```json "
             f"block. In each child's \"notes\", explain the mechanism and the energy argument for why it can "
             f"beat the bar. Children must differ from each other and from the parents in structure or program.")
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def novelty_retry_messages(base_messages: List[dict], bad_reply: str, collisions: List[str],
+                           tabu_motifs: List[str], n_needed: int) -> List[dict]:
+    coll_txt = "\n".join(f"- {c}" for c in collisions) or "- (duplicate canonical structure)"
+    tabu_txt = ""
+    if tabu_motifs:
+        lines = "\n".join(f"- {m}" for m in tabu_motifs)
+        tabu_txt = ("\nTABU STRUCTURAL MOTIFS (already evaluated — proposing any isomorphic or "
+                    "series/parallel-bloated version of these is automatically rejected):\n"
+                    f"{lines}\n")
+    user = ("NOVELTY REJECTION — DUPLICATE CANONICAL CIRCUIT TOPOLOGIES:\n"
+            "Your previous reply proposed children that collided with already-evaluated canonical circuit motifs "
+            "(including after stripping >= 5 MOhm dummy bleed resistors and merging series/parallel components):\n"
+            f"{coll_txt}\n"
+            f"{tabu_txt}\n"
+            "Do NOT merely rename nodes or component IDs, change R/C/L/duration values (CMA-ES tunes those), "
+            "add >= 5 MOhm bleed resistors, or split components in series or parallel.\n"
+            "Propose genuinely new circuit graph topologies with different component connectivity "
+            "(e.g. a different extraction path, blocking branch, flying capacitor, intermediate node, or "
+            "bridge/switch arrangement) or a genuinely different detector/phase switching program.\n\n"
+            f"Return exactly {n_needed} children as one JSON object {{\"children\": [genome, ...]}} in a ```json "
+            f"block. Every child must have a canonical topology distinct from all tabu motifs above.")
+    return list(base_messages) + [
+        {"role": "assistant", "content": bad_reply or ""},
+        {"role": "user", "content": user},
+    ]
 
 
 def analyst_messages(a: Arena, entries: List[dict], human: dict) -> List[dict]:

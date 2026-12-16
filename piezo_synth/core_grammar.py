@@ -24,9 +24,10 @@ from typing import Dict, Optional, Sequence, Set, Tuple
 
 from .core_tokens import (ABS, ATTR, BOS, DET, DEV_TYPES, END, EOS, FALL, HYST, HUB_OF, LC, MAX_DEV, MAX_NETS,
                           MODELS, N_BINS, PH, RISE, VALUED, VALUES, CP, TokenError, bin_value)
+from .core_tokens import CORE_MAX_DETECTORS as MAX_DETECTORS
 from .core_tokens import CORE_MAX_PHASES as MAX_PHASES
 from .evo_arena import ClassLimits
-from .evo_genome import MAX_COMPONENTS, MAX_DETECTORS
+from .evo_genome import MAX_COMPONENTS
 
 DEFAULT_MAX_LEN = 256
 _RESERVED = set(HUB_OF.values())
@@ -35,10 +36,16 @@ _HUBS = _RESERVED | {f"N{k}" for k in range(1, MAX_NETS + 1)}
 _PASS_MODELS = frozenset(m for m in MODELS if m != "DACT")
 _C_BINS = tuple(bin_value("C", k) for k in range(N_BINS))
 _L_BINS = tuple(bin_value("L", k) for k in range(N_BINS))
+_R_BINS = tuple(bin_value("R", k) for k in range(N_BINS))
+_VAL_TOK_SET = frozenset(VALUES)
 _MIN_BIN_C = _C_BINS[0]
 _MIN_BIN_L = _L_BINS[0]
 _LIM_TOL = 1.0 + 1e-9
 _BRIDGE_PREF = ("R", "D", "C", "L", "S")
+_DUMMY_R_THRESHOLD = 5e6
+_V_ANY = "<v_any>"
+_V_R_LO = "<v_r_lo>"
+_V_R_HI = "<v_r_hi>"
 
 
 def _partner(pin: str) -> str:
@@ -712,9 +719,226 @@ class Grammar:
             return
         self.expect = nxt[e]
 
+    def clone(self) -> Grammar:
+        """Fast O(1) structural copy of the live grammar state for lookahead pruning."""
+        g = object.__new__(Grammar)
+        g.limits = self.limits
+        g.max_len = self.max_len
+        g.n_tok = self.n_tok
+        g.done = self.done
+        g.sec = self.sec
+        g.last = self.last
+        g.count = dict(self.count)
+        g.devs = set(self.devs)
+        g.pin_net = dict(self.pin_net)
+        g.n_int = self.n_int
+        g.hubs_seen = set(self.hubs_seen)
+        g.pending = self.pending
+        g.given = set(self.given)
+        g.used_c = self.used_c
+        g.used_l = self.used_l
+        g.n_act_used = self.n_act_used
+        g.n_pass_used = self.n_pass_used
+        g.expect = self.expect
+        g.rec = {k: (set(v) if isinstance(v, set) else v) for k, v in self.rec.items()}
+        g.n_det = self.n_det
+        g.n_ph = self.n_ph
+        g.det_used = set(self.det_used)
+        g.sw_used = set(self.sw_used)
+        g.max_phases = self.max_phases
+        g.max_detectors = self.max_detectors
+        g.max_of_type = self.max_of_type
+        return g
+
     def accepts(self, tokens: Sequence[str]) -> bool:
         """True when tokens follow this grammar's limits and max_len from <bos> to <eos>."""
         return accepts(tokens, limits=self.limits, max_len=self.max_len)
+
+
+class _TrieNode:
+    __slots__ = ("children", "dead")
+
+    def __init__(self) -> None:
+        self.children: Dict[str, _TrieNode] = {}
+        self.dead: bool = False
+
+
+class PrefixTrieBan:
+    """Exact prefix-trie token mask that forbids repeating already-banned token sequences and
+    recursively prunes forced dead-end continuation paths before decoding enters them."""
+
+    def __init__(self, sequences: Optional[Sequence[Sequence[str]]] = None,
+                 limits: Optional[ClassLimits] = None, max_len: Optional[int] = None,
+                 collapse_values: bool = False) -> None:
+        self._root = _TrieNode()
+        self.limits = limits
+        self.max_len = max_len
+        self.collapse_values = collapse_values
+        self._count = 0
+        if sequences:
+            for seq in sequences:
+                self.add(seq)
+
+    def __len__(self) -> int:
+        return self._count
+
+    def _token_key(self, gram: Optional[Grammar], tok: str) -> str:
+        if not self.collapse_values or gram is None or tok not in _VAL_TOK_SET:
+            return tok
+        if gram.sec == "attr" and gram.pending is not None:
+            ptype = gram.pending[0]
+            if ptype in ("C", "L"):
+                return _V_ANY
+            if ptype == "R" and gram.count["R"] == 1:
+                return _V_R_HI if _R_BINS[int(tok[1:])] >= _DUMMY_R_THRESHOLD else _V_R_LO
+            return tok
+        if gram.expect in ("hyst_v", "abs_v", "lc_v"):
+            return _V_ANY
+        return tok
+
+    def add(self, seq: Sequence[str]) -> None:
+        if not seq:
+            return
+        node = self._root
+        gram: Optional[Grammar] = Grammar(limits=self.limits, max_len=self.max_len) if self.collapse_values else None
+        for tok in seq:
+            key = self._token_key(gram, tok)
+            if gram is not None:
+                try:
+                    gram.push(tok)
+                except TokenError:
+                    gram = None
+            nxt = node.children.get(key)
+            if nxt is None:
+                nxt = _TrieNode()
+                node.children[key] = nxt
+            node = nxt
+        if not node.dead:
+            node.dead = True
+            self._count += 1
+
+    def _walk(self, prefix: Sequence[str]) -> Tuple[Optional[_TrieNode], Optional[Grammar]]:
+        node = self._root
+        gram: Optional[Grammar] = Grammar(limits=self.limits, max_len=self.max_len) if self.collapse_values else None
+        for tok in prefix:
+            if node.dead:
+                return node, None
+            key = self._token_key(gram, tok)
+            if gram is not None:
+                try:
+                    gram.push(tok)
+                except TokenError:
+                    gram = None
+            node = node.children.get(key)
+            if node is None:
+                return None, None
+        return node, gram
+
+    def mark_dead_if_exhausted(self, prefix: Sequence[str], allowed: Set[str]) -> bool:
+        node, gram = self._walk(prefix)
+        if node is None:
+            return False
+        if node.dead:
+            return True
+        if allowed and all(
+            (k := self._token_key(gram, t)) in node.children and node.children[k].dead
+            for t in allowed
+        ):
+            node.dead = True
+            return True
+        return False
+
+    def _is_exhausted(self, subnode: _TrieNode, gram: Grammar) -> bool:
+        if subnode.dead:
+            return True
+        if not subnode.children:
+            return False
+        if gram.done:
+            return subnode.dead
+        nxt_allowed = gram.allowed()
+        if not nxt_allowed:
+            subnode.dead = True
+            return True
+        if not self.collapse_values:
+            if len(subnode.children) < len(nxt_allowed) or not (nxt_allowed <= subnode.children.keys()):
+                return False
+            for u in nxt_allowed:
+                g2 = gram.clone()
+                g2.push(u)
+                if not self._is_exhausted(subnode.children[u], g2):
+                    return False
+            subnode.dead = True
+            return True
+        reps: Dict[str, str] = {}
+        for u in nxt_allowed:
+            k = self._token_key(gram, u)
+            if k not in subnode.children:
+                return False
+            if k not in reps or u < reps[k]:
+                reps[k] = u
+        for k, rep_u in reps.items():
+            g2 = gram.clone()
+            g2.push(rep_u)
+            if not self._is_exhausted(subnode.children[k], g2):
+                return False
+        subnode.dead = True
+        return True
+
+    def banned_next(self, prefix: Sequence[str], grammar_allowed: Optional[Set[str]] = None,
+                    grammar: Optional[Grammar] = None) -> Set[str]:
+        node, walk_gram = self._walk(prefix)
+        if node is None:
+            return set()
+        if node.dead:
+            return set(grammar_allowed) if grammar_allowed is not None else set(node.children.keys())
+
+        gram_here = grammar if grammar is not None else walk_gram
+        if gram_here is None and any(not c.dead and c.children for c in node.children.values()):
+            g_tmp = Grammar(limits=self.limits, max_len=self.max_len)
+            try:
+                for tok in prefix:
+                    g_tmp.push(tok)
+                gram_here = g_tmp
+            except TokenError:
+                gram_here = None
+
+        banned: Set[str] = set()
+        if not self.collapse_values:
+            cand_keys = (grammar_allowed & node.children.keys()) if grammar_allowed is not None else set(node.children.keys())
+            gram_allow_now = gram_here.allowed() if gram_here is not None else set()
+            for t in cand_keys:
+                child = node.children[t]
+                if child.dead:
+                    banned.add(t)
+                elif child.children and gram_here is not None and t in gram_allow_now:
+                    g2 = gram_here.clone()
+                    g2.push(t)
+                    if self._is_exhausted(child, g2):
+                        banned.add(t)
+        else:
+            cands = grammar_allowed if grammar_allowed is not None else set(node.children.keys())
+            by_key: Dict[str, Set[str]] = {}
+            for t in cands:
+                k = self._token_key(gram_here, t)
+                if k in node.children:
+                    by_key.setdefault(k, set()).add(t)
+            gram_allow_now = gram_here.allowed() if gram_here is not None else set()
+            for k, toks in by_key.items():
+                child = node.children[k]
+                if child.dead:
+                    banned |= toks
+                elif child.children and gram_here is not None:
+                    valid_toks = toks & gram_allow_now
+                    if valid_toks:
+                        rep_t = min(valid_toks)
+                        g2 = gram_here.clone()
+                        g2.push(rep_t)
+                        if self._is_exhausted(child, g2):
+                            banned |= toks
+
+        if grammar_allowed is not None and grammar_allowed and grammar_allowed <= banned:
+            node.dead = True
+        return banned
 
 
 def accepts(tokens: Sequence[str], limits: Optional[ClassLimits] = None,

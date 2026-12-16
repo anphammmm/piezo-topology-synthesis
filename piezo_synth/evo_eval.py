@@ -57,8 +57,9 @@ def port_vs_fbr(ledger: dict, a: Arena) -> Optional[float]:
 
 def p_ctrl(g: Genome, a: Arena, nflip_per_period: float) -> float:
     t = a.tech
-    n_act = hardware(g)["n_act"]
-    return ((len(g.detectors) + n_act) * t.p_det_w + len(g.phases) * t.p_timer_w
+    hw = hardware(g)
+    n_timers = len(g.phases) + sum(1 for ph in g.phases if getattr(ph, "repeat", 1) > 1)
+    return ((hw["n_det"] + hw["n_act"]) * t.p_det_w + n_timers * t.p_timer_w
             + nflip_per_period * 2 * t.qg_c * t.vdrive_v * a.freq_hz)
 
 

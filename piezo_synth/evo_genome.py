@@ -20,12 +20,15 @@ VALUED = ("R", "C", "L")
 EDGES = ("rise", "fall")
 DUR_KINDS = ("abs", "lc")
 DUR_LIMITS = {"abs": (1e-8, 1e-3), "lc": (0.05, 4.0)}
-MAX_DETECTORS = 4
-# Genome size caps, above the main pipeline's LIMITS["max_components"] so that an 8-capacitor SSHC (4 bridge
-# diodes, 8 capacitors, 66 switches, 34 phases) can be written; the class limits of an arena are the real bound.
-# The trained core model keeps its own smaller caps (core_tokens.CORE_MAX_PHASES, MAX_DEV).
+GAP_LIMITS = (1e-8, 2e-3)
+DEFAULT_REPEAT_GAP = 1e-6
+MAX_REPEAT = 20
+MAX_DETECTORS = 8
+# Genome size caps, above the main pipeline's LIMITS["max_components"] so that multi-step bias-flip, N-step SSHI,
+# 7-phase FCR and 8-capacitor SSHC circuits can be written; the class limits of an arena are the real bound.
+# The trained core model keeps its own smaller caps (core_tokens.CORE_MAX_PHASES, CORE_MAX_DETECTORS, MAX_DEV).
 MAX_COMPONENTS = 80
-MAX_PHASES = 34
+MAX_PHASES = 48
 MAX_HYST = 0.5     # V, comparator hysteresis
 HYST_LIMITS = (0.005, MAX_HYST)   # sizing range of a detector that has hysteresis
 CP_REF = "Cp"     # the piezo's own capacitance, usable in an "lc" duration
@@ -50,6 +53,9 @@ class Phase:
     dur_kind: str
     dur: float
     lc: Optional[Tuple[str, str]] = None
+    until: Optional[str] = None   # None, "zcs:<Lid>" (zero-current turn-off) or "det:<Zid>" (detector turn-off)
+    repeat: int = 1               # pulses per trigger firing (1 = single pulse)
+    gap: float = 0.0              # inter-pulse pause (s) when repeat > 1
 
 
 @dataclass
@@ -135,8 +141,29 @@ def parse_genome(obj: dict) -> Genome:
             else:
                 problems.append(f"{pid}: 'lc' must be [inductor id, capacitor id or \"Cp\"]")
                 lc = None
+        until_raw = raw.get("until")
+        until = None if until_raw in (None, "") else str(until_raw).strip()
+        rep_raw = raw.get("repeat", 1)
+        if rep_raw is None:
+            rep = 1
+        elif isinstance(rep_raw, bool) or not isinstance(rep_raw, int):
+            problems.append(f"{pid}: repeat={rep_raw!r} must be an integer in 1-{MAX_REPEAT}")
+            rep = 1
+        else:
+            rep = rep_raw
+        gap_raw = raw.get("gap")
+        if gap_raw is None:
+            gap = DEFAULT_REPEAT_GAP if rep > 1 else 0.0
+        else:
+            parsed_gap = parse_value(gap_raw)
+            if parsed_gap is None:
+                problems.append(f"{pid}: gap={gap_raw!r} is not a number")
+                gap = float("nan")
+            else:
+                gap = parsed_gap
         phases.append(Phase(id=pid, trigger=str(raw.get("trigger", "")), switches=[str(s) for s in sw],
-                            dur_kind=str(raw.get("dur_kind", "")).lower(), dur=dur, lc=lc))
+                            dur_kind=str(raw.get("dur_kind", "")).lower(), dur=dur, lc=lc,
+                            until=until, repeat=rep, gap=gap))
     g = Genome(name=str(obj.get("name", "unnamed"))[:80], components=comps, detectors=dets,
                phases=phases, notes=str(obj.get("notes", "")))
     problems += structure_problems(g)
@@ -247,6 +274,25 @@ def structure_problems(g: Genome) -> List[str]:
                         p.append(f"{ph.id}: lc[0]={li!r} is not an inductor of the circuit")
                     if ci != CP_REF and getattr(by_id.get(ci), "type", None) != "C":
                         p.append(f"{ph.id}: lc[1]={ci!r} is not a capacitor of the circuit or \"Cp\"")
+        if ph.until is not None:
+            if ph.until.startswith("zcs:"):
+                lid = ph.until[4:]
+                if getattr(by_id.get(lid), "type", None) != "L":
+                    p.append(f"{ph.id}: until={ph.until!r} must name an inductor (type L) of the circuit")
+            elif ph.until.startswith("det:"):
+                zid = ph.until[4:]
+                if zid not in det_ids:
+                    p.append(f"{ph.id}: until={ph.until!r} must name a detector of the circuit")
+                else:
+                    used_det.add(zid)
+            else:
+                p.append(f"{ph.id}: until={ph.until!r} must be \"zcs:<inductor id>\" or \"det:<detector id>\"")
+        if not (1 <= ph.repeat <= MAX_REPEAT):
+            p.append(f"{ph.id}: repeat {ph.repeat} outside [1, {MAX_REPEAT}]")
+        elif ph.repeat > 1:
+            glo, ghi = GAP_LIMITS
+            if not math.isfinite(ph.gap) or not glo <= ph.gap <= ghi:
+                p.append(f"{ph.id}: gap {ph.gap} outside [{glo:g}, {ghi:g}] s")
     for s in sorted(switches - used_sw):
         p.append(f"{s}: switch is not closed by any phase")
     for d in sorted(det_ids - used_det):
@@ -272,12 +318,79 @@ def _node_problems(cid: str, n: str) -> List[str]:
     return []
 
 
+def zcs_inductors(g: Genome) -> List[str]:
+    """Sorted distinct inductor ids monitored by zero-current turn-off phases."""
+    return sorted({ph.until[4:] for ph in g.phases if ph.until and ph.until.startswith("zcs:")})
+
+
+def expand_phases(g: Genome) -> Genome:
+    """Unroll any phase with repeat > 1 into repeat chained pulses separated by repeat - 1 inter-pulse gap phases.
+    Returns g unchanged when every phase has repeat == 1 (preserving exact netlists and cache keys)."""
+    if all(ph.repeat <= 1 for ph in g.phases):
+        return g
+    taken = ({x.id.lower() for x in g.components} | {d.id.lower() for d in g.detectors}
+             | {ph.id.lower() for ph in g.phases})
+
+    def fresh(base: str) -> str:
+        cand = base[:8]
+        if cand.lower() not in taken and circuit._ID_RE.match(cand):
+            taken.add(cand.lower())
+            return cand
+        k = 1
+        while True:
+            s = f"{base[:max(1, 7 - len(str(k)))]}{k}"
+            if not s[0].isalpha():
+                s = "P" + s
+            if s.lower() not in taken:
+                taken.add(s.lower())
+                return s
+            k += 1
+
+    last_of: Dict[str, str] = {}
+    expanded: List[Phase] = []
+    for ph in g.phases:
+        if ph.repeat <= 1:
+            last_of[ph.id] = ph.id
+            expanded.append(copy.copy(ph))
+            continue
+        first = Phase(id=ph.id, trigger=ph.trigger, switches=list(ph.switches), dur_kind=ph.dur_kind,
+                      dur=ph.dur, lc=ph.lc, until=ph.until, repeat=1, gap=0.0)
+        expanded.append(first)
+        prev_id = ph.id
+        for step in range(2, ph.repeat + 1):
+            gid = fresh(f"{ph.id}g{step - 1}")
+            expanded.append(Phase(id=gid, trigger=f"end:{prev_id}", switches=[], dur_kind="abs",
+                                  dur=ph.gap, lc=None, until=None, repeat=1, gap=0.0))
+            rid = fresh(f"{ph.id}r{step}")
+            expanded.append(Phase(id=rid, trigger=f"end:{gid}", switches=list(ph.switches), dur_kind=ph.dur_kind,
+                                  dur=ph.dur, lc=ph.lc, until=ph.until, repeat=1, gap=0.0))
+            prev_id = rid
+        last_of[ph.id] = prev_id
+
+    for ph in expanded:
+        if ph.trigger.startswith("end:"):
+            orig = ph.trigger[4:]
+            # Do not rewrite internal gap triggers added for the first pulse of orig itself
+            if orig in last_of and last_of[orig] != orig and ph.id != orig:
+                # Only rewrite external phases, not the first internal gap whose id was freshly minted for orig
+                pass
+    # Clean external trigger rewrite: track which phases were originally external
+    orig_ids = {ph.id for ph in g.phases}
+    for ph in expanded:
+        if ph.id in orig_ids and ph.trigger.startswith("end:"):
+            target = ph.trigger[4:]
+            if target in last_of:
+                ph.trigger = f"end:{last_of[target]}"
+    return Genome(name=g.name, components=copy.deepcopy(g.components), detectors=copy.deepcopy(g.detectors),
+                  phases=expanded, notes=g.notes)
+
+
 def hardware(g: Genome) -> dict:
     ls = [x.value or 0.0 for x in g.components if x.type == "L"]
     cs = [x.value or 0.0 for x in g.components if x.type == "C"]
     return {"n_switch": sum(x.type == "S" for x in g.components), "n_cap": len(cs),
             "c_flying_f": sum(cs), "l_total_h": sum(ls), "n_ind": len(ls),
-            "n_phase": len(g.phases), "n_det": len(g.detectors),
+            "n_phase": len(g.phases), "n_det": len(g.detectors) + len(zcs_inductors(g)),
             "n_act": sum(x.type == "D" and x.model == "DACT" for x in g.components),
             "n_pass_diode": sum(x.type == "D" and x.model != "DACT" for x in g.components)}
 
@@ -330,7 +443,13 @@ def genome_hash(g: Genome) -> str:
 
     def local(ph: Phase) -> str:
         lc = "-" if ph.lc is None else f"{cid.get(ph.lc[0], ph.lc[0])}*{cid.get(ph.lc[1], ph.lc[1])}"
-        return f"{'+'.join(sorted(cid.get(s, s) for s in ph.switches))}/{ph.dur_kind}/{lc}"
+        extra = ""
+        if ph.until is not None:
+            kind, ref = ph.until.split(":", 1)
+            extra += f"/u:{kind}:{cid.get(ref, ref)}"
+        if ph.repeat > 1:
+            extra += f"/r:{ph.repeat}"
+        return f"{'+'.join(sorted(cid.get(s, s) for s in ph.switches))}/{ph.dur_kind}/{lc}{extra}"
 
     names: Dict[str, str] = {}
 
@@ -364,6 +483,11 @@ def to_dict(g: Genome) -> dict:
              "dur": ph.dur}
         if ph.lc is not None:
             d["lc"] = list(ph.lc)
+        if ph.until is not None:
+            d["until"] = ph.until
+        if ph.repeat > 1:
+            d["repeat"] = ph.repeat
+            d["gap"] = ph.gap
         phases.append(d)
     return {"name": g.name, "components": comps,
             "detectors": [dict({"id": d.id, "plus": d.plus, "minus": d.minus, "edge": d.edge},
@@ -372,10 +496,11 @@ def to_dict(g: Genome) -> dict:
 
 
 def params(g: Genome) -> List[Tuple[str, str, str]]:
-    """The sizable numbers, in a fixed order: component values (R, C, L), phase durations, then the
-    hysteresis of detectors that have one."""
+    """The sizable numbers, in a fixed order: component values (R, C, L), phase durations (and inter-pulse gaps
+    of repeated phases), then the hysteresis of detectors that have one."""
     return ([("comp", x.id, "value") for x in g.components if x.type in VALUED]
             + [("phase", ph.id, "dur") for ph in g.phases]
+            + [("phase", ph.id, "gap") for ph in g.phases if ph.repeat > 1]
             + [("det", d.id, "hyst") for d in g.detectors if d.hyst > 0])
 
 
@@ -390,10 +515,14 @@ def param_values(g: Genome) -> List[float]:
 
 def param_bounds(g: Genome) -> List[Tuple[float, float]]:
     out = []
-    for kind, i, _f in params(g):
+    for kind, i, f in params(g):
         x = _param_target(g, kind, i)
-        out.append(LIMITS[x.type] if kind == "comp" else DUR_LIMITS[x.dur_kind] if kind == "phase"
-                   else HYST_LIMITS)
+        if kind == "comp":
+            out.append(LIMITS[x.type])
+        elif kind == "phase":
+            out.append(GAP_LIMITS if f == "gap" else DUR_LIMITS[x.dur_kind])
+        else:
+            out.append(HYST_LIMITS)
     return out
 
 

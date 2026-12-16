@@ -11,12 +11,16 @@ makes its orientation count), detectors (nodes, edge, hysteresis or not), and th
 switches closed, duration kind, LC pair). Values and durations do not count."""
 from __future__ import annotations
 
+import copy
 import hashlib
+from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 from .circuit import RESERVED_NODES
-from .evo_genome import Genome, genome_hash
+from .evo_genome import Genome, Phase, genome_hash, structure_problems
+from .spec import LIMITS
 
+DUMMY_R_OHM = 5e6
 MAX_LEAVES = 20000   # beyond this many tie-breaking branches, fall back to genome_hash (marked "wl-")
 
 
@@ -64,7 +68,14 @@ def _render(g: Genome, colors: Dict[str, str]) -> str:
         t = ph.trigger
         trig = f"end[{phase(by_id[t[4:]], depth + 1)}]" if t.startswith("end:") and depth < len(by_id) else det.get(t, t)
         lc = "" if ph.lc is None else f"/{comp.get(ph.lc[0], ph.lc[0])}*{comp.get(ph.lc[1], ph.lc[1])}"
-        return f"{trig}:{'+'.join(sorted(comp[s] for s in ph.switches))}/{ph.dur_kind}{lc}"
+        extra = ""
+        if getattr(ph, "until", None) is not None:
+            uk, ur = ph.until.split(":", 1)
+            uref = comp.get(ur, ur) if uk == "zcs" else det.get(ur, ur)
+            extra += f"/u:{uk}:{uref}"
+        if getattr(ph, "repeat", 1) > 1:
+            extra += f"/r:{ph.repeat}"
+        return f"{trig}:{'+'.join(sorted(comp[s] for s in ph.switches))}/{ph.dur_kind}{lc}{extra}"
 
     return "|".join([";".join(sorted(comp.values())), ";".join(sorted(det.values())),
                      ";".join(sorted(phase(ph) for ph in g.phases))])
@@ -99,3 +110,219 @@ def core_hash(g: Genome) -> str:
     if not search(start):
         return "wl-" + genome_hash(g)
     return _h(best[0])[:12]
+
+
+def _clamp_val(ctype: str, val: float) -> float:
+    lo, hi = LIMITS[ctype]
+    return min(max(float(val), lo), hi)
+
+
+def _remap_phase_refs(phases: List[Phase], old_id: str, new_id: str) -> None:
+    for ph in phases:
+        if ph.lc is not None:
+            li, ci = ph.lc
+            ph.lc = (new_id if li == old_id else li, new_id if ci == old_id else ci)
+        if getattr(ph, "until", None) == f"zcs:{old_id}":
+            ph.until = f"zcs:{new_id}"
+
+
+def _phase_references_comp(phases: List[Phase], cid: str) -> bool:
+    for ph in phases:
+        if ph.lc is not None and cid in ph.lc:
+            return True
+        if getattr(ph, "until", None) == f"zcs:{cid}":
+            return True
+        if cid in ph.switches:
+            return True
+    return False
+
+
+def _detector_nodes_preserved(before: Genome, after: Genome) -> bool:
+    det_nodes = {n for d in after.detectors for n in (d.plus, d.minus)}
+    if not det_nodes:
+        return True
+    before_nodes = {n for x in before.components for n in x.nodes}
+    after_nodes = {n for x in after.components for n in x.nodes}
+    return all((n not in before_nodes) or (n in after_nodes) for n in det_nodes)
+
+
+def canonical_reduce(g: Genome) -> Genome:
+    """Return a structurally reduced deep copy of g (never mutating g) that iteratively strips
+    trivial fake-novelty bloat until fixed point:
+    1. Removes shorted passive/diode self-loops (na == nb);
+    2. Merges parallel passive components (R||R, C||C, L||L) and parallel identical diodes;
+    3. Merges series passive components (R+R, C+C, L+L) across unmonitored internal degree-2 nodes;
+    4. Removes dummy/bleed shunt resistors (R >= 5 MOhm) when structural validity and detector
+       node connectivity are preserved."""
+    cur = copy.deepcopy(g)
+    while True:
+        changed = False
+
+        # 1. Remove shorted passive/diode self-loops (na == nb)
+        for idx, x in enumerate(cur.components):
+            if x.type in ("R", "C", "L", "D") and len(x.nodes) == 2 and x.nodes[0] == x.nodes[1]:
+                cand = copy.deepcopy(cur)
+                if _phase_references_comp(cand.phases, x.id):
+                    alt = next((c.id for k, c in enumerate(cand.components) if k != idx and c.type == x.type), None)
+                    if alt is None:
+                        continue
+                    _remap_phase_refs(cand.phases, x.id, alt)
+                del cand.components[idx]
+                if _detector_nodes_preserved(cur, cand):
+                    cur = cand
+                    changed = True
+                    break
+        if changed:
+            continue
+
+        # 2. Merge parallel passives (R, C, L) and parallel identical diodes (D with same (na, nb, model))
+        groups: Dict[tuple, List[int]] = {}
+        for idx, x in enumerate(cur.components):
+            if len(x.nodes) != 2 or x.nodes[0] == x.nodes[1]:
+                continue
+            if x.type in ("R", "C", "L"):
+                key = (x.type, tuple(sorted(x.nodes)))
+            elif x.type == "D":
+                key = ("D", x.nodes[0], x.nodes[1], x.model)
+            else:
+                continue
+            groups.setdefault(key, []).append(idx)
+        for indices in groups.values():
+            if len(indices) < 2:
+                continue
+            i1, i2 = indices[0], indices[1]
+            cand = copy.deepcopy(cur)
+            c1, c2 = cand.components[i1], cand.components[i2]
+            if c1.type == "C":
+                v_eq = float(c1.value or 0.0) + float(c2.value or 0.0)
+                c1.value = _clamp_val("C", v_eq)
+            elif c1.type in ("R", "L"):
+                v1, v2 = float(c1.value or 0.0), float(c2.value or 0.0)
+                v_eq = (v1 * v2) / (v1 + v2) if (v1 > 0.0 and v2 > 0.0) else 0.0
+                c1.value = _clamp_val(c1.type, v_eq)
+            _remap_phase_refs(cand.phases, c2.id, c1.id)
+            del cand.components[i2]
+            if not structure_problems(cand) and _detector_nodes_preserved(cur, cand):
+                cur = cand
+                changed = True
+                break
+        if changed:
+            continue
+
+        # 3. Merge series passives (R+R, C+C, L+L) sharing an unmonitored internal degree-2 node
+        det_nodes = {n for d in cur.detectors for n in (d.plus, d.minus)}
+        deg = Counter(n for x in cur.components for n in x.nodes)
+        for mid in sorted(deg):
+            if mid in RESERVED_NODES or mid in det_nodes or deg[mid] != 2:
+                continue
+            inc = [idx for idx, x in enumerate(cur.components) if mid in x.nodes]
+            if len(inc) != 2:
+                continue
+            i1, i2 = inc
+            x1, x2 = cur.components[i1], cur.components[i2]
+            if x1.type != x2.type or x1.type not in ("R", "C", "L"):
+                continue
+            if len(x1.nodes) != 2 or len(x2.nodes) != 2:
+                continue
+            o1 = x1.nodes[1] if x1.nodes[0] == mid else x1.nodes[0]
+            o2 = x2.nodes[1] if x2.nodes[0] == mid else x2.nodes[0]
+            if o1 == o2:
+                if not _phase_references_comp(cur.phases, x1.id) and not _phase_references_comp(cur.phases, x2.id):
+                    cand = copy.deepcopy(cur)
+                    cand.components = [c for k, c in enumerate(cand.components) if k not in (i1, i2)]
+                    if not structure_problems(cand) and _detector_nodes_preserved(cur, cand):
+                        cur = cand
+                        changed = True
+                        break
+                continue
+            cand = copy.deepcopy(cur)
+            c1, c2 = cand.components[i1], cand.components[i2]
+            if c1.type in ("R", "L"):
+                v_eq = float(c1.value or 0.0) + float(c2.value or 0.0)
+            else:
+                v1, v2 = float(c1.value or 0.0), float(c2.value or 0.0)
+                v_eq = (v1 * v2) / (v1 + v2) if (v1 > 0.0 and v2 > 0.0) else 0.0
+            c1.nodes = (o1, o2)
+            c1.value = _clamp_val(c1.type, v_eq)
+            _remap_phase_refs(cand.phases, c2.id, c1.id)
+            del cand.components[i2]
+            if not structure_problems(cand) and _detector_nodes_preserved(cur, cand):
+                cur = cand
+                changed = True
+                break
+        if changed:
+            continue
+
+        # 4. Strip high-value dummy/bleed shunt resistors (R >= 5 MOhm) when structure stays valid
+        dummy_rs = sorted(
+            (idx for idx, x in enumerate(cur.components)
+             if x.type == "R" and x.value is not None and x.value >= DUMMY_R_OHM),
+            key=lambda idx: (-float(cur.components[idx].value), tuple(sorted(cur.components[idx].nodes)),
+                             cur.components[idx].id),
+        )
+        for idx in dummy_rs:
+            cand = copy.deepcopy(cur)
+            del cand.components[idx]
+            if not structure_problems(cand) and _detector_nodes_preserved(cur, cand):
+                cur = cand
+                changed = True
+                break
+        if not changed:
+            break
+    return cur
+
+
+def reduced_core_hash(g: Genome) -> str:
+    """Canonical structure hash after bloat-stripping reduction."""
+    return core_hash(canonical_reduce(g))
+
+
+def motif_signature(g: Genome) -> str:
+    """Compact human- and LLM-readable canonical topology signature computed on canonical_reduce(g),
+    e.g. '4D(DACT)+1L+2S | 2Z | 2PH[Z->2S/lc] #a1b2c3d4e5f6'."""
+    rg = canonical_reduce(g)
+    rh = core_hash(rg)
+
+    parts: List[str] = []
+    diodes = [x for x in rg.components if x.type == "D"]
+    if diodes:
+        m_counts = Counter(x.model or "?" for x in diodes)
+        if len(m_counts) == 1:
+            model = next(iter(m_counts))
+            parts.append(f"{len(diodes)}D({model})")
+        else:
+            inner = ",".join(f"{cnt}{m}" for m, cnt in sorted(m_counts.items()))
+            parts.append(f"{len(diodes)}D({inner})")
+    for t in ("L", "C", "S", "R"):
+        cnt = sum(1 for x in rg.components if x.type == t)
+        if cnt:
+            parts.append(f"{cnt}{t}")
+    comp_seg = "+".join(parts) or "0C"
+
+    n_z = len(rg.detectors)
+    n_h = sum(1 for d in rg.detectors if d.hyst > 0)
+    det_seg = f"{n_z}Z({n_h}h)" if n_h else f"{n_z}Z"
+
+    if not rg.phases:
+        ph_seg = "0PH"
+    else:
+        pats: List[str] = []
+        for ph in rg.phases:
+            trig = "end" if ph.trigger.startswith("end:") else "Z"
+            extra = ""
+            if getattr(ph, "until", None):
+                extra += f"/{ph.until.split(':', 1)[0]}"
+            if getattr(ph, "repeat", 1) > 1:
+                extra += f"*r{ph.repeat}"
+            pats.append(f"{trig}->{len(ph.switches)}S/{ph.dur_kind}{extra}")
+        p_counts = Counter(pats)
+        if len(p_counts) == 1:
+            ph_seg = f"{len(rg.phases)}PH[{next(iter(p_counts))}]"
+        else:
+            body = ",".join(
+                f"{cnt}x({p})" if cnt > 1 else p
+                for p, cnt in sorted(p_counts.items())
+            )
+            ph_seg = f"{len(rg.phases)}PH[{body}]"
+
+    return f"{comp_seg} | {det_seg} | {ph_seg} #{rh}"

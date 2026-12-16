@@ -23,16 +23,17 @@ import traceback
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from .circuit import CircuitError
+from .core_canon import motif_signature, reduced_core_hash
 from .evo_archive import Archive, cell_key
 from .evo_arena import Arena, with_tech
 from .evo_eval import AVG_CYCLES, audit, evaluate_genome, port_vs_fbr
 from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, validate_genome
 from .evo_netlist import LEDGER_NAMES
-from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, operator_messages,
-                          parse_children, parse_diagnoses, parse_directions, parse_notebook)
+from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, novelty_retry_messages,
+                          operator_messages, parse_children, parse_diagnoses, parse_directions, parse_notebook)
 from .evo_sizing import size_genome
 
 LLM_CALL_FIELDS = ("session", "generation", "role", "island", "seconds", "prompt_tokens", "completion_tokens",
@@ -70,6 +71,10 @@ class EvoConfig:
     llm_cooldown_s: float = 300.0  # wait after such a generation, doubling each time (gateway outage)
     notebook_max: int = 80
     max_attempts: int = 3          # evaluations of one structure that failed or scored G <= 0 before it is dropped
+    max_novelty_retries: int = 2   # active in-turn follow-up calls when children collide with seen canonical motifs
+    ban_reduced_duplicates: bool = True  # reject bloat-reduced canonical duplicates via reduced_core_hash
+    fast_prescreen: bool = False   # optional millisecond Python/NumPy switched-MNA pre-screen before LTspice
+    fast_prescreen_min_port: float = 0.08  # minimum port_vs_fbr required to pass fast_prescreen
 
 
 class Engine:
@@ -83,14 +88,17 @@ class Engine:
         self.generation = 0
         self.history: List[dict] = []
         self.seen: set = set()            # structures evaluated with G > 0: never evaluated again
+        self.seen_reduced: Dict[str, str] = {}   # reduced_core_hash -> motif_signature
         self._human_entry = None           # the human circuit as a parent of the even islands
         if human.get("genome") and human.get("bar") is not None:
             hg = parse_genome(human["genome"])
             self.seen.add(genome_hash(hg))   # resubmitting it unchanged is a duplicate
+            self.seen_reduced[reduced_core_hash(hg)] = motif_signature(hg)
             self._human_entry = {"name": f"HUMAN BASELINE ({human.get('best', 'human')}, re-sized)", "hash": "human",
                                  "op": "human", "g_net": human["bar"], "vrect": None, "genome": human["genome"],
                                  "notes": "the published circuit to beat; a parent to improve on, not to resubmit"}
         self.attempts: dict = {}           # structure hash -> failed or G <= 0 evaluations so far
+        self.attempts_reduced: Dict[str, int] = {}
         self.wins: List[dict] = []
         self.session = 1                   # process number: 1 + the number of resumes
         self.clock = time.time
@@ -98,6 +106,7 @@ class Engine:
         self.last_gen_s = 0.0
         self._answered: set = set()        # islands whose operator call was answered this generation
         self._inflight: set = set()        # structures being evaluated right now (by any island)
+        self._inflight_reduced: set = set()
         self.stats = {k: 0 for k in ("evaluated", "sized", "audited", "archived", "llm_calls", "llm_errors",
                                      "invalid", "duplicates")}
         self.lab_best: Optional[float] = None
@@ -159,6 +168,10 @@ class Engine:
         return {"stop_reason": stop, "best": best, "win": self.wins[0] if self.wins else None,
                 "wins": list(self.wins), "generations": self.generation, "stats": dict(self.stats)}
 
+    def seen_motifs_recent(self, limit: int = 30) -> List[str]:
+        vals = list(self.seen_reduced.values())
+        return vals[-limit:] if limit > 0 else []
+
     def _best_g(self) -> Optional[float]:
         b = self.archive.best()
         return b["g_net"] if b else None
@@ -182,7 +195,13 @@ class Engine:
                     w.writeheader()
                 w.writerow(row)
         tag = f"i{island}" if island is not None else "lab"
-        self.rec.write_json(f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}.json",
+        rel = f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}.json"
+        if (self.rec.out / rel).exists():
+            k = 2
+            while (self.rec.out / f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}-{k}.json").exists():
+                k += 1
+            rel = f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}-{k}.json"
+        self.rec.write_json(rel,
                             {"session": self.session, "generation": self.generation, "role": role, "island": island,
                              "messages": messages, "reply": asdict(reply)})
         if reply.error:
@@ -290,7 +309,9 @@ class Engine:
         parents = self._pick_parents(isl, op, rng)
         with self._lock:
             hist = list(self.history[-40:])
-        msgs = operator_messages(op, self.a, parents, isl["directive"], cfg.children_per_call, hist, self.human)
+            tabu = self.seen_motifs_recent(30) if cfg.ban_reduced_duplicates else []
+        msgs = operator_messages(op, self.a, parents, isl["directive"], cfg.children_per_call, hist, self.human,
+                                 tabu_motifs=tabu or None)
         reply = self._ask(op, msgs, isl["id"])
         with self._lock:
             self.op_stats[op]["calls"] += 1
@@ -298,52 +319,129 @@ class Engine:
             return 0
         with self._lock:
             self._answered.add(isl["id"])
-        kids = parse_children(reply.answer)
-        if not kids:
-            with self._lock:
-                self.history.append({"name": "-", "op": op, "g_net": None,
-                                     "note": f"no children parsed from the reply (finish={reply.finish})"})
+
         genomes = []
-        for k in kids[:4 * cfg.children_per_call]:   # keep up to children_per_call VALID new children
-            if len(genomes) >= cfg.children_per_call:
+        batch_h: set = set()
+        batch_rh: set = set()
+        cur_msgs = msgs
+        cur_reply = reply
+        retry = 0
+        while True:
+            kids = parse_children(cur_reply.answer)
+            if not kids:
+                if retry == 0:
+                    with self._lock:
+                        self.history.append({"name": "-", "op": op, "g_net": None,
+                                             "note": f"no children parsed from the reply (finish={cur_reply.finish})"})
                 break
-            try:
-                g = parse_genome(k)
-            except CircuitError as e:
-                self._failure(isl, op, k, "invalid: " + "; ".join(e.problems))
-                with self._lock:
-                    self.stats["invalid"] += 1
-                continue
-            h = genome_hash(g)
-            with self._lock:
-                if h in self.seen or h in self._inflight or self.attempts.get(h, 0) >= cfg.max_attempts:
-                    self.stats["duplicates"] += 1
-                    self.history.append({"name": g.name, "op": op, "g_net": None, "note": (
-                        "not evaluated: a duplicate of a structure already tried (same components, wiring and "
-                        "program; the sizer already tunes values and durations, so change the structure)"
-                        if h not in self._inflight else "not evaluated: another island is evaluating this structure")})
+            collisions: List[str] = []
+            for k in kids[:4 * cfg.children_per_call]:   # keep up to children_per_call VALID new children
+                if len(genomes) >= cfg.children_per_call:
+                    break
+                try:
+                    g = parse_genome(k)
+                except CircuitError as e:
+                    self._failure(isl, op, k, "invalid: " + "; ".join(e.problems))
+                    with self._lock:
+                        self.stats["invalid"] += 1
                     continue
-                self._inflight.add(h)
-            genomes.append((g, h))
+                h = genome_hash(g)
+                rh = reduced_core_hash(g)
+                motif = motif_signature(g)
+                with self._lock:
+                    same_batch = (h in batch_h) or (cfg.ban_reduced_duplicates and rh in batch_rh)
+                    other_inflight = not same_batch and (
+                        (h in self._inflight) or (cfg.ban_reduced_duplicates and rh in self._inflight_reduced)
+                    )
+                    exact_seen = (h in self.seen) or (self.attempts.get(h, 0) >= cfg.max_attempts)
+                    red_seen = cfg.ban_reduced_duplicates and (
+                        (rh in self.seen_reduced) or (self.attempts_reduced.get(rh, 0) >= cfg.max_attempts)
+                    )
+                    if same_batch or other_inflight or exact_seen or red_seen:
+                        self.stats["duplicates"] += 1
+                        if other_inflight:
+                            note = "not evaluated: another island is evaluating this structure"
+                        elif same_batch:
+                            note = (f"not evaluated: duplicate of an earlier child in this reply "
+                                    f"({motif}; the sizer already tunes values and durations, so change the structure)")
+                        elif red_seen and not exact_seen:
+                            note = (f"not evaluated: reduces to a duplicate of canonical motif {motif} already tried "
+                                    f"(the sizer already tunes values and durations, so change the structure)")
+                        else:
+                            note = ("not evaluated: a duplicate of a structure already tried (same components, "
+                                    "wiring and program; the sizer already tunes values and durations, so "
+                                    "change the structure)")
+                        self.history.append({"name": g.name, "op": op, "motif": motif, "g_net": None, "note": note})
+                        collisions.append(f"{g.name!r} -> {motif}")
+                        continue
+                    self._inflight.add(h)
+                    batch_h.add(h)
+                    if cfg.ban_reduced_duplicates:
+                        self._inflight_reduced.add(rh)
+                        batch_rh.add(rh)
+                genomes.append((g, h, rh, motif))
+
+            n_needed = cfg.children_per_call - len(genomes)
+            if n_needed <= 0 or not collisions or retry >= cfg.max_novelty_retries:
+                break
+            retry += 1
+            with self._lock:
+                tabu_now = list(dict.fromkeys(
+                    (self.seen_motifs_recent(30) if cfg.ban_reduced_duplicates else [])
+                    + [m for _g, _h, _rh, m in genomes]
+                ))
+            cur_msgs = novelty_retry_messages(cur_msgs, cur_reply.answer, collisions, tabu_now, n_needed)
+            cur_reply = self._ask(f"{op}_retry", cur_msgs, isl["id"])
+            if cur_reply.error:
+                break
+
         label = f"g{gen}-i{isl['id']}"
+        to_eval = genomes
         try:
-            with ThreadPoolExecutor(max(1, len(genomes))) as ex:
-                evs = list(ex.map(lambda gh: evaluate_genome(gh[0], self.a, self.sim, f"{label}-{gh[1]}"), genomes))
+            if cfg.fast_prescreen and genomes:
+                from .fast_solver import fast_evaluate_genome
+                kept = []
+                for item in genomes:
+                    g, h, rh, motif = item
+                    fev = fast_evaluate_genome(g, self.a, n_cycles=6, avg_cycles=2)
+                    if (not fev.ok) or fev.p_out <= 0.0 or fev.port_vs_fbr < cfg.fast_prescreen_min_port:
+                        reason = fev.diagnosis or fev.error or f"port_vs_fbr={fev.port_vs_fbr:.3f}"
+                        with self._lock:
+                            self.stats["fast_rejected"] = self.stats.get("fast_rejected", 0) + 1
+                            self.attempts[h] = self.attempts.get(h, 0) + 1
+                            if cfg.ban_reduced_duplicates:
+                                self.attempts_reduced[rh] = self.attempts_reduced.get(rh, 0) + 1
+                                if self.attempts_reduced[rh] >= cfg.max_attempts:
+                                    self.seen_reduced.setdefault(rh, motif)
+                            self.history.append({"name": g.name, "op": op, "motif": motif, "g_net": None,
+                                                 "note": f"fast_prescreen: {reason}"})
+                        self._failure(isl, op, to_dict(g), f"fast_prescreen: {reason}")
+                    else:
+                        kept.append(item)
+                to_eval = kept
+            with ThreadPoolExecutor(max(1, len(to_eval))) as ex:
+                evs = list(ex.map(lambda gh: evaluate_genome(gh[0], self.a, self.sim, f"{label}-{gh[1]}"), to_eval))
         finally:
             with self._lock:
-                self._inflight.difference_update(h for _g, h in genomes)
+                self._inflight.difference_update(h for _g, h, _rh, _m in genomes)
+                self._inflight_reduced.difference_update(rh for _g, _h, rh, _m in genomes)
         screened = []
-        for (g, h), ev in zip(genomes, evs):
+        for (g, h, rh, motif), ev in zip(to_eval, evs):
             with self._lock:
                 self.stats["evaluated"] += 1
                 if ev.ok and ev.g_net > 0:
                     self.seen.add(h)
+                    self.seen_reduced[rh] = motif
                 else:   # bad starting values can sink a good structure: allow a few more tries
                     self.attempts[h] = self.attempts.get(h, 0) + 1
+                    if cfg.ban_reduced_duplicates:
+                        self.attempts_reduced[rh] = self.attempts_reduced.get(rh, 0) + 1
+                        if self.attempts_reduced[rh] >= cfg.max_attempts:
+                            self.seen_reduced.setdefault(rh, motif)
             if not ev.ok:
                 self._failure(isl, op, to_dict(g), ev.error)
                 continue
-            screened.append(self._entry(g, h, ev, op, isl))
+            screened.append(self._entry(g, h, ev, op, isl, motif=motif))
         screened.sort(key=lambda e: -e["g_net"])
         to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island]
         with ThreadPoolExecutor(max(1, len(to_size))) as ex:
@@ -351,7 +449,8 @@ class Engine:
         fresh = sized + [e for e in screened if e not in to_size]
         for e in fresh:
             with self._lock:
-                self.history.append({"name": e["name"], "op": op, "g_net": round(e["g_net"], 4),
+                self.history.append({"name": e["name"], "op": op, "motif": e.get("motif"),
+                                     "g_net": round(e["g_net"], 4),
                                      "note": "sized" if e.get("sized") else "screened"})
         self._update_island(isl, fresh)
         if fresh:
@@ -364,13 +463,14 @@ class Engine:
             isl["failures"] = (isl["failures"] + [{"name": name, "op": op, "error": error[:600], "genome": genome}])[-3:]
             self.history.append({"name": name, "op": op, "g_net": None, "note": error[:160]})
 
-    def _entry(self, g: Genome, h: str, ev, op: str, isl: dict) -> dict:
+    def _entry(self, g: Genome, h: str, ev, op: str, isl: dict, motif: Optional[str] = None) -> dict:
         led = ev.ledger or {}
         e_port = led.get("e_port") or 0.0
         losses = {k: round(led[k] / e_port, 4) for k in LEDGER_NAMES if k != "e_port" and e_port and k in led}
         pv = port_vs_fbr(led, self.a)
-        return {"name": g.name, "hash": h, "genome": to_dict(g), "g_net": ev.g_net, "p_out_w": ev.p_out,
-                "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect, "losses": losses, "hardware": hardware(g),
+        return {"name": g.name, "hash": h, "motif": motif or motif_signature(g), "genome": to_dict(g),
+                "g_net": ev.g_net, "p_out_w": ev.p_out, "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect,
+                "losses": losses, "hardware": hardware(g),
                 "port_vs_fbr": None if pv is None else round(pv, 4),
                 "switch_ons_per_cycle": round(led["nflip"] / AVG_CYCLES, 2) if led.get("nflip") is not None else None,
                 "in_class": not validate_genome(g, self.a.limits), "op": op, "island": isl["id"],
@@ -494,7 +594,9 @@ class Engine:
     def _checkpoint(self, elapsed: float) -> None:
         state = {"generation": self.generation, "archive": self.archive.to_json(), "islands": self.islands,
                  "notebook": self.notebook, "op_stats": self.op_stats, "history": self.history[-400:],
-                 "seen": sorted(self.seen), "attempts": self.attempts, "session": self.session, "wins": self.wins, "stats": self.stats, "lab_best": self.lab_best,
+                 "seen": sorted(self.seen), "seen_reduced": self.seen_reduced,
+                 "attempts": self.attempts, "attempts_reduced": self.attempts_reduced,
+                 "session": self.session, "wins": self.wins, "stats": self.stats, "lab_best": self.lab_best,
                  "stagnant_cycles": self.stagnant_cycles, "dead_llm_generations": self.dead_llm_generations,
                  "elapsed_s": elapsed, "human": self.human, "config": asdict(self.cfg), "arena": self.a.id}
         self.rec.write_json("state.json", state)
@@ -518,7 +620,19 @@ class Engine:
                 self.op_stats[op].update(st)
         self.history = s.get("history", [])
         self.seen = set(s.get("seen", []))
+        saved_red = s.get("seen_reduced")
+        if isinstance(saved_red, dict):
+            self.seen_reduced.update({str(k): str(v) for k, v in saved_red.items()})
+        else:
+            for e in self.archive.entries():
+                if e.get("genome"):
+                    try:
+                        eg = parse_genome(e["genome"])
+                        self.seen_reduced[reduced_core_hash(eg)] = motif_signature(eg)
+                    except CircuitError:
+                        pass
         self.attempts = dict(s.get("attempts", {}))
+        self.attempts_reduced = dict(s.get("attempts_reduced", {}))
         self.session = s.get("session", 1) + 1
         self.wins = s.get("wins", [])
         self.stats.update(s.get("stats", {}))

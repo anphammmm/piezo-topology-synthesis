@@ -136,6 +136,8 @@ def _args(argv):
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--sim-timeout", type=float, default=150.0,
                     help="seconds per simulation (calibration p99 55 s; a stiff circuit holds a whole batch)")
+    ap.add_argument("--fast-prescreen", action="store_true",
+                    help="run millisecond switched-MNA Python pre-screen before LTspice to drop shorted/chattering children")
     ap.add_argument("--seed", type=int, default=0)
     return ap.parse_args(argv)
 
@@ -191,7 +193,7 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None, l
                         size_budget=min(args.size_budget, 16) if args.fake else args.size_budget,
                         wall_s=args.hours * 3600, llm_concurrency=args.llm_concurrency,
                         mc_samples=min(args.mc, 2) if args.fake else args.mc, seed=args.seed,
-                        max_generations=args.max_generations)
+                        max_generations=args.max_generations, fast_prescreen=args.fast_prescreen)
         engine = Engine(cfg, a, llm, sim, rec, human)
         if args.resume and not engine.resume():
             rec.log("evo", "no state.json yet: starting a new run")
