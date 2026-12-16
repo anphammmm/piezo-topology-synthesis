@@ -7,15 +7,14 @@
 \newcommand{\StatsFullVsHintedHolmP}{0.026}
 \newcommand{\StatsFullVsHintedFisherP}{0.064}
 \newcommand{\StatsFullVsHintedLogrankP}{0.010}
+\newcommand{\StatsFullVsHintedLogrankHolmP}{0.020}
 \newcommand{\StatsFullVsTemplateStratP}{0.798}
 \newcommand{\StatsFullVsTemplateLogrankP}{0.674}
 \newcommand{\StatsFullVsOneshotStratP}{1.0\times 10^{-6}}
 \newcommand{\StatsFullVsOneshotHolmP}{3.1\times 10^{-6}}
 \newcommand{\StatsFullVsOneshotLogrankP}{8.5\times 10^{-7}}
-\newcommand{\StatsFullVsSaStratP}{1.5\times 10^{-10}}
 \newcommand{\StatsFullVsSaHolmP}{5.9\times 10^{-10}}
 \newcommand{\StatsFullVsSaLogrankP}{2.2\times 10^{-10}}
-\newcommand{\StatsFullVsClassicalLogrankMinP}{7.3\times 10^{-11}}
 
 % --- Pooled bench3 validity, canonical repeats, and screen rejection rates (origin/results:runs/bench3) ---
 \newcommand{\BenchFullProposals}{472}
@@ -24,9 +23,12 @@
 \newcommand{\BenchFullDup}{57}
 \newcommand{\BenchFullDupPct}{12.1\%}
 \newcommand{\BenchFullUnique}{403}
+\newcommand{\BenchFullMedTopos}{6}
 \newcommand{\BenchFullScreenRej}{220}
 \newcommand{\BenchFullScreenRejPct}{54.6\%}
-\newcommand{\BenchFullScreenNeg}{212}
+\newcommand{\BenchFullScreenNeg}{211}
+\newcommand{\BenchFullScreenFail}{1}
+\newcommand{\BenchFullScreenLowPos}{7}
 \newcommand{\BenchFullScreenNearAlpha}{1}
 
 \newcommand{\BenchHintedProposals}{412}
@@ -34,16 +36,19 @@
 \newcommand{\BenchHintedInvalidPct}{1.5\%}
 \newcommand{\BenchHintedDup}{40}
 \newcommand{\BenchHintedDupPct}{9.7\%}
-\newcommand{\BenchHintedUnique}{366}
-\newcommand{\BenchHintedScreenRej}{131}
 \newcommand{\BenchHintedScreenRejPct}{35.8\%}
 
-\newcommand{\BenchTemplateScreenRej}{330}
-\newcommand{\BenchTemplateUnique}{634}
 \newcommand{\BenchTemplateScreenRejPct}{52.1\%}
 \newcommand{\BenchClassicalScreenRejRange}{87.8--99.3\%}
 
-% --- OneShotLLM Round-1 JSON-replay disclosure (origin/results:runs/bench3) ---
+% --- Unconditional all-60 worst P_out/P_req medians (0.0 assigned to runs with zero evaluated proposals) ---
+\newcommand{\UncondPowerRatioHinted}{3.40}
+\newcommand{\UncondPowerRatioTemplate}{2.38}
+\newcommand{\UncondPowerRatioFull}{1.83}
+\newcommand{\UncondPowerRatioClassical}{0.04--0.17}
+\newcommand{\UncondPowerRatioOneshot}{0.00}
+
+% --- OneShotLLM Round-1 JSON-replay disclosure & repair-symmetric stratified tests (origin/results:runs/bench3) ---
 \newcommand{\OneshotBrokenRuns}{22/60}
 \newcommand{\OneshotBrokenPct}{36.7\%}
 \newcommand{\OneshotTotalInvalid}{609}
@@ -51,55 +56,69 @@
 \newcommand{\OneshotValidSolved}{6/38}
 \newcommand{\OneshotValidSolvedPct}{15.8\%}
 \newcommand{\BenchFullSolvedPct}{48.3\%}
-\newcommand{\OneshotValidVsFullFisherP}{0.0011}
+\newcommand{\OneshotValidVsFullStratP}{5.9\times 10^{-4}}
+\newcommand{\FullRepairRuns}{34/60}
+\newcommand{\FullNoRepairSolved}{14/26}
+\newcommand{\FullNoRepairSolvedPct}{53.8\%}
+\newcommand{\OneshotSymVsFullStratP}{9.3\times 10^{-4}}
 
-% --- Power screen timing & offline alpha-sensitivity across all 103 bench3 winners (E5b) ---
+% --- Power screen timing (direct events.jsonl per-event measurements) & offline alpha-sensitivity (E5b) ---
 \newcommand{\ScreenSimTimeS}{1.2}
+\newcommand{\ScreenSimTimeSlowS}{2.0}
 \newcommand{\FullEvalSimTimeS}{4.8}
-\newcommand{\ScreenWallMedRange}{8.0--12.4}
-\newcommand{\ScreenWallFullMed}{8.8}
-\newcommand{\ScreenWallFullMean}{11.1}
+\newcommand{\ScreenWallMedRange}{6.6--7.6}
+\newcommand{\ScreenWallFullMed}{6.9}
+\newcommand{\ScreenWallFullMean}{10.6}
 \newcommand{\EvalWallFullMed}{8.6}
-\newcommand{\EsSizingWallFullMed}{394}
-\newcommand{\EsSizingWallFullMean}{580}
-\newcommand{\ScreenWallSavingRange}{\ensuremath{45\text{--}52\times}}
+\newcommand{\EsSizingWallFullMed}{325}
+\newcommand{\EsSizingWallFullMean}{479}
+\newcommand{\ScreenWallSavingRange}{\ensuremath{45\text{--}47\times}}
 \newcommand{\BenchTotalWinners}{103}
 \newcommand{\AlphaSweepMinRatio}{1.598}
+\newcommand{\AlphaSweepMaxSafe}{1.59}
 \newcommand{\AlphaSweepMedRatio}{2.536}
 \newcommand{\AlphaSweepLost}{0/103}
 
-% --- Asynchronous ES sizing latency hiding across 120 LLM runs (E8) ---
+% --- Asynchronous ES sizing latency hiding across 120 LLM runs (E8, events.jsonl stop timestamps) ---
 \newcommand{\AsyncFullSearchWallH}{34.22}
 \newcommand{\AsyncFullModelH}{25.63}
+\newcommand{\AsyncFullScreenH}{1.24}
 \newcommand{\AsyncFullSizeH}{17.64}
 \newcommand{\AsyncFullHiddenLbH}{10.43}
 \newcommand{\AsyncFullHiddenLbPct}{59.1\%}
 \newcommand{\AsyncFullHiddenWithEvalPct}{62.9\%}
 \newcommand{\AsyncFullSpeedup}{\ensuremath{1.30\times}}
+\newcommand{\AsyncFullSizedRuns}{44}
+\newcommand{\AsyncFullRunMedNoEvalPct}{68.3\%}
 \newcommand{\AsyncFullRunMedHiddenPct}{78.6\%}
 \newcommand{\AsyncFullSizeWinners}{18/29}
 \newcommand{\AsyncFullSizeWinnersPct}{62.1\%}
 
 \newcommand{\AsyncHintedSearchWallH}{26.50}
 \newcommand{\AsyncHintedModelH}{18.93}
+\newcommand{\AsyncHintedScreenH}{0.90}
 \newcommand{\AsyncHintedSizeH}{17.96}
 \newcommand{\AsyncHintedHiddenLbH}{11.35}
 \newcommand{\AsyncHintedHiddenLbPct}{63.2\%}
 \newcommand{\AsyncHintedHiddenWithEvalPct}{68.2\%}
 \newcommand{\AsyncHintedSpeedup}{\ensuremath{1.43\times}}
+\newcommand{\AsyncHintedSizedRuns}{50}
+\newcommand{\AsyncHintedRunMedNoEvalPct}{73.6\%}
 \newcommand{\AsyncHintedRunMedHiddenPct}{82.5\%}
 \newcommand{\AsyncHintedSizeWinners}{24/40}
 \newcommand{\AsyncHintedSizeWinnersPct}{60.0\%}
 
-% --- Classical wall-clock cap binding range (tab_classic.tex: ga 8/60, random 12/60, sa 15/60, uct 18/60) ---
+% --- Wall-clock cap binding counts (tab_classic.tex) ---
 \newcommand{\ClassicalTimeCapRange}{13.3--30.0\%}
+\newcommand{\FullTimeCapRuns}{9/60}
+\newcommand{\FullTimeCapPct}{15.0\%}
 
 % --- P3 plain-SSHI & template near-miss verified metrics ---
 \newcommand{\PthreeTemplateRippleMv}{50.39}
 \newcommand{\PthreeTemplateCfinUf}{0.30}
 \newcommand{\PthreeFullSeedFiveMcPct}{81.2\%}
 
-% --- HEAD-verified P5 existence witness (c0236 from runs/bench2/P5/full/seed3, verified on ce5e2fdd7) ---
+% --- HEAD-verified P5 existence witness (c0236 from runs/bench2/P5/full/seed3, verified on HEAD / W1-E1) ---
 \newcommand{\PfiveWitnessParts}{13}
 \newcommand{\PfiveWitnessSearch}{6/6}
 \newcommand{\PfiveWitnessHeldout}{3/4}
@@ -107,6 +126,16 @@
 \newcommand{\PfiveWitnessVppRange}{7.33--14.9}
 \newcommand{\PfiveWitnessTupRange}{0.0285--0.144}
 \newcommand{\PfiveWitnessHfourTup}{0.195}
+\newcommand{\PfiveWitnessMcPass}{15.5\%}
+\newcommand{\PfiveWitnessMcCount}{31/200}
+\newcommand{\PfiveWitnessMcCi}{[10.8\%, 21.3\%]}
+\newcommand{\PfiveWitnessMcWorst}{H4}
+\newcommand{\PfiveWitnessMcHfour}{20.5\%}
+\newcommand{\PfiveWitnessMcSfour}{61.5\%}
+\newcommand{\PfiveWitnessUvloSearch}{5/6}
+\newcommand{\PfiveWitnessUvloHeldout}{3/4}
+\newcommand{\PfiveWitnessUvloSfourTup}{0.1515}
+\newcommand{\PfiveWitnessUvloHfourTup}{0.164}
 
 % --- Model-free speccheck P1-P6 results (48-eval HEAD Panda run, runs/speccheck) ---
 \newcommand{\SpeccheckPoneRef}{1/6}
@@ -164,9 +193,10 @@
 \newcommand{\UvloPsixSurv}{6 (6)}
 \newcommand{\UvloTotalSearch}{21/29}
 \newcommand{\UvloTotalAll}{11/18}
+\newcommand{\UvloPthreeVocV}{0.51--0.80}
 \newcommand{\UvloPthreePassiveV}{0.33--0.57}
 
-% --- 200-sample Monte Carlo verification (paper1-mc200 on Panda) ---
+% --- 200-sample Monte Carlo verification (paper1-mc200 + W1-E1 on Panda) ---
 \newcommand{\McTwoHundredPonePass}{55.0\%}
 \newcommand{\McTwoHundredPoneCi}{[47.8\%, 62.0\%]}
 \newcommand{\McTwoHundredPoneWorst}{H4}
@@ -181,11 +211,11 @@
 \newcommand{\McTwoHundredPthreeCi}{[42.9\%, 57.1\%]}
 \newcommand{\McTwoHundredPthreeWorst}{S3}
 
-% Still-running Panda jobs (updated in Pass 2 via macros_postcheck.tex only):
+\newcommand{\McTwoHundredPfourPass}{40.0\%}
+\newcommand{\McTwoHundredPfourCi}{[33.2\%, 47.1\%]}
+\newcommand{\McTwoHundredPfourWorst}{H4}
 
-\newcommand{\McTwoHundredPfourPass}{\pending{running}}
-\newcommand{\McTwoHundredPfourCi}{\pending{--}}
-\newcommand{\McTwoHundredPfourWorst}{\pending{--}}
+% Still-running Panda jobs (updated in Pass 2 via macros_postcheck.tex only):
 
 \newcommand{\McTwoHundredPsixPass}{\pending{running}}
 \newcommand{\McTwoHundredPsixCi}{\pending{--}}

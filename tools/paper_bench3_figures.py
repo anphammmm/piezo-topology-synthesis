@@ -165,7 +165,7 @@ def main(argv=None) -> int:
         "pdf.fonttype": 42, "ps.fonttype": 42, "hatch.linewidth": 0.6, "hatch.color": "white",
     })
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.16, 2.45),
-                                 gridspec_kw={"width_ratios": [1.62, 1.0], "wspace": 0.36})
+                                 gridspec_kw={"width_ratios": [1.72, 1.0], "wspace": 0.33})
 
     # ---- (a) per-specification success
     n_arm = len(BAR_ARMS)
@@ -174,12 +174,12 @@ def main(argv=None) -> int:
         xs = [k + (i - (n_arm - 1) / 2) * w for k in range(len(SPECS))]
         ns = [cnt[(s, a)][0] for s in SPECS]
         hs = [cnt[(s, a)][1] for s in SPECS]
-        ax.bar(xs, ns, w * 0.86, color=COL[a], edgecolor=COL[a], lw=0.4, zorder=2)
-        ax.bar(xs, hs, w * 0.86, color="none", edgecolor="white", hatch="//////", lw=0, zorder=3)
+        ax.bar(xs, ns, w * 0.80, color=COL[a], edgecolor=COL[a], lw=0.4, zorder=2)
+        ax.bar(xs, hs, w * 0.80, color="none", edgecolor="white", hatch="//////", lw=0, zorder=3)
         for x, n, s in zip(xs, ns, SPECS):
             if s == "P5":
                 continue
-            ax.text(x, n + 0.15, str(n), ha="center", va="bottom", fontsize=5.5,
+            ax.text(x, n + 0.15, str(n), ha="center", va="bottom", fontsize=4.9,
                     color="#222222" if n else "#a0a0a0", zorder=4)
     ax.text(SPECS.index("P5"), 0.45, "unsolved by\nevery arm", ha="center", va="bottom",
             fontsize=6.3, color="#555555", style="italic", linespacing=1.0)
@@ -228,7 +228,7 @@ def main(argv=None) -> int:
                 arrowprops=dict(arrowstyle="<->", lw=0.7, color="#333333", shrinkA=0, shrinkB=0))
     bx.text((m_full + m_cls) / 2, ya + 0.022,
             f"median simulations per run\nfull {m_full:.0f} vs classical {m_cls:.0f} "
-            f"({m_cls / m_full:.1f}$\\times$ fewer)", ha="center", va="bottom", fontsize=6.3,
+            f"({m_cls / m_full:.1f}$\\times$ reduction)", ha="center", va="bottom", fontsize=5.85,
             color="#333333", linespacing=1.05, zorder=4,
             bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none"))
     bx.set_xlim(0, X_MAX)

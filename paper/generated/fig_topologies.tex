@@ -21,8 +21,10 @@
 \draw (3.7,\yb) to[L, l_=$L_1$, *-] (3.7,\ym) to[nos, l=$S_1$, -*] (3.7,\yt);
 \draw (0,\yt) -- (7.4,\yt) (0,\yb) -- (7.4,\yb);
 \node[draw, rounded corners=1.5pt, align=center, inner sep=2pt, font=\scriptsize] (sync) at (5.0,6.45)
-  {\textbf{SYNC}\\$t_\mathrm{on}$ at $v_p$ peaks};
+  {\textbf{SYNC}\\$t_\mathrm{on}$, $\phi$ at $v_p$ peaks};
 \draw[dashed, -{Stealth[length=1.6mm]}] (sync.west) -- (4.0,6.45);
+\node[font=\scriptsize, anchor=south, inner sep=1.5pt] at (5.35,\yt) {\texttt{pzp}};
+\node[font=\scriptsize, anchor=north, inner sep=1.5pt] at (5.35,\yb) {\texttt{pzn}};
 \coordinate (BL) at (6.2,\ym); \coordinate (BT) at (7.4,\yt);
 \coordinate (BB) at (7.4,\yb); \coordinate (BR) at (8.6,\ym);
 \draw (BL) to[D*] (BT) to[D*] (BR);
@@ -35,13 +37,13 @@
 \node[ttl] at (-0.75,7.82) {\textbf{Shared front end} (all three designs)};
 % per-design front-end values
 \node[anchor=north, font=\scriptsize, inner sep=0pt] at (4.3,2.75) {%
-\begin{tabular}{@{}llcccc@{}}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
- & Run (\texttt{runs/bench3}) & $L_1$ & $t_\mathrm{on}$ & Held-out & Sims to 1st \\
+ & Run (\texttt{runs/bench3}) & $L_1$ & $t_\mathrm{on}$ & $\phi$ [periods] & Held-out & Sims to 1st \\
 \midrule
-(a) & P1 / full / seed 9 & \SI{1.69}{mH} & \SI{20.9}{\micro s} & 4/4 & 147 \\
-(b) & P2 / full / seed 8 & \SI{10.0}{mH} & \SI{44.6}{\micro s} & 2/4 & 867 \\
-(c) & P3 / full / seed 1 & \SI{1.53}{mH} & \SI{20.5}{\micro s} & 4/4 & 513 \\
+(a) & P1 / full / seed 9 & \SI{1.69}{mH} & \SI{20.9}{\micro s} & $+0.022$ & 4/4 & 147 \\
+(b) & P2 / full / seed 8 & \SI{10.0}{mH} & \SI{44.6}{\micro s} & $-0.008$ & 2/4 & 867 \\
+(c) & P3 / full / seed 1 & \SI{1.53}{mH} & \SI{20.5}{\micro s} & $+0.040$ & 4/4 & 513 \\
 \bottomrule
 \end{tabular}};
 \end{scope}
@@ -58,9 +60,9 @@
 \node[note, anchor=north] at (2.75,-0.12) {3.3\,V zener clamp};
 \end{scope}
 % (b) high-voltage composite clamp + LC pi filter
-\begin{scope}[shift={(10.3,2.85)}]
+\begin{scope}[shift={(10.3,2.65)}]
 \def\h{1.7}
-\node[ttl] at (0,\h+0.55) {\textbf{(b)} HV composite clamp + LC $\pi$-filter SSHI};
+\node[ttl] at (0,\h+0.73) {\textbf{(b)} HV composite clamp + LC $\pi$-filter SSHI};
 \draw (0,\h) node[left] {$v_r$} to[short, o-] (0.9,\h)
   to[L, l={$L_\mathrm{filt}$ \SI{1.24}{mH}}, *-*] (2.6,\h) -- (5.6,\h) to[short, -o] (6.2,\h)
   node[right] {$v_\mathrm{out}$};
@@ -73,9 +75,9 @@
 \node[note, anchor=north] at (4.15,-0.12) {series clamp $\approx$\SI{5.5}{V}};
 \end{scope}
 % (c) weak-excitation RC-buffered parallel SSHI
-\begin{scope}[shift={(10.3,-0.2)}]
+\begin{scope}[shift={(10.3,-0.60)}]
 \def\h{1.7}
-\node[ttl] at (0,\h+0.55) {\textbf{(c)} Weak-excitation RC-buffered SSHI};
+\node[ttl] at (0,\h+0.73) {\textbf{(c)} Weak-excitation RC-buffered SSHI};
 \draw (0,\h) node[left] {$v_r$} to[short, o-] (0.9,\h)
   to[R, l={$R_\mathrm{filt}$ \SI{2.65}{k\ohm}}, *-*] (2.6,\h) -- (5.6,\h) to[short, -o] (6.2,\h)
   node[right] {$v_\mathrm{out}$};
