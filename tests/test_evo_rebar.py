@@ -79,6 +79,14 @@ class GenomeCapsTest(unittest.TestCase):
 
 
 class ClassHumansTest(unittest.TestCase):
+    def test_the_textbook_diode_blocked_p_sshi_is_a_wide_class_human(self):
+        # Lu and Boussaid (TPEL 2015): bridge, one inductor, two switch branches each blocked by a passive diode.
+        # Its passive blocking diodes fit the medium class, so the AI's rediscovery of it must beat it.
+        names = set(evo_rebar.class_humans(WIDE))
+        self.assertIn("lit-p-sshi-blocked", names)
+        self.assertNotIn("known-p-sshi-blocked", names)            # the same circuit, listed once
+        self.assertNotIn("lit-p-sshi-blocked", evo_rebar.class_humans(NARROW))   # 940 uH > 120 uH
+
     def test_every_candidate_is_inside_the_class(self):
         for a in (NARROW, WIDE, CAPS):
             for name, g in evo_rebar.class_humans(a).items():
@@ -113,6 +121,25 @@ class ClassHumansTest(unittest.TestCase):
 
 
 class RebarRunTest(unittest.TestCase):
+    def test_a_calibration_moved_to_another_class_keeps_that_class_bound(self):
+        # the family bound belongs to the class it was computed for (the 120 uH SSHI bound); the device models
+        # and the piezo are the same in every yue2024 arena and do carry over
+        src = {"arena": "yue2024_sshi", "fitted": {"ron_ohm": 2.5, "k2": 0.05, "p_det_w": 3.3e-8,
+                                                   "family_bound_g": 12.965}}
+        for a in (WIDE, CAPS):
+            b = evo_arena.apply_calibration(a, src)
+            self.assertEqual((b.tech.ron_ohm, b.k2, b.tech.p_det_w), (2.5, 0.05, 3.3e-8))
+            self.assertEqual(b.family_bound_g, a.family_bound_g, a.id)
+            self.assertEqual(b.limits, a.limits)
+        self.assertEqual(evo_arena.apply_calibration(NARROW, src).family_bound_g, 12.965)
+        self.assertEqual(evo_arena.apply_calibration(WIDE, dict(src, arena="yue2024_wide")).family_bound_g, 12.965)
+        # a run of the wide arena loads the rebar's calibration.json, which names the source arena
+        from piezo_synth import evo_humans
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "calibration.json").write_text(json.dumps(src), encoding="utf-8")
+            self.assertEqual(evo_humans.calibrated_arena("yue2024_wide", Path(t)).family_bound_g, WIDE.family_bound_g)
+            self.assertEqual(evo_humans.calibrated_arena("yue2024_sshi", Path(t)).family_bound_g, 12.965)
+
     def test_writes_a_calibration_with_the_fitted_values_and_a_new_bar(self):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
@@ -143,6 +170,20 @@ class RebarRunTest(unittest.TestCase):
             (out / "calibration.json").write_text("{}", encoding="utf-8")
             self.assertEqual(evo_rebar.main(["--arena", "yue2024_wide", "--calibration", str(src), "--out", str(out)],
                                             backend=FakeBackend(rising_with_l)), 2)
+
+    def test_simulator_is_closed_even_when_the_bar_fails(self):
+        from unittest import mock
+        from piezo_synth.sim import Simulator
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            src = d / "cal.json"
+            src.write_text(json.dumps({"fitted": {}, "human_bar": {"bar": 7.19}}), encoding="utf-8")
+            with mock.patch.object(Simulator, "close") as close, \
+                    mock.patch("piezo_synth.evo_humans.human_bar", side_effect=RuntimeError("boom")):
+                with self.assertRaises(RuntimeError):
+                    evo_rebar.main(["--arena", "yue2024_wide", "--calibration", str(src), "--out", str(d / "w")],
+                                   backend=FakeBackend(rising_with_l))
+            close.assert_called_once()
 
 
 if __name__ == "__main__":

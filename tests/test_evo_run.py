@@ -111,9 +111,43 @@ class NoveltyTest(unittest.TestCase):
         self.assertEqual(evo_humans.novelty(parse_genome(d)), "known-stage:p-sshi")
 
     def test_known_topologies_are_valid(self):
-        self.assertEqual(set(evo_humans.KNOWN_TOPOLOGIES), {"fbr", "p-sshi", "s-sshi", "sece", "doubler"})
+        self.assertEqual(set(evo_humans.KNOWN_TOPOLOGIES),
+                         {"fbr", "p-sshi", "s-sshi", "sece", "doubler", "p-sshi-blocked"})
         hashes = {evo_humans.novelty(g) for g in evo_humans.KNOWN_TOPOLOGIES.values()}
         self.assertEqual(hashes, {f"known:{k}" for k in evo_humans.KNOWN_TOPOLOGIES})
+
+    @staticmethod
+    def blocked(model, x="x", y="y", dur=3.83):
+        """lowL-sym-single (runs/evo/yue2024-s1, gen 20): reported "new", it is the diode-blocked P-SSHI."""
+        bridge = to_dict(evo_humans.fbr(A))["components"]
+        lc = {"dur_kind": "lc", "dur": dur, "lc": ["L1", "Cp"]}
+        return parse_genome({
+            "name": "lowL-sym-single",
+            "components": bridge + [{"id": "Db1", "type": "D", "nodes": ["pzp", x], "model": model},
+                                    {"id": "Db2", "type": "D", "nodes": ["pzn", y], "model": model},
+                                    {"id": "L1", "type": "L", "nodes": [x, y], "value": 1012.57e-6},
+                                    {"id": "S1", "type": "S", "nodes": [y, "pzn"]},
+                                    {"id": "S2", "type": "S", "nodes": [x, "pzp"]}],
+            "detectors": [{"id": "Z1", "plus": "out", "minus": "pzp", "edge": "rise"},
+                          {"id": "Z2", "plus": "out", "minus": "pzn", "edge": "rise"}],
+            "phases": [dict(lc, id="F1", trigger="Z1", switches=["S1"]),
+                       dict(lc, id="F2", trigger="Z2", switches=["S2"])]})
+
+    def test_diode_blocked_p_sshi_is_known(self):
+        # Lu and Boussaid, TPEL 2015 (7084647): the blocking diodes' model does not count (DACT or DSCH)
+        for model in ("DACT", "DSCH", "DSI"):
+            self.assertEqual(evo_humans.novelty(self.blocked(model)), "known:p-sshi-blocked", model)
+        self.assertEqual(evo_humans.novelty(self.blocked("DACT", x="na", y="nb", dur=1.0)), "known:p-sshi-blocked")
+        d = to_dict(self.blocked("DSCH"))
+        d["phases"][1]["trigger"] = "Z1"
+        d["detectors"] = d["detectors"][:1]
+        self.assertEqual(evo_humans.novelty(parse_genome(d)), "known-stage:p-sshi-blocked")
+
+    def test_diode_blocked_p_sshi_with_active_blockers_is_out_of_the_wide_class(self):
+        from piezo_synth.evo_genome import validate_genome
+        wide = evo_arena.arena("yue2024_wide").limits
+        self.assertTrue(any("active diodes" in p for p in validate_genome(self.blocked("DACT"), wide)))
+        self.assertEqual(validate_genome(self.blocked("DSCH"), wide), [])
 
 
 if __name__ == "__main__":

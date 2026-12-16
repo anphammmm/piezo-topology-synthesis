@@ -171,6 +171,19 @@ class EvalTest(unittest.TestCase):
         self.assertTrue(au.passed, au)
         self.assertTrue(any("6.8 V" in w and "transient" in w for w in au.warnings), au.warnings)
 
+    def test_audit_fails_when_a_check_run_breaks_the_rating(self):
+        # the fine step resolves ringing the normal step smooths over: above the rating there, the point is not
+        # feasible, even though its power agrees
+        for check, name in ((is_fine, "fine step"), (is_shifted, "shifted window")):
+            sim = self.sim(lambda text, check=check: meas(1e-4, vmax=6.2 if check(text) else 4.0))
+            ev = evo_eval.evaluate_genome(sshi(), A, sim, "t", vrect=3.0)
+            self.assertTrue(ev.ok, ev.error)
+            au = evo_eval.audit(sshi(), A, sim, ev, "t")
+            self.assertFalse(au.passed, (name, au))
+            self.assertLess(max(au.step_err, au.window_err), 0.02)     # power agrees: the rating alone fails it
+            self.assertTrue(any(name in w and "6.2 V" in w and "rating" in w for w in au.warnings),
+                            (name, au.warnings))
+
     def test_nan_measurement_is_a_failed_point(self):
         sim = self.sim(lambda text: dict(meas(1e-4), pout=float("nan")))
         ev = evo_eval.evaluate_genome(sshi(), A, sim, "t", vrect=2.0)

@@ -52,8 +52,9 @@ the beam, so the piezo is not an ideal current source; there is an optimum amoun
 Output: node "out" ramps up from 0 V over the first cycles (a charging output capacitor), then is held at
 a DC voltage V_rect that the harness chooses optimally between
 {a.vrect_range[0]:g} and {a.vrect_range[1]:g} V for each circuit (as the papers sweep V_REC and report the peak).
-Voltage rating: every node and every device voltage, averaged over 1 us, must stay within +-{a.v_rating:g} V
-(180-nm BCD, 5 V devices; brief ringing right after a switch opens is tolerated, its energy still counts);
+Voltage rating: the magnitude of every node and every device voltage, averaged over 1 us, must stay within
++-{a.v_rating:g} V (180-nm BCD, 5 V devices; brief ringing right after a switch opens is tolerated, its energy still
+counts, but a sustained ringing is not: its magnitude averages to 2/pi of its peak);
 a circuit above it at every V_rect is rejected.
 
 Loss models (fitted to the human paper's measurements):
@@ -75,7 +76,8 @@ and P_ctrl = comparators + timers + gate drive. P_out is the net power into V_re
 
 Hardware class (Tier A, the human circuit's budget): at most {lim.n_switch} switches, {lim.n_ind} inductor(s)
 with {lim.l_total_h * 1e6:.0f} uH in total, {lim.n_cap} capacitors ({lim.c_flying_f * 1e9:.3g} nF in total),
-{lim.n_phase} phases{f", {lim.n_act} active diodes (DACT)" if lim.n_act < 1000 else ""}. Passive diodes, resistors and
+{lim.n_phase} phases{f", {lim.n_act} active diodes (DACT)" if lim.n_act < 1000 else ""}\
+{f", {lim.n_pass_diode} passive diodes (DSCH, DSI, DZ33)" if lim.n_pass_diode < 1000 else ""}. Resistors and
 detectors are not capped, but every comparator costs power.
 
 Human bar: the best published circuit for this arena (JSSC 2024 SSHI) reports G = {human.get('g_paper', 0):.2f};

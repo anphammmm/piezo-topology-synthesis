@@ -39,7 +39,7 @@ STEPS_PER_PERIOD = 1000
 RSENSE = 1.0
 LATCH_G = 1e-3     # S: latch drive, with LATCH_C a 1 ns time constant
 LATCH_C = 1e-12
-RATING_TAU = 1e-6   # the voltage rating applies to each voltage low-passed at this time constant    # F
+RATING_TAU = 1e-6   # the voltage rating applies to each voltage's magnitude low-passed at this time constant    # F
 RPZ = 20e6
 RBLEED = 1e9
 
@@ -210,7 +210,9 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
         else:
             raise ValueError(f"{x.id}: type {x.type} has no arena netlist line")
 
-    secs = phase_seconds(g, a, l_scale, var.get("cp_scale", 1.0))
+    # The phase timers are fixed one-shots sized for the nominal L and Cp: in a Monte Carlo draw the physical L and
+    # Cp move but the timers do not (a timer tracking them would be an oracle); they have their own spread instead
+    secs = {k: v * var.get("timer_scale", 1.0) for k, v in phase_seconds(g, a).items()}
     if g.detectors:
         L.append("* switching program: comparators (offset, delay) -> one-shot phases -> gates")
     gl = fmt(LATCH_G)
@@ -299,16 +301,18 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
         counts.append(f"{len(set(ph.switches))}*on_{ph.id}/{fmt(secs[ph.id])}")
     L.append(f".meas TRAN nflip PARAM {'+'.join(counts) if counts else '0'}")
     # Rated voltages: every node and the voltage across each switch, diode and capacitor. The rating applies
-    # to sustained voltages: each one is low-passed at RATING_TAU, so the few-hundred-ns overshoot of a switch
-    # capacitance charged through an inductor at switch-off (clamped by the pads' diodes in silicon) does
-    # not count; its energy stays in the ledger and its raw peak is reported as vpeak_abs.
+    # to sustained voltages: the magnitude of each one is low-passed at RATING_TAU, so the few-hundred-ns
+    # overshoot of a switch capacitance charged through an inductor at switch-off (clamped by the pads' diodes in
+    # silicon) does not count; its energy stays in the ledger and its raw peak is reported as vpeak_abs. The
+    # filter takes |V|, not V: a symmetric MHz ringing (an inductor with the switch capacitance) averages to
+    # about zero when signed and would pass the rating at any amplitude; rectified, it averages to 2/pi of its peak.
     rated_v = ["V(out)"] + [f"V({nd})" for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] +
                             [f"evo_l_{x.id}" for x in g.components if x.type == "L"]]
     rated_v += [vd(na, nb) for na, nb in sorted(set(rated)) if "0" not in (na, nb)]
     grt = fmt(LATCH_C / RATING_TAU)
     peaks, vmaxs = [], []
     for i, q in enumerate(rated_v):
-        L.append(f"Brt{i} 0 evo_rt{i} I={grt}*({q}-V(evo_rt{i}))")
+        L.append(f"Brt{i} 0 evo_rt{i} I={grt}*(abs({q})-V(evo_rt{i}))")
         L.append(f"Crt{i} evo_rt{i} 0 {fmt(LATCH_C)}")
         L.append(f"Rrt{i} evo_rt{i} 0 1G")
         peaks.append(f"abs({q})")

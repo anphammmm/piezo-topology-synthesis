@@ -201,8 +201,8 @@ def _rel(x: float, ref: float) -> float:
 
 def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
     """Energy balance of the ledger, a 10x finer time step and a window shifted back by WINDOW_SHIFT
-    periods must each agree within AUDIT_TOL. A result above the arena's family bound is a warning
-    for a human to check, not a failure."""
+    periods must each agree within AUDIT_TOL, and both check runs must keep the voltage rating. A result above
+    the arena's family bound is a warning for a human to check, not a failure."""
     nan = float("nan")
     if not ev.ok:
         return Audit(False, nan, nan, nan, [f"evaluation failed: {ev.error}"])
@@ -217,6 +217,10 @@ def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
     for name, p in (("fine step", rf), ("shifted window", rs)):
         if not p.ok:
             warnings.append(f"{name} run failed: {p.error}")
+        elif not p.feasible:   # the finer step resolves ringing the normal one smooths over
+            warnings.append(f"{name} run breaks the voltage rating: max |V| {p.meas['vmax_abs']:.3g} V above "
+                            f"the {a.v_rating:g} V rating")
+    rated = rf.feasible and rs.feasible
     step = _rel(rf.g_net, ev.g_net) if rf.ok else math.inf
     window = _rel(rs.g_net, ev.g_net) if rs.ok else math.inf
     vpeak = led.get("vpeak_abs")
@@ -230,5 +234,5 @@ def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
     steady = stored < AUDIT_TOL
     if not steady:
         warnings.append(f"stored energy changed by {stored:.1%} of the port energy over the window: not in steady state")
-    passed = balance < AUDIT_TOL and step < AUDIT_TOL and window < AUDIT_TOL and steady
+    passed = balance < AUDIT_TOL and step < AUDIT_TOL and window < AUDIT_TOL and steady and rated
     return Audit(passed, balance, step, window, warnings)

@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Callable, Dict, Optional, Sequence
 
-from .evo_arena import Arena, arena, with_tech
+from .evo_arena import Arena, apply_calibration, arena
 from .evo_genome import Genome, genome_hash, validate_genome
 
 SSHI_L = (120e-6, 250e-6, 500e-6, 1e-3, 2e-3)
@@ -20,8 +20,9 @@ SSHC_K = (2, 4, 8)
 
 
 def class_humans(a: Arena) -> Dict[str, Genome]:
-    """Human circuits inside a's class: the SSHI at each inductance of SSHI_L, the classic topologies
-    (series SSHI, SECE, doubler, FBR), the circuits encoded from papers and the SSHC with SSHC_K capacitors."""
+    """Human circuits inside a's class: the SSHI at each inductance of SSHI_L, the circuits encoded from papers
+    (the diode-blocked P-SSHI among them), the classic topologies (series SSHI, SECE, doubler, FBR) and the SSHC
+    with SSHC_K capacitors."""
     from .core_data import value_key
     from .core_library import literature, sshc_multi
     from .evo_humans import KNOWN_TOPOLOGIES, fbr, sshi
@@ -29,9 +30,10 @@ def class_humans(a: Arena) -> Dict[str, Genome]:
     for l_h in SSHI_L:
         g = sshi(a, l_h)
         cands[g.name] = g
+    for k, g in literature().items():           # before the classic list: a circuit in both keeps its paper's name
+        cands.setdefault(k, g)
     for k, g in KNOWN_TOPOLOGIES.items():
         cands.setdefault(f"known-{k}", g)
-    cands.update(literature())
     for k in SSHC_K:
         g = sshc_multi(k, a.cp_f)
         cands[g.name] = g
@@ -70,15 +72,17 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
         print(f"{cal_file} exists: use a new --out", flush=True)
         return 2
     src = json.loads(Path(args.calibration).read_text(encoding="utf-8"))
-    fitted = src.get("fitted", {})
     a = arena(args.arena)
     if backend is None:
-        a = with_tech(a, **fitted)
+        a = apply_calibration(a, src)   # the device models; the target class keeps its own family bound
     circuits = class_humans(a)
     print(f"[rebar] arena {a.id}: {len(circuits)} human circuits in class: {', '.join(sorted(circuits))}", flush=True)
     sim = Simulator(backend or ltspice_backend(), out, workers=args.workers, timeout=args.sim_timeout,
                     scratch=None if backend else scratch_from_env(), start_spacing=0.0 if backend else 0.3)
-    hb = human_bar(a, sim, args.budget, args.seed, circuits=circuits)
+    try:
+        hb = human_bar(a, sim, args.budget, args.seed, circuits=circuits)
+    finally:   # packs the scratch folders into sims.tar.gz and gives /scratch back, also after a crash
+        sim.close()
     for k, c in sorted(hb["circuits"].items(), key=lambda kv: -(kv[1]["g_resized"] or -1)):
         print(f"[rebar] {k}: rebuilt G {c['g_rebuilt']}, re-sized G {c['g_resized']} ({c['error'] or 'ok'})", flush=True)
     hb.update(arena=a.id, source_bar=(src.get("human_bar") or {}).get("bar"), source_calibration=str(args.calibration))

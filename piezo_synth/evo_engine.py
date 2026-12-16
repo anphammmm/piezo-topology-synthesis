@@ -37,7 +37,10 @@ from .evo_sizing import size_genome
 
 LLM_CALL_FIELDS = ("session", "generation", "role", "island", "seconds", "prompt_tokens", "completion_tokens",
                    "reasoning_tokens", "finish", "error")
-MC_TOL = {"l_scale": 0.10, "ron_scale": 0.20, "delay_scale": 0.50, "is_scale": 0.50, "dtemp": 5.0}
+# Monte Carlo tolerances: the parts (L, Cp: +-10 %), switch on-resistance, comparator delay, diode Is, temperature,
+# and the phase timers' own spread (an on-chip one-shot trimmed at design: +-3 %; it does not follow L or Cp)
+MC_TOL = {"l_scale": 0.10, "ron_scale": 0.20, "delay_scale": 0.50, "is_scale": 0.50, "dtemp": 5.0,
+          "cp_scale": 0.10, "timer_scale": 0.03}
 
 
 def mc_variations(key: str, n: int) -> List[dict]:
@@ -382,7 +385,7 @@ class Engine:
         g = parse_genome(e["genome"])
         g2, ev2, _used = size_genome(g, self.a, self.sim, self.cfg.size_budget,
                                      self.cfg.seed + self.generation, f"{label}-{e['hash']}-size",
-                                     limits=self.a.limits if e["in_class"] else None)
+                                     limits=self.a.limits if e["in_class"] else None, init_vrect=e.get("vrect"))
         with self._lock:
             self.stats["sized"] += 1
         from_sizing = ev2.ok and ev2.g_net >= e["g_net"]

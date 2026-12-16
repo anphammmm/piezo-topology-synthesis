@@ -278,7 +278,8 @@ def hardware(g: Genome) -> dict:
     return {"n_switch": sum(x.type == "S" for x in g.components), "n_cap": len(cs),
             "c_flying_f": sum(cs), "l_total_h": sum(ls), "n_ind": len(ls),
             "n_phase": len(g.phases), "n_det": len(g.detectors),
-            "n_act": sum(x.type == "D" and x.model == "DACT" for x in g.components)}
+            "n_act": sum(x.type == "D" and x.model == "DACT" for x in g.components),
+            "n_pass_diode": sum(x.type == "D" and x.model != "DACT" for x in g.components)}
 
 
 def validate_genome(g: Genome, limits: Optional[ClassLimits]) -> List[str]:
@@ -303,6 +304,8 @@ def validate_genome(g: Genome, limits: Optional[ClassLimits]) -> List[str]:
         p.append(f"{hw['n_phase']} phases; the class allows {limits.n_phase}")
     if hw["n_act"] > limits.n_act:
         p.append(f"{hw['n_act']} active diodes (DACT); the class allows {limits.n_act}")
+    if hw["n_pass_diode"] > limits.n_pass_diode:
+        p.append(f"{hw['n_pass_diode']} passive diodes (DSCH, DSI, DZ33); the class allows {limits.n_pass_diode}")
     return p
 
 

@@ -38,6 +38,7 @@ class ClassLimits:
     n_ind: int
     n_phase: int
     n_act: int = 1 << 30            # active diodes (each one a switch plus a comparator)
+    n_pass_diode: int = 4           # passive diodes (DSCH, DSI, DZ33): no longer free; a bridge's worth by default
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,22 @@ def with_tech(a: Arena, **changes) -> Arena:
     return dataclasses.replace(a, **arena_ch)
 
 
+# Fitted values that belong to the hardware class they were computed in, not to the piezo or the device models:
+# the family bound is the SSHI bound at the class's largest inductance (120 uH in yue2024_sshi).
+CLASS_FITTED = ("family_bound_g",)
+
+
+def apply_calibration(a: Arena, cal: dict) -> Arena:
+    """a with the fitted values of a calibration report (calibration.json). The piezo and the device models carry
+    over to another arena on the same piezo (evo_rebar's wider classes); class-bound values (CLASS_FITTED) only
+    apply in the arena the calibration names, so another class keeps its own."""
+    fitted = dict(cal.get("fitted") or {})
+    if cal.get("arena") != a.id:
+        for k in CLASS_FITTED:
+            fitted.pop(k, None)
+    return with_tech(a, **fitted)
+
+
 def piezo_params(a: Arena) -> PiezoParams:
     """Mechanical analogue with short-circuit resonance at freq_hz, global coupling k2 =
     alpha^2/(k*Cp + alpha^2), mechanical quality factor qm, and a force amplitude that gives the
@@ -112,7 +129,8 @@ def p_fbr_star(a: Arena) -> float:
     return a.freq_hz * a.cp_f * a.voc_v ** 2
 
 
-_SSHI_LIMITS = ClassLimits(n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=120e-6, n_ind=1, n_phase=2, n_act=4)
+_SSHI_LIMITS = ClassLimits(n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=120e-6, n_ind=1, n_phase=2, n_act=4,
+                           n_pass_diode=4)
 
 ARENAS: Dict[str, Arena] = {
     "yue2024_sshi": Arena(
@@ -153,10 +171,12 @@ def arena(name: str) -> Arena:
         raise KeyError(f"unknown arena {name!r}; known: {sorted(ARENAS)}") from None
 
 # A wider ("medium") hardware class on the same calibrated piezo and 5 V rating: up to 4 switches, one capacitor
-# up to 200 nF, one inductor up to 2 mH, 6 phases, 4 active diodes. Its human bar is not the narrow one: it is
-# rebuilt by evo_rebar from every human circuit that fits this class (SSHI at larger inductors, the published
-# hybrid SSHI and energy-investing circuits), each sized inside the class with the AI's CMA-ES budget.
-_WIDE_LIMITS = ClassLimits(n_switch=4, n_cap=1, c_flying_f=200e-9, l_total_h=2e-3, n_ind=1, n_phase=6, n_act=4)
+# up to 200 nF, one inductor up to 2 mH, 6 phases, 4 active diodes, 4 passive diodes. Its human bar is not the
+# narrow one: it is rebuilt by evo_rebar from every human circuit that fits this class (SSHI at larger inductors,
+# the diode-blocked P-SSHI, the published hybrid SSHI and energy-investing circuits), each sized inside the class
+# with the AI's CMA-ES budget.
+_WIDE_LIMITS = ClassLimits(n_switch=4, n_cap=1, c_flying_f=200e-9, l_total_h=2e-3, n_ind=1, n_phase=6, n_act=4,
+                           n_pass_diode=4)
 ARENAS["yue2024_wide"] = replace(ARENAS["yue2024_sshi"], id="yue2024_wide", limits=_WIDE_LIMITS,
                                  human_limits={"wide": _WIDE_LIMITS})
 
@@ -165,7 +185,7 @@ ARENAS["yue2024_wide"] = replace(ARENAS["yue2024_sshi"], id="yue2024_wide", limi
 # of an 8-capacitor SSHC (4 transmission gates per capacitor plus the short, 17 phases per half cycle).
 # Its bar is rebuilt by evo_rebar from the SSHC with 1, 2, 4 and 8 capacitors and the FBR.
 _CAPS_LIMITS = ClassLimits(n_switch=66, n_cap=8, c_flying_f=16 * ARENAS["yue2024_sshi"].cp_f, l_total_h=0.0,
-                           n_ind=0, n_phase=34, n_act=4)
+                           n_ind=0, n_phase=34, n_act=4, n_pass_diode=4)
 # cshunt: floating capacitor islands (a flying capacitor and its transmission gates' middle nodes, tied to the
 # rest only through 1 GOhm) gave LTspice a singular matrix at pzn in every SSHC run; 1 fF per node fixes it and
 # stores a negligible energy (diag-sshc5 on Panda: 160 uW with it, 158 uW with 10 MOhm bleeds instead).

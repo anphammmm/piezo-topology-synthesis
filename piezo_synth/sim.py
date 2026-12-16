@@ -35,6 +35,14 @@ class SimResult:
     cached: bool = False
 
 
+class _Flight:
+    """One simulation in progress, for the callers that asked for the same netlist meanwhile."""
+
+    def __init__(self) -> None:
+        self.done = threading.Event()
+        self.result: Optional[SimResult] = None   # None after done: the run raised before producing a result
+
+
 def ltspice_backend() -> Callable[[str, str, float], Any]:
     """The project's LTspice helper (in the ltspice-cpu image), imported on first use."""
     import sys
@@ -91,6 +99,10 @@ class Simulator:
         self._cache_file = self.root / "sim_cache.jsonl"
         self._cache: Dict[str, SimResult] = {}
         self._lock = threading.Lock()
+        # Netlists being simulated right now, by key. Two run() calls (the engine's islands, each in its own
+        # thread) asking for the same uncached netlist would both start LTspice in the same folder sims/<key>,
+        # and the first to finish deletes the other's waveforms; the later caller waits for the first instead.
+        self._inflight: Dict[str, _Flight] = {}
         self.stats = {"n_sims": 0, "cache_hits": 0, "sim_seconds": 0.0, "wall_seconds": 0.0, "failures": 0,
                       "retries": 0}
         if self._cache_file.exists():
@@ -191,21 +203,51 @@ class Simulator:
         if parent.exists() and not any(parent.iterdir()):
             parent.rmdir()
 
+    def _own(self, key: str, text: str, flight: _Flight) -> SimResult:
+        """Run a simulation this call registered as in flight; release its waiters whatever happens."""
+        try:
+            flight.result = self._one(key, text)
+            return flight.result
+        finally:
+            with self._lock:
+                if self._inflight.get(key) is flight:
+                    del self._inflight[key]
+            flight.done.set()
+
     def run(self, jobs: List[Tuple[str, str]]) -> List[SimResult]:
         """jobs: (label, netlist_text). Results come back in input order."""
         t = time.time()
         keys = [self.key(text) for _, text in jobs]
-        todo: Dict[str, str] = {}
+        todo: Dict[str, Tuple[str, _Flight]] = {}
+        waiting: Dict[str, _Flight] = {}       # simulated right now by another caller
         with self._lock:
             for k, (_, text) in zip(keys, jobs):
-                if k not in self._cache and k not in todo:
-                    todo[k] = text
+                if k in self._cache or k in todo or k in waiting:
+                    continue
+                if k in self._inflight:
+                    waiting[k] = self._inflight[k]
+                else:
+                    todo[k] = (text, _Flight())
+                    self._inflight[k] = todo[k][1]
         fresh: Dict[str, SimResult] = {}
         if todo:
-            with ThreadPoolExecutor(max_workers=min(self.workers, len(todo))) as ex:
-                futs = {k: ex.submit(self._one, k, text) for k, text in todo.items()}
-                for k, f in futs.items():
-                    fresh[k] = f.result()
+            try:
+                with ThreadPoolExecutor(max_workers=min(self.workers, len(todo))) as ex:
+                    futs = {k: ex.submit(self._own, k, text, fl) for k, (text, fl) in todo.items()}
+                    for k, f in futs.items():
+                        fresh[k] = f.result()
+            finally:   # a submit that never ran (the pool broke) must not leave its waiters stuck
+                with self._lock:
+                    for k, (_, fl) in todo.items():
+                        if self._inflight.get(k) is fl:
+                            del self._inflight[k]
+                for _, fl in todo.values():
+                    fl.done.set()
+        shared: Dict[str, SimResult] = {}
+        for k, fl in waiting.items():
+            fl.done.wait()
+            shared[k] = fl.result or SimResult(False, {}, "the simulation of this netlist by a concurrent caller "
+                                               "crashed", 0.0, str(self.sims_dir / k[:16]))
         out = []
         returned = set()
         with self._lock:
@@ -214,7 +256,7 @@ class Simulator:
                     returned.add(k)
                     out.append(fresh[k])
                 else:
-                    base = fresh.get(k) or self._cache[k]
+                    base = fresh.get(k) or shared.get(k) or self._cache[k]
                     if k not in fresh:
                         self.stats["cache_hits"] += 1
                     out.append(SimResult(base.ok, dict(base.meas), base.error, base.seconds, base.folder,

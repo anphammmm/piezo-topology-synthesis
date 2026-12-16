@@ -98,6 +98,82 @@ class SimTest(unittest.TestCase):
         self.assertIn("singular", r.error)
 
 
+class InflightTest(unittest.TestCase):
+    """Several threads asking for the same uncached netlist at once (the engine's islands) must share one
+    simulation: two LTspice runs in one folder race, and the first to finish deletes the other's waveforms."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _together(self, sim, n=4, text="net same"):
+        import threading
+        barrier = threading.Barrier(n)
+        out, errs = [None] * n, []
+
+        def call(i):
+            barrier.wait()
+            try:
+                out[i] = sim.run([(f"t{i}", text)])[0]
+            except Exception as e:      # the owner of a crashed simulation may see the exception
+                errs.append(e)
+        ts = [threading.Thread(target=call, args=(i,), daemon=True) for i in range(n)]
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join(timeout=10)
+        self.assertFalse(any(t.is_alive() for t in ts), "a caller is stuck waiting")
+        return out, errs
+
+    def test_concurrent_callers_share_one_simulation(self):
+        def slow(text):
+            time.sleep(0.2)
+            return {"vavg": 4.0}
+        be = FakeBackend(slow)
+        sim = Simulator(be, self.root, workers=8)
+        out, errs = self._together(sim)
+        self.assertEqual(errs, [])
+        self.assertEqual(len(be.calls), 1)
+        self.assertTrue(all(r.ok and r.meas == {"vavg": 4.0} for r in out), out)
+        self.assertEqual(sum(not r.cached for r in out), 1)       # one owner, three shared copies
+        self.assertEqual((sim.stats["n_sims"], sim.stats["cache_hits"]), (1, 3))
+        out[1].meas["vavg"] = -1.0                                 # copies, not one shared dict
+        self.assertEqual(out[2].meas["vavg"], 4.0)
+        self.assertEqual(sim._inflight, {})
+
+    def test_a_crashed_backend_is_shared_too(self):
+        def boom(text):
+            time.sleep(0.2)
+            raise RuntimeError("backend died")
+        be = FakeBackend(boom)
+        sim = Simulator(be, self.root, workers=8)
+        out, errs = self._together(sim)
+        self.assertEqual(errs, [])
+        self.assertEqual(len(be.calls), 1)
+        self.assertTrue(all(not r.ok and "backend died" in r.error for r in out), out)
+
+    def test_waiters_never_deadlock_when_the_owner_raises(self):
+        be = FakeBackend(lambda t: (time.sleep(0.2), {"vavg": 1.0})[1])
+        sim = Simulator(be, self.root, workers=8)
+
+        def broken(folder):
+            raise OSError("disk gone")
+        sim._drop_raw = broken
+        out, errs = self._together(sim)
+        self.assertEqual(len(be.calls), 1)
+        self.assertEqual(sim._inflight, {})
+        waiters = [r for r in out if r is not None]
+        self.assertEqual(len(waiters) + len(errs), 4)
+        self.assertTrue(all(not r.ok for r in waiters), waiters)
+        # nothing was cached: a later call simulates again
+        sim._drop_raw = lambda folder: None
+        self.assertTrue(sim.run([("again", "net same")])[0].ok)
+        self.assertEqual(len(be.calls), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
 

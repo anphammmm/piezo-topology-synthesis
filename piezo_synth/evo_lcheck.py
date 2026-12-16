@@ -45,21 +45,24 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
     sim = Simulator(backend or ltspice_backend(), out, workers=args.workers, timeout=args.sim_timeout,
                     scratch=None if backend else scratch_from_env(), start_spacing=0.0 if backend else 0.3)
     rows = []
-    for l_uh in args.l_uh:
-        name = f"sshi-{l_uh:g}u"
-        res = human_bar(a, sim, args.budget, args.seed, circuits={name: sshi(a, l_uh * 1e-6)}, in_class=False)
-        c = res["circuits"][name]
-        g = parse_genome(c["genome"])
-        l_sized = next(x.value for x in g.components if x.id == "L1")
-        row = {"l_start_uh": l_uh, "l_sized_uh": round(l_sized * 1e6, 1), "g_rebuilt": c["g_rebuilt"],
-               "g_resized": c["g_resized"], "vrect": c["vrect"], "evaluations": c["evaluations"],
-               "ratio_to_bar": c["g_resized"] / bar if c["g_resized"] else None, "error": c["error"],
-               "genome": c["genome"]}
-        rows.append(row)
-        print(f"[lcheck] SSHI from {l_uh:g} uH: rebuilt G {c['g_rebuilt']}, re-sized G {c['g_resized']} "
-              f"at L {row['l_sized_uh']} uH ({row['ratio_to_bar']} x bar {bar})", flush=True)
-        (out / "lcheck.json").write_text(json.dumps({"bar": bar, "budget": args.budget, "rows": rows}, indent=1),
-                                         encoding="utf-8")
+    try:
+        for l_uh in args.l_uh:
+            name = f"sshi-{l_uh:g}u"
+            res = human_bar(a, sim, args.budget, args.seed, circuits={name: sshi(a, l_uh * 1e-6)}, in_class=False)
+            c = res["circuits"][name]
+            g = parse_genome(c["genome"])
+            l_sized = next(x.value for x in g.components if x.id == "L1")
+            row = {"l_start_uh": l_uh, "l_sized_uh": round(l_sized * 1e6, 1), "g_rebuilt": c["g_rebuilt"],
+                   "g_resized": c["g_resized"], "vrect": c["vrect"], "evaluations": c["evaluations"],
+                   "ratio_to_bar": c["g_resized"] / bar if c["g_resized"] else None, "error": c["error"],
+                   "genome": c["genome"]}
+            rows.append(row)
+            print(f"[lcheck] SSHI from {l_uh:g} uH: rebuilt G {c['g_rebuilt']}, re-sized G {c['g_resized']} "
+                  f"at L {row['l_sized_uh']} uH ({row['ratio_to_bar']} x bar {bar})", flush=True)
+            (out / "lcheck.json").write_text(json.dumps({"bar": bar, "budget": args.budget, "rows": rows}, indent=1),
+                                             encoding="utf-8")
+    finally:   # packs the scratch folders into sims.tar.gz and gives /scratch back, also after a crash
+        sim.close()
     print(f"[done] {len(rows)} inductances; sim stats {dict(sim.stats)}", flush=True)
     return 0
 

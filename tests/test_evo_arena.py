@@ -59,6 +59,13 @@ class ArenaTest(unittest.TestCase):
         self.assertIs(a.limits, a.human_limits["sshi"])
         self.assertEqual(a.limits.n_switch, 2)
 
+    def test_passive_diodes_are_budgeted(self):
+        # discrete diodes were free and uncapped; every class now allows a bridge's worth (4)
+        lim = evo_arena.ClassLimits(n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=1e-4, n_ind=1, n_phase=2)
+        self.assertEqual(lim.n_pass_diode, 4)
+        for name in ("yue2024_sshi", "yue2024_wide", "yue2024_caps"):
+            self.assertEqual(evo_arena.arena(name).limits.n_pass_diode, 4, name)
+
 
 if __name__ == "__main__":
     unittest.main()

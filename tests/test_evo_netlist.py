@@ -177,12 +177,47 @@ class NetlistTextTest(unittest.TestCase):
         self.assertNotIn("V(x", vm)
         filt = {ln.split()[0]: ln for ln in net.splitlines() if ln.startswith("Brt")}
         gf = evo_netlist.fmt(evo_netlist.LATCH_C / evo_netlist.RATING_TAU)
-        xy = [ln for ln in filt.values() if f"I={gf}*(V(x,y)-V(evo_rt" in ln]
+        xy = [ln for ln in filt.values() if f"I={gf}*(abs(V(x,y))-V(evo_rt" in ln]
         self.assertEqual(len(xy), 1)
         node = xy[0].split()[2]
         self.assertIn(f"abs(V({node}))", vm)
         self.assertEqual(len(filt), vm.count("abs(V(evo_rt"))
         self.assertEqual(evo_netlist.RATING_TAU, 1e-6)
+
+    def test_rating_filter_takes_the_magnitude_so_ringing_cannot_cancel(self):
+        # diag on Panda: an 8.34 V, 1.13 MHz ringing (1 mH with the switch capacitance) at a switch node averaged
+        # to ~1 V through a filter of the signed voltage and passed the 5 V rating. Every filter takes |V|.
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0)
+        filt = [ln for ln in net.splitlines() if ln.startswith("Brt")]
+        self.assertTrue(filt)
+        for ln in filt:
+            self.assertRegex(ln, r"^Brt\d+ 0 (evo_rt\d+) I=\S+\*\(abs\(V\([^)]*\)\)-V\(\1\)\)$")
+        # integrate the netlist's own filter expression for the V(x,y) rating over that ringing
+        ln = next(x for x in filt if "V(x,y)" in x)
+        node = ln.split()[2]
+        expr = ln.split("I=", 1)[1].replace(f"V({node})", "vf").replace("V(x,y)", "q")
+        c = evo_netlist.LATCH_C
+        f, amp, dt, vf, peak = 1.13e6, 8.34, 1e-9, 0.0, 0.0
+        for k in range(int(8e-6 / dt)):
+            q = amp * math.sin(2 * math.pi * f * k * dt)
+            vf += dt * eval(expr, {"abs": abs}, {"q": q, "vf": vf}) / c
+            peak = max(peak, abs(vf))
+        self.assertGreater(peak, A.v_rating)              # 2/pi * 8.34 V = 5.3 V: flagged
+        self.assertLess(peak, amp)                        # still a low-pass: brief overshoot alone is tolerated
+
+    def test_monte_carlo_timers_do_not_track_the_perturbed_inductor(self):
+        # an lc phase is a fixed on-chip one-shot sized for the nominal L and Cp; in a Monte Carlo draw the
+        # physical L and Cp move, the timer does not (it only has its own tolerance, timer_scale)
+        def secs(net, pid):
+            return float(re.search(rf"^Bs_{pid} .*V\(evo_tm_{pid}\)>=([^,)]+)", net, re.M).group(1))
+        nominal = evo_netlist.phase_seconds(sshi(), A)
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, variation={"l_scale": 1.1, "cp_scale": 0.9})
+        for pid in ("F1", "F2"):
+            self.assertAlmostEqual(secs(net, pid) / nominal[pid], 1.0, places=3)
+        self.assertIn(f"L_L1 pzp evo_l_L1 {evo_netlist.fmt(120e-6 * 1.1)}", net)    # the part itself moves
+        self.assertIn(f"Cp pzp pzn {evo_netlist.fmt(A.cp_f * 0.9)}", net)
+        net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, variation={"l_scale": 1.1, "timer_scale": 1.03})
+        self.assertAlmostEqual(secs(net, "F1") / nominal["F1"], 1.03, places=3)
 
     def test_cp_initial_charge_follows_cp_variation(self):
         net = evo_netlist.build_arena_netlist(sshi(), A, vrect=2.0, variation={"cp_scale": 1.2})

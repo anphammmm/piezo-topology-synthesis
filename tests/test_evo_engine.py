@@ -239,6 +239,15 @@ class EngineTest(unittest.TestCase):
                                     check=True).stdout)
         self.assertEqual(len(outs), 1)
 
+    def test_mc_varies_the_piezo_capacitance_and_the_timers(self):
+        from piezo_synth.evo_engine import MC_TOL, mc_variations
+        self.assertEqual(MC_TOL["cp_scale"], 0.10)
+        self.assertEqual(MC_TOL["l_scale"], 0.10)
+        self.assertLessEqual(MC_TOL["timer_scale"], 0.05)       # an on-chip timer's own spread, not L's
+        vs = mc_variations("abc123", 50)
+        self.assertTrue(all(0.9 <= v["cp_scale"] <= 1.1 for v in vs))
+        self.assertGreater(max(v["cp_scale"] for v in vs) - min(v["cp_scale"] for v in vs), 0.1)
+
     def test_failed_structure_gets_more_tries(self):
         # the first proposal of a structure fails (e.g. bad starting values); a later child with the same
         # structure and other values must still be evaluated

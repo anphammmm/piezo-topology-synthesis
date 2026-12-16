@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
-from .evo_arena import Arena, arena, p_fbr_star, with_tech
+from .evo_arena import Arena, apply_calibration, arena, p_fbr_star, with_tech
 from .evo_cmaes import CMAES
 from .evo_eval import AVG_CYCLES, evaluate_genome, p_ctrl
 from .circuit import Circuit, topology_hash
@@ -186,7 +186,8 @@ def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str
     for name, g in circuits.items():
         rebuilt = evaluate_genome(g, a, sim, f"human-{name}")
         g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized",
-                                     limits=a.limits if in_class else None)
+                                     limits=a.limits if in_class else None,
+                                     init_vrect=rebuilt.vrect if rebuilt.ok else None)
         if not sized.ok or (rebuilt.ok and rebuilt.g_net >= sized.g_net):
             g2, sized = g, rebuilt
         out[name] = {"g_rebuilt": rebuilt.g_net if rebuilt.ok else None,
@@ -201,7 +202,8 @@ def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str
 
 
 # ---------------------------------------------------------------- novelty check
-# Classic interface circuits, used only to flag a rediscovery (values and diode types do not count).
+# Classic interface circuits, used only to flag a rediscovery (values and diode types do not count: the
+# diode-blocked P-SSHI is known with passive or active blocking diodes).
 # The verdict is a screen, not a proof: the user confirms novelty before any paper claim.
 
 def _series_sshi() -> Genome:
@@ -245,9 +247,10 @@ def _doubler() -> Genome:
 
 
 def _known() -> Dict[str, Genome]:
+    from .core_library import p_sshi_blocked
     a = arena("yue2024_sshi")
     return {"fbr": fbr(a), "p-sshi": sshi(a, 56e-6), "s-sshi": _series_sshi(), "sece": _sece(),
-            "doubler": _doubler()}
+            "doubler": _doubler(), "p-sshi-blocked": p_sshi_blocked()}
 
 
 def _generic(g: Genome) -> Genome:
@@ -283,5 +286,5 @@ def calibrated_arena(name: str, out_dir: Path) -> Arena:
     a = arena(name)
     if not f.exists():
         return a
-    fitted = json.loads(f.read_text(encoding="utf-8")).get("fitted", {})
-    return with_tech(a, **fitted)
+    # an evo_rebar calibration names the source arena: its class-bound values stay there
+    return apply_calibration(a, json.loads(f.read_text(encoding="utf-8")))

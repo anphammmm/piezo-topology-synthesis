@@ -43,10 +43,13 @@ def _eigh(a_in: List[List[float]]) -> Tuple[List[float], List[List[float]]]:
 class CMAES:
     def __init__(self, x0: List[float], sigma0: float, popsize: int = 8, seed: int = 0,
                  bounds: Optional[List[Tuple[float, float]]] = None, tolx: Optional[float] = None,
-                 tolfun: float = 1e-12, maxiter: Optional[int] = None):
+                 tolfun: float = 1e-12, maxiter: Optional[int] = None, plateau: Optional[float] = None):
+        """plateau: fitness values at or above it are penalties (failed or infeasible points). A run whose
+        recent values are all penalties is crossing a flat plateau, not converging: tolfun does not stop it."""
         n = len(x0)
         self.n = n
         self.bounds = bounds
+        self.plateau = plateau
         self.m = [self._clip(i, float(v)) for i, v in enumerate(x0)]
         self.sigma = float(sigma0)
         self.sigma0 = float(sigma0)
@@ -133,9 +136,18 @@ class CMAES:
         k = 10 + int(math.ceil(30 * n / self.lam))
         if len(self.history) >= k:
             recent = self.history[-k:] + list(fs)
-            if max(recent) - min(recent) < self.tolfun:
+            on_plateau = self.plateau is not None and min(recent) >= self.plateau
+            if max(recent) - min(recent) < self.tolfun and not on_plateau:
                 return "tolfun"
         return None
+
+    def recenter(self, x: List[float], sigma_factor: float = 0.5) -> None:
+        """Move the mean back to x (e.g. the best point so far, when a whole generation fell off a narrow
+        feasible corridor) with a smaller step, and forget the evolution paths that led away."""
+        self.m = [self._clip(i, float(v)) for i, v in enumerate(x)]
+        self.sigma *= sigma_factor
+        self.ps = [0.0] * self.n
+        self.pc = [0.0] * self.n
 
     def stop(self) -> Optional[str]:
         return self._stop

@@ -46,6 +46,24 @@ class LCheckTest(unittest.TestCase):
             self.assertEqual(evo_lcheck.main(["--calibration", str(cal), "--out", str(d / "o")],
                                              backend=FakeBackend(rising_with_l)), 2)
 
+    def test_simulator_is_closed_even_when_sizing_fails(self):
+        # close() packs the scratch folders into sims.tar.gz and frees /scratch: a crash must not skip it
+        from unittest import mock
+        from piezo_synth.sim import Simulator
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            cal = d / "cal.json"
+            cal.write_text(json.dumps({"fitted": {}, "human_bar": {"bar": 7.19}}), encoding="utf-8")
+            argv = ["--calibration", str(cal), "--out", str(d / "o"), "--l-uh", "120", "--budget", "8"]
+            with mock.patch.object(Simulator, "close") as close:
+                self.assertEqual(evo_lcheck.main(argv, backend=FakeBackend(rising_with_l)), 0)
+            close.assert_called_once()
+            with mock.patch.object(Simulator, "close") as close, \
+                    mock.patch("piezo_synth.evo_humans.human_bar", side_effect=RuntimeError("boom")):
+                with self.assertRaises(RuntimeError):
+                    evo_lcheck.main(argv, backend=FakeBackend(rising_with_l))
+            close.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

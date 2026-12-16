@@ -84,6 +84,23 @@ class GenomeTest(unittest.TestCase):
         self.assertEqual(hardware(g)["n_act"], 4)
         self.assertEqual(hardware(parse_genome(SSHI))["n_act"], 0)
 
+    def test_passive_diodes_counted_and_limited(self):
+        self.assertEqual(hardware(parse_genome(SSHI))["n_pass_diode"], 4)       # DSCH bridge
+        obj = copy.deepcopy(SSHI)
+        obj["components"][0]["model"] = "DACT"
+        obj["components"][1]["model"] = "DZ33"
+        obj["components"][2]["model"] = "DSI"
+        hw = hardware(parse_genome(obj))
+        self.assertEqual((hw["n_act"], hw["n_pass_diode"]), (1, 3))
+        lim = arena("yue2024_sshi").limits
+        self.assertEqual(validate_genome(parse_genome(SSHI), lim), [])             # 4: a passive bridge fits
+        obj = copy.deepcopy(SSHI)                                                   # two more, free before
+        obj["components"][6]["nodes"] = ["x", "m"]
+        obj["components"] += [{"id": "D5", "type": "D", "nodes": ["m", "y"], "model": "DSCH"},
+                              {"id": "D6", "type": "D", "nodes": ["pzn", "m"], "model": "DSCH"}]
+        probs = validate_genome(parse_genome(obj), lim)
+        self.assertTrue(any("6 passive diodes" in p and "allows 4" in p for p in probs), probs)
+
     def test_ideal_diode_not_allowed(self):
         obj = copy.deepcopy(SSHI)
         obj["components"][0]["model"] = "DIDEAL"

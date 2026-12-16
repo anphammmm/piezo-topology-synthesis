@@ -43,6 +43,18 @@ class PromptTest(unittest.TestCase):
         self.assertIn("parallel resistance 10*sqrt(L/20 pF)", t)
         self.assertIn("active diodes", t)
 
+    def test_prompt_states_the_passive_diode_cap(self):
+        # passive diodes are budgeted (ClassLimits.n_pass_diode); the prompt must not call them free
+        t = text_of(evo_prompts.operator_messages("mutate", A, [parent()], "", 4, [], HUMAN))
+        self.assertIn(f"{A.limits.n_pass_diode} passive diodes (DSCH, DSI, DZ33)", t)
+        self.assertNotIn("Passive diodes, resistors and\ndetectors are not capped", t)
+        self.assertNotRegex(t, r"[Pp]assive diodes[^.]*not capped")
+        self.assertIn("magnitude", t)                      # the rating filter takes |V|
+        free = evo_arena.with_tech(A, limits=evo_arena.ClassLimits(
+            n_switch=2, n_cap=0, c_flying_f=0.0, l_total_h=1e-4, n_ind=1, n_phase=2, n_pass_diode=1 << 30))
+        t = text_of(evo_prompts.operator_messages("mutate", free, [parent()], "", 4, [], HUMAN))
+        self.assertNotIn("passive diodes (DSCH", t)
+
     def test_every_operator_has_its_instruction(self):
         seen = set()
         for op in evo_prompts.OPERATORS:

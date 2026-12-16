@@ -233,6 +233,30 @@ def hybrid_sshi(light: bool) -> Genome:
                  "half period; the piezo's low side tied to ground through 1 Ohm."})
 
 
+def p_sshi_blocked() -> Genome:
+    """Parallel SSHI with diode-blocked switch branches (Lu and Boussaid, IEEE TPEL 2015, 7084647, Figs. 3(d) and
+    5(a), L = 940 uH; from Krihely and Ben-Yaakov, TPEL 2011; reviewed in Wu et al., TCAS-I 2017, 7778136): the
+    bridge, one inductor x-y, and two unidirectional branches across the piezo, each a switch in series with a
+    blocking diode. At the positive peak S1 closes: pzp -> D5 -> L -> S1 -> pzn; at the negative peak S2 closes:
+    pzn -> D6 -> L -> S2 -> pzp. The diode stops the flip at the inductor current's zero, so the switch may stay
+    closed past the half period without the charge ringing back."""
+    flip = {"dur_kind": "lc", "dur": 1.2, "lc": ["L1", "Cp"]}
+    comps = (_bridge()
+             + [{"id": "D5", "type": "D", "nodes": ["pzp", "x"], "model": "DSCH"},
+                {"id": "D6", "type": "D", "nodes": ["pzn", "y"], "model": "DSCH"},
+                {"id": "L1", "type": "L", "nodes": ["x", "y"], "value": 940e-6},
+                {"id": "S1", "type": "S", "nodes": ["y", "pzn"]},       # drain y: blocks the positive flip's path
+                {"id": "S2", "type": "S", "nodes": ["x", "pzp"]}])
+    return parse_genome({
+        "name": "lit-p-sshi-blocked", "components": comps, "detectors": _PEAK,
+        "phases": [dict(flip, id="F1", trigger="Z1", switches=["S1"]),
+                   dict(flip, id="F2", trigger="Z2", switches=["S2"])],
+        "notes": "Diode-blocked P-SSHI (TPEL 2015 7084647 Figs. 3(d), 5(a); L = 940 uH as measured). Passive "
+                 "(Schottky) blocking diodes in series with single switches; the flip ends at the current zero, "
+                 "so the phase is a little longer than the L-Cp half period. The paper's peak detection is "
+                 "written as the bridge's end of conduction."})
+
+
 # Read but not written, with the reason (inputs for widening the language).
 NOT_WRITTEN = {
     "fcr-7phase (ISSCC 2017 7870416)": "21 switches and 7 phases per transition (14 in all): above 16 switches "
@@ -256,5 +280,5 @@ NOT_WRITTEN = {
 
 def literature() -> Dict[str, Genome]:
     gs = [sshc_1cap(), dssh(), saece(), biased_sece(), energy_investing(), hybrid_sshi(False),
-          hybrid_sshi(True)]
+          hybrid_sshi(True), p_sshi_blocked()]
     return {g.name: g for g in gs}
