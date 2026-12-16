@@ -8,7 +8,8 @@ from piezo_synth import core_model
 from piezo_synth.core_canon import core_hash
 from piezo_synth.core_data import build
 from piezo_synth.core_grammar import accepts
-from piezo_synth.core_tokens import EOS, PAD, TOKEN_ID, VOCAB, encode, library
+from piezo_synth.core_tokens import ATTR, EOS, HUB_OF, PAD, TOKEN_ID, VOCAB, decode, encode, library
+from piezo_synth.evo_arena import arena
 
 
 def teacher(target):
@@ -31,16 +32,30 @@ class SamplerTest(unittest.TestCase):
 
     def test_samples_follow_the_grammar_whatever_the_model_wants(self):
         def greedy_for_the_wrong_tokens(prefixes):
-            row = [0.0] * len(VOCAB)
-            row[TOKEN_ID[PAD]] = 100.0
-            row[TOKEN_ID[EOS]] = 20.0
-            return [row] * len(prefixes)
+            # Model strongly prefers illegal PAD and premature ATTR/EOS; lightly favors closing
+            # already-started devices so walks finish within max_len now that up to 80 devices are legal.
+            rows = []
+            for p in prefixes:
+                row = [0.0] * len(VOCAB)
+                row[TOKEN_ID[PAD]] = 100.0
+                row[TOKEN_ID[ATTR]] = 20.0
+                row[TOKEN_ID[EOS]] = 20.0
+                for h in HUB_OF.values():
+                    row[TOKEN_ID[h]] = 2.0
+                for tok in (VOCAB[i] for i in p):
+                    if "." in tok:
+                        d = tok.split(".")[0]
+                        row[TOKEN_ID[f"{d}.1"]] = 2.0
+                        row[TOKEN_ID[f"{d}.2"]] = 2.0
+                rows.append(row)
+            return rows
         got = core_model.sample_batch(greedy_for_the_wrong_tokens, n=20, rng=random.Random(1), max_len=400)
         done = [s for s in got if s is not None]
         self.assertGreater(len(done), 0)
         for s in done:
             self.assertTrue(accepts(s), s)
             self.assertNotIn(PAD, s)
+            decode(s)
 
     def test_the_model_sees_unfinished_prefixes_of_one_length(self):
         seen = []
@@ -56,6 +71,23 @@ class SamplerTest(unittest.TestCase):
         self.assertEqual(core_model.sample_batch(lambda ps: [[0.0] * len(VOCAB)] * len(ps), n=4,
                                                  rng=random.Random(3), max_len=5), [None] * 4)
 
+    def test_sample_batch_with_class_limits_is_100pct_valid_and_in_class(self):
+        lim = arena("yue2024_sshi").limits
+        rng_logits = random.Random(7)
+
+        def adversarial_step(prefixes):
+            rows = []
+            for _ in prefixes:
+                row = [rng_logits.uniform(-1.5, 1.5) for _ in range(len(VOCAB))]
+                row[TOKEN_ID[PAD]] = 100.0
+                rows.append(row)
+            return rows
+
+        got = core_model.sample_batch(adversarial_step, n=32, rng=random.Random(4), max_len=256, limits=lim)
+        m = core_model.sample_metrics(got, set(), {}, limits=lim)
+        self.assertEqual(m["valid"], 1.0)
+        self.assertEqual(m["in_class"], 1.0)
+
 
 class MetricsTest(unittest.TestCase):
     def test_validity_uniqueness_novelty_and_rediscovery(self):
@@ -69,7 +101,30 @@ class MetricsTest(unittest.TestCase):
         self.assertAlmostEqual(m["valid"], 4 / 6)
         self.assertAlmostEqual(m["unique"], 3 / 4)       # of the valid samples, distinct structures
         self.assertAlmostEqual(m["novel"], 3 / 4)        # of the valid samples, structures not in training
+        self.assertAlmostEqual(m["unique_novel"], 2 / 3)       # distinct novel / distinct valid
+        self.assertAlmostEqual(m["unique_novel_of_n"], 2 / 6)  # distinct novel / total n
         self.assertEqual(m["rediscovered"], ["sece"])
+
+    def test_mode_collapse_onto_one_novel_circuit_is_exposed(self):
+        lib = library()
+        train = {core_hash(lib["human-fbr"])}
+        held = {"sece": core_hash(lib["sece"])}
+        samples = [encode(lib["sece"])] * 10
+        m = core_model.sample_metrics(samples, train, held)
+        self.assertAlmostEqual(m["valid"], 1.0)
+        self.assertAlmostEqual(m["unique"], 0.1)
+        self.assertAlmostEqual(m["novel"], 1.0)
+        self.assertAlmostEqual(m["unique_novel"], 1.0)
+        self.assertAlmostEqual(m["unique_novel_of_n"], 0.1)
+
+    def test_empty_and_all_invalid_samples(self):
+        for samples in ([], [None, ["<bos>", "VSS"]]):
+            m = core_model.sample_metrics(samples, set(), {})
+            self.assertEqual(m["valid"], 0.0)
+            self.assertEqual(m["unique"], 0.0)
+            self.assertEqual(m["novel"], 0.0)
+            self.assertEqual(m["unique_novel"], 0.0)
+            self.assertEqual(m["unique_novel_of_n"], 0.0)
 
 
 class DataTest(unittest.TestCase):

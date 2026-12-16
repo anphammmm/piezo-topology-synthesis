@@ -14,11 +14,12 @@ from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from .circuit import CircuitError
 from .core_canon import core_hash
-from .core_grammar import Grammar
+from .core_grammar import DEFAULT_MAX_LEN, Grammar
 from .core_tokens import BOS, EOS, TOKEN_ID, VOCAB, TokenError, decode
+from .evo_arena import ClassLimits
 from .evo_genome import structure_problems, validate_genome
 
-MAX_LEN = 256      # tokens; the longest dataset sequence is about 205
+MAX_LEN = DEFAULT_MAX_LEN      # tokens; the longest dataset sequence is about 205
 
 Step = Callable[[List[List[int]]], List[List[float]]]
 
@@ -62,10 +63,10 @@ def _draw(logits: List[float], allowed: Set[str], rng: random.Random, temperatur
 
 
 def sample_batch(step: Step, n: int, rng: random.Random, temperature: float = 1.0,
-                 max_len: int = MAX_LEN) -> List[Optional[List[str]]]:
+                 max_len: int = MAX_LEN, limits: Optional[ClassLimits] = None) -> List[Optional[List[str]]]:
     """n sequences from <bos> to <eos>, each token drawn from the model's distribution restricted to what the
-    grammar allows next. A sequence still open at max_len tokens is None."""
-    grams = [Grammar() for _ in range(n)]
+    grammar allows next (and optional hardware ClassLimits). A sequence still open at max_len tokens is None."""
+    grams = [Grammar(limits=limits, max_len=max_len) for _ in range(n)]
     seqs = [[BOS] for _ in range(n)]
     for g in grams:
         g.push(BOS)
@@ -92,8 +93,10 @@ def sample_batch(step: Step, n: int, rng: random.Random, temperature: float = 1.
 def sample_metrics(samples: Sequence[Optional[Sequence[str]]], train_hashes: Set[str],
                    heldout: Dict[str, str], limits=None) -> dict:
     """valid: share of samples that decode into a genome with no structure problem; unique and novel: share of the
-    valid ones with a distinct structure, and with a structure not in training; rediscovered: held-out circuits
-    sampled; in_class: share of the valid ones within the arena class limits (when given)."""
+    valid ones with a distinct structure, and with a structure not in training; unique_novel: share of distinct valid
+    structures not in training; unique_novel_of_n: distinct novel valid structures per total sample n (exposes mode
+    collapse onto a single novel circuit); rediscovered: held-out circuits sampled; in_class: share of the valid ones
+    within the arena class limits (when given)."""
     hashes, n_class = [], 0
     for s in samples:
         if s is None:
@@ -108,9 +111,14 @@ def sample_metrics(samples: Sequence[Optional[Sequence[str]]], train_hashes: Set
         if limits is not None and not validate_genome(g, limits):
             n_class += 1
     n, v = len(samples), len(hashes)
-    out = {"n": n, "valid": v / n if n else 0.0, "unique": len(set(hashes)) / v if v else 0.0,
+    uniq = set(hashes)
+    u = len(uniq)
+    n_uniq_novel = len(uniq - train_hashes)
+    out = {"n": n, "valid": v / n if n else 0.0, "unique": u / v if v else 0.0,
            "novel": sum(h not in train_hashes for h in hashes) / v if v else 0.0,
-           "rediscovered": sorted(k for k, h in heldout.items() if h in set(hashes))}
+           "unique_novel": n_uniq_novel / u if u else 0.0,
+           "unique_novel_of_n": n_uniq_novel / n if n else 0.0,
+           "rediscovered": sorted(k for k, h in heldout.items() if h in uniq)}
     if limits is not None:
         out["in_class"] = n_class / v if v else 0.0
     return out

@@ -1,4 +1,5 @@
 """Training dataset of the core model, built from the human library and a fake evolution run folder."""
+import copy
 import json
 import math
 import tempfile
@@ -9,7 +10,7 @@ from piezo_synth import core_data as D
 from piezo_synth import core_tokens as T
 from piezo_synth.core_canon import core_hash
 from piezo_synth.core_library import literature
-from piezo_synth.evo_genome import to_dict
+from piezo_synth.evo_genome import parse_genome, to_dict
 
 
 def read_jsonl(f):
@@ -120,6 +121,207 @@ class BuildTest(unittest.TestCase):
         rc = D.main(["--runs", str(self.run), "--out", str(out), "--augment", "4"])
         self.assertEqual(rc, 0)
         self.assertTrue((out / "stats.json").exists())
+
+
+class HygieneAndHoldoutTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _variant(self, base_name: str, extra_r_val: float, name: str) -> dict:
+        d = to_dict(T.library()[base_name])
+        d["name"] = name
+        d["components"].append({"id": "Rx", "type": "R", "nodes": ["out", "0"], "value": extra_r_val})
+        return d
+
+    def _rich_run(self) -> Path:
+        run = self.root / "hygiene-run"
+        (run / "llm").mkdir(parents=True)
+        (run / "progress.json").write_text(json.dumps({"bar": 7.19}), encoding="utf-8")
+        good_hi = self._variant("human-fbr", 1e5, "syn-hi")
+        good_lo = self._variant("human-fbr", 2e4, "syn-lo")
+        crashed = self._variant("human-fbr", 5e3, "syn-crash")
+        failed = self._variant("human-fbr", 9e3, "fail-valid")
+        llm_only = self._variant("human-fbr", 3e5, "llm-unscreened")
+        synth_rows = [
+            {"name": "syn-hi", "ok": True, "g_net": 6.4, "genome": good_hi},
+            {"name": "syn-lo", "ok": True, "g_net": 1.1, "genome": good_lo},
+            {"name": "syn-crash", "ok": False, "g_net": None, "genome": crashed},
+        ]
+        (run / "synth.jsonl").write_text("\n".join(json.dumps(r) for r in synth_rows) + "\n", encoding="utf-8")
+        state = {"islands": [{"members": [], "failures": [{"name": "fail-valid", "genome": failed}]}]}
+        (run / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        (run / "llm" / "g001.json").write_text(
+            json.dumps({"reply": {"answer": json.dumps({"children": [llm_only]})}}), encoding="utf-8")
+        return run
+
+    def test_sequences_record_g_net_and_ok(self):
+        run = self._rich_run()
+        out = self.root / "out-meta"
+        D.build([run], out, augment_n=2, seed=0)
+        recs = {r["name"]: r for r in read_jsonl(out / "genomes.jsonl")}
+        seqs_by_key = {}
+        for s in read_jsonl(out / "sequences.jsonl"):
+            seqs_by_key.setdefault(s["key"], []).append(s)
+        self.assertIn("syn-hi", recs)
+        hi_seq = seqs_by_key[recs["syn-hi"]["key"]][0]
+        self.assertAlmostEqual(hi_seq["g_net"], 6.4)
+        self.assertIs(hi_seq["ok"], True)
+        crash_seq = seqs_by_key[recs["syn-crash"]["key"]][0]
+        self.assertIsNone(crash_seq["g_net"])
+        self.assertIs(crash_seq["ok"], False)
+        fail_seq = seqs_by_key[recs["fail-valid"]["key"]][0]
+        self.assertIsNone(fail_seq["g_net"])
+        self.assertIs(fail_seq["ok"], False)
+        llm_seq = seqs_by_key[recs["llm-unscreened"]["key"]][0]
+        self.assertIsNone(llm_seq["g_net"])
+        self.assertIsNone(llm_seq["ok"])
+
+    def test_min_g_and_exclude_sources_filtering(self):
+        run = self._rich_run()
+        # min_g=3.0 with keep_seeds=True drops crashed, low-G, failure, llm; keeps high-G and human/lit seeds
+        out1 = self.root / "out-ming"
+        D.build([run], out1, augment_n=2, seed=0, min_g=3.0)
+        names1 = {r["name"] for r in read_jsonl(out1 / "genomes.jsonl")}
+        self.assertIn("syn-hi", names1)
+        self.assertIn("human-fbr", names1)
+        self.assertIn("sece", names1)
+        for dropped in ("syn-lo", "syn-crash", "fail-valid", "llm-unscreened"):
+            self.assertNotIn(dropped, names1)
+
+        # min_g=3.0 with keep_seeds=False drops unsimulated seeds too, while keeping heldout sece
+        out2 = self.root / "out-ming-noseed"
+        D.build([run], out2, augment_n=2, seed=0, min_g=3.0, keep_seeds=False)
+        recs2 = read_jsonl(out2 / "genomes.jsonl")
+        names2 = {r["name"] for r in recs2}
+        self.assertIn("syn-hi", names2)
+        self.assertNotIn("human-fbr", names2)
+        self.assertEqual([r["name"] for r in recs2 if r["split"] == "heldout"], ["sece"])
+        seqs2 = read_jsonl(out2 / "sequences.jsonl")
+        self.assertTrue(all(s["g_net"] is not None and s["g_net"] >= 3.0 and s["ok"] is True for s in seqs2))
+
+        # exclude_sources drops specified sources only
+        out3 = self.root / "out-excl"
+        D.build([run], out3, augment_n=2, seed=0, exclude_sources=("failure", "llm"))
+        names3 = {r["name"] for r in read_jsonl(out3 / "genomes.jsonl")}
+        self.assertNotIn("fail-valid", names3)
+        self.assertNotIn("llm-unscreened", names3)
+        self.assertIn("syn-hi", names3)
+        self.assertIn("syn-lo", names3)
+        self.assertIn("syn-crash", names3)
+
+        # only_ok drops ok=False and unscreened llm while keeping ok=True (even low-G) and seeds
+        out4 = self.root / "out-ok"
+        D.build([run], out4, augment_n=2, seed=0, only_ok=True)
+        names4 = {r["name"] for r in read_jsonl(out4 / "genomes.jsonl")}
+        self.assertIn("syn-hi", names4)
+        self.assertIn("syn-lo", names4)
+        self.assertIn("human-fbr", names4)
+        for dropped in ("syn-crash", "fail-valid", "llm-unscreened"):
+            self.assertNotIn(dropped, names4)
+
+    def test_holdout_protect_excludes_one_edit_neighbors_of_holdout(self):
+        sece = to_dict(T.library()["sece"])
+
+        # 1. Diode model edit (same power stage)
+        m_model = copy.deepcopy(sece)
+        m_model["name"] = "sece-dsch"
+        m_model["components"][-1]["model"] = "DSCH"
+
+        # 2. Program edit (abs duration instead of lc, same power stage)
+        m_prog = copy.deepcopy(sece)
+        m_prog["name"] = "sece-abs"
+        m_prog["phases"][0] = {"id": "E1", "trigger": "Z1", "switches": ["S1"], "dur_kind": "abs", "dur": 1e-5}
+
+        # 3. add_part (1 extra resistor across piezo)
+        m_add = copy.deepcopy(sece)
+        m_add["name"] = "sece-add-r"
+        m_add["components"].append({"id": "R1", "type": "R", "nodes": ["pzp", "pzn"], "value": 1e5})
+
+        # 4. rewire (rewire D5 anode from x to r)
+        m_rewire = copy.deepcopy(sece)
+        m_rewire["name"] = "sece-rewire"
+        m_rewire["components"][-1]["nodes"] = ["r", "out"]
+
+        # 5. series (insert R1 in series with L1)
+        m_series = copy.deepcopy(sece)
+        m_series["name"] = "sece-series"
+        for c in m_series["components"]:
+            if c["id"] == "L1":
+                c["nodes"] = ["m_ser", "x"]
+        m_series["components"].append({"id": "R1", "type": "R", "nodes": ["r", "m_ser"], "value": 100.0})
+
+        # Control: unrelated mutant from human-sshi-120u
+        control = self._variant("human-sshi-120u", 1e5, "sshi-control")
+
+        for gdict in (m_model, m_prog, m_add, m_rewire, m_series, control):
+            T.encode(parse_genome(gdict))
+
+        run = self.root / "near-sece"
+        run.mkdir()
+        (run / "progress.json").write_text(json.dumps({"bar": 7.19}), encoding="utf-8")
+        rows = [{"name": d["name"], "ok": True, "g_net": 6.0, "genome": d}
+                for d in (m_model, m_prog, m_add, m_rewire, m_series, control)]
+        (run / "synth.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+        # Default (holdout_protect=False) keeps them for backward compatibility
+        out_unprot = self.root / "unprot"
+        D.build([run], out_unprot, augment_n=2, seed=0)
+        unprot_names = {r["name"] for r in read_jsonl(out_unprot / "genomes.jsonl")}
+        for n in ("sece-dsch", "sece-abs", "sece-add-r", "sece-rewire", "sece-series", "sshi-control"):
+            self.assertIn(n, unprot_names)
+
+        # With holdout_protect=True, all 5 1-edit neighbors are dropped while sece & unrelated circuits stay
+        out_prot = self.root / "prot"
+        st = D.build([run], out_prot, augment_n=2, seed=0, holdout_protect=True)
+        prot_recs = read_jsonl(out_prot / "genomes.jsonl")
+        prot_names = {r["name"] for r in prot_recs}
+        for n in ("sece-dsch", "sece-abs", "sece-add-r", "sece-rewire", "sece-series"):
+            self.assertNotIn(n, prot_names, f"1-edit neighbor {n} leaked past holdout_protect")
+        self.assertIn("sshi-control", prot_names)
+        self.assertEqual([r["name"] for r in prot_recs if r["split"] == "heldout"], ["sece"])
+        # All other library and literature circuits must survive without false positives
+        expected_lib = (set(T.library()) | set(literature())) - {"sece"}
+        self.assertTrue(expected_lib <= prot_names, expected_lib - prot_names)
+        self.assertEqual(st["filtered"]["holdout_neighbor"], 5)
+
+    def test_cli_hygiene_flags(self):
+        run = self._rich_run()
+        out = self.root / "cli-hygiene"
+        rc = D.main(["--runs", str(run), "--out", str(out), "--augment", "2",
+                     "--min-g", "3.0", "--exclude-sources", "failure", "llm",
+                     "--no-keep-seeds", "--holdout-protect"])
+        self.assertEqual(rc, 0)
+        seqs = read_jsonl(out / "sequences.jsonl")
+        self.assertTrue(seqs)
+        self.assertTrue(all(s["g_net"] is not None and s["g_net"] >= 3.0 and s["ok"] is True for s in seqs))
+
+    def test_split_handles_wl_fallback_hash(self):
+        # core_canon.core_hash falls back to "wl-<12 hex>" on highly symmetric graphs; build() must not crash
+        from unittest import mock
+        run = self.root / "wl-run"
+        run.mkdir()
+        (run / "progress.json").write_text(json.dumps({"bar": 7.19}), encoding="utf-8")
+        sym = self._variant("human-fbr", 1e5, "sym-wl")
+        (run / "synth.jsonl").write_text(json.dumps({"name": "sym-wl", "ok": True, "g_net": 5.0, "genome": sym}) + "\n",
+                                         encoding="utf-8")
+        real_hash = D.core_hash
+        target_h = real_hash(parse_genome(sym))
+
+        def fake_hash(g):
+            h = real_hash(g)
+            return f"wl-{h}" if h == target_h else h
+
+        with mock.patch.object(D, "core_hash", side_effect=fake_hash):
+            out = self.root / "wl-out"
+            D.build([run], out, augment_n=2, seed=0)
+        recs = read_jsonl(out / "genomes.jsonl")
+        wl = [r for r in recs if r["hash"].startswith("wl-")]
+        self.assertEqual(len(wl), 1)
+        self.assertIn(wl[0]["split"], ("train", "val"))
 
 
 if __name__ == "__main__":
