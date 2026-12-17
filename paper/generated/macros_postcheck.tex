@@ -137,6 +137,16 @@
 \newcommand{\PfiveWitnessUvloSfourTup}{0.1515}
 \newcommand{\PfiveWitnessUvloHfourTup}{0.164}
 
+% --- P5 4x ES sizing budget check (runs/q1_p5/speccheck_P5_b192/summary.json) ---
+\newcommand{\PfiveBhiBudget}{192}
+\newcommand{\PfiveBhiSeeds}{3}
+\newcommand{\PfiveBhiTotalEvals}{576}
+\newcommand{\PfiveBhiTotalSims}{3531}
+\newcommand{\PfiveBhiTextBestConds}{2/6}
+\newcommand{\PfiveBhiTextSeedsMet}{0/3}
+\newcommand{\PfiveBhiTextBestScalar}{45.32}
+\newcommand{\PfiveBhiWitSeedsMet}{3/3}
+
 % --- Model-free speccheck P1-P6 results (48-eval HEAD Panda run, runs/speccheck) ---
 \newcommand{\SpeccheckPoneRef}{1/6}
 \newcommand{\SpeccheckPoneTextGiven}{6/6}
@@ -266,5 +276,40 @@
 \newcommand{\McTwoHundredPsixCi}{[98.2\%, 100.0\%]}
 \newcommand{\McTwoHundredPsixWorst}{none (all 100\%)}
 
-% Still-running Panda job (updated in Pass 2 via macros_postcheck.tex only):
-\newcommand{\AuditThreeResult}{\pending{N=30 stratified screen audit (runs/audit3\_llm) running on Panda}}
+% --- Stratified N=30 screen audit & HEAD monotonicity check (runs/audit3_llm/audit.json + monotonicity_head.json) ---
+\newcommand{\AuditThreePool}{351}
+\newcommand{\AuditThreeN}{30}
+\newcommand{\AuditThreePoneN}{3}
+\newcommand{\AuditThreePoneRatio}{$-$0.493 to $-$0.305}
+\newcommand{\AuditThreePoneMet}{1/3}
+\newcommand{\AuditThreePoneMono}{3/3}
+\newcommand{\AuditThreePtwoN}{10}
+\newcommand{\AuditThreePtwoRatio}{$-$14517.6 to $-$0.344}
+\newcommand{\AuditThreePtwoMet}{0/10}
+\newcommand{\AuditThreePtwoMono}{10/10}
+\newcommand{\AuditThreePthreeN}{4}
+\newcommand{\AuditThreePthreeRatio}{$-$12.31 to $-$6.21}
+\newcommand{\AuditThreePthreeMet}{0/4}
+\newcommand{\AuditThreePthreeMono}{4/4}
+\newcommand{\AuditThreePfourN}{2}
+\newcommand{\AuditThreePfourRatio}{$-$0.557 to $-$0.528}
+\newcommand{\AuditThreePfourMet}{0/2}
+\newcommand{\AuditThreePfourMono}{2/2}
+\newcommand{\AuditThreePfiveN}{8}
+\newcommand{\AuditThreePfiveRatio}{$-$0.558 to $-$0.273}
+\newcommand{\AuditThreePfiveMet}{0/8}
+\newcommand{\AuditThreePfiveMono}{8/8}
+\newcommand{\AuditThreePsixN}{3}
+\newcommand{\AuditThreePsixRatio}{$-$0.887 to $+$0.002}
+\newcommand{\AuditThreePsixMet}{0/3}
+\newcommand{\AuditThreePsixMono}{3/3}
+\newcommand{\AuditThreeFalseCount}{1/30}
+\newcommand{\AuditThreeFalsePct}{3.3\%}
+\newcommand{\AuditThreeFalseCi}{[0.08\%, 17.2\%]}
+\newcommand{\AuditThreeTrueCount}{29/30}
+\newcommand{\AuditThreeTruePct}{96.7\%}
+\newcommand{\AuditThreeTrueCi}{[82.8\%, 99.9\%]}
+\newcommand{\AuditThreeMonoCount}{30/30}
+\newcommand{\AuditThreeMonoPct}{100.0\%}
+\newcommand{\AuditThreeFalseRatio}{$-$0.305}
+\newcommand{\AuditThreeFalseEsEvals}{16}
