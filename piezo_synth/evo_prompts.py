@@ -44,6 +44,17 @@ def _arena_text(a: Arena, human: dict) -> str:
     bar = human.get("bar")
     bar_txt = f"{bar:.2f}" if isinstance(bar, (int, float)) else "not computed yet"
     target = f"{WIN_MARGIN * bar:.2f}" if isinstance(bar, (int, float)) else f"{WIN_MARGIN:.2f}x the bar"
+    cs = getattr(a, "coldstart", None)
+    cs_text = ""
+    if cs is not None:
+        cs_text = (
+            f"\n\nCold-start & UVLO (Phase 1): starting from V(out)=0 V with harness C_stor = "
+            f"{cs.c_stor_f * 1e6:g} uF, the circuit must passively charge V(out) across v_uvlo_on = "
+            f"{cs.v_uvlo_on:g} V (lockout {cs.v_uvlo_off:g} V) within {cs.t_uvlo_max_s:g} s and sustain "
+            f"V(out) >= {cs.v_target:g} V without exceeding {a.v_rating:g} V. Below {cs.v_uvlo_on:g} V all "
+            f"switches are open, comparators/phases are in POR reset, and DACT active diodes drop to their "
+            f"parasitic PN body diodes (~0.54 V each); passive DSCH/DSI diodes and capacitors operate from 0 V."
+        )
     return f"""ARENA {a.id}
 Piezo: commercial bender, Cp = {a.cp_f * 1e9:.0f} nF, excited at {a.freq_hz:g} Hz (its short-circuit resonance)
 with a force that gives an open-circuit voltage of {a.voc_v:g} V (zero to peak). It is a coupled
@@ -84,7 +95,7 @@ Human bar: the best published circuit for this arena (JSSC 2024 SSHI) reports G 
 rebuilt here and re-sized with the same optimiser your circuits get, it scores G = {bar_txt}.
 To win, a circuit needs G >= {WIN_MARGIN:.2f} x bar = {target}, inside the same hardware class.
 Fact: the human SSHI's ideal operating voltage is Voc/(1-flip efficiency), about 11 V here, so at
-{a.v_rating:g} V it is rating-limited. Every extra comparator, phase and switch event costs power."""
+{a.v_rating:g} V it is rating-limited. Every extra comparator, phase and switch event costs power.{cs_text}"""
 
 
 def _schema_text(a: Arena, human: dict) -> str:
@@ -150,8 +161,9 @@ FIELDS_TEXT = ("port_vs_fbr is the mean power the piezo port converts, relative 
 
 
 def _entry_text(e: dict) -> str:
-    keep = {k: e.get(k) for k in ("name", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect", "port_vs_fbr",
-                                   "switch_ons_per_cycle", "losses", "error", "diagnosis", "notes")
+    keep = {k: e.get(k) for k in ("name", "op", "specialist", "g_net", "p_out_w", "p_ctrl_w", "vrect", "port_vs_fbr",
+                                   "switch_ons_per_cycle", "losses", "coldstart", "bottlenecks", "pareto_a_cost",
+                                   "g_wide_v", "error", "diagnosis", "notes")
             if e.get(k) is not None}
     if e.get("genome") is not None:
         keep["genome"] = e["genome"]

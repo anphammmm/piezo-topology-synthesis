@@ -26,6 +26,7 @@ import random
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .circuit import CircuitError
+from .evo_arena import ClassLimits
 from .evo_genome import (CP_REF, DIODE_MODELS, DUR_LIMITS, GAP_LIMITS, HYST_LIMITS,
                          MAX_COMPONENTS, Genome, Phase, parse_genome)
 from .spec import LIMITS
@@ -90,14 +91,71 @@ def _vtok(kind: str, v: float) -> str:
     return VALUES[value_bin(kind, v)]
 
 
+def quantize_in_class(kind: str, values: Sequence[float], budget: float,
+                      tol: float = 1.0 + 1e-9, v2: bool = False) -> List[int]:
+    """Quantize component values of `kind` ('C' or 'L') into bin indices whose decoded log-centers
+    satisfy sum(bin_value(kind, k)) <= budget * tol whenever feasible.
+
+    Prevents exact class-boundary values (e.g. 120 uH, 200 nF, 2.0 mH) from rounding up across
+    ClassLimits due to upper-half log-center decoding, while minimizing relative log distortion.
+    """
+    if not values:
+        return []
+    vb = value_bin_v2 if v2 else value_bin
+    bv = bin_value_v2 if v2 else bin_value
+    bins = [vb(kind, float(v)) for v in values]
+    cap = budget * tol
+    if cap <= 0.0:
+        return bins
+    for i, k in enumerate(bins):
+        while k > 0 and bv(kind, k) > cap:
+            k -= 1
+        bins[i] = k
+    while sum(bv(kind, k) for k in bins) > cap:
+        cands = [i for i, k in enumerate(bins) if k > 0]
+        if not cands:
+            break
+        # Prefer decrementing a bin that rounded UP above its continuous value, breaking ties by
+        # smallest log-ratio distortion after stepping down by 1 bin.
+        def _cost(i: int) -> Tuple[int, float, int]:
+            v = max(float(values[i]), 1e-30)
+            rounded_up = 0 if bv(kind, bins[i]) > v else 1
+            dist = abs(math.log(bv(kind, bins[i] - 1) / v))
+            return (rounded_up, dist, -bins[i])
+        best_i = min(cands, key=_cost)
+        bins[best_i] -= 1
+    return bins
+
+
+def _attr_bin_overrides(comps, limits: Optional[ClassLimits], v2: bool = False) -> Dict[int, str]:
+    """Compute per-component value token overrides for continuously in-class C/L budgets."""
+    if limits is None:
+        return {}
+    tol = 1.0 + 1e-9
+    out: Dict[int, str] = {}
+    for kind, budget in (("C", limits.c_flying_f), ("L", limits.l_total_h)):
+        idxs = [i for i, x in enumerate(comps) if x.type == kind]
+        if not idxs or budget <= 0.0:
+            continue
+        vals = [float(comps[i].value) for i in idxs]
+        if sum(vals) <= budget * tol:
+            bins = quantize_in_class(kind, vals, budget, tol=tol, v2=v2)
+            for i, k in zip(idxs, bins):
+                out[i] = VALUES[k]
+    return out
+
+
 def _dev_key(name: str) -> Tuple[int, int]:
     return _TYPE_RANK[name[0]], int(name[1:])
 
 
 # ---------------------------------------------------------------- encoder
 
-def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
-    """The genome as tokens. rng=None gives one fixed sequence; an rng gives a random walk and section order."""
+def encode(g: Genome, rng: Optional[random.Random] = None,
+           limits: Optional[ClassLimits] = None) -> List[str]:
+    """The genome as tokens. rng=None gives one fixed sequence; an rng gives a random walk and section order.
+    When `limits` is given, continuously in-class C/L totals are quantized with a downward boundary clamp so
+    decoded bin centers never overshoot ClassLimits (preserving Grammar(limits) & PrefixTrieBan acceptance)."""
     comps = g.components
     problems = []
     for x in comps:
@@ -181,10 +239,11 @@ def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
     by_id = {x.id: dev_name[i] for i, x in enumerate(comps)}
 
     toks.append(ATTR)
+    bin_ov = _attr_bin_overrides(comps, limits, v2=False)
     pairs = []
     for i, x in sorted(enumerate(comps), key=lambda ix: _dev_key(dev_name[ix[0]])):
         if x.type in VALUED:
-            pairs.append([dev_name[i], _vtok(x.type, x.value)])
+            pairs.append([dev_name[i], bin_ov.get(i) or _vtok(x.type, x.value)])
         elif x.type == "D":
             pairs.append([dev_name[i], x.model])
     if rng is not None:
@@ -218,16 +277,17 @@ def encode(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
     return toks
 
 
-def augment(g: Genome, n: int, seed: int) -> List[List[str]]:
+def augment(g: Genome, n: int, seed: int,
+            limits: Optional[ClassLimits] = None) -> List[List[str]]:
     """The fixed sequence first, then distinct random ones (other walks, other section orders): at most n in all,
     fewer for a circuit with few distinct walks (it stops after 20 * n draws)."""
     rng = random.Random(seed)
-    seqs = [encode(g)]
+    seqs = [encode(g, limits=limits)]
     seen = {tuple(seqs[0])}
     for _ in range(20 * n):
         if len(seqs) >= n:
             break
-        s = encode(g, rng)
+        s = encode(g, rng, limits=limits)
         if tuple(s) not in seen:
             seen.add(tuple(s))
             seqs.append(s)
@@ -472,10 +532,11 @@ def _vtok_v2(kind: str, v: float) -> str:
     return VALUES[value_bin_v2(kind, v)]
 
 
-def encode_v2(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
+def encode_v2(g: Genome, rng: Optional[random.Random] = None,
+              limits: Optional[ClassLimits] = None) -> List[str]:
     """Extended v2 tokenizer supporting until (zcs/det), repeat/gap, 48 phases, 8 detectors, 80 nets, 68 switches.
-    Every v1-compatible genome produces the exact same token sequence as encode(g). Note: core_grammar.Grammar
-    constrains the 417-token v1 VOCAB only and explicitly rejects VOCAB_V2-only tokens."""
+    Every v1-compatible genome produces the exact same token sequence as encode(g, limits=limits). Note:
+    core_grammar.Grammar constrains the 417-token v1 VOCAB only and explicitly rejects VOCAB_V2-only tokens."""
     comps = g.components
     problems = []
     for x in comps:
@@ -571,10 +632,11 @@ def encode_v2(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
     by_id = {x.id: dev_name[i] for i, x in enumerate(comps)}
 
     toks.append(ATTR)
+    bin_ov = _attr_bin_overrides(comps, limits, v2=True)
     pairs = []
     for i, x in sorted(enumerate(comps), key=lambda ix: _dev_key(dev_name[ix[0]])):
         if x.type in VALUED:
-            pairs.append([dev_name[i], _vtok_v2(x.type, x.value)])
+            pairs.append([dev_name[i], bin_ov.get(i) or _vtok_v2(x.type, x.value)])
         elif x.type == "D":
             pairs.append([dev_name[i], x.model])
     if rng is not None:
@@ -617,15 +679,16 @@ def encode_v2(g: Genome, rng: Optional[random.Random] = None) -> List[str]:
     return toks
 
 
-def augment_v2(g: Genome, n: int, seed: int) -> List[List[str]]:
+def augment_v2(g: Genome, n: int, seed: int,
+               limits: Optional[ClassLimits] = None) -> List[List[str]]:
     """v2 counterpart of augment(): the fixed sequence first, then distinct randomized walks and section orders."""
     rng = random.Random(seed)
-    seqs = [encode_v2(g)]
+    seqs = [encode_v2(g, limits=limits)]
     seen = {tuple(seqs[0])}
     for _ in range(20 * n):
         if len(seqs) >= n:
             break
-        s = encode_v2(g, rng)
+        s = encode_v2(g, rng, limits=limits)
         if tuple(s) not in seen:
             seen.add(tuple(s))
             seqs.append(s)

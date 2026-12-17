@@ -10,9 +10,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
-from .evo_arena import Arena, p_fbr_star
+from .evo_arena import Arena, ColdStartConfig, p_fbr_star
 from .evo_genome import Genome, hardware
-from .evo_netlist import LEDGER_NAMES, build_arena_netlist
+from .evo_netlist import LEDGER_NAMES, build_arena_netlist, build_coldstart_netlist
 
 AVG_CYCLES = 10
 WINDOW_SHIFT = 3
@@ -46,21 +46,21 @@ def explain_sim_error(err: str) -> str:
     return " | ".join(key or lines[-3:])[:300]
 
 
-def port_vs_fbr(ledger: dict, a: Arena) -> Optional[float]:
+def port_vs_fbr(ledger: dict, a: Arena, avg_cycles: int = AVG_CYCLES, f_scale: float = 1.0) -> Optional[float]:
     """Mean power the piezo port converts over the window, relative to P_FBR*. Far below 1 means the
     source is shorted, clamped or disconnected: the loss fractions of a near-zero e_port mean nothing."""
     e = ledger.get("e_port")
     if e is None or not math.isfinite(e):
         return None
-    return e * a.freq_hz / AVG_CYCLES / p_fbr_star(a)
+    return e * (a.freq_hz * f_scale) / avg_cycles / p_fbr_star(a)
 
 
-def p_ctrl(g: Genome, a: Arena, nflip_per_period: float) -> float:
+def p_ctrl(g: Genome, a: Arena, nflip_per_period: float, f_scale: float = 1.0) -> float:
     t = a.tech
     hw = hardware(g)
     n_timers = len(g.phases) + sum(1 for ph in g.phases if getattr(ph, "repeat", 1) > 1)
     return ((hw["n_det"] + hw["n_act"]) * t.p_det_w + n_timers * t.p_timer_w
-            + nflip_per_period * 2 * t.qg_c * t.vdrive_v * a.freq_hz)
+            + nflip_per_period * 2 * t.qg_c * t.vdrive_v * (a.freq_hz * f_scale))
 
 
 @dataclass
@@ -86,6 +86,19 @@ class Audit:
 
 
 @dataclass
+class ColdStartEval:
+    ok: bool
+    started: bool
+    feasible: bool
+    t_uvlo_s: Optional[float]
+    t_target_s: Optional[float]
+    vout_max: float
+    vout_end: float
+    vmax_cs: float
+    error: str = ""
+
+
+@dataclass
 class _Point:
     vrect: float
     ok: bool
@@ -97,7 +110,7 @@ class _Point:
     error: str
 
 
-def _point(g: Genome, a: Arena, vrect: float, r) -> _Point:
+def _point(g: Genome, a: Arena, vrect: float, r, f_scale: float = 1.0) -> _Point:
     if not r.ok:
         return _Point(vrect, False, False, 0.0, 0.0, 0.0, {}, explain_sim_error(r.error))
     m = r.meas
@@ -107,7 +120,7 @@ def _point(g: Genome, a: Arena, vrect: float, r) -> _Point:
     bad = [k for k in NEEDED if not math.isfinite(m[k])]
     if bad:
         return _Point(vrect, False, False, 0.0, 0.0, 0.0, dict(m), f"measurements not finite: {', '.join(bad)}")
-    pc = p_ctrl(g, a, m["nflip"] / AVG_CYCLES)
+    pc = p_ctrl(g, a, m["nflip"] / AVG_CYCLES, f_scale=f_scale)
     gn = (m["pout"] - pc) / p_fbr_star(a)
     if m["pout"] <= 0:
         gn = min(0.0, gn)
@@ -158,11 +171,13 @@ def evaluate_genome(g: Genome, a: Arena, sim, label: str, vrect: Optional[float]
                     max_sims: int = 8, variation: Optional[dict] = None) -> ArenaEval:
     pts: Dict[float, _Point] = {}
 
+    f_scale = float((variation or {}).get("f_scale", 1.0))
+
     def run(vs: List[float]) -> Optional[_Point]:
         jobs = [(f"{label}@{v:.4g}", build_arena_netlist(g, a, v, avg_cycles=AVG_CYCLES, variation=variation,
                                                           title=label)) for v in vs]
         for v, r in zip(vs, sim.run(jobs)):
-            pts[v] = _point(g, a, v, r)
+            pts[v] = _point(g, a, v, r, f_scale=f_scale)
             if not pts[v].ok:
                 return pts[v]
         return None
@@ -237,3 +252,40 @@ def audit(g: Genome, a: Arena, sim, ev: ArenaEval, label: str) -> Audit:
         warnings.append(f"stored energy changed by {stored:.1%} of the port energy over the window: not in steady state")
     passed = balance < AUDIT_TOL and step < AUDIT_TOL and window < AUDIT_TOL and steady and rated
     return Audit(passed, balance, step, window, warnings)
+
+
+_CS_REQUIRED = ("vout_max", "vout_end", "uvlo_end", "vmax_cs")
+
+
+def evaluate_coldstart(g: Genome, a: Arena, sim, label: str = "cs",
+                       cfg: Optional[ColdStartConfig] = None,
+                       variation: Optional[dict] = None) -> ColdStartEval:
+    """Phase-1 cold-start verification from V(out)=0 V under UVLO lockout.
+
+    A circuit that never crosses v_uvlo_on (LTspice .meas t_uvlo FAIL'ed -> None) returns
+    ok=True, started=False (not a simulator crash) so non-starters cache cleanly in sim_cache.jsonl."""
+    cfg = cfg or a.coldstart or ColdStartConfig()
+    net = build_coldstart_netlist(g, a, cfg=cfg, variation=variation, title=label)
+    (r,) = sim.run([(f"{label}#cs", net)])
+    if not r.ok:
+        return ColdStartEval(False, False, False, None, None, 0.0, 0.0, 0.0, explain_sim_error(r.error))
+    m = r.meas
+    missing = [k for k in _CS_REQUIRED if m.get(k) is None]
+    if missing:
+        return ColdStartEval(False, False, False, None, None, 0.0, 0.0, 0.0,
+                             f"cold-start measurements missing: {', '.join(missing)}")
+    bad = [k for k in _CS_REQUIRED if not math.isfinite(m[k])]
+    if bad:
+        return ColdStartEval(False, False, False, None, None, 0.0, 0.0, 0.0,
+                             f"cold-start measurements not finite: {', '.join(bad)}")
+    t_uvlo_raw = m.get("t_uvlo")
+    t_uvlo = float(t_uvlo_raw) if (t_uvlo_raw is not None and math.isfinite(t_uvlo_raw)) else None
+    t_target_raw = m.get("t_target")
+    t_target = float(t_target_raw) if (t_target_raw is not None and math.isfinite(t_target_raw)) else None
+    vout_max = float(m["vout_max"])
+    vout_end = float(m["vout_end"])
+    uvlo_end = float(m["uvlo_end"])
+    vmax_cs = float(m["vmax_cs"])
+    feasible = bool(vmax_cs <= a.v_rating)
+    started = bool(t_uvlo is not None and t_uvlo <= cfg.t_uvlo_max_s and uvlo_end > 0.5 and vout_end >= cfg.v_target)
+    return ColdStartEval(True, started, feasible, t_uvlo, t_target, vout_max, vout_end, vmax_cs, "")

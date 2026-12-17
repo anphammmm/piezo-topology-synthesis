@@ -17,13 +17,14 @@ Writes genomes.jsonl, sequences.jsonl (augmented, train and val only), vocab.jso
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import math
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from .circuit import RESERVED_NODES, CircuitError
 from .core_canon import core_hash
@@ -274,52 +275,295 @@ def _contract_variants(edges: Sequence[Tuple[str, str, str]]) -> List[List[Tuple
     return out
 
 
+def _is_passive_diode(comp) -> bool:
+    return comp.type == "D" and comp.model != "DACT"
+
+
+def _is_active_device(comp) -> bool:
+    return comp.type == "S" or (comp.type == "D" and comp.model == "DACT")
+
+
+def strip_passive_coldstart(g: Genome) -> Genome:
+    """Return a deep copy of g with auxiliary passive cold-start branches stripped (never mutating g).
+
+    Applies only when g contains at least one active power device (switch S or active diode DACT),
+    leaving purely passive circuits (e.g. passive FBR, Greinacher, Cockcroft-Walton) intact:
+      1. Passive-only internal sub-branches: connected components of internal (non-reserved) nodes
+         that touch zero Detector nodes, zero S/L/DACT components, zero phase `lc` references, and
+         include at least one passive diode (DSCH/DSI/DZ33) — strips Greinacher, CW2, and clamped
+         startup charge pumps while preserving RC peak detectors (`_lag`).
+      2. Direct-to-hub passive diodes (DSCH/DSI/DZ33) connecting two reserved hubs {0, pzp, pzn, out}
+         or parallel to an existing directed DACT edge — strips parallel passive FBRs, bypass diodes,
+         and output Zener clamps.
+      3. Output storage capacitors C across {out, 0} not referenced in any phase `lc`; plus, when at
+         least one passive startup diode was stripped, non-`lc` reserved-hub-only capacitors (e.g.
+         Delon/Karthaus doubler midpoint caps across {pzn, out} and {pzn, 0}).
+    """
+    if not any(_is_active_device(x) for x in g.components):
+        return copy.deepcopy(g)
+
+    det_nodes: Set[str] = {n for d in g.detectors for n in (d.plus, d.minus)}
+    lc_ids: Set[str] = {cid for ph in g.phases if ph.lc for cid in ph.lc}
+    dact_edges: Set[Tuple[str, str]] = {
+        (x.nodes[0], x.nodes[1]) for x in g.components if x.type == "D" and x.model == "DACT"
+    }
+
+    # 1. Internal-node connected components (reserved hubs removed as boundary cuts)
+    int_adj: Dict[str, Set[str]] = {}
+    int_comps: Dict[str, List[int]] = {}
+    for idx, x in enumerate(g.components):
+        u, v = x.nodes
+        if u not in RESERVED_NODES:
+            int_adj.setdefault(u, set())
+            int_comps.setdefault(u, []).append(idx)
+        if v not in RESERVED_NODES:
+            int_adj.setdefault(v, set())
+            int_comps.setdefault(v, []).append(idx)
+        if u not in RESERVED_NODES and v not in RESERVED_NODES and u != v:
+            int_adj[u].add(v)
+            int_adj[v].add(u)
+
+    drop_idx: Set[int] = set()
+    visited: Set[str] = set()
+    for start in sorted(int_adj):
+        if start in visited:
+            continue
+        comp_nodes: Set[str] = set()
+        stack = [start]
+        while stack:
+            cur = stack.pop()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            comp_nodes.add(cur)
+            for nb in int_adj[cur]:
+                if nb not in visited:
+                    stack.append(nb)
+        if comp_nodes & det_nodes:
+            continue
+        touched = {idx for n in comp_nodes for idx in int_comps.get(n, ())}
+        if not touched:
+            continue
+        all_passive = all(
+            (g.components[i].type in ("C", "R") or _is_passive_diode(g.components[i]))
+            and g.components[i].id not in lc_ids
+            for i in touched
+        )
+        has_pass_diode = any(_is_passive_diode(g.components[i]) for i in touched)
+        if all_passive and has_pass_diode:
+            drop_idx |= touched
+
+    # 2. Direct-to-hub passive diodes and passive diodes parallel to DACT
+    for idx, x in enumerate(g.components):
+        if _is_passive_diode(x):
+            u, v = x.nodes
+            if (u in RESERVED_NODES and v in RESERVED_NODES) or (u, v) in dact_edges:
+                drop_idx.add(idx)
+
+    # 3. Direct storage cap across {out, 0} (and reserved-hub startup caps when passive diodes were stripped)
+    stripped_pass_diode = any(_is_passive_diode(g.components[i]) for i in drop_idx)
+    for idx, x in enumerate(g.components):
+        if x.type == "C" and x.id not in lc_ids:
+            u, v = x.nodes
+            if {u, v} == {"out", "0"}:
+                drop_idx.add(idx)
+            elif stripped_pass_diode and u in RESERVED_NODES and v in RESERVED_NODES:
+                drop_idx.add(idx)
+
+    if not drop_idx or len(drop_idx) >= len(g.components):
+        return copy.deepcopy(g)
+
+    kept = [copy.deepcopy(x) for idx, x in enumerate(g.components) if idx not in drop_idx]
+    return Genome(
+        name=g.name,
+        components=kept,
+        detectors=copy.deepcopy(g.detectors),
+        phases=copy.deepcopy(g.phases),
+        notes=g.notes,
+    )
+
+
+def _stage_entry(edges: Sequence[Tuple[str, str, str]]) -> dict:
+    return {
+        "n": len(edges),
+        "counts": Counter(t for t, _, _ in edges),
+        "exact": _stage_hash(edges),
+        "del1": {_stage_hash([e for j, e in enumerate(edges) if j != i]) for i in range(len(edges))},
+        "contract1": {_stage_hash(m) for m in _contract_variants(edges)},
+    }
+
+
+def _edges_match_entries(edges: Sequence[Tuple[str, str, str]], entries: Sequence[dict]) -> bool:
+    n = len(edges)
+    counts = Counter(t for t, _, _ in edges)
+    stage = None
+    del1 = None
+    for h in entries:
+        if abs(n - h["n"]) > 1:
+            continue
+        l1 = sum(abs(counts[t] - h["counts"][t]) for t in set(counts) | set(h["counts"]))
+        if l1 > 2:
+            continue
+        if stage is None:
+            stage = _stage_hash(edges)
+        if stage == h["exact"]:
+            return True
+        if n == h["n"] + 1:
+            if del1 is None:
+                del1 = {_stage_hash([e for j, e in enumerate(edges) if j != i]) for i in range(n)}
+            if h["exact"] in del1:
+                return True
+            if any(_stage_hash(m) == h["exact"] for m in _contract_variants(edges)):
+                return True
+        elif n == h["n"] - 1:
+            if stage in h["del1"] or stage in h["contract1"]:
+                return True
+        else:
+            if del1 is None:
+                del1 = {_stage_hash([e for j, e in enumerate(edges) if j != i]) for i in range(n)}
+            if del1 & h["del1"]:
+                return True
+    return False
+
+
+def _core_subgraph_contains(cand_edges: Sequence[Tuple[str, str, str]],
+                            target_edges: Sequence[Tuple[str, str, str]]) -> bool:
+    """True when target_edges embeds into cand_edges as a labeled edge subgraph (fixing RESERVED_NODES
+    and mapping internal nodes injectively). Used only after cold-start stripping when extra passive
+    edges remain (e.g. added return resistor + multi-part passive startup branch)."""
+    if not target_edges or len(target_edges) > len(cand_edges):
+        return False
+    t_counts = Counter(t for t, _, _ in target_edges)
+    c_counts = Counter(t for t, _, _ in cand_edges)
+    if any(c_counts[t] < cnt for t, cnt in t_counts.items()):
+        return False
+
+    # Build normalized candidate edge multiset keyed by (type, u, v) with undirected passives sorted
+    def norm(t: str, u: str, v: str) -> Tuple[str, str, str]:
+        return (t, u, v) if t in ("D", "S") or u <= v else (t, v, u)
+
+    cand_mult = Counter(norm(t, u, v) for t, u, v in cand_edges)
+    cand_int = sorted({n for _, u, v in cand_edges for n in (u, v) if n not in RESERVED_NODES})
+    targ_int = sorted({n for _, u, v in target_edges for n in (u, v) if n not in RESERVED_NODES})
+    if len(targ_int) > len(cand_int):
+        return False
+
+    # Quick check on reserved-only target edges before backtracking
+    res_req = Counter(norm(t, u, v) for t, u, v in target_edges if u in RESERVED_NODES and v in RESERVED_NODES)
+    if any(cand_mult[e] < cnt for e, cnt in res_req.items()):
+        return False
+
+    # Degree / incident-type signature pruning on internal nodes
+    def sig(edges_list: Sequence[Tuple[str, str, str]], node: str) -> Counter:
+        s: Counter = Counter()
+        for t, u, v in edges_list:
+            if u == node:
+                s[(t, 0 if t in ("D", "S") else -1)] += 1
+            if v == node:
+                s[(t, 1 if t in ("D", "S") else -1)] += 1
+        return s
+
+    c_sigs = {n: sig(cand_edges, n) for n in cand_int}
+    t_sigs = {n: sig(target_edges, n) for n in targ_int}
+    domains = {
+        tn: [cn for cn in cand_int if all(c_sigs[cn][k] >= cnt for k, cnt in t_sigs[tn].items())]
+        for tn in targ_int
+    }
+    if any(not dom for dom in domains.values()):
+        return False
+
+    order = sorted(targ_int, key=lambda n: len(domains[n]))
+    # Pre-group target edges by the latest variable index they depend on
+    idx_of = {n: i for i, n in enumerate(order)}
+    edges_at: List[List[Tuple[str, str, str]]] = [[] for _ in range(len(order))]
+    for t, u, v in target_edges:
+        if u in RESERVED_NODES and v in RESERVED_NODES:
+            continue
+        mi = max(idx_of.get(u, -1), idx_of.get(v, -1))
+        edges_at[mi].append((t, u, v))
+
+    rem_mult = dict(cand_mult)
+    for e, cnt in res_req.items():
+        rem_mult[e] -= cnt
+
+    mapping: Dict[str, str] = {}
+    used_c: Set[str] = set()
+    budget = [256]
+
+    def backtrack(pos: int) -> bool:
+        if pos == len(order):
+            return True
+        if budget[0] <= 0:
+            return False
+        tn = order[pos]
+        for cn in domains[tn]:
+            if cn in used_c:
+                continue
+            budget[0] -= 1
+            mapping[tn] = cn
+            used_c.add(cn)
+            taken: List[Tuple[str, str, str]] = []
+            ok = True
+            for t, u, v in edges_at[pos]:
+                mu = u if u in RESERVED_NODES else mapping[u]
+                mv = v if v in RESERVED_NODES else mapping[v]
+                ne = norm(t, mu, mv)
+                if rem_mult.get(ne, 0) <= 0:
+                    ok = False
+                    break
+                rem_mult[ne] -= 1
+                taken.append(ne)
+            if ok and backtrack(pos + 1):
+                return True
+            for ne in taken:
+                rem_mult[ne] += 1
+            used_c.remove(cn)
+            del mapping[tn]
+        return False
+
+    return backtrack(0)
+
+
 class HoldoutGuard:
-    """Detects circuits in the exact 1-edit power-stage neighborhood of any held-out circuit."""
+    """Detects circuits in the exact 1-edit power-stage neighborhood of any held-out circuit,
+    including cold-start-augmented variants (passive FBR, Greinacher, CW2, bypass diodes, C_stor)."""
 
     def __init__(self, genomes: Sequence[Genome]) -> None:
-        self.entries = []
+        self.entries: List[dict] = []
+        self._core_targets: List[Tuple[List[Tuple[str, str, str]], bool]] = []
+        seen_exact: Set[str] = set()
         for g in genomes:
-            edges = _stage_edges(g)
-            self.entries.append({
-                "n": len(edges),
-                "counts": Counter(t for t, _, _ in edges),
-                "exact": _stage_hash(edges),
-                "del1": {_stage_hash([e for j, e in enumerate(edges) if j != i]) for i in range(len(edges))},
-                "contract1": {_stage_hash(m) for m in _contract_variants(edges)},
-            })
+            for variant in (g, strip_passive_coldstart(g)):
+                edges = _stage_edges(variant)
+                ent = _stage_entry(edges)
+                if ent["exact"] not in seen_exact:
+                    seen_exact.add(ent["exact"])
+                    self.entries.append(ent)
+            stripped = strip_passive_coldstart(g)
+            has_active = any(_is_active_device(x) for x in stripped.components)
+            self._core_targets.append((_stage_edges(stripped), has_active))
 
     def is_neighbor(self, g: Genome) -> bool:
-        edges = _stage_edges(g)
-        n = len(edges)
-        counts = Counter(t for t, _, _ in edges)
-        stage = None
-        del1 = None
-        for h in self.entries:
-            if abs(n - h["n"]) > 1:
-                continue
-            l1 = sum(abs(counts[t] - h["counts"][t]) for t in set(counts) | set(h["counts"]))
-            if l1 > 2:
-                continue
-            if stage is None:
-                stage = _stage_hash(edges)
-            if stage == h["exact"]:
-                return True
-            if n == h["n"] + 1:
-                if del1 is None:
-                    del1 = {_stage_hash([e for j, e in enumerate(edges) if j != i]) for i in range(n)}
-                if h["exact"] in del1:
-                    return True
-                if any(_stage_hash(m) == h["exact"] for m in _contract_variants(edges)):
-                    return True
-            elif n == h["n"] - 1:
-                if stage in h["del1"] or stage in h["contract1"]:
-                    return True
-            else:
-                if del1 is None:
-                    del1 = {_stage_hash([e for j, e in enumerate(edges) if j != i]) for i in range(n)}
-                if del1 & h["del1"]:
-                    return True
+        raw_edges = _stage_edges(g)
+        if _edges_match_entries(raw_edges, self.entries):
+            return True
+        stripped = strip_passive_coldstart(g)
+        stripped_edges = _stage_edges(stripped)
+        if len(stripped_edges) != len(raw_edges) and _edges_match_entries(stripped_edges, self.entries):
+            return True
+        # Active-core subgraph check: if g has auxiliary passive cold-start parts stripped (or extra
+        # non-detector passive-only parts), verify no held-out active core embeds verbatim inside it.
+        if len(stripped_edges) != len(raw_edges):
+            for t_edges, t_active in self._core_targets:
+                if t_active and len(stripped_edges) > len(t_edges) and _core_subgraph_contains(stripped_edges, t_edges):
+                    # Only treat extra remaining edges as cold-start leakage if ALL extra edges are
+                    # non-detector passive components (never flag distinct active topologies!).
+                    t_act_counts = Counter(t for t, _, _ in t_edges if t in ("S", "L"))
+                    s_act_counts = Counter(t for t, _, _ in stripped_edges if t in ("S", "L"))
+                    if s_act_counts == t_act_counts:
+                        det_int = {n for d in stripped.detectors for n in (d.plus, d.minus) if n not in RESERVED_NODES}
+                        if not det_int:
+                            return True
         return False
 
 

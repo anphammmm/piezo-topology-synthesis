@@ -7,7 +7,7 @@ current source. Its short-circuit resonance is at the excitation frequency, as i
 import dataclasses
 import math
 from dataclasses import replace, dataclass, field
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -42,6 +42,21 @@ class ClassLimits:
 
 
 @dataclass(frozen=True)
+class ColdStartConfig:
+    """Phase-1 cold-start verification parameters: harness-owned C_stor starting at 0 V, UVLO hysteresis
+    latch gating active diodes/detectors/phases, standby leakage, and upper PMIC handoff clamp."""
+    c_stor_f: float = 1.0e-6
+    v_uvlo_on: float = 1.2
+    v_uvlo_off: float = 1.0
+    v_target: float = 1.5
+    v_clamp: float = 4.5
+    r_leak_ohm: float = 10.0e6
+    i_sleep_a: float = 20.0e-9
+    tstop_s: float = 0.5
+    t_uvlo_max_s: float = 0.4
+
+
+@dataclass(frozen=True)
 class Arena:
     id: str
     cp_f: float
@@ -60,6 +75,7 @@ class Arena:
     family_bound_g: float = float("inf")
     sources: str = ""
     cshunt_f: float = 0.0   # LTspice cshunt (a capacitance from every node to ground); 0 = not set
+    coldstart: Optional[ColdStartConfig] = None   # Phase-1 cold-start config (None = legacy steady-state arena)
 
 
 @dataclass(frozen=True)
@@ -191,3 +207,35 @@ _CAPS_LIMITS = ClassLimits(n_switch=66, n_cap=8, c_flying_f=16 * ARENAS["yue2024
 # stores a negligible energy (diag-sshc5 on Panda: 160 uW with it, 158 uW with 10 MOhm bleeds instead).
 ARENAS["yue2024_caps"] = replace(ARENAS["yue2024_sshi"], id="yue2024_caps", limits=_CAPS_LIMITS,
                                  human_limits={"caps": _CAPS_LIMITS}, cshunt_f=1e-15)
+
+# Paper-2 cold-start arenas: harness-owned C_stor (ic=0) + UVLO hysteresis lockout + realistic DBODY-only
+# DACT conduction below v_uvlo_on. Legacy arenas above remain 100% untouched (coldstart=None).
+_SSHI_CS_LIMITS = ClassLimits(n_switch=2, n_cap=1, c_flying_f=50e-9, l_total_h=120e-6, n_ind=1, n_phase=2, n_act=4,
+                              n_pass_diode=4)
+ARENAS["yue2024_sshi_cs"] = replace(ARENAS["yue2024_sshi"], id="yue2024_sshi_cs", limits=_SSHI_CS_LIMITS,
+                                    human_limits={"sshi_cs": _SSHI_CS_LIMITS}, coldstart=ColdStartConfig())
+
+_WIDE_CS_LIMITS = ClassLimits(n_switch=4, n_cap=4, c_flying_f=400e-9, l_total_h=2e-3, n_ind=1, n_phase=6, n_act=4,
+                              n_pass_diode=6)
+ARENAS["yue2024_wide_cs"] = replace(ARENAS["yue2024_sshi"], id="yue2024_wide_cs", limits=_WIDE_CS_LIMITS,
+                                    human_limits={"wide_cs": _WIDE_CS_LIMITS}, coldstart=ColdStartConfig())
+
+_CAPS_CS_LIMITS = ClassLimits(n_switch=66, n_cap=11, c_flying_f=800e-9, l_total_h=0.0, n_ind=0, n_phase=34, n_act=4,
+                              n_pass_diode=4)
+ARENAS["yue2024_caps_cs"] = replace(ARENAS["yue2024_caps"], id="yue2024_caps_cs", limits=_CAPS_CS_LIMITS,
+                                    human_limits={"caps_cs": _CAPS_CS_LIMITS}, coldstart=ColdStartConfig())
+
+# Sub-threshold low-Voc cold-start arena (Voc = 1.0 V): 4x DSCH FBR stalls near ~0.71 V < 1.2 V UVLO,
+# requiring voltage-multiplying passive startup (Greinacher doubler or CW2 charge pump).
+ARENAS["yue2024_lowv_cs"] = replace(
+    ARENAS["yue2024_wide_cs"], id="yue2024_lowv_cs", voc_v=1.0,
+    human_limits={"lowv_cs": _WIDE_CS_LIMITS},
+    coldstart=ColdStartConfig(v_uvlo_on=1.2, v_uvlo_off=1.0, v_target=1.4),
+)
+
+# Strongly coupled electromechanical cold-start arena (k2 = 0.05, qm = 30 -> k2*qm = 1.50).
+ARENAS["yue2024_strong_k2_cs"] = replace(
+    ARENAS["yue2024_wide_cs"], id="yue2024_strong_k2_cs", k2=0.05, qm=30.0,
+    human_limits={"strong_k2_cs": _WIDE_CS_LIMITS},
+    coldstart=ColdStartConfig(),
+)

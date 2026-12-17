@@ -15,8 +15,8 @@
       "total_unique_structures": 45
     },
     "by_contribution_layer": {
-      "power_stage_topology": 71,
       "cmos_control_mppt_coldstart": 84,
+      "power_stage_topology": 71,
       "system_modeling_review": 12
     },
     "contribution_layer_percentages": {
@@ -26,12 +26,12 @@
       "system_modeling_review_pct": 7.19
     },
     "by_power_stage_family": {
-      "P-SSHI": 36,
+      "P-SSHI": 35,
       "SECE": 25,
-      "SSHC/FCR": 23,
+      "SSHC/FCR": 20,
+      "S3BI/Split-Phase": 12,
       "Rectifier-less-SSHI": 12,
       "S-SSHI": 9,
-      "S3BI/Split-Phase": 9,
       "OSECE": 7,
       "Hybrid-SSHI-SC": 6,
       "MSCE/PSCE": 5,
@@ -41,9 +41,9 @@
       "Multi-step-SSHI": 4,
       "Sense-and-Set/Track": 4,
       "Biased-SECE": 4,
+      "BMRR": 4,
       "DSSH": 3,
       "Active-FBR/NVC": 3,
-      "BMRR": 3,
       "SAECE": 1
     },
     "family_to_encoded_genomes": {
@@ -132,6 +132,204 @@
       ]
     }
   },
+  "summary_dedup_strict": {
+    "total_unique_works": 146,
+    "dropped_conf_precursors": 21,
+    "dropped_by_layer": {
+      "power_stage_topology": 14,
+      "cmos_control_mppt_coldstart": 7
+    },
+    "companion_pairs_flagged": 1,
+    "by_contribution_layer": {
+      "cmos_control_mppt_coldstart": 77,
+      "power_stage_topology": 57,
+      "system_modeling_review": 12
+    },
+    "contribution_layer_percentages": {
+      "power_stage_topology_pct": 39.04,
+      "reusing_established_stage_pct": 60.96,
+      "cmos_control_mppt_coldstart_pct": 52.74,
+      "system_modeling_review_pct": 8.22
+    },
+    "by_power_stage_family": {
+      "P-SSHI": 31,
+      "SECE": 23,
+      "SSHC/FCR": 17,
+      "Rectifier-less-SSHI": 11,
+      "S3BI/Split-Phase": 10,
+      "S-SSHI": 9,
+      "OSECE": 7,
+      "Hybrid-SSHI-SC": 5,
+      "Passive-FBR/Impedance-Match": 4,
+      "Energy-Investing": 4,
+      "Voltage-Doubler/Multiplier": 4,
+      "Biased-SECE": 4,
+      "DSSH": 3,
+      "MSCE/PSCE": 3,
+      "Active-FBR/NVC": 3,
+      "Sense-and-Set/Track": 3,
+      "Multi-step-SSHI": 2,
+      "BMRR": 2,
+      "SAECE": 1
+    },
+    "strict_conf_to_journal_pairs": [
+      {
+        "conf_id": "4977425",
+        "journal_id": "5357551",
+        "authors": "Y. K. Ramadass, A. P. Chandrakasan",
+        "layer": "power_stage_topology",
+        "note": "ISSCC 2009 -> JSSC 2010 bias-flip P-SSHI"
+      },
+      {
+        "conf_id": "6044984",
+        "journal_id": "6227309",
+        "authors": "T. Hehn et al. / Y. Manoli",
+        "layer": "power_stage_topology",
+        "note": "ESSCIRC 2011 -> JSSC 2012 autonomous PSCE"
+      },
+      {
+        "conf_id": "6487645",
+        "journal_id": "6879459",
+        "authors": "D. Kwon, G. A. Rincon-Mora",
+        "layer": "power_stage_topology",
+        "note": "ISSCC 2013 -> JSSC 2014 energy-investing harvester"
+      },
+      {
+        "conf_id": "6649157",
+        "journal_id": "6827231",
+        "authors": "P. Gasnier et al.",
+        "layer": "power_stage_topology",
+        "note": "ESSCIRC 2013 -> JSSC 2014 multi-shot SECE (MS-SECE)"
+      },
+      {
+        "conf_id": "7870416",
+        "journal_id": "8057981",
+        "authors": "Z. Chen, M.-K. Law, P.-I. Mak, W.-H. Ki, R. P. Martins",
+        "layer": "power_stage_topology",
+        "note": "ISSCC 2017 -> JSSC 2017 flipping-capacitor rectifier (FCR)"
+      },
+      {
+        "conf_id": "8494272",
+        "journal_id": "8741086",
+        "authors": "S. Javvaji, V. Singhal, V. Menezes, R. Chauhan, S. Pavan",
+        "layer": "power_stage_topology",
+        "note": "ESSCIRC 2018 -> JSSC 2019 5-step multi-step bias-flip"
+      },
+      {
+        "conf_id": "8662323",
+        "journal_id": "9089199",
+        "authors": "Z. Chen, J. Jiang, M.-K. Law, P.-I. Mak, X. Zeng, R. P. Martins",
+        "layer": "power_stage_topology",
+        "note": "ISSCC 2019 -> JSSC 2020 split-phase FCR (SPFCR)"
+      },
+      {
+        "conf_id": "8662341",
+        "journal_id": "8870215",
+        "authors": "Y. Peng et al.",
+        "layer": "power_stage_topology",
+        "note": "ISSCC 2019 -> JSSC 2019 adiabatic Sense-and-Set (SaS)"
+      },
+      {
+        "conf_id": "8780232",
+        "journal_id": "9343283",
+        "authors": "B. Ciftci et al.",
+        "layer": "power_stage_topology",
+        "note": "CICC 2019 -> TCAS-I 2021 two-step capacitor-inductor SSHCI"
+      },
+      {
+        "conf_id": "9162847",
+        "journal_id": "10659734",
+        "authors": "L. G. Salem",
+        "layer": "power_stage_topology",
+        "note": "VLSI 2020 -> JSSC 2025 recursive N-path SC rectifier (13.9x)"
+      },
+      {
+        "conf_id": "10067389",
+        "journal_id": "10231073",
+        "authors": "Y. Jeong et al.",
+        "layer": "power_stage_topology",
+        "note": "ISSCC 2023 -> JSSC 2023 scalable N-step equal-split SSHI"
+      },
+      {
+        "conf_id": "10121219",
+        "journal_id": "10365390",
+        "authors": "Z. Li, Z. Chen, M.-K. Law, S. Du, X. Cheng, J. Han, X. Zeng",
+        "layer": "power_stage_topology",
+        "note": "CICC 2023 -> JSSC 2024 self-bias-flip rectifier + switched-PEH DC-DC"
+      },
+      {
+        "conf_id": "10121268",
+        "journal_id": "10816677",
+        "authors": "C. Wang, D. Zhang, J. Guo, K. N. Leung",
+        "layer": "power_stage_topology",
+        "note": "CICC 2023 -> JSSC 2025 bridge-less hybrid SSHI"
+      },
+      {
+        "conf_id": "10528996",
+        "journal_id": "10758432",
+        "authors": "X. Yue, S. Du",
+        "layer": "power_stage_topology",
+        "note": "CICC 2024 -> JSSC 2025 single-stage bias-flip regulating rectifier (BMRR)"
+      },
+      {
+        "conf_id": "7418059",
+        "journal_id": "7742379",
+        "authors": "D. A. Sanchez, J. Leicht, F. Hagedorn, E. Jodka, E. Fazel, Y. Manoli",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "ISSCC 2016 -> JSSC 2016 periodic/shock P-SSHI"
+      },
+      {
+        "conf_id": "8310228",
+        "journal_id": "8469085",
+        "authors": "A. Morel et al.",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "ISSCC 2018 -> JSSC 2018 shock-optimized ZCS SECE"
+      },
+      {
+        "conf_id": "8310229",
+        "journal_id": "8642406",
+        "authors": "S. Du et al.",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "ISSCC 2018 -> JSSC 2019 split-electrode SSHC (SE-SSHC)"
+      },
+      {
+        "conf_id": "8778144",
+        "journal_id": "8891681",
+        "authors": "S. Li, A. Roy, B. H. Calhoun",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "VLSI 2019 -> SSCL 2019 P-SSHI with integrated P&O MPPT"
+      },
+      {
+        "conf_id": "9487209",
+        "journal_id": "9889030",
+        "authors": "L. Gao, L. Teng, H. Wang, J. Liang",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "APEC 2021 -> TIE 2023 switched-mode self-sensing SECE"
+      },
+      {
+        "conf_id": "10067284",
+        "journal_id": "10268425",
+        "authors": "X. Yue et al.",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "ISSCC 2023 -> JSSC 2024 DCB-MPPT bias-flip rectifier"
+      },
+      {
+        "conf_id": "10719584",
+        "journal_id": "11186141",
+        "authors": "X. Yue, Y. Zou, S. Du",
+        "layer": "cmos_control_mppt_coldstart",
+        "note": "ESSERC 2024 -> TPEL 2026 single-stage self-regulating bias-flip rectifier"
+      }
+    ],
+    "companion_pairs": [
+      {
+        "conf_id": "11201854",
+        "journal_id": "10962553",
+        "authors": "H. Qiu, X. Wei, L. Shao",
+        "note": "IUS 2025 (SP-SECCE, ctrl) companion to TPEL 2025 (SP-SICE CEB, topo)"
+      }
+    ]
+  },
   "papers": [
     {
       "article_id": "1035141",
@@ -143,7 +341,9 @@
       "power_stage_family": "Passive-FBR/Impedance-Match",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-fbr",
-      "rationale": "Foundational FBR + adaptive DC-DC step-down MPPT deriving Vrect = Voc/2 optimal power flow"
+      "rationale": "Foundational FBR + adaptive DC-DC step-down MPPT deriving Vrect = Voc/2 optimal power flow",
+      "canonical_work_id": "1035141",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "1189621",
@@ -155,7 +355,9 @@
       "power_stage_family": "Passive-FBR/Impedance-Match",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-fbr",
-      "rationale": "Foundational FBR + DCM step-down buck converter duty-cycle optimization for impedance matching"
+      "rationale": "Foundational FBR + DCM step-down buck converter duty-cycle optimization for impedance matching",
+      "canonical_work_id": "1189621",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "1428041",
@@ -167,7 +369,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Seminal SSHI paper introducing parallel and series synchronized LC voltage inversion"
+      "rationale": "Seminal SSHI paper introducing parallel and series synchronized LC voltage inversion",
+      "canonical_work_id": "1428041",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "4638899",
@@ -179,7 +383,9 @@
       "power_stage_family": "DSSH",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-dssh",
-      "rationale": "Introduces two-stage DSSH: series-SSHI into intermediate Cint followed by buck-boost extraction"
+      "rationale": "Introduces two-stage DSSH: series-SSHI into intermediate Cint followed by buck-boost extraction",
+      "canonical_work_id": "4638899",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "4776514",
@@ -191,7 +397,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "s-sshi",
-      "rationale": "Series-SSHI with magnetic flyback rectifier (SSHI-MR) for ultralow threshold rectification"
+      "rationale": "Series-SSHI with magnetic flyback rectifier (SSHI-MR) for ultralow threshold rectification",
+      "canonical_work_id": "4776514",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "4977425",
@@ -203,7 +411,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "First integrated CMOS bias-flip (P-SSHI) rectifier sharing inductor with buck DC-DC"
+      "rationale": "First integrated CMOS bias-flip (P-SSHI) rectifier sharing inductor with buck DC-DC",
+      "canonical_work_id": "5357551",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "5357551"
     },
     {
       "article_id": "5345740",
@@ -215,7 +426,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "High-voltage (>100 V) voltage-compensation switch drive for SSHI scavenging"
+      "rationale": "High-voltage (>100 V) voltage-compensation switch drive for SSHI scavenging",
+      "canonical_work_id": "5345740",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "5357551",
@@ -227,7 +440,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Journal CMOS bias-flip P-SSHI + Switch-Only Rectifier (lit-cp-reset-sor) with shared inductor"
+      "rationale": "Journal CMOS bias-flip P-SSHI + Switch-Only Rectifier (lit-cp-reset-sor) with shared inductor",
+      "canonical_work_id": "5357551",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "4977425"
     },
     {
       "article_id": "5417187",
@@ -239,7 +455,9 @@
       "power_stage_family": "Hybrid-SSHI-SC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sshci-cap-ind",
-      "rationale": "Two-step capacitor-inductor voltage inverter using intermediate capacitor Cint = Cp"
+      "rationale": "Two-step capacitor-inductor voltage inverter using intermediate capacitor Cint = Cp",
+      "canonical_work_id": "5417187",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "5464259",
@@ -251,7 +469,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Introduces self-commutated diode-blocked unidirectional resonant P-SSHI branches"
+      "rationale": "Introduces self-commutated diode-blocked unidirectional resonant P-SSHI branches",
+      "canonical_work_id": "5464259",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "5733252",
@@ -263,7 +483,9 @@
       "power_stage_family": "DSSH",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-dssh",
-      "rationale": "Pulsed/intermittent-loading switching-loss reduction in DSSH/SECE conversion"
+      "rationale": "Pulsed/intermittent-loading switching-loss reduction in DSSH/SECE conversion",
+      "canonical_work_id": "5733252",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "5744630",
@@ -275,7 +497,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Adaptive SECE flyback converter optimization and power-loss modeling"
+      "rationale": "Adaptive SECE flyback converter optimization and power-loss modeling",
+      "canonical_work_id": "5744630",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "6044984",
@@ -287,7 +511,10 @@
       "power_stage_family": "MSCE/PSCE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-msce-2shot",
-      "rationale": "Autonomous Pulsed Synchronous Charge Extractor (PSCE) with NVC front end"
+      "rationale": "Autonomous Pulsed Synchronous Charge Extractor (PSCE) with NVC front end",
+      "canonical_work_id": "6227309",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "6227309"
     },
     {
       "article_id": "5759079",
@@ -299,7 +526,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Theoretical modeling of synchronization switching delay effects in P-SSHI and S-SSHI"
+      "rationale": "Theoretical modeling of synchronization switching delay effects in P-SSHI and S-SSHI",
+      "canonical_work_id": "5759079",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "6227309",
@@ -311,19 +540,25 @@
       "power_stage_family": "MSCE/PSCE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-msce-2shot",
-      "rationale": "Integrated CMOS PSCE with NVC + active diode (lit-nvc-active-fbr) and multi-pulse transfer"
+      "rationale": "Integrated CMOS PSCE with NVC + active diode (lit-nvc-active-fbr) and multi-pulse transfer",
+      "canonical_work_id": "6227309",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "6044984"
     },
     {
       "article_id": "6487645",
       "year": 2013,
       "venue": "2013 IEEE International Solid-State Circuits Conference Digest of Technical Papers",
-      "title": "A single-inductor 0.35\u00b5m CMOS energy-investing piezoelectric harvester",
+      "title": "A single-inductor 0.35µm CMOS energy-investing piezoelectric harvester",
       "citations": 5,
       "pages": 3,
       "power_stage_family": "Energy-Investing",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-energy-investing",
-      "rationale": "Single-inductor battery energy-investing piezo harvester (ISSCC prototype)"
+      "rationale": "Single-inductor battery energy-investing piezo harvester (ISSCC prototype)",
+      "canonical_work_id": "6879459",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "6879459"
     },
     {
       "article_id": "6649157",
@@ -335,7 +570,10 @@
       "power_stage_family": "MSCE/PSCE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-msce-2shot",
-      "rationale": "Introduces Multi-Shot SECE (MS-SECE) splitting peak discharge into N equal-energy shots"
+      "rationale": "Introduces Multi-Shot SECE (MS-SECE) splitting peak discharge into N equal-energy shots",
+      "canonical_work_id": "6827231",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "6827231"
     },
     {
       "article_id": "6691034",
@@ -347,7 +585,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "s-sshi",
-      "rationale": "CMOS Series-SSHI rectifier using active diodes to lower conduction drop"
+      "rationale": "CMOS Series-SSHI rectifier using active diodes to lower conduction drop",
+      "canonical_work_id": "6691034",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "6827231",
@@ -359,19 +599,25 @@
       "power_stage_family": "MSCE/PSCE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-msce-2shot",
-      "rationale": "Full journal theory and autonomous IC implementation of Multi-Shot SECE (MS-SECE)"
+      "rationale": "Full journal theory and autonomous IC implementation of Multi-Shot SECE (MS-SECE)",
+      "canonical_work_id": "6827231",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "6649157"
     },
     {
       "article_id": "6879459",
       "year": 2014,
       "venue": "IEEE Journal of Solid-State Circuits",
-      "title": "A Single-Inductor 0.35 \u00b5m CMOS Energy-Investing Piezoelectric Harvester",
+      "title": "A Single-Inductor 0.35 µm CMOS Energy-Investing Piezoelectric Harvester",
       "citations": 123,
       "pages": 15,
       "power_stage_family": "Energy-Investing",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-zcs-energy-investing",
-      "rationale": "Full journal single-inductor CMOS energy-investing harvester with zero-current drain sensor"
+      "rationale": "Full journal single-inductor CMOS energy-investing harvester with zero-current drain sensor",
+      "canonical_work_id": "6879459",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "6487645"
     },
     {
       "article_id": "6783749",
@@ -383,7 +629,9 @@
       "power_stage_family": "Active-FBR/NVC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-cp-reset-sor",
-      "rationale": "Self-powered active-diode rectifier with synchronized Cp-resetting shorting switch (SOR)"
+      "rationale": "Self-powered active-diode rectifier with synchronized Cp-resetting shorting switch (SOR)",
+      "canonical_work_id": "6783749",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7017555",
@@ -395,7 +643,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Nonlinear bistable cantilever electromechanical BVD modeling with synchronized SSHI capture"
+      "rationale": "Nonlinear bistable cantilever electromechanical BVD modeling with synchronized SSHI capture",
+      "canonical_work_id": "7017555",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7084647",
@@ -407,19 +657,23 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Diode-blocked P-SSHI rectifier with passive terminal polarity-change peak sensing"
+      "rationale": "Diode-blocked P-SSHI rectifier with passive terminal polarity-change peak sensing",
+      "canonical_work_id": "7084647",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7231291",
       "year": 2015,
       "venue": "2015 Symposium on VLSI Circuits (VLSI Circuits)",
-      "title": "A 2.5-V, 160-\u03bcJ-output piezoelectric energy harvester and power management IC for batteryless wireless switch (BWS) applications",
+      "title": "A 2.5-V, 160-μJ-output piezoelectric energy harvester and power management IC for batteryless wireless switch (BWS) applications",
       "citations": 17,
       "pages": 2,
       "power_stage_family": "Passive-FBR/Impedance-Match",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-fbr",
-      "rationale": "Push-button FBR + downstream 6:1 series-parallel SC DC-DC and variable on-time PFM control"
+      "rationale": "Push-button FBR + downstream 6:1 series-parallel SC DC-DC and variable on-time PFM control",
+      "canonical_work_id": "7231291",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7392250",
@@ -431,7 +685,9 @@
       "power_stage_family": "Voltage-Doubler/Multiplier",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-twomode-doubler-sshi",
-      "rationale": "Voltage-doubler SSHI (VD-SSHI) rectifier operated under FOCV MPPT control"
+      "rationale": "Voltage-doubler SSHI (VD-SSHI) rectifier operated under FOCV MPPT control",
+      "canonical_work_id": "7392250",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7392530",
@@ -443,19 +699,24 @@
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-osece",
-      "rationale": "Applies phase-shared Optimized SECE (OSECE) to dual galloping piezo harvesters"
+      "rationale": "Applies phase-shared Optimized SECE (OSECE) to dual galloping piezo harvesters",
+      "canonical_work_id": "7392530",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7418059",
       "year": 2016,
       "venue": "2016 IEEE International Solid-State Circuits Conference (ISSCC)",
-      "title": "21.2 A 4\u00b5W-to-1mW parallel-SSHI rectifier for piezoelectric energy harvesting of periodic and shock excitations with inductor sharing, cold start-up and up to 681% power extraction improvement",
+      "title": "21.2 A 4µW-to-1mW parallel-SSHI rectifier for piezoelectric energy harvesting of periodic and shock excitations with inductor sharing, cold start-up and up to 681% power extraction improvement",
       "citations": 38,
       "pages": 3,
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Autonomous CMOS P-SSHI IC with inductor sharing, cold start, and shock/periodic operation"
+      "rationale": "Autonomous CMOS P-SSHI IC with inductor sharing, cold start, and shock/periodic operation",
+      "canonical_work_id": "7742379",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "7742379"
     },
     {
       "article_id": "7539650",
@@ -467,7 +728,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Cold-startup and wide-input-range CMOS control architecture for parallel SSHI"
+      "rationale": "Cold-startup and wide-input-range CMOS control architecture for parallel SSHI",
+      "canonical_work_id": "7539650",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7742379",
@@ -479,7 +742,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Journal implementation of inductor-sharing P-SSHI rectifier for periodic and shock inputs"
+      "rationale": "Journal implementation of inductor-sharing P-SSHI rectifier for periodic and shock inputs",
+      "canonical_work_id": "7742379",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "7418059"
     },
     {
       "article_id": "7844127",
@@ -491,7 +757,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "s-sshi",
-      "rationale": "Phase-delayed S-SSHI-Phi switching control for off-resonance complex impedance matching"
+      "rationale": "Phase-delayed S-SSHI-Phi switching control for off-resonance complex impedance matching",
+      "canonical_work_id": "7844127",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7505594",
@@ -502,8 +770,10 @@
       "pages": 15,
       "power_stage_family": "Active-FBR/NVC",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
-      "library_genome_name": "human-fbr",
-      "rationale": "Inductorless dynamic series/parallel reconfiguration of dual piezo transducers feeding FBR"
+      "library_genome_name": "lit-nvc-active-fbr",
+      "rationale": "Inductorless dynamic series/parallel reconfiguration of dual piezo transducers feeding FBR",
+      "canonical_work_id": "7505594",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7776977",
@@ -515,7 +785,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Self-powered discrete electronic-breaker control optimization for P-SSHI"
+      "rationale": "Self-powered discrete electronic-breaker control optimization for P-SSHI",
+      "canonical_work_id": "7776977",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7778136",
@@ -527,7 +799,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Active-diode zero-current-switched P-SSHI integrated with active FBR for optimal flip timing"
+      "rationale": "Active-diode zero-current-switched P-SSHI integrated with active FBR for optimal flip timing",
+      "canonical_work_id": "7778136",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "7870416",
@@ -539,7 +813,10 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-fcr-7phase",
-      "rationale": "Introduces fully integrated 7-phase Flipping-Capacitor Rectifier (FCR; N=3 in lit-sshc-1cap)"
+      "rationale": "Introduces fully integrated 7-phase Flipping-Capacitor Rectifier (FCR; N=3 in lit-sshc-1cap)",
+      "canonical_work_id": "8057981",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "8057981"
     },
     {
       "article_id": "8002575",
@@ -551,7 +828,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-sshc-8cap",
-      "rationale": "Introduces multi-capacitor SSHC bias-flip topology (1-cap in lit-sshc-1cap, 4/8-cap in ext-sshc)"
+      "rationale": "Introduces multi-capacitor SSHC bias-flip topology (1-cap in lit-sshc-1cap, 4/8-cap in ext-sshc)",
+      "canonical_work_id": "8002575",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8057981",
@@ -563,7 +842,10 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-fcr-7phase",
-      "rationale": "Full journal theory and CMOS implementation of 3-phase FCR1 and 7-phase FCR3"
+      "rationale": "Full journal theory and CMOS implementation of 3-phase FCR1 and 7-phase FCR3",
+      "canonical_work_id": "8057981",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "7870416"
     },
     {
       "article_id": "8094540",
@@ -575,19 +857,23 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Two-delay phase-shifted SECE timing controller for adaptive conjugate impedance matching"
+      "rationale": "Two-delay phase-shifted SECE timing controller for adaptive conjugate impedance matching",
+      "canonical_work_id": "8094540",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8094541",
       "year": 2017,
       "venue": "ESSCIRC 2017 - 43rd IEEE European Solid State Circuits Conference",
-      "title": "A 2.4\u03bcW input power electronic interface circuit for piezoelectric MEMS harvesters",
+      "title": "A 2.4μW input power electronic interface circuit for piezoelectric MEMS harvesters",
       "citations": 0,
       "pages": 4,
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "2.4 uW micropower two-way energy storage management around a CMOS SECE stage"
+      "rationale": "2.4 uW micropower two-way energy storage management around a CMOS SECE stage",
+      "canonical_work_id": "8094541",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8216241",
@@ -599,7 +885,9 @@
       "power_stage_family": "Voltage-Doubler/Multiplier",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-resonant-doubler-sshi",
-      "rationale": "Full-wave voltage-doubling Series-SSHI (FWVD-S-SSHI) halving rectifier diode drops"
+      "rationale": "Full-wave voltage-doubling Series-SSHI (FWVD-S-SSHI) halving rectifier diode drops",
+      "canonical_work_id": "8216241",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8216442",
@@ -611,7 +899,9 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-s3bi-3step",
-      "rationale": "Parallel synchronized septuple bias-flip (P-S7BF) extending multi-bias P-S3BF LC flipping"
+      "rationale": "Parallel synchronized septuple bias-flip (P-S7BF) extending multi-bias P-S3BF LC flipping",
+      "canonical_work_id": "8216442",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8049291",
@@ -623,7 +913,9 @@
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-osece",
-      "rationale": "Self-powered CMOS low-phase-lag peak detector and control for single-inductor SECE/OSECE"
+      "rationale": "Self-powered CMOS low-phase-lag peak detector and control for single-inductor SECE/OSECE",
+      "canonical_work_id": "8049291",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8270670",
@@ -635,19 +927,23 @@
       "power_stage_family": "Passive-FBR/Impedance-Match",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-fbr",
-      "rationale": "Passive series electrode segmentation of monolithic piezo transducers driving FBR"
+      "rationale": "Passive series electrode segmentation of monolithic piezo transducers driving FBR",
+      "canonical_work_id": "8270670",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8310227",
       "year": 2018,
       "venue": "2018 IEEE International Solid-State Circuits Conference - (ISSCC)",
-      "title": "A piezoelectric energy-harvesting interface circuit with fully autonomous conjugate impedance matching, 156% extended bandwidth, and 0.38\u03bcW power consumption",
+      "title": "A piezoelectric energy-harvesting interface circuit with fully autonomous conjugate impedance matching, 156% extended bandwidth, and 0.38μW power consumption",
       "citations": 34,
       "pages": 3,
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Autonomous conjugate-impedance-matching phase-delay controller on an SECE stage"
+      "rationale": "Autonomous conjugate-impedance-matching phase-delay controller on an SECE stage",
+      "canonical_work_id": "8310227",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8310228",
@@ -659,7 +955,10 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-sece",
-      "rationale": "30 nA quiescent shock-optimized synchronous ZCS SECE CMOS IC"
+      "rationale": "30 nA quiescent shock-optimized synchronous ZCS SECE CMOS IC",
+      "canonical_work_id": "8469085",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "8469085"
     },
     {
       "article_id": "8310229",
@@ -671,7 +970,10 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-sshc-8cap",
-      "rationale": "Split-electrode MEMS array integrated with 8-stage on-chip SSHC capacitor bank"
+      "rationale": "Split-electrode MEMS array integrated with 8-stage on-chip SSHC capacitor bank",
+      "canonical_work_id": "8642406",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "8642406"
     },
     {
       "article_id": "8469085",
@@ -683,7 +985,10 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-sece",
-      "rationale": "Shock-optimized synchronous ZCS SECE electromechanical modeling and 30 nA CMOS IC"
+      "rationale": "Shock-optimized synchronous ZCS SECE electromechanical modeling and 30 nA CMOS IC",
+      "canonical_work_id": "8469085",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8310228"
     },
     {
       "article_id": "8494272",
@@ -695,7 +1000,10 @@
       "power_stage_family": "Multi-step-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-multistep-bf-5step",
-      "rationale": "Introduces 5-step Multi-Step Bias-Flip rectifier using storage rail and 47 uH inductor"
+      "rationale": "Introduces 5-step Multi-Step Bias-Flip rectifier using storage rail and 47 uH inductor",
+      "canonical_work_id": "8741086",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "8741086"
     },
     {
       "article_id": "8707531",
@@ -707,7 +1015,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "lit-sshc-1cap",
-      "rationale": "Simulation analysis optimizing flying capacitance sizing in SSHC rectifiers"
+      "rationale": "Simulation analysis optimizing flying capacitance sizing in SSHC rectifiers",
+      "canonical_work_id": "8707531",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8315073",
@@ -719,7 +1029,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Series-parallel piezo electrode cold-startup reconfiguration feeding standard P-SSHI"
+      "rationale": "Series-parallel piezo electrode cold-startup reconfiguration feeding standard P-SSHI",
+      "canonical_work_id": "8315073",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8315509",
@@ -731,19 +1043,23 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-s3bi-3step",
-      "rationale": "Introduces Parallel Synchronized Triple Bias-Flip (P-S3BF) with self-sustained bias capacitor"
+      "rationale": "Introduces Parallel Synchronized Triple Bias-Flip (P-S3BF) with self-sustained bias capacitor",
+      "canonical_work_id": "8315509",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8352794",
       "year": 2019,
       "venue": "IEEE Transactions on Power Electronics",
-      "title": "A Rectifier-Less AC\u2013DC Interface Circuit for Ambient Energy Harvesting From Low-Voltage Piezoelectric Transducer Array",
+      "title": "A Rectifier-Less AC–DC Interface Circuit for Ambient Energy Harvesting From Low-Voltage Piezoelectric Transducer Array",
       "citations": 94,
       "pages": 12,
       "power_stage_family": "SECE",
       "primary_contribution_layer": "power_stage_topology",
-      "library_genome_name": "lit-saece",
-      "rationale": "Rectifier-less bidirectional-switch H-bridge direct AC-DC SECE for low-voltage piezo arrays"
+      "library_genome_name": "ext-zcs-sece",
+      "rationale": "Rectifier-less bidirectional-switch H-bridge direct AC-DC SECE for low-voltage piezo arrays",
+      "canonical_work_id": "8352794",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8375667",
@@ -755,7 +1071,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Mechanistic modeling and RC phase-lag reduction of switching delay in self-powered P-SSHI"
+      "rationale": "Mechanistic modeling and RC phase-lag reduction of switching delay in self-powered P-SSHI",
+      "canonical_work_id": "8375667",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8385111",
@@ -767,7 +1085,9 @@
       "power_stage_family": "MSCE/PSCE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-msce-2shot",
-      "rationale": "Self-powered adaptable N-packet multi-shot SECE CMOS interface for acoustic MEMS PEH"
+      "rationale": "Self-powered adaptable N-packet multi-shot SECE CMOS interface for acoustic MEMS PEH",
+      "canonical_work_id": "8385111",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8642406",
@@ -779,19 +1099,25 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-sshc-8cap",
-      "rationale": "Journal realization of split-electrode on-chip 8-capacitor SSHC rectifier"
+      "rationale": "Journal realization of split-electrode on-chip 8-capacitor SSHC rectifier",
+      "canonical_work_id": "8642406",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8310229"
     },
     {
       "article_id": "8662323",
       "year": 2019,
       "venue": "2019 IEEE International Solid-State Circuits Conference - (ISSCC)",
-      "title": "27.3 A Piezoelectric Energy-Harvesting Interface Using Split-Phase Flipping-Capacitor Rectifier and Capacitor Reuse Multiple-VCR SC DC-DC Achieving 9.3\u00d7 Energy-Extraction Improvement",
+      "title": "27.3 A Piezoelectric Energy-Harvesting Interface Using Split-Phase Flipping-Capacitor Rectifier and Capacitor Reuse Multiple-VCR SC DC-DC Achieving 9.3× Energy-Extraction Improvement",
       "citations": 37,
       "pages": 3,
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "Introduces Split-Phase Flipping-Capacitor Rectifier (SPFCR) with capacitor-reuse SC DC-DC"
+      "rationale": "Introduces Split-Phase Flipping-Capacitor Rectifier (SPFCR) with capacitor-reuse SC DC-DC",
+      "canonical_work_id": "9089199",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "9089199"
     },
     {
       "article_id": "8662341",
@@ -803,7 +1129,10 @@
       "power_stage_family": "Sense-and-Set/Track",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-sense-and-set",
-      "rationale": "Introduces Adiabatic Sense-and-Set (SaS) periodic MPP tracking harvester"
+      "rationale": "Introduces Adiabatic Sense-and-Set (SaS) periodic MPP tracking harvester",
+      "canonical_work_id": "8870215",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "8870215"
     },
     {
       "article_id": "8667860",
@@ -815,7 +1144,9 @@
       "power_stage_family": "Energy-Investing",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-energy-investing",
-      "rationale": "Hybrid EM active doubler + piezo energy-investing charge-injection harvesting system"
+      "rationale": "Hybrid EM active doubler + piezo energy-investing charge-injection harvesting system",
+      "canonical_work_id": "8667860",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8741086",
@@ -827,7 +1158,10 @@
       "power_stage_family": "Multi-step-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-multistep-bf-5step",
-      "rationale": "Full journal analysis and 130-nm CMOS measurement of 5-step Multi-Step Bias-Flip rectifier"
+      "rationale": "Full journal analysis and 130-nm CMOS measurement of 5-step Multi-Step Bias-Flip rectifier",
+      "canonical_work_id": "8741086",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8494272"
     },
     {
       "article_id": "8746660",
@@ -839,7 +1173,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Optimal flipping-time ZCS P-SSHI with three-mode power adaptation and FOCV MPPT"
+      "rationale": "Optimal flipping-time ZCS P-SSHI with three-mode power adaptation and FOCV MPPT",
+      "canonical_work_id": "8746660",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8754252",
@@ -851,7 +1187,9 @@
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-osece",
-      "rationale": "Extensible multi-PZT time-shared single-inductor OSECE/SECE harvesting array"
+      "rationale": "Extensible multi-PZT time-shared single-inductor OSECE/SECE harvesting array",
+      "canonical_work_id": "8754252",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8754463",
@@ -863,7 +1201,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-sshc-1cap",
-      "rationale": "SSHC bias-flip stage paired with two-stage NVC + active-diode rectifier (lit-nvc-active-fbr)"
+      "rationale": "SSHC bias-flip stage paired with two-stage NVC + active-diode rectifier (lit-nvc-active-fbr)",
+      "canonical_work_id": "8754463",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8778144",
@@ -875,7 +1215,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Analog power-monitor Perturb-and-Observe MPPT controller on a standard P-SSHI stage"
+      "rationale": "Analog power-monitor Perturb-and-Observe MPPT controller on a standard P-SSHI stage",
+      "canonical_work_id": "8891681",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "8891681"
     },
     {
       "article_id": "8780232",
@@ -887,7 +1230,10 @@
       "power_stage_family": "Hybrid-SSHI-SC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sshci-cap-ind",
-      "rationale": "Introduces two-step Capacitor-Inductor SSHCI flip topology using 68 uH inductor + NVC/AD"
+      "rationale": "Introduces two-step Capacitor-Inductor SSHCI flip topology using 68 uH inductor + NVC/AD",
+      "canonical_work_id": "9343283",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "9343283"
     },
     {
       "article_id": "8870215",
@@ -899,7 +1245,10 @@
       "power_stage_family": "Sense-and-Set/Track",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-sense-and-set",
-      "rationale": "Full journal theory and CMOS implementation of Adiabatic Sense-and-Set (SaS) rectifier"
+      "rationale": "Full journal theory and CMOS implementation of Adiabatic Sense-and-Set (SaS) rectifier",
+      "canonical_work_id": "8870215",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8662341"
     },
     {
       "article_id": "8891681",
@@ -911,7 +1260,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Journal letter on P&O MPPT and buck-boost timing around a standard P-SSHI rectifier"
+      "rationale": "Journal letter on P&O MPPT and buck-boost timing around a standard P-SSHI rectifier",
+      "canonical_work_id": "8891681",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8778144"
     },
     {
       "article_id": "8705391",
@@ -923,7 +1275,9 @@
       "power_stage_family": "Biased-SECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-biased-sece",
-      "rationale": "Self-adapting synchronized-switch harvesting (SA-SSH) recycling charge onto Cp after extraction"
+      "rationale": "Self-adapting synchronized-switch harvesting (SA-SSH) recycling charge onto Cp after extraction",
+      "canonical_work_id": "8705391",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "8758463",
@@ -935,7 +1289,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-powered hybrid piezo + thermoelectric simultaneous SECE extraction"
+      "rationale": "Self-powered hybrid piezo + thermoelectric simultaneous SECE extraction",
+      "canonical_work_id": "8758463",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9042218",
@@ -947,7 +1303,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Multilevel SSHC reusing grounded storage capacitor taps for inductorless bias flipping"
+      "rationale": "Multilevel SSHC reusing grounded storage capacitor taps for inductorless bias flipping",
+      "canonical_work_id": "9042218",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9089199",
@@ -959,19 +1317,25 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "Full journal Split-Phase Flipping-Capacitor Rectifier (SPFCR) maximizing flip steps per cap"
+      "rationale": "Full journal Split-Phase Flipping-Capacitor Rectifier (SPFCR) maximizing flip steps per cap",
+      "canonical_work_id": "9089199",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8662323"
     },
     {
       "article_id": "9162847",
       "year": 2020,
       "venue": "2020 IEEE Symposium on VLSI Circuits",
-      "title": "An N-Path Switched-Capacitor Rectifier for Piezoelectric Energy Harvesting Achieving 13.9\u00d7 Power Extraction Improvement",
+      "title": "An N-Path Switched-Capacitor Rectifier for Piezoelectric Energy Harvesting Achieving 13.9× Power Extraction Improvement",
       "citations": 3,
       "pages": 2,
-      "power_stage_family": "SSHC/FCR",
+      "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "N-path staircase switched-capacitor rectifier for inductorless conjugate impedance matching"
+      "rationale": "N-path staircase switched-capacitor rectifier for inductorless conjugate impedance matching",
+      "canonical_work_id": "10659734",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "10659734"
     },
     {
       "article_id": "9254826",
@@ -983,7 +1347,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-powered CMOS SECE control IC tailored for impact-type micro-wind piezo harvesters"
+      "rationale": "Self-powered CMOS SECE control IC tailored for impact-type micro-wind piezo harvesters",
+      "canonical_work_id": "9254826",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9336133",
@@ -995,7 +1361,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-sece",
-      "rationale": "8-channel rectifier-free synchronous ZCS SECE IC with offset-calibrated ZCD for MEMS array"
+      "rationale": "8-channel rectifier-free synchronous ZCS SECE IC with offset-calibrated ZCD for MEMS array",
+      "canonical_work_id": "9336133",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9119850",
@@ -1007,7 +1375,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Extensible multi-input piezo/TEG SECE sharing inductor via triple-stack resonance"
+      "rationale": "Extensible multi-input piezo/TEG SECE sharing inductor via triple-stack resonance",
+      "canonical_work_id": "9119850",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9136753",
@@ -1019,7 +1389,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-hybrid-sshi-sece",
-      "rationale": "Introduces asymmetric S-SSHI + SECE hybrid rectifier balancing peak power and voltage range"
+      "rationale": "Introduces asymmetric S-SSHI + SECE hybrid rectifier balancing peak power and voltage range",
+      "canonical_work_id": "9136753",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9138753",
@@ -1031,7 +1403,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "s-sshi",
-      "rationale": "Fractional normal-operation voltage (FNOV) non-interruptive MPPT for Series-SSHI"
+      "rationale": "Fractional normal-operation voltage (FNOV) non-interruptive MPPT for Series-SSHI",
+      "canonical_work_id": "9138753",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9187708",
@@ -1043,7 +1417,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Multi-input buck-derived SECE array sharing one inductor across PZT inputs"
+      "rationale": "Multi-input buck-derived SECE array sharing one inductor across PZT inputs",
+      "canonical_work_id": "9187708",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9264712",
@@ -1055,7 +1431,9 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-s3bi-3step",
-      "rationale": "Series Synchronized Triple Bias-Flip (S-S3BF) reusing single storage capacitor in 3 LC steps"
+      "rationale": "Series Synchronized Triple Bias-Flip (S-S3BF) reusing single storage capacitor in 3 LC steps",
+      "canonical_work_id": "9264712",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9316953",
@@ -1067,7 +1445,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-powered SSDCI/SECE multi-piezo array interface sharing coupled inductor"
+      "rationale": "Self-powered SSDCI/SECE multi-piezo array interface sharing coupled inductor",
+      "canonical_work_id": "9316953",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9328599",
@@ -1079,7 +1459,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-hybrid-sshi-heavy",
-      "rationale": "Introduces self-powered Rectifier-Less SSHI (ReL-SSHI): positive S-SSHI + negative P-SSHI"
+      "rationale": "Introduces self-powered Rectifier-Less SSHI (ReL-SSHI): positive S-SSHI + negative P-SSHI",
+      "canonical_work_id": "9328599",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9343283",
@@ -1091,7 +1473,10 @@
       "power_stage_family": "Hybrid-SSHI-SC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sshci-cap-ind",
-      "rationale": "Full journal autonomous Capacitor-Inductor two-step SSHCI rectifier + inductor-shared MPPT"
+      "rationale": "Full journal autonomous Capacitor-Inductor two-step SSHCI rectifier + inductor-shared MPPT",
+      "canonical_work_id": "9343283",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "8780232"
     },
     {
       "article_id": "9422212",
@@ -1103,7 +1488,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-heavy",
-      "rationale": "Passive envelope-extraction MPPT controller for Rectifier-Less SSHI (ReL-SSHI)"
+      "rationale": "Passive envelope-extraction MPPT controller for Rectifier-Less SSHI (ReL-SSHI)",
+      "canonical_work_id": "9422212",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9442328",
@@ -1114,8 +1501,10 @@
       "pages": 9,
       "power_stage_family": "Energy-Investing",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
-      "library_genome_name": "lit-saece",
-      "rationale": "Bidirectional H-bridge inductive circuit for combined piezo harvesting and vibration excitation"
+      "library_genome_name": "lit-energy-investing",
+      "rationale": "Bidirectional H-bridge inductive circuit for combined piezo harvesting and vibration excitation",
+      "canonical_work_id": "9442328",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9487209",
@@ -1127,7 +1516,10 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Switched-mode self-sensing peak detection scheme for conventional SECE"
+      "rationale": "Switched-mode self-sensing peak detection scheme for conventional SECE",
+      "canonical_work_id": "9889030",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "9889030"
     },
     {
       "article_id": "9516398",
@@ -1139,7 +1531,9 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-s3bi-3step",
-      "rationale": "Charge-biased control variant of Parallel Synchronized Triple Bias-Flip (P-S3BF)"
+      "rationale": "Charge-biased control variant of Parallel Synchronized Triple Bias-Flip (P-S3BF)",
+      "canonical_work_id": "9516398",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9546652",
@@ -1151,7 +1545,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Self-powered extensible multi-input P-SSHI array interface handling arbitrary phase differences"
+      "rationale": "Self-powered extensible multi-input P-SSHI array interface handling arbitrary phase differences",
+      "canonical_work_id": "9546652",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9601194",
@@ -1163,7 +1559,9 @@
       "power_stage_family": "Voltage-Doubler/Multiplier",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-resonant-doubler-sshi",
-      "rationale": "Self-powered P-SSHI + full-wave Voltage-Doubler Rectifier (PSSHI-VDR) for multi-PZT harvesting"
+      "rationale": "Self-powered P-SSHI + full-wave Voltage-Doubler Rectifier (PSSHI-VDR) for multi-PZT harvesting",
+      "canonical_work_id": "9601194",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9673118",
@@ -1175,7 +1573,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-heavy",
-      "rationale": "Multi-input single-inductor Rectifier-Less SSHI (ReL-SSHI) array with MPPT"
+      "rationale": "Multi-input single-inductor Rectifier-Less SSHI (ReL-SSHI) array with MPPT",
+      "canonical_work_id": "9673118",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9733325",
@@ -1186,8 +1586,10 @@
       "pages": 14,
       "power_stage_family": "Energy-Investing",
       "primary_contribution_layer": "power_stage_topology",
-      "library_genome_name": "lit-saece",
-      "rationale": "Inductive rectifier using recursive pre-charge and multi-cycle charge accumulation"
+      "library_genome_name": "lit-energy-investing",
+      "rationale": "Inductive rectifier using recursive pre-charge and multi-cycle charge accumulation",
+      "canonical_work_id": "9733325",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9762748",
@@ -1199,7 +1601,9 @@
       "power_stage_family": "Biased-SECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-biased-sece",
-      "rationale": "Multistep Charge Extractions and Voltage Bias-Flip (MCEBF) combining multi-shot CE and flip"
+      "rationale": "Multistep Charge Extractions and Voltage Bias-Flip (MCEBF) combining multi-shot CE and flip",
+      "canonical_work_id": "9762748",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9772069",
@@ -1211,7 +1615,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Tutorial overview and taxonomy of passive, capacitive, and inductive PEH topologies"
+      "rationale": "Tutorial overview and taxonomy of passive, capacitive, and inductive PEH topologies",
+      "canonical_work_id": "9772069",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9807178",
@@ -1223,7 +1629,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-powered extensible multi-input SECE using passive zero-crossing detection"
+      "rationale": "Self-powered extensible multi-input SECE using passive zero-crossing detection",
+      "canonical_work_id": "9807178",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9829323",
@@ -1235,7 +1643,9 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-s3bi-3step",
-      "rationale": "CMOS Synchronized Triple Bias-Flip IC with adaptive optimal flipping-time control"
+      "rationale": "CMOS Synchronized Triple Bias-Flip IC with adaptive optimal flipping-time control",
+      "canonical_work_id": "9829323",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10006079",
@@ -1247,7 +1657,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Self-powered multi-input P-SSHI interface for arbitrary-phase piezo arrays"
+      "rationale": "Self-powered multi-input P-SSHI interface for arbitrary-phase piezo arrays",
+      "canonical_work_id": "10006079",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9889030",
@@ -1259,7 +1671,10 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Switched-mode sensorless vibration peak detection for standard SECE"
+      "rationale": "Switched-mode sensorless vibration peak detection for standard SECE",
+      "canonical_work_id": "9889030",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "9487209"
     },
     {
       "article_id": "9946390",
@@ -1271,7 +1686,9 @@
       "power_stage_family": "Hybrid-SSHI-SC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sshci-cap-ind",
-      "rationale": "Configurable multi-step Parallel Synchronized Switch on Inductor and Capacitor (SSHIC) IC"
+      "rationale": "Configurable multi-step Parallel Synchronized Switch on Inductor and Capacitor (SSHIC) IC",
+      "canonical_work_id": "9946390",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "9960740",
@@ -1283,7 +1700,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-sshc-4cap",
-      "rationale": "Pulse-timing and switch-sizing performance optimization of multi-stage SSHC rectifiers"
+      "rationale": "Pulse-timing and switch-sizing performance optimization of multi-stage SSHC rectifiers",
+      "canonical_work_id": "9960740",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10024793",
@@ -1295,7 +1714,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Time-division multiplexing of a single PZT between SECE harvesting and acceleration sensing"
+      "rationale": "Time-division multiplexing of a single PZT between SECE harvesting and acceleration sensing",
+      "canonical_work_id": "10024793",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10067284",
@@ -1307,7 +1728,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Duty-cycle-based (DCB) MPPT controller on a ZCS parallel-SSHI bias-flip rectifier"
+      "rationale": "Duty-cycle-based (DCB) MPPT controller on a ZCS parallel-SSHI bias-flip rectifier",
+      "canonical_work_id": "10268425",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "10268425"
     },
     {
       "article_id": "10067389",
@@ -1319,7 +1743,10 @@
       "power_stage_family": "Multi-step-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-nstep-sshi-5step",
-      "rationale": "Introduces scalable N-Step Equal-Split SSHI (ES-SSHI) with 1-10 uH low-Q inductor"
+      "rationale": "Introduces scalable N-Step Equal-Split SSHI (ES-SSHI) with 1-10 uH low-Q inductor",
+      "canonical_work_id": "10231073",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "10231073"
     },
     {
       "article_id": "10087320",
@@ -1331,7 +1758,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Introduces SSHSC reusing grounded storage capacitors for inductorless voltage flipping"
+      "rationale": "Introduces SSHSC reusing grounded storage capacitors for inductorless voltage flipping",
+      "canonical_work_id": "10087320",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10106422",
@@ -1340,10 +1769,12 @@
       "title": "Fully Integrated Frequency-Tuning Switched-Capacitor Rectifier for Piezoelectric Energy Harvesting",
       "citations": 27,
       "pages": 12,
-      "power_stage_family": "SSHC/FCR",
+      "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "Fully integrated frequency-tuning multi-step soft-charging switched-capacitor SECE rectifier"
+      "rationale": "Fully integrated frequency-tuning multi-step soft-charging switched-capacitor SECE rectifier",
+      "canonical_work_id": "10106422",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10121219",
@@ -1355,7 +1786,10 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Self-bias-flip 4-PEH array reusing intrinsic transducer capacitances without external passives"
+      "rationale": "Self-bias-flip 4-PEH array reusing intrinsic transducer capacitances without external passives",
+      "canonical_work_id": "10365390",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "10365390"
     },
     {
       "article_id": "10121268",
@@ -1367,7 +1801,10 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-hybrid-sshi-light",
-      "rationale": "Introduces bridge-less Hybrid SSHI (S1P1 heavy-load and S1P2 light-load modes)"
+      "rationale": "Introduces bridge-less Hybrid SSHI (S1P1 heavy-load and S1P2 light-load modes)",
+      "canonical_work_id": "10816677",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "10816677"
     },
     {
       "article_id": "10122734",
@@ -1379,7 +1816,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-powered simultaneous piezoelectric SECE and electromagnetic SMFE interface"
+      "rationale": "Self-powered simultaneous piezoelectric SECE and electromagnetic SMFE interface",
+      "canonical_work_id": "10122734",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10143264",
@@ -1391,7 +1830,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Bias-voltage-SSHI peak-switch threshold tuning for strongly coupled piezo harvesters"
+      "rationale": "Bias-voltage-SSHI peak-switch threshold tuning for strongly coupled piezo harvesters",
+      "canonical_work_id": "10143264",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10147317",
@@ -1403,7 +1844,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Ultra-low-frequency (<2 Hz) low-phase-lag self-powered SECE for pressure-type piezo sensors"
+      "rationale": "Ultra-low-frequency (<2 Hz) low-phase-lag self-powered SECE for pressure-type piezo sensors",
+      "canonical_work_id": "10147317",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10153668",
@@ -1415,7 +1858,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Self-Bias-Flip with Charge Recycle (SBFR) reusing split-electrode array capacitances"
+      "rationale": "Self-Bias-Flip with Charge Recycle (SBFR) reusing split-electrode array capacitances",
+      "canonical_work_id": "10153668",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10167452",
@@ -1424,10 +1869,12 @@
       "title": "Analysis and Optimization of Switched-Capacitor Piezoelectric Energy Harvesting Interface Circuits",
       "citations": 10,
       "pages": 14,
-      "power_stage_family": "SSHC/FCR",
+      "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "Closed-form LTI equivalent-impedance modeling and capacitor-count optimization of SC/SPFCR"
+      "rationale": "Closed-form LTI equivalent-impedance modeling and capacitor-count optimization of SC/SPFCR",
+      "canonical_work_id": "10167452",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10231073",
@@ -1439,19 +1886,24 @@
       "power_stage_family": "Multi-step-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-nstep-sshi-5step",
-      "rationale": "Full journal analysis and CMOS realization of scalable N-Step Equal-Split SSHI (ES-SSHI)"
+      "rationale": "Full journal analysis and CMOS realization of scalable N-Step Equal-Split SSHI (ES-SSHI)",
+      "canonical_work_id": "10231073",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "10067389"
     },
     {
       "article_id": "10238830",
       "year": 2023,
       "venue": "IEEE Transactions on Power Electronics",
-      "title": "A 0.25-\u03bcm HV-CMOS Synchronous Inversion and Charge Extraction Interface Circuit With a Single Inductor for Piezoelectric Energy Harvesting",
+      "title": "A 0.25-μm HV-CMOS Synchronous Inversion and Charge Extraction Interface Circuit With a Single Inductor for Piezoelectric Energy Harvesting",
       "citations": 17,
       "pages": 12,
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sice-complete",
-      "rationale": "0.25-um HV-CMOS single-inductor Synchronous Inversion and Charge Extraction (SICE) IC"
+      "rationale": "0.25-um HV-CMOS single-inductor Synchronous Inversion and Charge Extraction (SICE) IC",
+      "canonical_work_id": "10238830",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10394710",
@@ -1463,7 +1915,9 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "27-step Synchronized Multiple Bias-Flip (SMBF) using reconfigurable 5-capacitor SC array"
+      "rationale": "27-step Synchronized Multiple Bias-Flip (SMBF) using reconfigurable 5-capacitor SC array",
+      "canonical_work_id": "10394710",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10394937",
@@ -1475,7 +1929,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-powered multi-input SECE sharing one coupled flyback inductor"
+      "rationale": "Self-powered multi-input SECE sharing one coupled flyback inductor",
+      "canonical_work_id": "10394937",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10268425",
@@ -1487,7 +1943,10 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Arena-1 calibration benchmark: CMOS P-SSHI with Duty-Cycle-Based (DCB) MPPT"
+      "rationale": "Arena-1 calibration benchmark: CMOS P-SSHI with Duty-Cycle-Based (DCB) MPPT",
+      "canonical_work_id": "10268425",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "10067284"
     },
     {
       "article_id": "10303735",
@@ -1499,7 +1958,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Unified complex-impedance theoretical analysis of phase-variable broadband SSHI/SECE circuits"
+      "rationale": "Unified complex-impedance theoretical analysis of phase-variable broadband SSHI/SECE circuits",
+      "canonical_work_id": "10303735",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10324498",
@@ -1511,19 +1972,24 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "s-sshi",
-      "rationale": "Multi-input Series-SSHI (MIS-SSHI) with fractional cumulative peak-voltage MPPT"
+      "rationale": "Multi-input Series-SSHI (MIS-SSHI) with fractional cumulative peak-voltage MPPT",
+      "canonical_work_id": "10324498",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10365390",
       "year": 2024,
       "venue": "IEEE Journal of Solid-State Circuits",
-      "title": "Piezoelectric Energy Harvesting Interface Using Self-Bias-Flip Rectifier and Switched-PEH DC\u2013DC for MPPT",
+      "title": "Piezoelectric Energy Harvesting Interface Using Self-Bias-Flip Rectifier and Switched-PEH DC–DC for MPPT",
       "citations": 28,
       "pages": 12,
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "8-phase Self-Bias-Flip with Charge Recycle and Reuse (SBFRR) + switched-PEH DC-DC"
+      "rationale": "8-phase Self-Bias-Flip with Charge Recycle and Reuse (SBFRR) + switched-PEH DC-DC",
+      "canonical_work_id": "10365390",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "10121219"
     },
     {
       "article_id": "10368345",
@@ -1535,7 +2001,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Comprehensive state-of-the-art review of PEH power-conditioning topologies and MPPT"
+      "rationale": "Comprehensive state-of-the-art review of PEH power-conditioning topologies and MPPT",
+      "canonical_work_id": "10368345",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10444906",
@@ -1547,7 +2015,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-sshc-8cap",
-      "rationale": "Sequential split-electrode SSHC (3SHC) reusing electrode segments without external caps"
+      "rationale": "Sequential split-electrode SSHC (3SHC) reusing electrode segments without external caps",
+      "canonical_work_id": "10444906",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10470391",
@@ -1559,7 +2029,9 @@
       "power_stage_family": "Hybrid-SSHI-SC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sshci-cap-ind",
-      "rationale": "17-phase Flipping-Input SSHIC combining 5 uH miniature inductor with on-chip capacitors"
+      "rationale": "17-phase Flipping-Input SSHIC combining 5 uH miniature inductor with on-chip capacitors",
+      "canonical_work_id": "10470391",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10528989",
@@ -1571,7 +2043,9 @@
       "power_stage_family": "Hybrid-SSHI-SC",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sshci-cap-ind",
-      "rationale": "Resonant SSH rectifier with multi-stage bias-flip capacitor-inductor charge recycling"
+      "rationale": "Resonant SSH rectifier with multi-stage bias-flip capacitor-inductor charge recycling",
+      "canonical_work_id": "10528989",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10528996",
@@ -1583,7 +2057,10 @@
       "power_stage_family": "BMRR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-bmrr-single-stage",
-      "rationale": "Introduces Single-Stage Bias-Flip Regulating Rectifier (BMRR) with fast digital DCB-MPPT"
+      "rationale": "Introduces Single-Stage Bias-Flip Regulating Rectifier (BMRR) with fast digital DCB-MPPT",
+      "canonical_work_id": "10758432",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "10758432"
     },
     {
       "article_id": "10564145",
@@ -1595,7 +2072,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-light",
-      "rationale": "Self-powered bias-flip + S-SSHI hybrid rectifier with continuous MPPT for multi-PZT arrays"
+      "rationale": "Self-powered bias-flip + S-SSHI hybrid rectifier with continuous MPPT for multi-PZT arrays",
+      "canonical_work_id": "10564145",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10566582",
@@ -1607,7 +2086,9 @@
       "power_stage_family": "Sense-and-Set/Track",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "ext-sense-and-set",
-      "rationale": "Laplace-domain analytical steady-state modeling and loss optimization of Sense-and-Set"
+      "rationale": "Laplace-domain analytical steady-state modeling and loss optimization of Sense-and-Set",
+      "canonical_work_id": "10566582",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10664812",
@@ -1619,7 +2100,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Delayed-extraction harvesting-cycle timing optimization of SECE for strongly coupled PEHs"
+      "rationale": "Delayed-extraction harvesting-cycle timing optimization of SECE for strongly coupled PEHs",
+      "canonical_work_id": "10664812",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10719584",
@@ -1628,10 +2111,13 @@
       "title": "An MPPT-Integrated Bias-Flip Rectifier for Piezoelectric Energy Harvesting",
       "citations": 2,
       "pages": 4,
-      "power_stage_family": "P-SSHI",
+      "power_stage_family": "BMRR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
-      "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Single-stage MPPT-integrated bias-flip P-SSHI eliminating external intermediate capacitor"
+      "library_genome_name": "lit-bmrr-single-stage",
+      "rationale": "Single-stage MPPT-integrated bias-flip P-SSHI eliminating external intermediate capacitor",
+      "canonical_work_id": "11186141",
+      "dedup_status": "conf_precursor",
+      "superseded_by_journal_id": "11186141"
     },
     {
       "article_id": "10659734",
@@ -1643,7 +2129,10 @@
       "power_stage_family": "S3BI/Split-Phase",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-spfcr-split-phase",
-      "rationale": "Recursive N-path switched-capacitor rectifier placing all-permutation series SC array after FBR"
+      "rationale": "Recursive N-path switched-capacitor rectifier placing all-permutation series SC array after FBR",
+      "canonical_work_id": "10659734",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "9162847"
     },
     {
       "article_id": "10685547",
@@ -1655,7 +2144,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Multi-input Collaborative-Flip SSHC (CF-SSHC) sharing capacitors with multi-output DC-DC"
+      "rationale": "Multi-input Collaborative-Flip SSHC (CF-SSHC) sharing capacitors with multi-output DC-DC",
+      "canonical_work_id": "10685547",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10713428",
@@ -1667,7 +2158,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-sece",
-      "rationale": "Multi-PZT extension of self-powered S-SSHI and SECE hybrid rectifier"
+      "rationale": "Multi-PZT extension of self-powered S-SSHI and SECE hybrid rectifier",
+      "canonical_work_id": "10713428",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10752834",
@@ -1679,7 +2172,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-sece",
-      "rationale": "Self-powered multi-input hybrid S-SSHI/P-SSHI rectifier for arbitrary-phase PZT arrays"
+      "rationale": "Self-powered multi-input hybrid S-SSHI/P-SSHI rectifier for arbitrary-phase PZT arrays",
+      "canonical_work_id": "10752834",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10758432",
@@ -1691,7 +2186,10 @@
       "power_stage_family": "BMRR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-bmrr-single-stage",
-      "rationale": "Full journal Single-Stage Bias-Flip MPPT Regulating Rectifier (BMRR) achieving 9.3x gain"
+      "rationale": "Full journal Single-Stage Bias-Flip MPPT Regulating Rectifier (BMRR) achieving 9.3x gain",
+      "canonical_work_id": "10758432",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "10528996"
     },
     {
       "article_id": "10816677",
@@ -1703,7 +2201,10 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-hybrid-sshi-light",
-      "rationale": "Full journal Bridge-Less Hybrid SSHI (H-SSHI) combining S-SSHI and P-SSHI over wide load range"
+      "rationale": "Full journal Bridge-Less Hybrid SSHI (H-SSHI) combining S-SSHI and P-SSHI over wide load range",
+      "canonical_work_id": "10816677",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "10121268"
     },
     {
       "article_id": "10852186",
@@ -1715,7 +2216,9 @@
       "power_stage_family": "Voltage-Doubler/Multiplier",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-twomode-doubler-sshi",
-      "rationale": "Adaptive two-mode series/multiplier cold-startup + parallel SSHI bias-flip rectifier"
+      "rationale": "Adaptive two-mode series/multiplier cold-startup + parallel SSHI bias-flip rectifier",
+      "canonical_work_id": "10852186",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10856550",
@@ -1727,7 +2230,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "Autonomous low-threshold startup and wide-input-range control for P-SSHI"
+      "rationale": "Autonomous low-threshold startup and wide-input-range control for P-SSHI",
+      "canonical_work_id": "10856550",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10904519",
@@ -1739,7 +2244,9 @@
       "power_stage_family": "Biased-SECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-biased-sece",
-      "rationale": "Introduces Biased-SECE partial extraction + residual LC bias-flip with geometric-mean MPPT"
+      "rationale": "Introduces Biased-SECE partial extraction + residual LC bias-flip with geometric-mean MPPT",
+      "canonical_work_id": "10904519",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10904749",
@@ -1751,7 +2258,9 @@
       "power_stage_family": "Sense-and-Set/Track",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-sense-and-track",
-      "rationale": "Introduces rectifier-less Sense & Track single-cycle MPPT with repeated pulse transfers"
+      "rationale": "Introduces rectifier-less Sense & Track single-cycle MPPT with repeated pulse transfers",
+      "canonical_work_id": "10904749",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10947531",
@@ -1763,7 +2272,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Phase-delay-compensated self-powered zero-residual-charge SECE control circuit"
+      "rationale": "Phase-delay-compensated self-powered zero-residual-charge SECE control circuit",
+      "canonical_work_id": "10947531",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10962553",
@@ -1775,7 +2286,9 @@
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-sice-complete",
-      "rationale": "Self-powered SICE with Complete Charge Extraction Electronic Breaker (quarter-TLC cutoff)"
+      "rationale": "Self-powered SICE with Complete Charge Extraction Electronic Breaker (quarter-TLC cutoff)",
+      "canonical_work_id": "10962553",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10972022",
@@ -1787,19 +2300,23 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-heavy",
-      "rationale": "Continuous fractional differential-voltage MPPT independent of inversion factor on ReL-SSHI"
+      "rationale": "Continuous fractional differential-voltage MPPT independent of inversion factor on ReL-SSHI",
+      "canonical_work_id": "10972022",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "10983131",
       "year": 2025,
       "venue": "2025 IEEE Custom Integrated Circuits Conference (CICC)",
-      "title": "A Fully Integrated Adaptive-MPP-Shifting Rectifier for Piezoelectric Energy Harvesting Outputting 580\u00b5W at 10V-VOC",
+      "title": "A Fully Integrated Adaptive-MPP-Shifting Rectifier for Piezoelectric Energy Harvesting Outputting 580µW at 10V-VOC",
       "citations": 2,
       "pages": 3,
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Fully integrated adaptive-MPP-shifting capacitive bias-flip rectifier for high-Voc PEHs"
+      "rationale": "Fully integrated adaptive-MPP-shifting capacitive bias-flip rectifier for high-Voc PEHs",
+      "canonical_work_id": "10983131",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11027470",
@@ -1811,7 +2328,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-bipolar-recless-sshi",
-      "rationale": "Introduces Bipolar Rectifier-Less Series-SSHI (BiReL-SSHI) harvesting on both polarity peaks"
+      "rationale": "Introduces Bipolar Rectifier-Less Series-SSHI (BiReL-SSHI) harvesting on both polarity peaks",
+      "canonical_work_id": "11027470",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11028637",
@@ -1823,7 +2342,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "12-node Reconfigurable Piezoelectric Harvester Array (RPA) with single-stage SC bias-flip MPPT"
+      "rationale": "12-node Reconfigurable Piezoelectric Harvester Array (RPA) with single-stage SC bias-flip MPPT",
+      "canonical_work_id": "11028637",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11037573",
@@ -1835,7 +2356,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-p-sshi-blocked",
-      "rationale": "High-pass-filter analog MPPT integrated with self-powered P-SSHI rectifier"
+      "rationale": "High-pass-filter analog MPPT integrated with self-powered P-SSHI rectifier",
+      "canonical_work_id": "11037573",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11201854",
@@ -1847,7 +2370,10 @@
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-sice-complete",
-      "rationale": "Self-powered Synchronous Electric Charge Complete Extraction (SP-SECCE) quarter-TLC breaker"
+      "rationale": "Self-powered Synchronous Electric Charge Complete Extraction (SP-SECCE) quarter-TLC breaker",
+      "canonical_work_id": "11201854",
+      "dedup_status": "canonical",
+      "companion_of": "10962553"
     },
     {
       "article_id": "11213947",
@@ -1859,19 +2385,23 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-hybrid-sshi-light",
-      "rationale": "7-switch bridge-less hybrid AC/DC piezo + DC source single-inductor harvester"
+      "rationale": "7-switch bridge-less hybrid AC/DC piezo + DC source single-inductor harvester",
+      "canonical_work_id": "11213947",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11215675",
       "year": 2025,
       "venue": "IEEE Journal of Solid-State Circuits",
-      "title": "A Synchronous Piezoelectric\u2013Electromagnetic Hybrid Energy Harvesting Platform With Coil-Sharing Scheme",
+      "title": "A Synchronous Piezoelectric–Electromagnetic Hybrid Energy Harvesting Platform With Coil-Sharing Scheme",
       "citations": 2,
       "pages": 14,
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Synchronous piezo + electromagnetic hybrid platform reusing the EM transducer coil for P-SSHI"
+      "rationale": "Synchronous piezo + electromagnetic hybrid platform reusing the EM transducer coil for P-SSHI",
+      "canonical_work_id": "11215675",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11349523",
@@ -1882,8 +2412,10 @@
       "pages": 3,
       "power_stage_family": "Active-FBR/NVC",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
-      "library_genome_name": "human-fbr",
-      "rationale": "Multiparameter hill-climbing MPPT based on current accumulation for capacitor-free FBR"
+      "library_genome_name": "lit-nvc-active-fbr",
+      "rationale": "Multiparameter hill-climbing MPPT based on current accumulation for capacitor-free FBR",
+      "canonical_work_id": "11349523",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11349577",
@@ -1895,7 +2427,9 @@
       "power_stage_family": "SAECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-saece",
-      "rationale": "Introduces Battery-Independent Synchronous Accumulated Electric Charge Extraction (SAECE)"
+      "rationale": "Introduces Battery-Independent Synchronous Accumulated Electric Charge Extraction (SAECE)",
+      "canonical_work_id": "11349577",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11168121",
@@ -1907,7 +2441,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Vibration-type detection and variable-duty-cycle MPPT controller for P-SSHI under shock/periodic"
+      "rationale": "Vibration-type detection and variable-duty-cycle MPPT controller for P-SSHI under shock/periodic",
+      "canonical_work_id": "11168121",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11184385",
@@ -1919,7 +2455,9 @@
       "power_stage_family": "DSSH",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-dssh",
-      "rationale": "Self-powered Optimized Double Synchronized Switch Harvesting (ODSSH) concentrating period charge"
+      "rationale": "Self-powered Optimized Double Synchronized Switch Harvesting (ODSSH) concentrating period charge",
+      "canonical_work_id": "11184385",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11186141",
@@ -1931,7 +2469,10 @@
       "power_stage_family": "BMRR",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-bmrr-single-stage",
-      "rationale": "Self-regulating single-stage bias-flip rectifier eliminating external MPPT voltage sensing"
+      "rationale": "Self-regulating single-stage bias-flip rectifier eliminating external MPPT voltage sensing",
+      "canonical_work_id": "11186141",
+      "dedup_status": "canonical",
+      "supersedes_conf_id": "10719584"
     },
     {
       "article_id": "11219419",
@@ -1943,7 +2484,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "SHM sensor interface IC integrating DCB-MPPT P-SSHI harvester with readout circuitry"
+      "rationale": "SHM sensor interface IC integrating DCB-MPPT P-SSHI harvester with readout circuitry",
+      "canonical_work_id": "11219419",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11272442",
@@ -1955,7 +2498,9 @@
       "power_stage_family": "S-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-split-s-sshi",
-      "rationale": "Introduces Load-Independent Split-S-SSHI decoupling buck-boost extraction from LC inversion"
+      "rationale": "Introduces Load-Independent Split-S-SSHI decoupling buck-boost extraction from LC inversion",
+      "canonical_work_id": "11272442",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11304574",
@@ -1967,7 +2512,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "High-voltage strain-mode SECE power management for battery-free smart tires"
+      "rationale": "High-voltage strain-mode SECE power management for battery-free smart tires",
+      "canonical_work_id": "11304574",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11409317",
@@ -1979,7 +2526,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "ext-flying-sc-4cap",
-      "rationale": "Introduces Input-Output-Flying SC (IOF-SC) using grounded on-chip DC capacitors"
+      "rationale": "Introduces Input-Output-Flying SC (IOF-SC) using grounded on-chip DC capacitors",
+      "canonical_work_id": "11409317",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11477099",
@@ -1991,7 +2540,9 @@
       "power_stage_family": "OSECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-iece-indirect",
-      "rationale": "Introduces Load-Independent Indirect Electric Charge Extraction (IECE) via buffer/flip cap"
+      "rationale": "Introduces Load-Independent Indirect Electric Charge Extraction (IECE) via buffer/flip cap",
+      "canonical_work_id": "11477099",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11482690",
@@ -2003,7 +2554,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "lit-sbfr-self-bias",
-      "rationale": "Generalized theoretical modeling and optimization strategy for multi-input CF-SSHC"
+      "rationale": "Generalized theoretical modeling and optimization strategy for multi-input CF-SSHC",
+      "canonical_work_id": "11482690",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11498470",
@@ -2015,7 +2568,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-piling-up-recless",
-      "rationale": "Introduces Adaptive Piling-Up Rectifier-Less SSHI (APReL-SSHI) extending ORVR by 4.16x"
+      "rationale": "Introduces Adaptive Piling-Up Rectifier-Less SSHI (APReL-SSHI) extending ORVR by 4.16x",
+      "canonical_work_id": "11498470",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11509391",
@@ -2027,7 +2582,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-light",
-      "rationale": "Extensible multi-PEH hybrid P-SSHI/S-SSHI management circuit with MPPT"
+      "rationale": "Extensible multi-PEH hybrid P-SSHI/S-SSHI management circuit with MPPT",
+      "canonical_work_id": "11509391",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11510484",
@@ -2039,7 +2596,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Self-feeding-priority intermittent-kinetic-energy power management around multi-input SECE"
+      "rationale": "Self-feeding-priority intermittent-kinetic-energy power management around multi-input SECE",
+      "canonical_work_id": "11510484",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11511793",
@@ -2051,7 +2610,9 @@
       "power_stage_family": "SSHC/FCR",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-dualphase-sc",
-      "rationale": "Introduces Dual-Phase Switched-Capacitor (DPSC) rectifier reusing Cp as active flying cap"
+      "rationale": "Introduces Dual-Phase Switched-Capacitor (DPSC) rectifier reusing Cp as active flying cap",
+      "canonical_work_id": "11511793",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11516484",
@@ -2063,7 +2624,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "system_modeling_review",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Analytical modeling of dielectric, damping, and leakage losses on optimal duty cycle in P-SSHI"
+      "rationale": "Analytical modeling of dielectric, damping, and leakage losses on optimal duty cycle in P-SSHI",
+      "canonical_work_id": "11516484",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11517017",
@@ -2075,7 +2638,9 @@
       "power_stage_family": "SECE",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "sece",
-      "rationale": "Multi-input self-sensing synchronized-switch SECE (MISS-SECE) without external vibration sensors"
+      "rationale": "Multi-input self-sensing synchronized-switch SECE (MISS-SECE) without external vibration sensors",
+      "canonical_work_id": "11517017",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11561818",
@@ -2087,7 +2652,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Current-driven downstream DC regulation MPPT controller on a standard P-SSHI front end"
+      "rationale": "Current-driven downstream DC regulation MPPT controller on a standard P-SSHI front end",
+      "canonical_work_id": "11561818",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11612921",
@@ -2099,7 +2666,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "human-sshi-120u",
-      "rationale": "Sensorless displacement-information-recovery control scheme for phase-adjustable SSHI/SECE"
+      "rationale": "Sensorless displacement-information-recovery control scheme for phase-adjustable SSHI/SECE",
+      "canonical_work_id": "11612921",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11614681",
@@ -2111,7 +2680,9 @@
       "power_stage_family": "Rectifier-less-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "lit-hybrid-sshi-heavy",
-      "rationale": "Multi-input unidirectional-inductor ReL-SSHI array with fractional average-voltage MPPT"
+      "rationale": "Multi-input unidirectional-inductor ReL-SSHI array with fractional average-voltage MPPT",
+      "canonical_work_id": "11614681",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11617196",
@@ -2123,7 +2694,9 @@
       "power_stage_family": "P-SSHI",
       "primary_contribution_layer": "cmos_control_mppt_coldstart",
       "library_genome_name": "ext-zcs-p-sshi",
-      "rationale": "Digital Track-and-Lock (T&L) MPPT controller for a parallel-SSHI bias-flip rectifier"
+      "rationale": "Digital Track-and-Lock (T&L) MPPT controller for a parallel-SSHI bias-flip rectifier",
+      "canonical_work_id": "11617196",
+      "dedup_status": "canonical"
     },
     {
       "article_id": "11631816",
@@ -2135,7 +2708,9 @@
       "power_stage_family": "Biased-SECE",
       "primary_contribution_layer": "power_stage_topology",
       "library_genome_name": "lit-biased-sece",
-      "rationale": "Self-powered 21-component rectifier-less Synchronous Inversion and Optimal Charge Extraction"
+      "rationale": "Self-powered 21-component rectifier-less Synchronous Inversion and Optimal Charge Extraction",
+      "canonical_work_id": "11631816",
+      "dedup_status": "canonical"
     }
   ]
 }

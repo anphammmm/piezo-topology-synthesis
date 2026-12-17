@@ -46,12 +46,46 @@ class _FakeResult:
 def fake_backend(a: Arena) -> Callable:
     """Deterministic, plausible numbers for an arena netlist (NOT a circuit simulation): G grows with
     switches, a little with capacitors and with L near 120 uH, plus a per-structure offset; the output
-    power is parabolic in V_rect around a G-dependent optimum."""
+    power is parabolic in V_rect around a G-dependent optimum. Also handles Phase-1 cold-start netlists
+    (`* evo coldstart arena ...`) with physical diode-drop stall/multiplier rules."""
     nominal = None
+
+    def _coldstart_fake(lines: List[str], folder: str) -> _FakeResult:
+        m_uv = re.search(r"uvlo=(\S+)/(\S+)", lines[0])
+        v_on = float(m_uv.group(1)) if m_uv else (a.coldstart.v_uvlo_on if a.coldstart else 1.2)
+        v_tgt = a.coldstart.v_target if a.coldstart else 1.5
+        v_clmp = min(a.coldstart.v_clamp if a.coldstart else 4.5, a.v_rating - 0.1)
+        n_dsch = sum(bool(re.match(r"^D_\S+\s+\S+\s+\S+\s+DSCH\b", ln)) for ln in lines)
+        n_dsi = sum(bool(re.match(r"^D_\S+\s+\S+\s+\S+\s+DSI\b", ln)) for ln in lines)
+        n_dact = sum(bool(re.match(r"^D_\S+\s+\S+\s+\S+\s+DACT\b", ln)) for ln in lines)
+        n_cap = sum(bool(re.match(r"^C_\S+\s+", ln)) for ln in lines)
+        has_mult = n_cap >= 1 and n_dsch >= 2
+        if has_mult:
+            v_pass = max(0.0, (3.2 if (n_cap >= 3 and n_dsch >= 4) else 1.85) * a.voc_v - 0.28)
+        elif n_dsch >= 4:
+            v_pass = max(0.0, a.voc_v - 0.29)
+        elif n_dsch >= 2 and n_dact >= 2:
+            v_pass = max(0.0, a.voc_v - 0.68)
+        elif n_dact >= 2:
+            v_pass = max(0.0, a.voc_v - 1.07)
+        elif n_dsi >= 2:
+            v_pass = max(0.0, a.voc_v - 0.75)
+        else:
+            v_pass = 0.0
+        if v_pass >= v_on:
+            v_end = min(v_clmp, max(v_tgt + 0.3, v_pass + 0.4))
+            vmax = min(a.v_rating - 0.25, v_end + 0.15)
+            return _FakeResult(True, {"t_uvlo": 0.04, "t_target": 0.06, "vout_max": v_end, "vout_end": v_end,
+                                      "uvlo_end": 1.0, "vmax_cs": vmax, "vpeak_cs": vmax}, "", folder)
+        vmax = min(a.v_rating - 0.25, max(v_pass, a.voc_v))
+        return _FakeResult(True, {"vout_max": v_pass, "vout_end": v_pass, "uvlo_end": 0.0,
+                                  "vmax_cs": vmax, "vpeak_cs": vmax}, "", folder)
 
     def backend(text: str, folder: str, timeout: float):
         nonlocal nominal
         lines = text.splitlines()
+        if lines and lines[0].startswith("* evo coldstart arena"):
+            return _coldstart_fake(lines, folder)
         vrect = float(re.search(r"\| vrect=(\S+)", lines[0]).group(1))
         force = float(re.search(r"^Vf pzm1 0 SINE\(0 (\S+) ", text, re.M).group(1))
         nominal = nominal or force
@@ -82,20 +116,49 @@ class FakeEvoLLM:
         self.a = a
         self.k = 0
 
-    def _child(self) -> dict:
+    def _child(self, add_coldstart: bool = False) -> dict:
         k = self.k = self.k + 1
-        g = to_dict(sshi(self.a, (27, 56, 120, 82, 39)[k % 5] * 1e-6))
+        if self.a.limits.l_total_h <= 0:
+            from .core_library import sshc_multi
+            g = to_dict(sshc_multi(2, self.a.cp_f))
+        else:
+            g = to_dict(sshi(self.a, (27, 56, 120, 82, 39)[k % 5] * 1e-6))
         g["name"] = f"fake-{k}"
         g["notes"] = "fake child (scripted)"
         g["components"] += [{"id": f"R{9 + i}", "type": "R", "nodes": ["pzp", "pzn"], "value": 1e8}
                             for i in range(k % 4)]
-        if k % 5 == 0:
+        if add_coldstart:
+            # Make genuinely distinct canonical cold-start variants across calls
+            if self.a.voc_v <= 1.2 and self.a.limits.n_cap >= 1 and self.a.limits.c_flying_f >= 50e-9:
+                c_val = min(80e-9, 0.8 * self.a.limits.c_flying_f)
+                g["components"] += [
+                    {"id": "C9", "type": "C", "nodes": ["pzp", "cs1"], "value": c_val},
+                    {"id": "D9", "type": "D", "nodes": ["0", "cs1"], "model": "DSCH"},
+                    {"id": "D10", "type": "D", "nodes": ["cs1", "out"], "model": "DSCH"},
+                    {"id": "R19", "type": "R", "nodes": ["pzn", "0"], "value": 100e3},
+                ]
+            elif self.a.limits.n_pass_diode >= 2:
+                g["components"] += [
+                    {"id": "D9", "type": "D", "nodes": ["pzp", "out"], "model": "DSCH"},
+                    {"id": "D10", "type": "D", "nodes": ["pzn", "out"], "model": "DSCH"},
+                ]
+        elif k % 5 == 0 and self.a.limits.l_total_h > 0:
             g["components"].append({"id": "C1", "type": "C", "nodes": ["x", "pzn"], "value": 10e-9})
         return g
 
     def ask(self, messages, think, max_tokens=None, temperature=None, timeout=None) -> LLMReply:
         sysm, user = messages[0]["content"], messages[-1]["content"]
-        if "head of a circuit-research lab" in sysm:
+        if "LedgerPhysicsCritic" in sysm and "Write " in user and "directions" in user:
+            n = int(re.search(r"Write (\d+) island directions", user).group(1))
+            specs = ("power_stage", "timing_control", "coldstart_startup")
+            tgts = ("peak_gain", "low_hw_cost", "wide_vrect", "coldstart_rescue")
+            d = [{"specialist": specs[i % len(specs)], "pareto_target": tgts[i % len(tgts)],
+                  "hypothesis": f"fake critic hypothesis {i}", "mechanism": "m", "try": "t", "falsify": "f"}
+                 for i in range(n)]
+            ans = json.dumps({"directions": d, "notebook": ["fake lesson from LedgerPhysicsCritic"]})
+        elif "LedgerPhysicsCritic" in sysm:
+            ans = json.dumps({"diagnoses": [], "lessons": ["fake ledger critic diagnosis"]})
+        elif "head of a circuit-research lab" in sysm:
             n = int(re.search(r"Write (\d+) directions", user).group(1))
             d = [{"hypothesis": f"fake hypothesis {i}", "mechanism": "m", "try": "t", "falsify": "f"} for i in range(n)]
             ans = json.dumps({"directions": d, "notebook": ["fake lesson from the lab head"]})
@@ -103,7 +166,8 @@ class FakeEvoLLM:
             ans = json.dumps({"diagnoses": [], "lessons": ["fake lesson from the analyst"]})
         else:
             n = int(re.search(r"Return exactly (\d+) children", user).group(1))
-            ans = "```json\n" + json.dumps({"children": [self._child() for _ in range(n)]}) + "\n```"
+            wants_cs = ("ColdStartArchitect" in sysm) or ("COLD-START REQUIREMENT" in sysm and (self.k % 2 == 1))
+            ans = "```json\n" + json.dumps({"children": [self._child(add_coldstart=wants_cs) for _ in range(n)]}) + "\n```"
         return LLMReply(answer=ans, seconds=0.0, prompt_tokens=len(sysm) // 4, completion_tokens=len(ans) // 4,
                         finish="stop")
 
@@ -138,6 +202,26 @@ def _args(argv):
                     help="seconds per simulation (calibration p99 55 s; a stiff circuit holds a whole batch)")
     ap.add_argument("--fast-prescreen", action="store_true",
                     help="run millisecond switched-MNA Python pre-screen before LTspice to drop shorted/chattering children")
+    ap.add_argument("--specialist-team", action="store_true",
+                    help="enable the 4-specialist agentic synthesis team (power_stage, timing_control, coldstart_startup, ledger_critic)")
+    ap.add_argument("--coldstart", action="store_true",
+                    help="require Phase-1 0 V UVLO cold-start verification before archiving or counting a win")
+    ap.add_argument("--auto-coldstart-repair", action="store_true",
+                    help="deterministically graft in-class passive startup branches onto high-G non-starting circuits")
+    ap.add_argument("--fast-warmstart", type=int, default=0,
+                    help="fast_solver CMA-ES warm-start evaluations before LTspice sizing (0 = off)")
+    ap.add_argument("--pareto-grid", action="store_true",
+                    help="evaluate uniform 6-point V_rect grid and Pareto-A/B hypervolume on archived circuits")
+    ap.add_argument("--no-stagnation", action="store_true",
+                    help="relentless mode: never stop on stagnation; escalate reseeding to 2 islands when stagnant")
+    ap.add_argument("--fast-ratchet", action="store_true",
+                    help="micro-size children in fast_solver and gate LTspice on parent fast_G or lower hardware cost")
+    ap.add_argument("--fast-ratchet-evals", type=int, default=24,
+                    help="fast_micro_size CMA-ES evaluations per child when --fast-ratchet is enabled")
+    ap.add_argument("--fast-ratchet-tol", type=float, default=0.98,
+                    help="minimum fraction of parent fast_G required to pass --fast-ratchet into LTspice")
+    ap.add_argument("--strict-hill-climb", action="store_true",
+                    help="admit children into island parent pools only on strict LTspice gain/cost/wide-V improvement")
     ap.add_argument("--seed", type=int, default=0)
     return ap.parse_args(argv)
 
@@ -175,7 +259,12 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None, l
         elif args.fake:
             cal = {"arena": base.id, "fake": True, "passed": True, "fitted": {}, "errors": {},
                    "note": "fake run: no calibration fit"}
-            cal["human_bar"] = human_bar(base, sim, budget=min(args.bar_budget, 16), seed=args.seed)
+            if base.limits.l_total_h <= 0:
+                from .core_library import sshc_multi
+                bar_circs = {"sshc2": sshc_multi(2, base.cp_f)}
+            else:
+                bar_circs = None
+            cal["human_bar"] = human_bar(base, sim, budget=min(args.bar_budget, 16), seed=args.seed, circuits=bar_circs)
             cal_file.write_text(json.dumps(cal, indent=2), encoding="utf-8")
         else:
             cal = run_calibration(base, sim, args.cal_budget, args.bar_budget, args.seed, out)
@@ -193,17 +282,28 @@ def main(argv: Optional[List[str]] = None, backend: Optional[Callable] = None, l
                         size_budget=min(args.size_budget, 16) if args.fake else args.size_budget,
                         wall_s=args.hours * 3600, llm_concurrency=args.llm_concurrency,
                         mc_samples=min(args.mc, 2) if args.fake else args.mc, seed=args.seed,
-                        max_generations=args.max_generations, fast_prescreen=args.fast_prescreen)
+                        max_generations=args.max_generations, fast_prescreen=args.fast_prescreen,
+                        specialist_team=args.specialist_team, require_coldstart=args.coldstart,
+                        auto_coldstart_repair=args.auto_coldstart_repair,
+                        fast_warmstart_evals=args.fast_warmstart, eval_pareto_grid=args.pareto_grid,
+                        no_stagnation=args.no_stagnation, fast_ratchet=args.fast_ratchet,
+                        fast_ratchet_evals=args.fast_ratchet_evals, fast_ratchet_tol=args.fast_ratchet_tol,
+                        strict_hill_climb=args.strict_hill_climb)
         engine = Engine(cfg, a, llm, sim, rec, human)
         if args.resume and not engine.resume():
             rec.log("evo", "no state.json yet: starting a new run")
         rec.log("evo", f"human bar G={human['bar']:.3f}; win line {cfg.win_margin:.2f}x; {cfg.n_islands} islands")
         res = engine.run(session_s=args.session_hours * 3600 if args.session_hours else None)
         best = res.get("best") or {}
-        rec.write_json("outcome.json", {"stop_reason": res["stop_reason"], "generations": res["generations"],
-                                        "wins": res.get("wins", []), "stats": res.get("stats", {}),
-                                        "best": {k: best.get(k) for k in ("name", "hash", "g_net", "in_class")},
-                                        "bar": human["bar"], "sim_stats": dict(sim.stats)})
+        outcome = {"stop_reason": res["stop_reason"], "generations": res["generations"],
+                   "wins": res.get("wins", []), "stats": res.get("stats", {}),
+                   "best": {k: best.get(k) for k in ("name", "hash", "g_net", "in_class")},
+                   "bar": human["bar"], "sim_stats": dict(sim.stats)}
+        if "specialist_stats" in res:
+            outcome["specialist_stats"] = res["specialist_stats"]
+        if "pareto" in res:
+            outcome["pareto"] = res["pareto"]
+        rec.write_json("outcome.json", outcome)
     finally:
         sim.close()
     write_report(out)

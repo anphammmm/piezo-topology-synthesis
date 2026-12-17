@@ -47,12 +47,242 @@ def _fitness(p, a: Arena) -> float:
     return -p.g_net
 
 
+def _fast_fitness(fp, a: Arena) -> float:
+    if not fp.ok:
+        return FAIL_F
+    if not fp.feasible:
+        return INFEASIBLE_F + fp.vmax_abs - a.v_rating
+    return -fp.g_net
+
+
+def _fast_warmstart(x0: List[float], bounds: List[Tuple[float, float]], scale: List[float],
+                    decode, limits: Optional[ClassLimits], a: Arena,
+                    max_evals: int, seed: int, popsize: int) -> Optional[List[float]]:
+    """Run an offline fast-solver CMA-ES warm-start (0 LTspice sims). Returns an improved parameter
+    vector x_warm (in raw x coordinates) if fast_point improved strictly over x0, else None."""
+    from .fast_solver import fast_default_cycles, fast_point
+
+    nc = min(30, fast_default_cycles(a, avg_cycles=4))
+
+    def f_one(x: List[float]) -> float:
+        gg, vr = decode(x)
+        exc = class_excess(gg, limits)
+        if exc > 0.0:
+            return OUT_OF_CLASS_F + exc
+        fp = fast_point(gg, a, vr, n_cycles=nc, avg_cycles=4)
+        return _fast_fitness(fp, a)
+
+    f0 = f_one(x0)
+    best_f, best_x = f0, list(x0)
+    used = 1
+    lam = max(4, min(popsize, max_evals - used))
+    if max_evals - used < lam:
+        return None
+    start = list(x0)
+    restart = 0
+    while max_evals - used >= lam:
+        es = CMAES([v / s for v, s in zip(start, scale)], SIGMA0, popsize=lam, seed=seed + 7000 + 1000 * restart,
+                   bounds=[(lo / s, hi / s) for (lo, hi), s in zip(bounds, scale)], tolx=1e-4, tolfun=1e-4,
+                   plateau=INFEASIBLE_F)
+        while es.stop() is None and max_evals - used >= lam:
+            zs = es.ask()
+            xs = [[v * s for v, s in zip(z, scale)] for z in zs]
+            fs = [f_one(x) for x in xs]
+            used += len(xs)
+            for x, f in zip(xs, fs):
+                if f < best_f:
+                    best_f, best_x = f, list(x)
+            es.tell(zs, fs)
+            if min(fs) >= INFEASIBLE_F and best_f < INFEASIBLE_F:
+                es.recenter([v / s for v, s in zip(best_x, scale)], 0.5)
+        restart += 1
+        lam *= 2
+        start = list(best_x)
+    if best_f < f0 - 1e-9 and any(abs(a_ - b_) > 1e-6 for a_, b_ in zip(best_x, x0)):
+        return best_x
+    return None
+
+
+def _fast_rank(ev) -> Tuple[int, float]:
+    """Higher is better: feasible positive > infeasible (lower vmax) > failed."""
+    if not ev.ok:
+        return (0, -math.inf)
+    if not ev.feasible:
+        return (1, -float(ev.vmax_abs))
+    return (2, float(ev.g_net))
+
+
+def fast_micro_size(
+    g: Genome,
+    a: Arena,
+    evals: int = 24,
+    seed: int = 0,
+    limits: Optional[ClassLimits] = None,
+    n_cycles: Optional[int] = 12,
+    avg_cycles: int = 4,
+) -> Tuple[Genome, object]:
+    """Ultra-fast Python CMA-ES sizing over fast_point (< 1 s) respecting ClassLimits.
+
+    Strictly elitist: evaluates x0 first and never returns worse than g's initial fast evaluation.
+    Returns (best_genome, best_fast_eval) with fast_evaluate_genome populated at (n_cycles, avg_cycles)."""
+    from .fast_solver import fast_default_cycles, fast_evaluate_genome, fast_point
+
+    nc = fast_default_cycles(a, avg_cycles) if n_cycles is None else int(n_cycles)
+    ps = params(g)
+    if not ps or evals <= 0:
+        return g, fast_evaluate_genome(g, a, n_cycles=nc, avg_cycles=avg_cycles)
+
+    lo_v, hi_v = a.vrect_range
+    pb = param_bounds(g)
+    if limits is not None:
+        comps = {x.id: x for x in g.components}
+        pb = [(lo, min(hi, limits.l_total_h)) if kind == "comp" and comps[i].type == "L" and limits.l_total_h > 0
+              else (lo, min(hi, limits.c_flying_f)) if kind == "comp" and comps[i].type == "C" and limits.c_flying_f > 0
+              else (lo, hi) for (kind, i, _f), (lo, hi) in zip(ps, pb)]
+
+    # Compact 3c/1c inner transient keeps micro-CMA-ES < 1 s while final winner is evaluated at (nc, avg_cycles)
+    nc_in = min(nc, 3)
+    avg_in = 1
+    raw_vals = param_values(g)
+    x0_params = [math.log(min(max(v, lo), hi)) for v, (lo, hi) in zip(raw_vals, pb)]
+
+    # Quick 3-point V_rect probe on initial g (sharing matrix inverse cache) to pick best starting V_rect
+    v_lo = min(max(0.5 * a.voc_v, lo_v), hi_v)
+    v_mid = min(max(0.45 * a.v_rating, lo_v), hi_v)
+    v_hi = min(max(0.88 * a.v_rating, lo_v), hi_v)
+    probe_vs: List[float] = []
+    for vp in (v_lo, v_mid, v_hi):
+        if all(abs(vp - prev) > 0.1 for prev in probe_vs):
+            probe_vs.append(vp)
+    g_init = with_params(g, [math.exp(v) for v in x0_params])
+    exc_init = class_excess(g_init, limits)
+    inv_c: dict = {}
+    dio_c: dict = {}
+    f0 = math.inf
+    v0 = v_mid
+    for vp in probe_vs:
+        if exc_init > 0.0:
+            fp_f = OUT_OF_CLASS_F + exc_init
+        else:
+            fp = fast_point(g_init, a, vp, n_cycles=nc_in, avg_cycles=avg_in, _inv_cache=inv_c, _dio_rhs_cache=dio_c)
+            fp_f = _fast_fitness(fp, a)
+        if fp_f < f0:
+            f0 = fp_f
+            v0 = vp
+
+    healthy0 = bool(f0 < -0.25)
+    if not healthy0:
+        v0 = v_mid
+    micro_step_dur = 0.035 if healthy0 else 0.30
+    x0 = x0_params + [v0]
+    bounds = [(math.log(lo), math.log(hi)) for lo, hi in pb] + [(lo_v, hi_v)]
+    scale = [micro_step_dur / SIGMA0 if (kind == "phase" and _f == "dur") else 1.0
+             for kind, _i, _f in ps] + [STEP_VRECT / SIGMA0]
+
+    def decode(x: List[float]) -> Tuple[Genome, float]:
+        return with_params(g, [math.exp(v) for v in x[:-1]]), x[-1]
+
+    def f_one(x: List[float]) -> float:
+        gg, vr = decode(x)
+        exc = class_excess(gg, limits)
+        if exc > 0.0:
+            return OUT_OF_CLASS_F + exc
+        fp = fast_point(gg, a, vr, n_cycles=nc_in, avg_cycles=avg_in)
+        return _fast_fitness(fp, a)
+
+    best_f, best_x = f0, list(x0)
+    used = len(probe_vs)
+
+    # Probe nominal LC durations (dur=1.0 half-period, fallback dur=0.5 quarter-period for SECE) if off-resonance
+    if (not healthy0) and evals - used >= 1 and any(kind == "phase" and _f == "dur" for kind, _i, _f in ps):
+        ph_map = {ph.id: ph for ph in g.phases}
+        for nom_d in (1.0, 0.5):
+            if evals - used < 1 or best_f < -1.0:
+                break
+            x_nom = list(x0)
+            changed_nom = False
+            for idx_p, ((kind, pid, fld), (lo, hi)) in enumerate(zip(ps, pb)):
+                if kind == "phase" and fld == "dur" and ph_map[pid].dur_kind == "lc":
+                    target = math.log(min(max(nom_d, lo), hi))
+                    if abs(x_nom[idx_p] - target) > 0.05:
+                        x_nom[idx_p] = target
+                        changed_nom = True
+            if changed_nom:
+                g_nom, _ = decode(x_nom)
+                if class_excess(g_nom, limits) <= 0.0:
+                    inv_n: dict = {}
+                    dio_n: dict = {}
+                    nom_vs = [v_mid] + ([v_hi] if abs(v_hi - v_mid) > 0.1 else [])
+                    for vn in nom_vs:
+                        if evals - used < 1:
+                            break
+                        fpn = fast_point(g_nom, a, vn, n_cycles=nc_in, avg_cycles=avg_in,
+                                         _inv_cache=inv_n, _dio_rhs_cache=dio_n)
+                        fn = _fast_fitness(fpn, a)
+                        used += 1
+                        if fn < best_f:
+                            best_f = fn
+                            best_x = list(x_nom[:-1]) + [vn]
+                        if vn == v_mid and fn >= -1.0:
+                            break  # off-resonance at v_mid -> skip v_hi and try next nom_d
+        if best_f < -1.0:
+            # Rescued into clean non-ringing corridor: tighten dur step so CMA-ES tunes L/C/V_rect without tripping vmax
+            scale = [0.035 / SIGMA0 if (kind == "phase" and _f == "dur") else 1.0
+                     for kind, _i, _f in ps] + [STEP_VRECT / SIGMA0]
+
+    lam = max(4, min(6, evals - used))
+    start = list(best_x)
+    restart = 0
+    while evals - used >= lam:
+        es = CMAES([v / s for v, s in zip(start, scale)], SIGMA0, popsize=lam, seed=seed + 1000 * restart,
+                   bounds=[(lo / s, hi / s) for (lo, hi), s in zip(bounds, scale)], tolx=1e-4, tolfun=1e-4,
+                   plateau=INFEASIBLE_F)
+        while es.stop() is None and evals - used >= lam:
+            zs = es.ask()
+            xs = [[v * s for v, s in zip(z, scale)] for z in zs]
+            fs = [f_one(x) for x in xs]
+            used += len(xs)
+            for x, f in zip(xs, fs):
+                if f < best_f:
+                    best_f, best_x = f, list(x)
+            es.tell(zs, fs)
+            if min(fs) >= INFEASIBLE_F and best_f < INFEASIBLE_F:
+                es.recenter([v / s for v, s in zip(best_x, scale)], 0.5)
+        restart += 1
+        lam *= 2
+        start = list(best_x)
+
+    # Compare x0 at cand's V_rect (reusing inv_c/dio_c) so pure V_rect shift never triggers redundant full evals
+    if exc_init <= 0.0 and all(abs(best_x[-1] - vp) > 0.05 for vp in probe_vs):
+        fp0_v = fast_point(g_init, a, best_x[-1], n_cycles=nc_in, avg_cycles=avg_in,
+                           _inv_cache=inv_c, _dio_rhs_cache=dio_c)
+        f0 = min(f0, _fast_fitness(fp0_v, a))
+
+    min_margin = 0.02 if healthy0 else 1e-9
+    if best_f >= f0 - min_margin or not any(abs(a_ - b_) > 1e-6 for a_, b_ in zip(best_x[:-1], x0_params)):
+        return g, fast_evaluate_genome(g, a, n_cycles=nc, avg_cycles=avg_cycles)
+    cand_g, _cand_v = decode(best_x)
+    if class_excess(cand_g, limits) > 0.0:
+        return g, fast_evaluate_genome(g, a, n_cycles=nc, avg_cycles=avg_cycles)
+    fev_cand = fast_evaluate_genome(cand_g, a, n_cycles=nc, avg_cycles=avg_cycles)
+    # Guarantee strict elitism against g's full fast evaluation (skip fev0 only when initial probes were clearly dead and cand is strong)
+    if (not healthy0) and fev_cand.ok and fev_cand.feasible and fev_cand.g_net > 1.0:
+        return cand_g, fev_cand
+    fev0 = fast_evaluate_genome(g, a, n_cycles=nc, avg_cycles=avg_cycles)
+    if _fast_rank(fev_cand) >= _fast_rank(fev0):
+        return cand_g, fev_cand
+    return g, fev0
+
+
 def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
                 popsize: int = 8, limits: Optional[ClassLimits] = None,
-                init_vrect: Optional[float] = None) -> Tuple[Genome, ArenaEval, int]:
+                init_vrect: Optional[float] = None,
+                fast_warmstart_evals: int = 0) -> Tuple[Genome, ArenaEval, int]:
     """limits: keep the sized genome inside this hardware class (pass it for an in-class genome, so that
     sizing cannot buy G with hardware the class does not allow). init_vrect: a V_rect known to work for g
-    (its evaluation's optimum) to start from, instead of the middle of the arena's range."""
+    (its evaluation's optimum) to start from, instead of the middle of the arena's range.
+    fast_warmstart_evals: when > 0, run fast Python CMA-ES over fast_point for up to this many fast
+    evaluations, then score both original x0 and x_warm in LTspice on generation 0 (elitist)."""
     ps = params(g)
     if not ps:
         ev = evaluate_genome(g, a, sim, label)
@@ -83,13 +313,21 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
         return [OUT_OF_CLASS_F + e if e > 0 else _fitness(_point(gg, a, vr, res[i]), a)
                 for i, ((gg, vr), e) in enumerate(zip(cands, excess))]
 
+    x_warm: Optional[List[float]] = None
+    if fast_warmstart_evals > 0 and budget >= 2:
+        x_warm = _fast_warmstart(x0, bounds, scale, decode, limits, a, int(fast_warmstart_evals), seed, popsize)
+
     used = 0
     best_f, best_x = math.inf, None
-    if budget >= 1:   # the genome as given: the point to beat
+    if x_warm is not None and budget >= 2:
+        f0, fw = score([x0, x_warm], 0)
+        used = 2
+        best_f, best_x = (fw, list(x_warm)) if fw < f0 else (f0, list(x0))
+    elif budget >= 1:   # the genome as given: the point to beat
         (best_f,) = score([x0], 0)
         best_x = list(x0)
         used = 1
-    start = list(x0)
+    start = list(best_x) if best_x is not None else list(x0)
     lam = popsize
     restart = 0
     while budget - used >= lam:

@@ -30,8 +30,8 @@ from __future__ import annotations
 import math
 from typing import Dict, List, Optional, Tuple
 
-from .evo_arena import Arena, piezo_params
-from .evo_genome import CP_REF, Genome, expand_phases
+from .evo_arena import Arena, ColdStartConfig, piezo_params
+from .evo_genome import CP_REF, Genome, expand_phases, hardware
 from .netlist import fmt, models_text
 
 LEDGER_NAMES = ("e_port", "e_out", "e_sw", "e_lesr", "e_diode", "e_res", "e_cap_delta")
@@ -351,4 +351,220 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     L.append(f".meas TRAN vmax_abs MAX {_max_tree(vmaxs)} {win}")
     L.append(f".meas TRAN vpeak_abs MAX {_max_tree(peaks)} {win}")
     L.append(".end")
+    return "\n".join(L) + "\n"
+
+
+def build_coldstart_netlist(g: Genome, a: Arena, cfg: Optional[ColdStartConfig] = None,
+                            variation: Optional[dict] = None, title: str = "") -> str:
+    """Phase-1 cold-start verification netlist (isolated from Phase-2 build_arena_netlist).
+
+    Starts with zero electrical pre-charge (Cp ic=0, harness-owned Cstor out 0 ic=0) under steady mechanical
+    vibration, models realistic CMOS UVLO hysteresis lockout (evo_uvlo) + 3*det_delay POR release (evo_por),
+    gates active diodes (DACT -> parallel parasitic DBODY when locked out, SWUV-gated DACT once V(out)>=v_uvlo_on),
+    detectors, phases, and switches, applies standby/active quiescent control load Bctrl_q (omitted if p_q==0),
+    and clamps V(out) at an upper PMIC handoff rail (reverse-biased Dreg_cs, open below v_clamp)."""
+    cfg = cfg or a.coldstart or ColdStartConfig()
+    g_orig = g
+    g = expand_phases(g)
+    var = variation or {}
+    t = a.tech
+    p = piezo_params(a)
+    f = a.freq_hz * var.get("f_scale", 1.0)
+    period = 1.0 / f
+    tstop = max(float(cfg.tstop_s), 10.0 * period)
+    ron = t.ron_ohm * var.get("ron_scale", 1.0)
+    l_scale = var.get("l_scale", 1.0)
+    cp = a.cp_f * var.get("cp_scale", 1.0)
+    det_delay = t.det_delay_s * var.get("delay_scale", 1.0)
+    x0, v0 = oc_initial_state(a)
+
+    hw = hardware(g_orig)
+    n_timers = len(g_orig.phases) + sum(1 for ph in g_orig.phases if getattr(ph, "repeat", 1) > 1)
+    p_q = (hw["n_det"] + hw["n_act"]) * t.p_det_w + n_timers * t.p_timer_w
+    v_clamp = min(float(cfg.v_clamp), max(float(cfg.v_uvlo_on) + 0.1, float(a.v_rating) - 0.1))
+
+    L: List[str] = [
+        f"* evo coldstart arena {a.id} | {title or g.name} | cstor={fmt(cfg.c_stor_f)} "
+        f"uvlo={fmt(cfg.v_uvlo_on)}/{fmt(cfg.v_uvlo_off)}",
+        "* piezo: mechanical steady vibration, zero electrical pre-charge (Cp ic=0)",
+        f"Vf pzm1 0 SINE(0 {fmt(p.force_amp)} {fmt(f)})",
+        f"Lm pzm1 pzm2 {fmt(p.m)} Rser=0 ic={fmt(v0)}",
+        f"Rm pzm2 pzm3 {fmt(p.c)}",
+        f"Em pzm3 pzi pzp pzn {fmt(p.alpha)}",
+        f"Cm pzi 0 {fmt(1.0 / p.k)} ic={fmt(p.k * x0)}",
+        f"Bpz pzn pzp I={fmt(p.alpha)}*I(Lm)",
+        f"Cp pzp pzn {fmt(cp)} ic=0",
+        f"Rpz pzp pzn {fmt(RPZ)}",
+        "* cold-start storage, leakage, upper PMIC handoff clamp (open below v_clamp), and control supply",
+        f"Cstor out 0 {fmt(cfg.c_stor_f)} ic=0",
+        f"Rleak_out out 0 {fmt(cfg.r_leak_ohm)}",
+        "Dreg_cs out evo_vclmp DIDEAL",
+        "Rreg_cs evo_vclmp evo_vref 1",
+        f"Vreg_cs evo_vref 0 {fmt(v_clamp)}",
+    ]
+    if p_q > 0.0:
+        L.append(f"Bctrl_q out 0 I=if(V(evo_uvlo)>0.5,{fmt(p_q)}/max(V(out),{fmt(cfg.v_uvlo_off)}),"
+                 f"{fmt(cfg.i_sleep_a)}*min(1,max(V(out),0)/{fmt(cfg.v_uvlo_on)}))")
+
+    gl = fmt(LATCH_G)
+    gf = fmt(LATCH_C * math.log(1 / 0.4) / det_delay)
+    gpor = fmt(LATCH_C * math.log(1 / 0.4) / max(3.0 * det_delay, 1e-9))
+    L += [
+        "* UVLO hysteresis latch (evo_uvlo) + 3*det_delay POR release (evo_por)",
+        f"Buvlo 0 evo_uvlo I=if(V(out)>{fmt(cfg.v_uvlo_on)},{gl}*(1-V(evo_uvlo)),"
+        f"if(V(out)<{fmt(cfg.v_uvlo_off)},-{gl}*V(evo_uvlo),"
+        f"if(V(evo_uvlo)>0.5,{gl}*(1-V(evo_uvlo)),-{gl}*V(evo_uvlo))))",
+        f"Cuvlo evo_uvlo 0 {fmt(LATCH_C)}",
+        "Ruvlo evo_uvlo 0 1G",
+        f"Bporf 0 evo_porf I={gpor}*(if(V(evo_uvlo)>0.5,1,0)-V(evo_porf))",
+        f"Cporf evo_porf 0 {fmt(LATCH_C)}",
+        "Rporf evo_porf 0 1G",
+        f"Bpor 0 evo_por I=if((V(evo_uvlo)>0.5)&(V(evo_porf)>0.6),{gl}*(1-V(evo_por)),-{gl}*V(evo_por))",
+        f"Cpor evo_por 0 {fmt(LATCH_C)}",
+        "Rpor evo_por 0 1G",
+        "* circuit",
+    ]
+
+    gate_of: Dict[str, List[str]] = {}
+    for ph in g.phases:
+        for s in ph.switches:
+            gate_of.setdefault(s, []).append(ph.id)
+    rated: List[Tuple[str, str]] = []
+    for x in g.components:
+        na, nb = x.nodes
+        n = ename(x)
+        if x.type == "R":
+            L.append(f"{n} {na} {nb} {fmt(x.value)}")
+        elif x.type == "C":
+            L.append(f"{n} {na} {nb} {fmt(x.value)}")
+            rated.append((na, nb))
+        elif x.type == "L":
+            lv = x.value * l_scale
+            mid = f"evo_l_{x.id}"
+            L.append(f"{n} {na} {mid} {fmt(lv)} Rser=0")
+            L.append(f"Resr_{x.id} {mid} {nb} {fmt(esr(a, lv))}")
+            L.append(f"Rp_{x.id} {na} {mid} {fmt(t.l_rp_k * math.sqrt(lv / t.coss_f))}")
+        elif x.type == "D":
+            if x.model == "DACT":
+                # Parasitic PN body diode always present; low-drop active channel enabled only when UVLO high
+                da = f"evo_da_{x.id}"
+                L.append(f"Dbody_{x.id} {na} {nb} DBODY")
+                L.append(f"Sact_{x.id} {na} {da} evo_uvlo 0 SWUV")
+                L.append(f"{n} {da} {nb} DACT")
+                L.append(f"Rbleed_da_{x.id} {da} 0 1G")
+            else:
+                L.append(f"{n} {na} {nb} {x.model}")
+            rated.append((na, nb))
+        elif x.type == "S":
+            L.append(f"{n} {na} {nb} evo_gs_{x.id} 0 SWA")
+            L.append(f"Coss_{x.id} {na} {nb} {fmt(t.coss_f)}")
+            L.append(f"Dbody_{x.id} {nb} {na} DBODY")
+            rated.append((na, nb))
+        else:
+            raise ValueError(f"{x.id}: type {x.type} has no arena netlist line")
+
+    secs = {k: v * var.get("timer_scale", 1.0) for k, v in phase_seconds(g, a).items()}
+    if g.detectors:
+        L.append("* switching program (gated by UVLO / POR)")
+    for d in g.detectors:
+        on, off = ("1", "0") if d.edge == "rise" else ("0", "1")
+        fv, ov = f"V(evo_f_{d.id})", f"V(evo_t_{d.id})"
+        if d.hyst > 0:
+            hi, lo = fmt(t.det_offset_v + d.hyst / 2), fmt(t.det_offset_v - d.hyst / 2)
+            hold = f"if({ov}>0.5,1,0)"
+            cmp_ = f"if({vd(d.plus, d.minus)}>{hi},{on},if({vd(d.plus, d.minus)}<{lo},{off},{hold}))"
+        else:
+            cmp_ = f"if({vd(d.plus, d.minus)}>{fmt(t.det_offset_v)},{on},{off})"
+        L.append(f"Bdf_{d.id} 0 evo_f_{d.id} I=if(V(evo_uvlo)<0.5,-{gl}*{fv},{gf}*({cmp_}-{fv}))")
+        L.append(f"Cdf_{d.id} evo_f_{d.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rdf_{d.id} evo_f_{d.id} 0 1G")
+        L.append(f"Bdet_{d.id} 0 evo_t_{d.id} I=if(V(evo_uvlo)<0.5,-{gl}*{ov},"
+                 f"if({fv}>0.6,{gl}*(1-{ov}),if({fv}<0.4,-{gl}*{ov},if({ov}>0.5,{gl}*(1-{ov}),-{gl}*{ov}))))")
+        L.append(f"Ct_{d.id} evo_t_{d.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rt_{d.id} evo_t_{d.id} 0 1G")
+    for ph in g.phases:
+        if ph.trigger.startswith("end:"):
+            src = f"V(evo_g_{ph.trigger[4:]})"
+            pre, go = f"{src}>0.5", f"{src}<0.5"
+        else:
+            src = f"V(evo_t_{ph.trigger})"
+            pre, go = f"{src}<0.5", f"{src}>0.5"
+        s, arm, tm = f"V(evo_g_{ph.id})", f"V(evo_a_{ph.id})", f"V(evo_tm_{ph.id})"
+        L.append(f"Btm_{ph.id} evo_tm_{ph.id} 0 V=idt(1,0,{s}<0.5)")
+        L.append(f"Ba_{ph.id} 0 evo_a_{ph.id} I=if((V(evo_por)<0.5)|({s}>0.5),-{gl}*{arm},"
+                 f"if(({pre})|({arm}>0.5),{gl}*(1-{arm}),-{gl}*{arm}))")
+        L.append(f"Ca_{ph.id} evo_a_{ph.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rla_{ph.id} evo_a_{ph.id} 0 1G")
+        stop_cond = f"{tm}>={fmt(secs[ph.id])}"
+        if ph.until is not None:
+            if ph.until.startswith("zcs:"):
+                il = f"I(L_{ph.until[4:]})"
+                zp, zn = f"V(evo_zp_{ph.id})", f"V(evo_zn_{ph.id})"
+                zf = f"V(evo_zf_{ph.id})"
+                L.append(f"Bzp_{ph.id} 0 evo_zp_{ph.id} I=if({s}<0.5,-{gl}*{zp},"
+                         f"if((({il}>5e-6)&({zn}<0.5))|({zp}>0.5),{gl}*(1-{zp}),-{gl}*{zp}))")
+                L.append(f"Czp_{ph.id} evo_zp_{ph.id} 0 {fmt(LATCH_C)}")
+                L.append(f"Rzp_{ph.id} evo_zp_{ph.id} 0 1G")
+                L.append(f"Bzn_{ph.id} 0 evo_zn_{ph.id} I=if({s}<0.5,-{gl}*{zn},"
+                         f"if((({il}<-5e-6)&({zp}<0.5))|({zn}>0.5),{gl}*(1-{zn}),-{gl}*{zn}))")
+                L.append(f"Czn_{ph.id} evo_zn_{ph.id} 0 {fmt(LATCH_C)}")
+                L.append(f"Rzn_{ph.id} evo_zn_{ph.id} 0 1G")
+                raw_zcs = f"if((({zp}>0.5)&({il}<=0))|(({zn}>0.5)&({il}>=0)),1,0)"
+                L.append(f"Bzdf_{ph.id} 0 evo_zf_{ph.id} I=if({s}<0.5,-{gl}*{zf},{gf}*({raw_zcs}-{zf}))")
+                L.append(f"Czdf_{ph.id} evo_zf_{ph.id} 0 {fmt(LATCH_C)}")
+                L.append(f"Rzdf_{ph.id} evo_zf_{ph.id} 0 1G")
+                stop_cond = f"({stop_cond})|({zf}>0.6)"
+            elif ph.until.startswith("det:"):
+                zid = ph.until[4:]
+                stop_cond = f"({stop_cond})|(({tm}>{fmt(2 * det_delay)})&(V(evo_t_{zid})>0.5))"
+        stop_cond = f"(V(evo_por)<0.5)|({stop_cond})"
+        L.append(f"Bs_{ph.id} 0 evo_g_{ph.id} I=if({stop_cond},-{gl}*{s},"
+                 f"if(({s}>0.5)|(({go})&({arm}>0.5)),{gl}*(1-{s}),-{gl}*{s}))")
+        L.append(f"Cs_{ph.id} evo_g_{ph.id} 0 {fmt(LATCH_C)}")
+        L.append(f"Rls_{ph.id} evo_g_{ph.id} 0 1G")
+    for x in g.components:
+        if x.type == "S":
+            ors = "|".join(f"(V(evo_g_{pid})>0.5)" for pid in gate_of.get(x.id, []))
+            L.append(f"Bgs_{x.id} evo_gs_{x.id} 0 V=if((V(evo_por)>0.5)&({ors or '0'}),1,0)")
+
+    nodes = sorted({nd for x in g.components for nd in x.nodes} - {"0", "out"})
+    bleed = sorted(set(nodes) | {"pzp", "pzn"})
+    for nd in bleed:
+        L.append(f"Rbleed_{nd} {nd} 0 {fmt(RBLEED)}")
+
+    L += [f".model SWA SW(Ron={fmt(ron)} Roff={fmt(t.roff_ohm)} Vt=0.5 Vh=-0.1)",
+          f".model SWUV SW(Ron=1m Roff={fmt(t.roff_ohm)} Vt=0.5 Vh=-0.1)",
+          f".model DACT D(Ron={fmt(ron)} Roff={fmt(t.roff_ohm)} Vfwd={fmt(t.det_offset_v)})",
+          ".model DIDEAL D(Ron=1m Roff=1G Vfwd=0)",
+          ".model DBODY D(Is=1e-14 N=1 Rs=1 BV=30)",
+          models_text(var or None),
+          f".temp {fmt(27.0 + var.get('dtemp', 0.0))}",
+          ".options plotwinsize=0"]
+    maxstep = period / STEPS_PER_PERIOD
+    L.append(".options reltol=1e-4" + (f" cshunt={fmt(a.cshunt_f)}" if a.cshunt_f > 0 else ""))
+    L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
+
+    rated_v = ["V(out)"] + [f"V({nd})" for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] +
+                            [f"evo_l_{x.id}" for x in g.components if x.type == "L"]]
+    rated_v += [vd(na, nb) for na, nb in sorted(set(rated)) if "0" not in (na, nb)]
+    grt = fmt(LATCH_C / RATING_TAU)
+    peaks, vmaxs = [], []
+    for i, q in enumerate(rated_v):
+        L.append(f"Brt{i} 0 evo_rt{i} I={grt}*(abs({q})-V(evo_rt{i}))")
+        L.append(f"Crt{i} evo_rt{i} 0 {fmt(LATCH_C)}")
+        L.append(f"Rrt{i} evo_rt{i} 0 1G")
+        peaks.append(f"abs({q})")
+        vmaxs.append(f"abs(V(evo_rt{i}))")
+
+    t_tail = max(0.0, tstop - 4.0 * period)
+    L += [
+        f".meas TRAN t_uvlo FIND time WHEN V(out)={fmt(cfg.v_uvlo_on)} RISE=1",
+        f".meas TRAN t_target FIND time WHEN V(out)={fmt(cfg.v_target)} RISE=1",
+        f".meas TRAN vout_max MAX V(out) FROM=0 TO={ft(tstop)}",
+        f".meas TRAN vout_end AVG V(out) FROM={ft(t_tail)} TO={ft(tstop)}",
+        f".meas TRAN uvlo_end FIND V(evo_uvlo) AT={ft(tstop)}",
+        f".meas TRAN vmax_cs MAX {_max_tree(vmaxs)} FROM=0 TO={ft(tstop)}",
+        f".meas TRAN vpeak_cs MAX {_max_tree(peaks)} FROM=0 TO={ft(tstop)}",
+        ".end",
+    ]
     return "\n".join(L) + "\n"

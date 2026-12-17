@@ -16,6 +16,7 @@ import csv
 import json
 import math
 import random
+import re
 import statistics
 import threading
 import time
@@ -35,6 +36,8 @@ from .evo_netlist import LEDGER_NAMES
 from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, novelty_retry_messages,
                           operator_messages, parse_children, parse_diagnoses, parse_directions, parse_notebook)
 from .evo_sizing import size_genome
+from .evo_specialists import (SPECIALISTS, attach_coldstart_candidates, classify_bottlenecks, critic_analyse_messages,
+                              critic_route_messages, parse_critic_diagnoses, parse_critic_routes, specialist_messages)
 
 LLM_CALL_FIELDS = ("session", "generation", "role", "island", "seconds", "prompt_tokens", "completion_tokens",
                    "reasoning_tokens", "finish", "error")
@@ -75,16 +78,28 @@ class EvoConfig:
     ban_reduced_duplicates: bool = True  # reject bloat-reduced canonical duplicates via reduced_core_hash
     fast_prescreen: bool = False   # optional millisecond Python/NumPy switched-MNA pre-screen before LTspice
     fast_prescreen_min_port: float = 0.08  # minimum port_vs_fbr required to pass fast_prescreen
+    specialist_team: bool = False          # 4-specialist agentic team (power_stage, timing_control, coldstart_startup, ledger_critic)
+    require_coldstart: bool = False        # 2-phase cold-start verification (Phase-1 UVLO gate on Archive and Wins)
+    auto_coldstart_repair: bool = False    # programmatic startup-grafting repair (attach_coldstart_candidates)
+    fast_warmstart_evals: int = 0          # fast_solver CMA-ES warm-start evaluations before LTspice sizing
+    eval_pareto_grid: bool = False         # evaluate uniform 6-point V_rect grid and Pareto A/B HV on archive entries
+    no_stagnation: bool = False            # relentless mode: never stop on stagnation; escalate reseeding when stagnant
+    fast_ratchet: bool = False             # micro-size in fast_solver and gate LTspice on parent fast_G or lower hw cost
+    fast_ratchet_evals: int = 24           # fast_micro_size CMA-ES evaluation budget per child
+    fast_ratchet_tol: float = 0.98         # fraction of parent fast_G required to pass fast_ratchet into LTspice
+    strict_hill_climb: bool = False        # monotonically admit children to island members only on real LTspice improvement
 
 
 class Engine:
     def __init__(self, cfg: EvoConfig, arena: Arena, llm, sim, rec, human: dict):
         self.cfg, self.a, self.llm, self.sim, self.rec, self.human = cfg, arena, llm, sim, rec, human
         self.archive = Archive()
-        self.islands = [{"id": i, "directive": "", "members": [], "failures": [], "best_g": None,
+        self.islands = [{"id": i, "directive": "", "specialist": "power_stage", "pareto_target": "peak_gain",
+                         "members": [], "failures": [], "coldstart_pending": [], "best_g": None,
                          "since_improve": 0, "reseed": False} for i in range(cfg.n_islands)]
         self.notebook: List[str] = []
         self.op_stats = {op: {"calls": 0, "archived": 0} for op in OPERATORS}
+        self.specialist_stats = {s: {"calls": 0, "archived": 0, "coldstart_rescues": 0} for s in SPECIALISTS}
         self.generation = 0
         self.history: List[dict] = []
         self.seen: set = set()            # structures evaluated with G > 0: never evaluated again
@@ -96,7 +111,10 @@ class Engine:
             self.seen_reduced[reduced_core_hash(hg)] = motif_signature(hg)
             self._human_entry = {"name": f"HUMAN BASELINE ({human.get('best', 'human')}, re-sized)", "hash": "human",
                                  "op": "human", "g_net": human["bar"], "vrect": None, "genome": human["genome"],
+                                 "hardware": hardware(hg),
                                  "notes": "the published circuit to beat; a parent to improve on, not to resubmit"}
+            if human.get("bar_coldstart") is not None:
+                self._human_entry["coldstart"] = {"passed": True}
         self.attempts: dict = {}           # structure hash -> failed or G <= 0 evaluations so far
         self.attempts_reduced: Dict[str, int] = {}
         self.wins: List[dict] = []
@@ -107,8 +125,11 @@ class Engine:
         self._answered: set = set()        # islands whose operator call was answered this generation
         self._inflight: set = set()        # structures being evaluated right now (by any island)
         self._inflight_reduced: set = set()
+        self._fast_g_cache: Dict[str, float] = {}   # working parent hash -> fast_solver G_net (n_cycles=12, avg_cycles=4)
         self.stats = {k: 0 for k in ("evaluated", "sized", "audited", "archived", "llm_calls", "llm_errors",
-                                     "invalid", "duplicates", "fast_rejected")}
+                                     "invalid", "duplicates", "fast_rejected", "fast_ratchet_rejected",
+                                     "hillclimb_rejected", "coldstart_evals",
+                                     "coldstart_passed", "coldstart_failed", "coldstart_repaired")}
         self.lab_best: Optional[float] = None
         self.stagnant_cycles = 0
         self.dead_llm_generations = 0
@@ -142,7 +163,8 @@ class Engine:
                     self.stagnant_cycles = 0 if improved else self.stagnant_cycles + 1
                     if improved:
                         self.lab_best = best
-                    if self.stagnant_cycles >= cfg.stagnation_cycles:
+                    relentless = bool(cfg.no_stagnation or cfg.stagnation_cycles <= 0)
+                    if (not relentless) and self.stagnant_cycles >= cfg.stagnation_cycles:
                         stop = "stagnation"
                         break
                 self._lab_head()
@@ -165,8 +187,13 @@ class Engine:
         self.rec.event("stop", reason=stop, generations=self.generation, best_g=best and best["g_net"])
         self.rec.log("evo", f"stop: {stop} after {self.generation} generations; best G "
                             f"{best['g_net'] if best else None}; wins {len(self.wins)}")
-        return {"stop_reason": stop, "best": best, "win": self.wins[0] if self.wins else None,
-                "wins": list(self.wins), "generations": self.generation, "stats": dict(self.stats)}
+        out = {"stop_reason": stop, "best": best, "win": self.wins[0] if self.wins else None,
+               "wins": list(self.wins), "generations": self.generation, "stats": dict(self.stats)}
+        if self.cfg.specialist_team:
+            out["specialist_stats"] = {k: dict(v) for k, v in self.specialist_stats.items()}
+        if self.cfg.eval_pareto_grid:
+            out["pareto"] = self.pareto_summary()
+        return out
 
     def seen_motifs_recent(self, limit: int = 30) -> List[str]:
         vals = list(self.seen_reduced.values())
@@ -195,12 +222,13 @@ class Engine:
                     w.writeheader()
                 w.writerow(row)
         tag = f"i{island}" if island is not None else "lab"
-        rel = f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}.json"
+        safe_role = re.sub(r"[^A-Za-z0-9._-]+", "-", str(role))
+        rel = f"llm/g{self.generation:03d}-s{self.session}-{safe_role}-{tag}.json"
         if (self.rec.out / rel).exists():
             k = 2
-            while (self.rec.out / f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}-{k}.json").exists():
+            while (self.rec.out / f"llm/g{self.generation:03d}-s{self.session}-{safe_role}-{tag}-{k}.json").exists():
                 k += 1
-            rel = f"llm/g{self.generation:03d}-s{self.session}-{role}-{tag}-{k}.json"
+            rel = f"llm/g{self.generation:03d}-s{self.session}-{safe_role}-{tag}-{k}.json"
         self.rec.write_json(rel,
                             {"session": self.session, "generation": self.generation, "role": role, "island": island,
                              "messages": messages, "reply": asdict(reply)})
@@ -208,7 +236,40 @@ class Engine:
             self.rec.log("llm", f"{role} {tag}: {reply.error}")
         return reply
 
+    def _reseed_stagnant_islands(self) -> None:
+        if self.generation <= 0:
+            return
+        relentless = bool(self.cfg.no_stagnation or self.cfg.stagnation_cycles <= 0)
+        n_reseed = 2 if (relentless and self.stagnant_cycles >= 2) else 1
+        stagnant = [s for s in self.islands if s["since_improve"] > 0]
+        stagnant.sort(key=lambda s: (-s["since_improve"], s["id"]))
+        for isl in stagnant[:n_reseed]:
+            isl.update(members=[], failures=[], reseed=True, since_improve=0)
+            self.rec.log("lab", f"reseeding island {isl['id']}")
+
     def _lab_head(self) -> None:
+        if self.cfg.specialist_team:
+            cs_pending = self._all_coldstart_pending(limit=6)
+            msgs = critic_route_messages(self.a, [self._view(e) for e in self.archive.top(8)],
+                                         [self._view(e) for e in cs_pending], self.human,
+                                         self.notebook[-self.cfg.notebook_max:], self.cfg.n_islands,
+                                         require_coldstart=self.cfg.require_coldstart)
+            reply = self._ask("ledger_critic_router", msgs, None)
+            with self._lock:
+                self.specialist_stats["ledger_critic"]["calls"] += 1
+            routes = parse_critic_routes(reply.answer if not reply.error else "", self.cfg.n_islands,
+                                         has_coldstart_pending=bool(cs_pending),
+                                         require_coldstart=self.cfg.require_coldstart, generation=self.generation)
+            for isl, rt in zip(self.islands, routes):
+                isl["specialist"] = rt["specialist"]
+                isl["pareto_target"] = rt["pareto_target"]
+                isl["directive"] = rt["directive"]
+            if not reply.error:
+                self._note(parse_notebook(reply.answer))
+            self._reseed_stagnant_islands()
+            self.rec.event("labhead", generation=self.generation, directions=len(routes),
+                           routing=[(r["specialist"], r["pareto_target"]) for r in routes])
+            return
         msgs = labhead_messages(self.a, [self._view(e) for e in self.archive.top(8)], self.human,
                                 self.notebook[-self.cfg.notebook_max:], self.cfg.n_islands)
         reply = self._ask("labhead", msgs, None)
@@ -219,12 +280,20 @@ class Engine:
             if dirs:
                 isl["directive"] = direction_text(dirs[i % len(dirs)])
         self._note(parse_notebook(reply.answer))
-        if self.generation > 0:
-            worst = max(self.islands, key=lambda s: s["since_improve"])
-            if worst["since_improve"] > 0:
-                worst.update(members=[], failures=[], reseed=True, since_improve=0)
-                self.rec.log("lab", f"reseeding island {worst['id']}")
+        self._reseed_stagnant_islands()
         self.rec.event("labhead", generation=self.generation, directions=len(dirs))
+
+    def _all_coldstart_pending(self, limit: int = 6) -> List[dict]:
+        seen, out = set(), []
+        with self._lock:
+            cands = [e for isl in self.islands for e in (isl.get("coldstart_pending") or [])]
+        for e in sorted(cands, key=lambda x: -(x.get("g_net") or 0.0)):
+            if e.get("hash") not in seen:
+                seen.add(e.get("hash"))
+                out.append(e)
+            if len(out) >= limit:
+                break
+        return out
 
     def _note(self, lines: List[str]) -> None:
         with self._lock:
@@ -302,19 +371,58 @@ class Engine:
             with self._lock:
                 return 1 if isl["id"] in self._answered else 0
 
+    def _parent_fast_g(self, p: dict) -> float:
+        """Cached fast_solver G_net (n_cycles=12, avg_cycles=4) for a working parent entry."""
+        p_hash = str(p.get("hash") or "")
+        if not p_hash and p.get("genome"):
+            p_hash = genome_hash(parse_genome(p["genome"]))
+        with self._lock:
+            if p_hash and p_hash in self._fast_g_cache:
+                return self._fast_g_cache[p_hash]
+        if not p.get("genome"):
+            return 0.0
+        from .fast_solver import fast_evaluate_genome
+        fev = fast_evaluate_genome(parse_genome(p["genome"]), self.a, n_cycles=12, avg_cycles=4)
+        val = float(fev.g_net) if (fev.ok and fev.g_net is not None and math.isfinite(fev.g_net) and fev.g_net > 0.0) else 0.0
+        if p_hash:
+            with self._lock:
+                self._fast_g_cache[p_hash] = val
+        return val
+
     def _island_step(self, isl: dict) -> int:
         cfg, gen = self.cfg, self.generation
         rng = random.Random(cfg.seed * 7919 + gen * 101 + isl["id"])
+        was_reseed = bool(isl.get("reseed"))
         op = self._pick_op(isl, rng)
-        parents = self._pick_parents(isl, op, rng)
+        spec_role = (isl.get("specialist") or "power_stage") if cfg.specialist_team else None
+        if was_reseed and (cfg.fast_ratchet or cfg.strict_hill_climb):
+            parents = []
+        elif cfg.specialist_team and spec_role == "coldstart_startup":
+            cs_pool = list(isl.get("coldstart_pending") or []) or self._all_coldstart_pending(limit=4)
+            if cs_pool:
+                op = "repair"
+                parents = sorted(cs_pool, key=lambda x: -(x.get("g_net") or 0.0))[:2]
+            else:
+                parents = self._pick_parents(isl, op, rng)
+        else:
+            parents = self._pick_parents(isl, op, rng)
         with self._lock:
             hist = list(self.history[-40:])
             tabu = self.seen_motifs_recent(30) if cfg.ban_reduced_duplicates else []
-        msgs = operator_messages(op, self.a, parents, isl["directive"], cfg.children_per_call, hist, self.human,
-                                 tabu_motifs=tabu or None)
-        reply = self._ask(op, msgs, isl["id"])
-        with self._lock:
-            self.op_stats[op]["calls"] += 1
+        if cfg.specialist_team:
+            msgs = specialist_messages(spec_role, op, self.a, parents, isl["directive"], cfg.children_per_call, hist,
+                                       self.human, pareto_target=isl.get("pareto_target") or "peak_gain",
+                                       tabu_motifs=tabu or None, require_coldstart=cfg.require_coldstart)
+            reply = self._ask(f"{spec_role}-{op}", msgs, isl["id"])
+            with self._lock:
+                self.op_stats[op]["calls"] += 1
+                self.specialist_stats[spec_role]["calls"] += 1
+        else:
+            msgs = operator_messages(op, self.a, parents, isl["directive"], cfg.children_per_call, hist, self.human,
+                                     tabu_motifs=tabu or None)
+            reply = self._ask(op, msgs, isl["id"])
+            with self._lock:
+                self.op_stats[op]["calls"] += 1
         if reply.error:
             return 0
         with self._lock:
@@ -396,7 +504,27 @@ class Engine:
                 break
 
         label = f"g{gen}-i{isl['id']}"
+        working_parents = [p for p in parents if (p.get("g_net") or 0) > 0 and self._coldstart_ok(p)]
+        parent_ltspice_g = max((float(p.get("g_net") or 0.0) for p in working_parents), default=0.0)
+        parent_wide_v = max(
+            (float(p.get("g_wide_v") or (p.get("pareto_b") or {}).get("g_wide_v") or 0.0) for p in working_parents),
+            default=0.0,
+        )
+        min_parent_cost = math.inf
+        if (cfg.fast_ratchet or cfg.strict_hill_climb) and working_parents:
+            from .evo_pareto import pareto_a_cost
+            min_parent_cost = min(
+                (pareto_a_cost(p.get("hardware") or hardware(parse_genome(p["genome"])))
+                 for p in working_parents if p.get("hardware") or p.get("genome")),
+                default=math.inf,
+            )
+        parent_meta = {
+            "parent_ltspice_g": parent_ltspice_g,
+            "min_parent_cost": min_parent_cost,
+            "parent_wide_v": parent_wide_v,
+        }
         to_eval = genomes
+        extra_inflight: set = set()
         try:
             if cfg.fast_prescreen and genomes:
                 from .fast_solver import fast_evaluate_genome
@@ -422,13 +550,60 @@ class Engine:
                     else:
                         kept.append(item)
                 to_eval = kept
+            if cfg.fast_ratchet and to_eval:
+                from .evo_pareto import pareto_a_cost
+                from .evo_sizing import fast_micro_size
+                ref_fast_g = max((self._parent_fast_g(p) for p in working_parents), default=0.0)
+                ratchet_kept = []
+                for idx_c, (g, h, rh, motif) in enumerate(to_eval):
+                    lim_g = self.a.limits if not validate_genome(g, self.a.limits) else None
+                    g_warm, fev_warm = fast_micro_size(
+                        g, self.a, evals=cfg.fast_ratchet_evals,
+                        seed=cfg.seed + gen * 37 + isl["id"] + idx_c * 7,
+                        limits=lim_g,
+                    )
+                    fast_g = float(fev_warm.g_net) if (
+                        fev_warm.ok and fev_warm.g_net is not None and math.isfinite(fev_warm.g_net)
+                    ) else 0.0
+                    child_cost = pareto_a_cost(hardware(g_warm))
+                    passes = (
+                        ref_fast_g <= 0.0
+                        or (child_cost < min_parent_cost - 1e-9 and fast_g > 0.0)
+                        or fast_g >= cfg.fast_ratchet_tol * ref_fast_g
+                    )
+                    if passes:
+                        h_warm = genome_hash(g_warm)
+                        if h_warm != h:
+                            with self._lock:
+                                self._inflight.add(h_warm)
+                            extra_inflight.add(h_warm)
+                        ratchet_kept.append((g_warm, h_warm, rh, motif))
+                    else:
+                        msg = (f"fast_ratchet: micro-sized fast_G={fast_g:.3f} < "
+                               f"parent fast_G={ref_fast_g:.3f} (tol={cfg.fast_ratchet_tol:g})")
+                        with self._lock:
+                            self.stats["fast_ratchet_rejected"] += 1
+                            self.attempts[h] = self.attempts.get(h, 0) + 1
+                            if cfg.ban_reduced_duplicates:
+                                self.attempts_reduced[rh] = self.attempts_reduced.get(rh, 0) + 1
+                                if self.attempts_reduced[rh] >= cfg.max_attempts:
+                                    self.seen_reduced.setdefault(rh, motif)
+                        self._failure(isl, op, to_dict(g_warm), msg)
+                to_eval = ratchet_kept
             with ThreadPoolExecutor(max(1, len(to_eval))) as ex:
                 evs = list(ex.map(lambda gh: evaluate_genome(gh[0], self.a, self.sim, f"{label}-{gh[1]}"), to_eval))
-            screened = [self._entry(g, h, ev, op, isl, motif=motif)
+            screened = [self._entry(g, h, ev, op, isl, motif=motif, specialist=spec_role)
                         for (g, h, _rh, motif), ev in zip(to_eval, evs) if ev.ok]
+            if cfg.require_coldstart and screened:
+                screened = self._coldstart_screen_and_repair(screened, isl, op, label, spec_role=spec_role)
             screened.sort(key=lambda e: -e["g_net"])
-            to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island] if cfg.size_per_island > 0 else []
-            sized_hashes = {e["hash"] for e in to_size}
+            if cfg.require_coldstart:
+                to_size = [e for e in screened if e["g_net"] > 0 and self._coldstart_ok(e)][:cfg.size_per_island] \
+                    if cfg.size_per_island > 0 else []
+            else:
+                to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island] \
+                    if cfg.size_per_island > 0 else []
+            sized_hashes = {e["hash"] for e in to_size} | {e.get("repaired_from") for e in to_size if e.get("repaired_from")}
             for (g, h, rh, motif), ev in zip(to_eval, evs):
                 with self._lock:
                     self.stats["evaluated"] += 1
@@ -446,6 +621,7 @@ class Engine:
         finally:
             with self._lock:
                 self._inflight.difference_update(h for _g, h, _rh, _m in genomes)
+                self._inflight.difference_update(extra_inflight)
                 self._inflight_reduced.difference_update(rh for _g, _h, rh, _m in genomes)
         with ThreadPoolExecutor(max(1, len(to_size))) as ex:
             sized = list(ex.map(lambda e: self._size_and_check(e, isl, op, label), to_size))
@@ -455,7 +631,7 @@ class Engine:
                 self.history.append({"name": e["name"], "op": op, "motif": e.get("motif"),
                                      "g_net": round(e["g_net"], 4),
                                      "note": "sized" if e.get("sized") else "screened"})
-        self._update_island(isl, fresh)
+        self._update_island(isl, fresh, parent_meta=parent_meta)
         if fresh:
             self._analyse(isl, sorted(fresh, key=lambda e: -e["g_net"])[:3])
         return 1
@@ -466,18 +642,116 @@ class Engine:
             isl["failures"] = (isl["failures"] + [{"name": name, "op": op, "error": error[:600], "genome": genome}])[-3:]
             self.history.append({"name": name, "op": op, "g_net": None, "note": error[:160]})
 
-    def _entry(self, g: Genome, h: str, ev, op: str, isl: dict, motif: Optional[str] = None) -> dict:
+    def _entry(self, g: Genome, h: str, ev, op: str, isl: dict, motif: Optional[str] = None,
+               specialist: Optional[str] = None) -> dict:
         led = ev.ledger or {}
         e_port = led.get("e_port") or 0.0
         losses = {k: round(led[k] / e_port, 4) for k in LEDGER_NAMES if k != "e_port" and e_port and k in led}
         pv = port_vs_fbr(led, self.a)
-        return {"name": g.name, "hash": h, "motif": motif or motif_signature(g), "genome": to_dict(g),
-                "g_net": ev.g_net, "p_out_w": ev.p_out, "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect,
-                "losses": losses, "hardware": hardware(g),
-                "port_vs_fbr": None if pv is None else round(pv, 4),
-                "switch_ons_per_cycle": round(led["nflip"] / AVG_CYCLES, 2) if led.get("nflip") is not None else None,
-                "in_class": not validate_genome(g, self.a.limits), "op": op, "island": isl["id"],
-                "gen": self.generation, "notes": g.notes, "audit": None, "mc": None, "sized": False}
+        d = {"name": g.name, "hash": h, "motif": motif or motif_signature(g), "genome": to_dict(g),
+             "g_net": ev.g_net, "p_out_w": ev.p_out, "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect,
+             "losses": losses, "hardware": hardware(g),
+             "port_vs_fbr": None if pv is None else round(pv, 4),
+             "switch_ons_per_cycle": round(led["nflip"] / AVG_CYCLES, 2) if led.get("nflip") is not None else None,
+             "in_class": not validate_genome(g, self.a.limits), "op": op, "island": isl["id"],
+             "gen": self.generation, "notes": g.notes, "audit": None, "mc": None, "sized": False}
+        if specialist:
+            d["specialist"] = specialist
+        return d
+
+    def _cs_config(self):
+        from .evo_arena import ColdStartConfig
+        return getattr(self.a, "coldstart", None) or ColdStartConfig()
+
+    def _coldstart_ok(self, e: dict) -> bool:
+        if not self.cfg.require_coldstart:
+            return True
+        return bool((e.get("coldstart") or {}).get("passed"))
+
+    def _eval_coldstart(self, g: Genome, label: str) -> dict:
+        from .evo_eval import evaluate_coldstart
+        cfg = self._cs_config()
+        cs = evaluate_coldstart(g, self.a, self.sim, label=label, cfg=cfg)
+        passed = bool(cs.ok and cs.started and cs.feasible)
+        fmode, freason = None, None
+        try:
+            from .fast_solver import fast_coldstart_check
+            fcs = fast_coldstart_check(g, self.a, cfg=cfg)
+            fmode, freason = fcs.get("mode"), fcs.get("reason")
+        except Exception:
+            pass
+        with self._lock:
+            self.stats["coldstart_evals"] += 1
+            self.stats["coldstart_passed" if passed else "coldstart_failed"] += 1
+        return {
+            "ok": cs.ok, "started": cs.started, "feasible": cs.feasible, "passed": passed,
+            "t_uvlo_s": cs.t_uvlo_s, "t_target_s": cs.t_target_s,
+            "vout_max": cs.vout_max, "vout_end": cs.vout_end, "vmax_cs": cs.vmax_cs,
+            "error": cs.error, "fast_mode": fmode, "fast_reason": freason,
+        }
+
+    def _record_coldstart_pending(self, isl: dict, e: dict) -> None:
+        e["bottlenecks"] = classify_bottlenecks(e, self.a)
+        with self._lock:
+            cur = {x["hash"]: x for x in (isl.get("coldstart_pending") or [])}
+            if e["hash"] not in cur or e["g_net"] > cur[e["hash"]]["g_net"]:
+                cur[e["hash"]] = e
+            isl["coldstart_pending"] = sorted(cur.values(), key=lambda x: -x["g_net"])[:6]
+
+    def _try_auto_coldstart_repair(self, e: dict, isl: dict, op: str, label: str,
+                                   spec_role: Optional[str] = None) -> Optional[dict]:
+        g = parse_genome(e["genome"])
+        cands = attach_coldstart_candidates(g, self.a)
+        best_tuple = None
+        for tag, g_cs in cands:
+            cs_r = self._eval_coldstart(g_cs, f"{label}-{e['hash']}-{tag}-cs")
+            if not cs_r["passed"]:
+                continue
+            ev_r = evaluate_genome(g_cs, self.a, self.sim, f"{label}-{e['hash']}-{tag}")
+            if ev_r.ok and ev_r.g_net > 0:
+                if best_tuple is None or ev_r.g_net > best_tuple[0]:
+                    best_tuple = (ev_r.g_net, tag, g_cs, ev_r, cs_r)
+        if best_tuple is None:
+            return None
+        _gn, tag, g_cs, ev_r, cs_r = best_tuple
+        h_cs = genome_hash(g_cs)
+        rh_cs = reduced_core_hash(g_cs)
+        motif_cs = motif_signature(g_cs)
+        rep = self._entry(g_cs, h_cs, ev_r, op, isl, motif=motif_cs, specialist=spec_role or "coldstart_startup")
+        rep["coldstart"] = cs_r
+        rep["coldstart_graft"] = tag
+        rep["repaired_from"] = e["hash"]
+        with self._lock:
+            self.stats["coldstart_repaired"] += 1
+            self.seen.add(h_cs)
+            self.seen_reduced[rh_cs] = motif_cs
+            if self.cfg.specialist_team:
+                self.specialist_stats["coldstart_startup"]["coldstart_rescues"] += 1
+        self.rec.event("coldstart_repaired", name=rep["name"], orig_name=e["name"], graft=tag,
+                       g_orig=e["g_net"], g_repaired=rep["g_net"], t_uvlo_s=cs_r.get("t_uvlo_s"))
+        return rep
+
+    def _coldstart_screen_and_repair(self, screened: List[dict], isl: dict, op: str, label: str,
+                                     spec_role: Optional[str] = None) -> List[dict]:
+        out: List[dict] = []
+        for e in screened:
+            if e["g_net"] <= 0:
+                out.append(e)
+                continue
+            g = parse_genome(e["genome"])
+            cs = self._eval_coldstart(g, f"{label}-{e['hash']}-cs")
+            e["coldstart"] = cs
+            if cs["passed"]:
+                if self.cfg.specialist_team and spec_role == "coldstart_startup":
+                    with self._lock:
+                        self.specialist_stats["coldstart_startup"]["coldstart_rescues"] += 1
+                out.append(e)
+                continue
+            self._record_coldstart_pending(isl, e)
+            repaired = self._try_auto_coldstart_repair(e, isl, op, label, spec_role=spec_role) \
+                if self.cfg.auto_coldstart_repair else None
+            out.append(repaired if repaired is not None else e)
+        return out
 
     def _would_enter(self, e: dict) -> bool:
         with self._lock:
@@ -486,16 +760,29 @@ class Engine:
 
     def _size_and_check(self, e: dict, isl: dict, op: str, label: str) -> dict:
         g = parse_genome(e["genome"])
+        extra_kw = {"fast_warmstart_evals": self.cfg.fast_warmstart_evals} if self.cfg.fast_warmstart_evals > 0 else {}
         g2, ev2, _used = size_genome(g, self.a, self.sim, self.cfg.size_budget,
                                      self.cfg.seed + self.generation, f"{label}-{e['hash']}-size",
-                                     limits=self.a.limits if e["in_class"] else None, init_vrect=e.get("vrect"))
+                                     limits=self.a.limits if e["in_class"] else None, init_vrect=e.get("vrect"),
+                                     **extra_kw)
         with self._lock:
             self.stats["sized"] += 1
         from_sizing = ev2.ok and ev2.g_net >= e["g_net"]
-        entry = dict(self._entry(g2, e["hash"], ev2, op, isl) if from_sizing else e, sized=True)
+        entry = dict(self._entry(g2, e["hash"], ev2, op, isl, specialist=e.get("specialist")) if from_sizing else e,
+                     sized=True)
+        for k in ("coldstart", "coldstart_graft", "repaired_from"):
+            if e.get(k) is not None and entry.get(k) is None:
+                entry[k] = e[k]
         if not self._would_enter(entry):
             return entry
         g2 = parse_genome(entry["genome"])
+        if self.cfg.require_coldstart:
+            cs2 = self._eval_coldstart(g2, f"{label}-{entry['hash']}-cs-sized")
+            entry["coldstart"] = cs2
+            if not cs2["passed"]:
+                self._record_coldstart_pending(isl, entry)
+                self.rec.event("coldstart_failed", name=entry["name"], hash=entry["hash"], coldstart=cs2)
+                return entry
         from .evo_eval import ArenaEval
         ev = ArenaEval(True, entry["g_net"], entry["p_out_w"], entry["p_ctrl_w"], entry["vrect"],
                        ev2.ledger if from_sizing else {})
@@ -509,11 +796,22 @@ class Engine:
             self.rec.event("audit_failed", name=entry["name"], hash=entry["hash"], audit=entry["audit"])
             return entry
         entry["mc"] = self._robustness(g2, entry, f"{label}-{e['hash']}-mc")
+        if self.cfg.eval_pareto_grid:
+            from .evo_pareto import evaluate_vrect_grid, pareto_a_cost
+            entry["pareto_b"] = evaluate_vrect_grid(g2, self.a, self.sim)
+            entry["g_wide_v"] = entry["pareto_b"].get("g_wide_v")
+            entry["pareto_a_cost"] = pareto_a_cost(entry["hardware"])
+        if not self._coldstart_ok(entry):
+            return entry
         with self._lock:
             added = self.archive.add(entry)
             if added:
+                entry["archived_new_cell"] = True
                 self.stats["archived"] += 1
                 self.op_stats[op]["archived"] += 1
+                sp_role = entry.get("specialist")
+                if sp_role in self.specialist_stats:
+                    self.specialist_stats[sp_role]["archived"] += 1
         if added:
             self.rec.event("archive", name=entry["name"], hash=entry["hash"], g_net=entry["g_net"],
                            in_class=entry["in_class"], mc_median=entry["mc"]["median"], island=isl["id"],
@@ -541,8 +839,8 @@ class Engine:
         if not isinstance(bar, (int, float)) or bar <= 0:
             return
         med = (e.get("mc") or {}).get("median")
-        if (e["in_class"] and (e.get("audit") or {}).get("passed") and e["g_net"] >= self.cfg.win_margin * bar
-                and med is not None and med >= bar):
+        if (e["in_class"] and (e.get("audit") or {}).get("passed") and self._coldstart_ok(e)
+                and e["g_net"] >= self.cfg.win_margin * bar and med is not None and med >= bar):
             w = {"name": e["name"], "hash": e["hash"], "g_net": e["g_net"], "bar": bar,
                  "ratio": e["g_net"] / bar, "mc_median": med, "generation": self.generation, "island": e["island"]}
             with self._lock:
@@ -552,7 +850,7 @@ class Engine:
             self.rec.log("WIN", f"{e['name']} G={e['g_net']:.3f} = {w['ratio']:.3f} x bar {bar:.3f} "
                                 f"(MC median {med:.3f}); the run continues")
 
-    def _update_island(self, isl: dict, fresh: List[dict]) -> None:
+    def _update_island(self, isl: dict, fresh: List[dict], parent_meta: Optional[dict] = None) -> None:
         dead = [e for e in fresh if not e["g_net"] > 0]
         for e in dead:   # not a parent: breeding from it repeats its fault; the repair operator gets it
             pv = e.get("port_vs_fbr")
@@ -562,6 +860,33 @@ class Engine:
                              if e.get("switch_ons_per_cycle") is not None else "")
                           + (f". Diagnosis: {e['diagnosis']}" if e.get("diagnosis") else ""))
         fresh = [e for e in fresh if e["g_net"] > 0]
+        if self.cfg.require_coldstart:
+            fresh = [e for e in fresh if self._coldstart_ok(e)]
+        if self.cfg.strict_hill_climb and fresh:
+            from .evo_pareto import pareto_a_cost
+            meta = parent_meta or {}
+            admitted = []
+            for e in fresh:
+                p_g = float(meta.get("parent_ltspice_g", e.get("parent_ltspice_g", 0.0)) or 0.0)
+                p_cost = meta.get("min_parent_cost", e.get("min_parent_cost", math.inf))
+                p_cost = math.inf if p_cost is None else float(p_cost)
+                p_wv = float(meta.get("parent_wide_v", e.get("parent_wide_v", 0.0)) or 0.0)
+                hw = e.get("hardware") or (hardware(parse_genome(e["genome"])) if e.get("genome") else {})
+                e_cost = pareto_a_cost(hw)
+                e_wv = float(e.get("g_wide_v") or (e.get("pareto_b") or {}).get("g_wide_v") or 0.0)
+                beats_g = e["g_net"] > p_g + 1e-6
+                beats_cost = (e_cost < p_cost - 1e-9) and bool(e.get("archived_new_cell"))
+                beats_wide = (isl.get("pareto_target") == "wide_vrect") and (e_wv > p_wv + 1e-6)
+                if beats_g or beats_cost or beats_wide:
+                    admitted.append(e)
+                else:
+                    with self._lock:
+                        self.stats["hillclimb_rejected"] += 1
+                    self._failure(
+                        isl, e.get("op", "?"), e.get("genome"),
+                        f"strict_hill_climb: LTspice G={e['g_net']:.3f} <= parent G={p_g:.3f}",
+                    )
+            fresh = admitted
         with self._lock:
             pool = {e["hash"]: e for e in isl["members"]}
             for e in fresh:
@@ -575,6 +900,29 @@ class Engine:
                 isl["since_improve"] += 1
 
     def _analyse(self, isl: dict, entries: List[dict]) -> None:
+        if self.cfg.specialist_team:
+            for e in entries:
+                e["bottlenecks"] = classify_bottlenecks(e, self.a)
+            reply = self._ask("ledger_critic",
+                              critic_analyse_messages(self.a, [self._view(e) for e in entries], self.human,
+                                                      require_coldstart=self.cfg.require_coldstart),
+                              isl["id"])
+            with self._lock:
+                self.specialist_stats["ledger_critic"]["calls"] += 1
+            if reply.error:
+                return
+            diags = parse_critic_diagnoses(reply.answer)
+            with self._lock:
+                for e in isl["members"] + (isl.get("coldstart_pending") or []) + entries:
+                    d = diags.get(e["name"])
+                    if d:
+                        e["diagnosis"] = f"{d.get('diagnosis', '')} Lever: {d.get('lever', '')}".strip()
+                        if d.get("bottlenecks"):
+                            e["bottlenecks"] = list(dict.fromkeys((e.get("bottlenecks") or []) + d["bottlenecks"]))
+                        if d.get("recommended_specialist"):
+                            e["recommended_specialist"] = d["recommended_specialist"]
+            self._note(parse_notebook(reply.answer, key="lessons"))
+            return
         reply = self._ask("analyst", analyst_messages(self.a, [self._view(e) for e in entries], self.human),
                           isl["id"])
         if reply.error:
@@ -587,25 +935,65 @@ class Engine:
                     e["diagnosis"] = f"{d.get('diagnosis', '')} Lever: {d.get('lever', '')}".strip()
         self._note(parse_notebook(reply.answer, key="lessons"))
 
+    def pareto_summary(self) -> dict:
+        """Compute Pareto-A (hardware cost vs G_net) and Pareto-B (V_rect grid envelope + 2D HV) over archive."""
+        from .evo_pareto import VRECT_UNIFORM_GRID, envelope_auc, hypervolume_2d, pareto_a_cost, pareto_front_2d
+        entries = self.archive.entries()
+        pts_a = [(pareto_a_cost(e.get("hardware") or {}), float(e["g_net"])) for e in entries if e.get("g_net", 0) > 0]
+        front_a = pareto_front_2d(pts_a, maximize=(False, True)) if pts_a else []
+        max_cost_ref = max([p[0] for p in pts_a], default=0.0) + 10.0
+        hv_a = hypervolume_2d(pts_a, (max_cost_ref, 0.0), maximize=(False, True)) if pts_a else 0.0
+
+        pts_b = []
+        grid_vecs = []
+        for e in entries:
+            pb = e.get("pareto_b")
+            if isinstance(pb, dict) and pb.get("gains"):
+                gs = [float(x) for x in pb["gains"]]
+                grid_vecs.append(gs)
+                g_pk = float(pb.get("g_peak") or max(gs, default=0.0))
+                g_wv = float(pb.get("g_wide_v") or (sum(gs) / len(gs) if gs else 0.0))
+                pts_b.append((g_pk, g_wv))
+        front_b = pareto_front_2d(pts_b, maximize=(True, True)) if pts_b else []
+        hv_b = hypervolume_2d(pts_b, (0.0, 0.0), maximize=(True, True)) if pts_b else 0.0
+        env = [max(v[k] for v in grid_vecs) for k in range(len(VRECT_UNIFORM_GRID))] if grid_vecs else []
+        env_mean = sum(env) / len(env) if env else 0.0
+        env_auc = envelope_auc(grid_vecs, VRECT_UNIFORM_GRID) if grid_vecs else 0.0
+        return {
+            "pareto_a": {"n_points": len(pts_a), "front": [list(p) for p in front_a],
+                         "hv": round(hv_a, 4), "ref": [round(max_cost_ref, 2), 0.0]},
+            "pareto_b": {"n_points": len(pts_b), "front": [list(p) for p in front_b],
+                         "hv": round(hv_b, 4), "ref": [0.0, 0.0],
+                         "grid": list(VRECT_UNIFORM_GRID), "envelope": [round(x, 4) for x in env],
+                         "envelope_mean": round(env_mean, 4), "envelope_auc": round(env_auc, 4)},
+        }
+
     @staticmethod
     def _view(e: dict) -> dict:
-        return {k: e.get(k) for k in ("name", "hash", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect",
-                                      "port_vs_fbr", "switch_ons_per_cycle", "losses", "error", "diagnosis", "notes",
-                                      "genome", "in_class")}
+        d = {k: e.get(k) for k in ("name", "hash", "op", "g_net", "p_out_w", "p_ctrl_w", "vrect",
+                                   "port_vs_fbr", "switch_ons_per_cycle", "losses", "error", "diagnosis", "notes",
+                                   "genome", "in_class")}
+        for k in ("specialist", "coldstart", "bottlenecks", "pareto_a_cost", "g_wide_v"):
+            if e.get(k) is not None:
+                d[k] = e[k]
+        return d
 
     # ------------------------------------------------------------------ checkpoint
     def _checkpoint(self, elapsed: float) -> None:
         state = {"generation": self.generation, "archive": self.archive.to_json(), "islands": self.islands,
-                 "notebook": self.notebook, "op_stats": self.op_stats, "history": self.history[-400:],
+                 "notebook": self.notebook, "op_stats": self.op_stats, "specialist_stats": self.specialist_stats,
+                 "history": self.history[-400:],
                  "seen": sorted(self.seen), "seen_reduced": self.seen_reduced,
                  "attempts": self.attempts, "attempts_reduced": self.attempts_reduced,
                  "session": self.session, "wins": self.wins, "stats": self.stats, "lab_best": self.lab_best,
                  "stagnant_cycles": self.stagnant_cycles, "dead_llm_generations": self.dead_llm_generations,
                  "elapsed_s": elapsed, "human": self.human, "config": asdict(self.cfg), "arena": self.a.id}
         self.rec.write_json("state.json", state)
-        self.rec.write_json("archive.json", {"entries": self.archive.top(len(self.archive)),
-                                             "pareto": [self._view(e) | {"hardware": e["hardware"]}
-                                                        for e in self.archive.pareto()]})
+        arch_doc = {"entries": self.archive.top(len(self.archive)),
+                    "pareto": [self._view(e) | {"hardware": e["hardware"]} for e in self.archive.pareto()]}
+        if self.cfg.eval_pareto_grid:
+            arch_doc["pareto_ab"] = self.pareto_summary()
+        self.rec.write_json("archive.json", arch_doc)
 
     def resume(self) -> bool:
         f = self.rec.out / "state.json"
@@ -617,10 +1005,16 @@ class Engine:
         islands = s.get("islands") or []
         for isl, saved in zip(self.islands, islands):
             isl.update(saved)
+            isl.setdefault("specialist", "power_stage")
+            isl.setdefault("pareto_target", "peak_gain")
+            isl.setdefault("coldstart_pending", [])
         self.notebook = s.get("notebook", [])
         for op, st in (s.get("op_stats") or {}).items():
             if op in self.op_stats:
                 self.op_stats[op].update(st)
+        for sp_role, st in (s.get("specialist_stats") or {}).items():
+            if sp_role in self.specialist_stats:
+                self.specialist_stats[sp_role].update(st)
         self.history = s.get("history", [])
         self.seen.update(s.get("seen") or [])
         saved_red = s.get("seen_reduced")

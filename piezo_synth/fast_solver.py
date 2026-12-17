@@ -29,10 +29,25 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .evo_arena import Arena, p_fbr_star, piezo_params
+from .evo_arena import Arena, ColdStartConfig, p_fbr_star, piezo_params
 from .evo_eval import p_ctrl as calc_p_ctrl
 from .evo_genome import Genome, expand_phases, structure_problems
 from .evo_netlist import RATING_TAU, RBLEED, RPZ, RSENSE, esr, oc_initial_state, phase_seconds, ramp_cycles
+
+
+def fast_default_cycles(a: Arena, avg_cycles: int = 4) -> int:
+    """Auto-scale transient settling cycles with mechanical quality factor a.qm and coupling a.k2.
+
+    The beam starts at oc_initial_state(a), so the initial mechanical amplitude mismatch is O(k2 * qm)
+    and decays with time constant tau_m = qm / pi periods:
+    - Weak coupling (k2*qm << 0.1, e.g. calibrated yue2024 k2=0.001, qm=15): fast (~13c).
+    - Default yue2024 (k2=0.002, qm=30): ~35c (< 110 ms/point).
+    - Moderate/strong coupling (k2*qm >= 0.5, high qm=50..100): up to 150 + avg_cycles."""
+    avg = max(1, int(avg_cycles))
+    damping_est = min(1.0, 4.0 * a.k2 * a.qm)
+    n_tau = min(5.0, max(0.8, math.log(max(0.01, damping_est) / 0.01)))
+    settle = min(150, max(8, math.ceil(n_tau * a.qm / math.pi)))
+    return settle + avg
 
 
 @dataclass
@@ -171,7 +186,7 @@ def fast_point(
     g: Genome,
     a: Arena,
     vrect: float,
-    n_cycles: int = 12,
+    n_cycles: Optional[int] = None,
     avg_cycles: int = 4,
     _inv_cache: Optional[Dict[tuple, np.ndarray]] = None,
     _dio_rhs_cache: Optional[Dict[Tuple[int, ...], np.ndarray]] = None,
@@ -190,6 +205,8 @@ def fast_point(
             error="; ".join(probs[:3]),
         )
 
+    if n_cycles is None:
+        n_cycles = fast_default_cycles(a, avg_cycles)
     if n_cycles <= avg_cycles or avg_cycles < 1:
         n_cycles = max(avg_cycles + 2, 6)
 
@@ -1464,11 +1481,12 @@ def fast_evaluate_genome(
     g: Genome,
     a: Arena,
     vrects: Optional[Sequence[float]] = None,
-    n_cycles: int = 12,
+    n_cycles: Optional[int] = None,
     avg_cycles: int = 4,
 ) -> FastEvalResult:
     """Sweep V_rect (up to 0.97 * v_rating + peak refinement up to 0.99 * v_rating) and return best feasible point."""
     t_wall0 = time.perf_counter()
+    nc = fast_default_cycles(a, avg_cycles) if n_cycles is None else int(n_cycles)
     lo, hi = a.vrect_range
     vr = a.v_rating
 
@@ -1498,7 +1516,7 @@ def fast_evaluate_genome(
 
     for v in eval_grid:
         r = fast_point(
-            g, a, v, n_cycles=n_cycles, avg_cycles=avg_cycles,
+            g, a, v, n_cycles=nc, avg_cycles=avg_cycles,
             _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
         )
         if r.ok:
@@ -1533,6 +1551,7 @@ def fast_evaluate_genome(
         hi_ref = min(hi, 0.99 * vr)
         feas = sorted((p.vrect, p.g_net) for p in pts.values() if p.feasible)
         cand: Optional[float] = None
+        cliff_anchor: Optional[float] = None
         if feas:
             best_x, _ = max(feas, key=lambda t: t[1])
             xs = sorted(pts.keys())
@@ -1540,6 +1559,7 @@ def fast_evaluate_genome(
             xl = xs[idx - 1] if idx > 0 else lo
             xr = xs[idx + 1] if idx + 1 < len(xs) else max(best_x, hi_ref)
             if xr in pts and not pts[xr].feasible:
+                cliff_anchor = best_x
                 v_lo_m = pts[best_x].vmax_abs
                 v_hi_m = pts[xr].vmax_abs
                 if v_hi_m > v_lo_m + 1e-6 and v_lo_m < 0.99 * vr:
@@ -1548,6 +1568,7 @@ def fast_evaluate_genome(
                 else:
                     cand = 0.5 * (best_x + xr)
             elif xl in pts and not pts[xl].feasible:
+                cliff_anchor = best_x
                 v_lo_m = pts[best_x].vmax_abs
                 v_hi_m = pts[xl].vmax_abs
                 if v_hi_m > v_lo_m + 1e-6 and v_lo_m < 0.99 * vr:
@@ -1570,11 +1591,21 @@ def fast_evaluate_genome(
             vc = round(min(max(cand, lo), max(lo, hi_ref)), 6)
             if all(abs(vc - x) > 0.03 for x in pts):
                 r_ref = fast_point(
-                    g, a, vc, n_cycles=n_cycles, avg_cycles=avg_cycles,
+                    g, a, vc, n_cycles=nc, avg_cycles=avg_cycles,
                     _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
                 )
                 if r_ref.ok:
                     pts[vc] = r_ref
+                # 1-step midpoint cliff bisection if linear extrapolation overshot a sharp 5 V rating cliff
+                if cliff_anchor is not None and ((not r_ref.ok) or (not r_ref.feasible)):
+                    vc2 = round(min(max(0.5 * (cliff_anchor + vc), lo), max(lo, hi_ref)), 6)
+                    if all(abs(vc2 - x) > 0.03 for x in pts):
+                        r_ref2 = fast_point(
+                            g, a, vc2, n_cycles=nc, avg_cycles=avg_cycles,
+                            _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
+                        )
+                        if r_ref2.ok:
+                            pts[vc2] = r_ref2
 
         # If every feasible point so far has g_net <= 0 (e.g. cut-off above Voc or control overhead near lo)
         # while an adjacent evaluated point is infeasible with p_out > 0, bisect the active/feasible transition
@@ -1602,7 +1633,7 @@ def fast_evaluate_genome(
             _, _, ba, bb = min(cand_pairs)
             vmid = round(0.5 * (ba + bb), 6)
             r_mid = fast_point(
-                g, a, vmid, n_cycles=n_cycles, avg_cycles=avg_cycles,
+                g, a, vmid, n_cycles=nc, avg_cycles=avg_cycles,
                 _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
             )
             if not r_mid.ok:
@@ -1663,3 +1694,240 @@ def fast_diagnose(g: Genome, a: Arena) -> str:
     """Return a concise quantitative physics summary and actionable advice for LLM/evolutionary screening."""
     ev = fast_evaluate_genome(g, a)
     return ev.diagnosis
+
+
+def fast_coldstart_check(g: Genome, a: Arena, cfg: Optional[ColdStartConfig] = None) -> dict:
+    """Instant structural + Shockley-drop cold-start pre-diagnosis under UVLO lockout (switches OFF,
+    DACT reduced to parasitic DBODY).
+
+    Returns dict with exact keys:
+      plausible (bool), est_vout_passive_v (float), has_passive_rectifier (bool),
+      has_voltage_multiplier (bool), mode (str), reason (str).
+    Modes:
+      - 'passive_multiplier_ok'
+      - 'passive_fbr_ok'
+      - 'fbr_sub_uvlo_low_voc'
+      - 'dact_only_body_stall'
+      - 'rectifierless_open_switches'
+    """
+    import heapq
+
+    cfg = cfg or a.coldstart or ColdStartConfig()
+    v_uvlo = float(cfg.v_uvlo_on)
+    voc = float(a.voc_v)
+
+    # Shockley diode forward drops at 27 C, I_startup = 10 uA (consistent with netlist.py / evo_netlist.py)
+    vt = 0.025852
+    i_st = 1e-5
+    vf_map = {
+        "DSCH": 1.05 * vt * math.log(i_st / 5e-8) + i_st * 1.0,       # ~0.144 V
+        "DSI": 1.75 * vt * math.log(i_st / 2.5e-9) + i_st * 0.6,      # ~0.375 V
+        "DZ33": 1.50 * vt * math.log(i_st / 1e-12) + i_st * 5.0,      # ~0.625 V
+        "DACT": 1.00 * vt * math.log(i_st / 1e-14) + i_st * 1.0,      # ~0.536 V (DBODY during UVLO lockout)
+    }
+    vf_body = vf_map["DACT"]
+
+    # Build directed passive UVLO-lockout graph: adj[u] -> list[(v, drop_v, is_passive_diode, is_diode)]
+    adj: Dict[str, List[Tuple[str, float, bool, bool]]] = {}
+    low_z_adj: Dict[str, List[str]] = {}
+    pump_caps: List[Tuple[str, str, float]] = []
+
+    def add_edge(u: str, v: str, cost: float, is_pass_d: bool, is_d: bool) -> None:
+        adj.setdefault(u, []).append((v, cost, is_pass_d, is_d))
+
+    for comp in g.components:
+        na, nb = comp.nodes
+        if comp.type == "L":
+            add_edge(na, nb, 0.0, False, False)
+            add_edge(nb, na, 0.0, False, False)
+            low_z_adj.setdefault(na, []).append(nb)
+            low_z_adj.setdefault(nb, []).append(na)
+        elif comp.type == "R":
+            rv = float(comp.value or 0.0)
+            if rv <= 50e3:
+                drop_r = i_st * rv
+                add_edge(na, nb, drop_r, False, False)
+                add_edge(nb, na, drop_r, False, False)
+                if rv <= 10e3:
+                    low_z_adj.setdefault(na, []).append(nb)
+                    low_z_adj.setdefault(nb, []).append(na)
+        elif comp.type == "D":
+            mod = comp.model or "DACT"
+            is_pass = mod != "DACT"
+            add_edge(na, nb, vf_map.get(mod, vf_body), is_pass, True)
+        elif comp.type == "S":
+            # NMOS body diode conducts passively source(nb) -> drain(na) even while gate is OFF
+            add_edge(nb, na, vf_body, False, True)
+        elif comp.type == "C":
+            cv = float(comp.value or 0.0)
+            if cv >= 1e-9:
+                pump_caps.append((na, nb, cv))
+
+    def dijkstra(src: str) -> Dict[str, Tuple[float, bool]]:
+        # Returns node -> (min_drop_v, used_any_passive_diode)
+        best: Dict[str, Tuple[float, bool]] = {src: (0.0, False)}
+        pq: List[Tuple[float, int, str, bool]] = [(0.0, 0, src, False)]
+        seq = 0
+        while pq:
+            d, _s, u, used_p = heapq.heappop(pq)
+            cur = best.get(u)
+            if cur is not None and d > cur[0] + 1e-12:
+                continue
+            for v, w, is_p, _is_d in adj.get(u, ()):
+                nd = d + w
+                np_flag = used_p or is_p
+                prev = best.get(v)
+                if prev is None or nd < prev[0] - 1e-12 or (abs(nd - prev[0]) <= 1e-12 and np_flag and not prev[1]):
+                    best[v] = (nd, np_flag)
+                    seq += 1
+                    heapq.heappush(pq, (nd, seq, v, np_flag))
+        return best
+
+    d_from_pzp = dijkstra("pzp")
+    d_from_pzn = dijkstra("pzn")
+    d_from_0 = dijkstra("0")
+
+    def _get(tbl: Dict[str, Tuple[float, bool]], nd: str) -> Tuple[float, bool]:
+        return tbl.get(nd, (math.inf, False))
+
+    po_d, po_p = _get(d_from_pzp, "out")
+    no_d, no_p = _get(d_from_pzn, "out")
+    g0p_d, g0p_p = _get(d_from_0, "pzp")
+    g0n_d, g0n_p = _get(d_from_0, "pzn")
+
+    # Rectifier loop: one terminal forwards to out while the other returns from ground
+    pos_drop = po_d + g0n_d
+    neg_drop = no_d + g0p_d
+    if pos_drop <= neg_drop:
+        rect_drop = pos_drop
+        rect_used_pass = po_p or g0n_p
+    else:
+        rect_drop = neg_drop
+        rect_used_pass = no_p or g0p_p
+    has_dc_rect_path = math.isfinite(rect_drop)
+    est_vout_rect = max(0.0, voc - rect_drop) if has_dc_rect_path else 0.0
+
+    # Nodes low-Z reachable from pzp or pzn (e.g. through L or small R)
+    def low_z_cluster(roots: Sequence[str]) -> set:
+        vis = set(roots)
+        stk = list(roots)
+        while stk:
+            u = stk.pop()
+            for v in low_z_adj.get(u, ()):
+                if v not in vis:
+                    vis.add(v)
+                    stk.append(v)
+        return vis
+
+    pz_cluster = low_z_cluster(["pzp", "pzn"])
+    pumped_nodes: set = set()
+    for ca, cb, _cv in pump_caps:
+        if ca in pz_cluster and cb not in ("0", "out") and cb not in pz_cluster:
+            pumped_nodes.add(cb)
+        if cb in pz_cluster and ca not in ("0", "out") and ca not in pz_cluster:
+            pumped_nodes.add(ca)
+
+    # Detect Karthaus / Villard split-capacitor doubler (one piezo terminal capacitively coupled to both out and 0)
+    karthaus_mult = False
+    for pz_nd, other_nd in (("pzn", "pzp"), ("pzp", "pzn")):
+        c_to_out = any({ca, cb} == {pz_nd, "out"} for ca, cb, _ in pump_caps)
+        c_to_0 = any({ca, cb} == {pz_nd, "0"} for ca, cb, _ in pump_caps)
+        if c_to_out and c_to_0:
+            od_out, op_out = _get(d_from_pzp if other_nd == "pzp" else d_from_pzn, "out")
+            od_0, op_0 = _get(d_from_0, other_nd)
+            if math.isfinite(od_out) and math.isfinite(od_0):
+                karthaus_mult = True
+                karthaus_drop = od_out + od_0
+                karthaus_pass = op_out or op_0
+                break
+
+    # Detect passive/body-diode charge-pump chains from {0, pzp, pzn} -> ... -> out passing >=1 pumped node
+    best_mult_vout = 0.0
+    best_mult_pass = False
+    has_voltage_multiplier = False
+
+    if karthaus_mult:
+        has_voltage_multiplier = True
+        best_mult_vout = min(a.v_rating, max(0.0, 2.0 * voc - karthaus_drop))
+        best_mult_pass = karthaus_pass
+
+    if pumped_nodes:
+        # Bounded DFS for diode chains starting at 0, pzp, or pzn to out (max 8 hops)
+        chain_starts = ["0", "pzp", "pzn"]
+        for start in chain_starts:
+            stack: List[Tuple[str, float, int, int, bool, frozenset]] = [
+                (start, 0.0, 0, 0, False, frozenset([start]))
+            ]
+            while stack:
+                u, drop_acc, n_dio, k_pump, used_p, vis = stack.pop()
+                if u == "out":
+                    if k_pump >= 1 and n_dio >= 2:
+                        has_voltage_multiplier = True
+                        mult = min(4.0, 2.0 * k_pump)
+                        est_v = min(a.v_rating, max(0.0, mult * voc - drop_acc))
+                        if est_v > best_mult_vout + 1e-9 or (abs(est_v - best_mult_vout) <= 1e-9 and used_p and not best_mult_pass):
+                            best_mult_vout = est_v
+                            best_mult_pass = used_p
+                    continue
+                if len(vis) >= 9:
+                    continue
+                for v, w, is_p, is_d in adj.get(u, ()):
+                    if v in vis:
+                        continue
+                    kp = k_pump + (1 if (v in pumped_nodes and v != "out") else 0)
+                    ndio = n_dio + (1 if is_d else 0)
+                    stack.append((v, drop_acc + w, ndio, kp, used_p or is_p, vis | {v}))
+
+    # Classify into the exact 5 Paper-2 cold-start diagnosis modes
+    has_passive_rectifier = bool((has_dc_rect_path and rect_used_pass) or (has_voltage_multiplier and best_mult_pass))
+    est_vout = max(est_vout_rect, best_mult_vout)
+    est_vout = round(min(float(a.v_rating), est_vout), 4)
+
+    if has_voltage_multiplier and best_mult_vout >= v_uvlo:
+        return {
+            "plausible": True,
+            "est_vout_passive_v": est_vout,
+            "has_passive_rectifier": has_passive_rectifier,
+            "has_voltage_multiplier": True,
+            "mode": "passive_multiplier_ok",
+            "reason": f"passive voltage multiplier charges C_stor to ~{best_mult_vout:.2f} V >= UVLO {v_uvlo:.2f} V",
+        }
+    if has_dc_rect_path and est_vout_rect >= v_uvlo:
+        return {
+            "plausible": True,
+            "est_vout_passive_v": est_vout,
+            "has_passive_rectifier": has_passive_rectifier,
+            "has_voltage_multiplier": has_voltage_multiplier,
+            "mode": "passive_fbr_ok",
+            "reason": f"passive rectifier path charges C_stor to ~{est_vout_rect:.2f} V >= UVLO {v_uvlo:.2f} V",
+        }
+    if (not has_dc_rect_path) and (not has_voltage_multiplier):
+        return {
+            "plausible": False,
+            "est_vout_passive_v": 0.0,
+            "has_passive_rectifier": False,
+            "has_voltage_multiplier": False,
+            "mode": "rectifierless_open_switches",
+            "reason": (f"no passive path from (pzp, pzn) to out while switches are locked out below "
+                       f"UVLO {v_uvlo:.2f} V (back-to-back switches block both polarities; V(out)=0 V)"),
+        }
+    if has_passive_rectifier:
+        return {
+            "plausible": False,
+            "est_vout_passive_v": est_vout,
+            "has_passive_rectifier": True,
+            "has_voltage_multiplier": has_voltage_multiplier,
+            "mode": "fbr_sub_uvlo_low_voc",
+            "reason": (f"passive rectifier stalls at ~{est_vout:.2f} V < UVLO {v_uvlo:.2f} V at Voc={voc:.2f} V; "
+                       f"requires a passive voltage multiplier (Greinacher or CW2) to cold-start"),
+        }
+    return {
+        "plausible": False,
+        "est_vout_passive_v": est_vout,
+        "has_passive_rectifier": False,
+        "has_voltage_multiplier": has_voltage_multiplier,
+        "mode": "dact_only_body_stall",
+        "reason": (f"DACT active diodes are locked out below UVLO {v_uvlo:.2f} V and conduct only via parasitic "
+                   f"DBODY (~0.54 V/diode), stalling at ~{est_vout:.2f} V < {v_uvlo:.2f} V; attach passive DSCH "
+                   f"FBR/bypass or Greinacher/CW2 startup branch"),
+    }
