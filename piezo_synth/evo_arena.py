@@ -49,7 +49,7 @@ class ColdStartConfig:
     v_uvlo_on: float = 1.2
     v_uvlo_off: float = 1.0
     v_target: float = 1.5
-    v_clamp: float = 4.5
+    v_clamp: float = 3.3
     r_leak_ohm: float = 10.0e6
     i_sleep_a: float = 20.0e-9
     tstop_s: float = 0.5

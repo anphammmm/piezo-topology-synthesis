@@ -267,9 +267,10 @@ def evaluate_coldstart(g: Genome, a: Arena, sim, label: str = "cs",
     cfg = cfg or a.coldstart or ColdStartConfig()
     net = build_coldstart_netlist(g, a, cfg=cfg, variation=variation, title=label)
     (r,) = sim.run([(f"{label}#cs", net)])
-    if not r.ok:
+    m = r.meas or {}
+    has_all_req = all(m.get(k) is not None and math.isfinite(m[k]) for k in _CS_REQUIRED)
+    if not r.ok and not has_all_req:
         return ColdStartEval(False, False, False, None, None, 0.0, 0.0, 0.0, explain_sim_error(r.error))
-    m = r.meas
     missing = [k for k in _CS_REQUIRED if m.get(k) is None]
     if missing:
         return ColdStartEval(False, False, False, None, None, 0.0, 0.0, 0.0,
@@ -279,9 +280,15 @@ def evaluate_coldstart(g: Genome, a: Arena, sim, label: str = "cs",
         return ColdStartEval(False, False, False, None, None, 0.0, 0.0, 0.0,
                              f"cold-start measurements not finite: {', '.join(bad)}")
     t_uvlo_raw = m.get("t_uvlo")
-    t_uvlo = float(t_uvlo_raw) if (t_uvlo_raw is not None and math.isfinite(t_uvlo_raw)) else None
+    if "uv_ever" in m and m["uv_ever"] is not None:
+        t_uvlo = float(t_uvlo_raw) if (m["uv_ever"] > 0.5 and t_uvlo_raw is not None and math.isfinite(t_uvlo_raw)) else None
+    else:
+        t_uvlo = float(t_uvlo_raw) if (t_uvlo_raw is not None and math.isfinite(t_uvlo_raw)) else None
     t_target_raw = m.get("t_target")
-    t_target = float(t_target_raw) if (t_target_raw is not None and math.isfinite(t_target_raw)) else None
+    if "tg_ever" in m and m["tg_ever"] is not None:
+        t_target = float(t_target_raw) if (m["tg_ever"] > 0.5 and t_target_raw is not None and math.isfinite(t_target_raw)) else None
+    else:
+        t_target = float(t_target_raw) if (t_target_raw is not None and math.isfinite(t_target_raw)) else None
     vout_max = float(m["vout_max"])
     vout_end = float(m["vout_end"])
     uvlo_end = float(m["uvlo_end"])

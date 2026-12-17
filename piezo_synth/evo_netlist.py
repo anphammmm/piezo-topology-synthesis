@@ -554,10 +554,26 @@ def build_coldstart_netlist(g: Genome, a: Arena, cfg: Optional[ColdStartConfig] 
         peaks.append(f"abs({q})")
         vmaxs.append(f"abs(V(evo_rt{i}))")
 
+    # Failure-free monotone latches & time integrators for t_uvlo and t_target: LTspice 24 exits with returncode=1
+    # whenever a `.meas ... WHEN` fails on a non-starter, preventing sim_cache.jsonl caching and hiding vout_max.
+    # FIND V(...) AT=tstop always succeeds (returncode=0), caches non-starters, and yields sub-us exact crossing times.
+    L += [
+        f"Buvev 0 evo_uvev I=if((V(out)>={fmt(cfg.v_uvlo_on)})|(V(evo_uvev)>0.5),"
+        f"{gl}*(1-V(evo_uvev)),-{gl}*V(evo_uvev))",
+        f"Cuvev evo_uvev 0 {fmt(LATCH_C)}",
+        "Ruvev evo_uvev 0 1G",
+        "Btuv evo_tuv 0 V=idt(if(V(evo_uvev)>0.5,0,1),0)",
+        f"Btgev 0 evo_tgev I=if((V(out)>={fmt(cfg.v_target)})|(V(evo_tgev)>0.5),"
+        f"{gl}*(1-V(evo_tgev)),-{gl}*V(evo_tgev))",
+        f"Ctgev evo_tgev 0 {fmt(LATCH_C)}",
+        "Rtgev evo_tgev 0 1G",
+        "Bttg evo_ttg 0 V=idt(if(V(evo_tgev)>0.5,0,1),0)",
+    ]
+
     # Save only the node voltages referenced by Phase-1 .meas (cuts .raw 8.4x from ~288 MB to ~34 MB so 8 parallel
     # cold-start runs stay well inside a pod's 2-3 GiB /scratch budget while keeping .meas bit-identical).
     save_nodes = (
-        ["out", "evo_uvlo", "pzp", "pzn"]
+        ["out", "evo_uvlo", "evo_uvev", "evo_tuv", "evo_tgev", "evo_ttg", "pzp", "pzn"]
         + [x for x in nodes if x not in ("pzp", "pzn")]
         + [f"evo_l_{x.id}" for x in g.components if x.type == "L"]
         + [f"evo_rt{i}" for i in range(len(rated_v))]
@@ -567,8 +583,10 @@ def build_coldstart_netlist(g: Genome, a: Arena, cfg: Optional[ColdStartConfig] 
 
     t_tail = max(0.0, tstop - 4.0 * period)
     L += [
-        f".meas TRAN t_uvlo FIND time WHEN V(out)={fmt(cfg.v_uvlo_on)} RISE=1",
-        f".meas TRAN t_target FIND time WHEN V(out)={fmt(cfg.v_target)} RISE=1",
+        f".meas TRAN uv_ever FIND V(evo_uvev) AT={ft(tstop)}",
+        f".meas TRAN t_uvlo FIND V(evo_tuv) AT={ft(tstop)}",
+        f".meas TRAN tg_ever FIND V(evo_tgev) AT={ft(tstop)}",
+        f".meas TRAN t_target FIND V(evo_ttg) AT={ft(tstop)}",
         f".meas TRAN vout_max MAX V(out) FROM=0 TO={ft(tstop)}",
         f".meas TRAN vout_end AVG V(out) FROM={ft(t_tail)} TO={ft(tstop)}",
         f".meas TRAN uvlo_end FIND V(evo_uvlo) AT={ft(tstop)}",

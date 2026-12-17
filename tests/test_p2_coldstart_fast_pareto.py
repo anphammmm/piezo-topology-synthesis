@@ -77,7 +77,7 @@ class Paper2ArenasTest(unittest.TestCase):
     def test_coldstart_config_defaults_and_five_p2_arenas(self):
         cfg = ColdStartConfig()
         self.assertEqual((cfg.c_stor_f, cfg.v_uvlo_on, cfg.v_uvlo_off, cfg.v_target, cfg.v_clamp),
-                         (1.0e-6, 1.2, 1.0, 1.5, 4.5))
+                         (1.0e-6, 1.2, 1.0, 1.5, 3.3))
         self.assertEqual((cfg.r_leak_ohm, cfg.i_sleep_a, cfg.tstop_s, cfg.t_uvlo_max_s),
                          (10.0e6, 20.0e-9, 0.5, 0.4))
 
@@ -171,7 +171,7 @@ class ColdStartNetlistAndEvalTest(unittest.TestCase):
         self.assertIn("Cstor out 0 1e-06 ic=0", cs_net)
         self.assertIn("Rleak_out out 0 1e+07", cs_net)
         self.assertIn("Dreg_cs out evo_vclmp DIDEAL", cs_net)
-        self.assertIn("Vreg_cs evo_vref 0 4.5", cs_net)
+        self.assertIn("Vreg_cs evo_vref 0 3.3", cs_net)
         self.assertIn("Bctrl_q out 0 I=if(V(evo_uvlo)>0.5,", cs_net)
         self.assertNotIn("Vrect ", cs_net)
 
@@ -187,9 +187,10 @@ class ColdStartNetlistAndEvalTest(unittest.TestCase):
             self.assertIn(f"Dbody_{did} ", cs_net)
             self.assertIn(f"Sact_{did} ", cs_net)
             self.assertIn(f"evo_da_{did}", cs_net)
-        # Internal DACT helper nodes and clamp nodes must NOT pollute Brt rating filters
+        # Internal DACT helper nodes and clamp/latch nodes must NOT pollute Brt rating filters
         brt_lines = [ln for ln in cs_net.splitlines() if ln.startswith("Brt")]
-        self.assertFalse(any("evo_da_" in ln or "evo_vclmp" in ln or "evo_vref" in ln for ln in brt_lines))
+        self.assertFalse(any("evo_da_" in ln or "evo_vclmp" in ln or "evo_vref" in ln
+                             or "evo_uvev" in ln or "evo_tuv" in ln for ln in brt_lines))
         self.assertTrue(any("abs(V(pzp,out))" in ln for ln in brt_lines))
 
         # Detectors gated by evo_uvlo, phases & switch gates gated by evo_por
@@ -198,10 +199,10 @@ class ColdStartNetlistAndEvalTest(unittest.TestCase):
         self.assertIn("Bs_F1 0 evo_g_F1 I=if((V(evo_por)<0.5)|", cs_net)
         self.assertIn("Bgs_S1 evo_gs_S1 0 V=if((V(evo_por)>0.5)&", cs_net)
 
-        # All 7 Phase-1 measurements and .save trace filter present
-        self.assertIn("\n.save V(out) V(evo_uvlo) V(pzp) V(pzn) ", cs_net)
+        # All Phase-1 measurements and .save trace filter present
+        self.assertIn("\n.save V(out) V(evo_uvlo) V(evo_uvev) V(evo_tuv) V(evo_tgev) V(evo_ttg) V(pzp) V(pzn) ", cs_net)
         self.assertNotIn("plotwinsize=0", cs_net)
-        for mname in ("t_uvlo", "t_target", "vout_max", "vout_end", "uvlo_end", "vmax_cs", "vpeak_cs"):
+        for mname in ("uv_ever", "t_uvlo", "tg_ever", "t_target", "vout_max", "vout_end", "uvlo_end", "vmax_cs", "vpeak_cs"):
             self.assertIn(f".meas TRAN {mname} ", cs_net)
 
     def test_purely_passive_circuit_omits_bctrl_q_and_keeps_direct_dsch(self):
@@ -231,8 +232,15 @@ class ColdStartNetlistAndEvalTest(unittest.TestCase):
         sim_stall = Simulator(be_stall, Path(tempfile.mkdtemp()), workers=2)
         ev1 = evo_eval.evaluate_coldstart(g, A_WIDE_CS, sim_stall, label="stall")
         ev2 = evo_eval.evaluate_coldstart(g, A_WIDE_CS, sim_stall, label="stall")
-        self.assertTrue(ev1.ok)
-        self.assertFalse(ev1.started)
+        # 2b. LTspice 24 failure-free FIND latch mode (uv_ever=0.0, t_uvlo=0.5): ok=True, started=False, t_uvlo_s=None
+        be_lt24 = FakeBackend(lambda t: {
+            "uv_ever": 0.0, "t_uvlo": 0.5, "tg_ever": 0.0, "t_target": 0.5,
+            "vout_max": 0.99, "vout_end": 0.99, "uvlo_end": 0.0, "vmax_cs": 1.65,
+        })
+        ev_lt24 = evo_eval.evaluate_coldstart(g, A_WIDE_CS, Simulator(be_lt24, Path(tempfile.mkdtemp()), workers=2))
+        self.assertEqual((ev_lt24.ok, ev_lt24.started, ev_lt24.t_uvlo_s, ev_lt24.t_target_s),
+                         (True, False, None, None))
+        self.assertAlmostEqual(ev_lt24.vout_max, 0.99)
         self.assertTrue(ev1.feasible)
         self.assertIsNone(ev1.t_uvlo_s)
         self.assertEqual(len(be_stall.calls), 1)  # cached cleanly!
