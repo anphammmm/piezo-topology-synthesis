@@ -13,7 +13,7 @@ import json
 from typing import Dict, List, Optional
 
 from .evo_arena import Arena, p_fbr_star
-from .evo_genome import DIODE_MODELS, DUR_LIMITS, MAX_DETECTORS, MAX_PHASES
+from .evo_genome import DIODE_MODELS, DUR_LIMITS, GAP_LIMITS, MAX_DETECTORS, MAX_PHASES, MAX_REPEAT
 from .llm import _top_level_json
 from .spec import LIMITS
 
@@ -90,13 +90,16 @@ Fact: the human SSHI's ideal operating voltage is Voc/(1-flip efficiency), about
 def _schema_text(a: Arena, human: dict) -> str:
     lo_abs, hi_abs = DUR_LIMITS["abs"]
     lo_lc, hi_lc = DUR_LIMITS["lc"]
+    lo_gap, hi_gap = GAP_LIMITS
     example = json.dumps(human.get("genome") or {}, indent=1)
     return f"""CIRCUIT FORMAT (JSON genome)
 {{"name": str, "notes": str,
  "components": [{{"id": str, "type": "R"|"C"|"L"|"D"|"S", "nodes": [n1, n2], "value": number or "120u", "model": diode model}}],
  "detectors": [{{"id": str, "plus": node, "minus": node, "edge": "rise"|"fall", "hyst": volts (optional)}}],
  "phases": [{{"id": str, "trigger": detector id or "end:<phase id>", "switches": [switch ids],
-             "dur_kind": "abs"|"lc", "dur": number, "lc": [inductor id, capacitor id or "Cp"]}}]}}
+             "dur_kind": "abs"|"lc", "dur": number, "lc": [inductor id, capacitor id or "Cp"],
+             "until": "zcs:<inductor id>"|"det:<detector id>" (optional),
+             "repeat": int (1-{MAX_REPEAT}, optional), "gap": seconds (optional)}}]}}
 Rules:
 - Nodes: "0" (ground), "pzp" and "pzn" (the piezo terminals), "out" (held at V_rect); other names are
   internal (lower case, start with a letter, max 12 chars). Nodes starting with "pz" (other than pzp, pzn)
@@ -115,14 +118,22 @@ Rules:
 - A phase closes its switches for "dur" seconds ("abs", {lo_abs:g}-{hi_abs:g}) or for dur x pi*sqrt(L*C)
   ("lc", {lo_lc:g}-{hi_lc:g}; dur 1.0 is half an LC period, the classic flip that inverts a capacitor's voltage;
   dur 0.5 is a quarter period, when all the capacitor's energy is in the inductor). A phase starts when its
-  detector fires, or when another phase ends ("end:F1"). A phase is a one-shot: once started it
+  detector fires, or when another phase ends ("end:F1"). A phase is a one-shot: without "until", once started it
   runs its whole duration whatever its detector does meanwhile, and it can start again only after its
   detector's output went back to 0 (a chained phase: after the phase it follows ran again).
+  Optional "until" ("zcs:<inductor id>" | "det:<detector id>"): "zcs:L1" opens the phase's switches automatically
+  when L1's current crosses zero (eliminating C_oss cut-off voltage ringing above {a.v_rating:g} V; experiences the same
+  {a.tech.det_delay_s * 1e9:.3g} ns comparator delay and costs 1 comparator {a.tech.p_det_w * 1e9:.3g} nW); "det:Z3" stops
+  the phase early when detector Z3 fires; "dur" acts as the maximum timeout.
+  Optional "repeat" (int 1-{MAX_REPEAT}) and "gap" ({lo_gap:g}-{hi_gap:g} seconds): fires a burst of repeat identical
+  pulses separated by gap seconds (repeat pulses count as repeat phases toward the hardware class cap {a.limits.n_phase},
+  and add 1 counter timer to P_ctrl, so only use repeat > 1 when {a.limits.n_phase} has room).
   A phase may close no switch: it is then a pure delay (a timer, same cost as any phase) whose end can
   start another phase, e.g. wait after a detector fires, then flip.
   An inductor whose current is cut by an opening switch rings with the switch capacitance and can exceed
-  the rating: time phases so the current is near zero when they end. Every switch must be closed by some phase; every
-  detector must trigger some phase. At most {MAX_DETECTORS} detectors and {MAX_PHASES} phases (class: {a.limits.n_phase}).
+  the rating: time phases so the current is near zero when they end, or use "until": "zcs:<inductor id>".
+  Every switch must be closed by some phase; every detector must trigger or stop some phase.
+  At most {MAX_DETECTORS} detectors and {MAX_PHASES} phases (class: {a.limits.n_phase}).
 - Values are starting points: a CMA-ES sizer tunes every R, C, L and duration (and V_rect) afterwards.
 
 HUMAN BASELINE (format example only; do not resubmit it, it is the circuit to beat):

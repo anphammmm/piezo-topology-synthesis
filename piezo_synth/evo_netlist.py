@@ -115,8 +115,12 @@ def _schedule(g: Genome, secs: Dict[str, float]) -> Dict[str, Tuple[str, float]]
         if pid not in out:
             t = by_id[pid].trigger
             if t.startswith("end:"):
-                root, off = resolve(t[4:])
-                out[pid] = (root, off + secs[t[4:]])
+                prev_id = t[4:]
+                prev = by_id[prev_id]
+                root, off = resolve(prev_id)
+                rep = max(1, getattr(prev, "repeat", 1))
+                span = rep * secs[prev_id] + max(0, rep - 1) * getattr(prev, "gap", 0.0)
+                out[pid] = (root, off + span)
             else:
                 out[pid] = (t, 0.0)
         return out[pid]
@@ -252,15 +256,20 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
             if ph.until.startswith("zcs:"):
                 il = f"I(L_{ph.until[4:]})"
                 zp, zn = f"V(evo_zp_{ph.id})", f"V(evo_zn_{ph.id})"
+                zf = f"V(evo_zf_{ph.id})"
                 L.append(f"Bzp_{ph.id} 0 evo_zp_{ph.id} I=if({s}<0.5,-{gl}*{zp},"
-                         f"if(({il}>5e-6)|({zp}>0.5),{gl}*(1-{zp}),-{gl}*{zp}))")
+                         f"if((({il}>5e-6)&({zn}<0.5))|({zp}>0.5),{gl}*(1-{zp}),-{gl}*{zp}))")
                 L.append(f"Czp_{ph.id} evo_zp_{ph.id} 0 {fmt(LATCH_C)}")
                 L.append(f"Rzp_{ph.id} evo_zp_{ph.id} 0 1G")
                 L.append(f"Bzn_{ph.id} 0 evo_zn_{ph.id} I=if({s}<0.5,-{gl}*{zn},"
-                         f"if(({il}<-5e-6)|({zn}>0.5),{gl}*(1-{zn}),-{gl}*{zn}))")
+                         f"if((({il}<-5e-6)&({zp}<0.5))|({zn}>0.5),{gl}*(1-{zn}),-{gl}*{zn}))")
                 L.append(f"Czn_{ph.id} evo_zn_{ph.id} 0 {fmt(LATCH_C)}")
                 L.append(f"Rzn_{ph.id} evo_zn_{ph.id} 0 1G")
-                stop_cond = f"({stop_cond})|(({zp}>0.5)&({il}<=0))|(({zn}>0.5)&({il}>=0))"
+                raw_zcs = f"if((({zp}>0.5)&({il}<=0))|(({zn}>0.5)&({il}>=0)),1,0)"
+                L.append(f"Bzdf_{ph.id} 0 evo_zf_{ph.id} I=if({s}<0.5,-{gl}*{zf},{gf}*({raw_zcs}-{zf}))")
+                L.append(f"Czdf_{ph.id} evo_zf_{ph.id} 0 {fmt(LATCH_C)}")
+                L.append(f"Rzdf_{ph.id} evo_zf_{ph.id} 0 1G")
+                stop_cond = f"({stop_cond})|({zf}>0.6)"
             elif ph.until.startswith("det:"):
                 zid = ph.until[4:]
                 stop_cond = f"({stop_cond})|(({tm}>{fmt(2 * det_delay)})&(V(evo_t_{zid})>0.5))"
@@ -315,8 +324,12 @@ def build_arena_netlist(g: Genome, a: Arena, vrect: float, n_cycles: Optional[in
     L.append(f".meas TRAN pout PARAM e_out/{ft(t1 - t0)}")
     counts = []
     for ph in g.phases:
-        L.append(f".meas TRAN on_{ph.id} INTEG V(evo_g_{ph.id}) {win}")
-        counts.append(f"{len(set(ph.switches))}*on_{ph.id}/{fmt(secs[ph.id])}")
+        if ph.until is None:
+            L.append(f".meas TRAN on_{ph.id} INTEG V(evo_g_{ph.id}) {win}")
+            counts.append(f"{len(set(ph.switches))}*on_{ph.id}/{fmt(secs[ph.id])}")
+        else:
+            L.append(f".meas TRAN pls_{ph.id} INTEG max(0,I(Cs_{ph.id})) {win}")
+            counts.append(f"{len(set(ph.switches))}*pls_{ph.id}/{fmt(LATCH_C)}")
     L.append(f".meas TRAN nflip PARAM {'+'.join(counts) if counts else '0'}")
     # Rated voltages: every node and the voltage across each switch, diode and capacitor. The rating applies
     # to sustained voltages: the magnitude of each one is low-passed at RATING_TAU, so the few-hundred-ns

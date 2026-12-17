@@ -126,9 +126,16 @@ class _PhaseState:
     timer: float = 0.0
     zp: bool = False
     zn: bool = False
+    zf_val: float = 0.0
     win_on_time: float = 0.0
     total_on_time: float = 0.0
+    pulse_start_t: float = 0.0
+    last_pulse_dur: float = 0.0
+    win_pulses: float = 0.0
     n_pulses: int = 0
+    n_starts: int = 0
+    start_cyc: int = -1
+    cyc_starts: int = 0
 
 
 def _diode_params(model: str, a: Arena) -> Tuple[float, float, float, bool, float, float]:
@@ -166,6 +173,8 @@ def fast_point(
     vrect: float,
     n_cycles: int = 12,
     avg_cycles: int = 4,
+    _inv_cache: Optional[Dict[tuple, np.ndarray]] = None,
+    _dio_rhs_cache: Optional[Dict[Tuple[int, ...], np.ndarray]] = None,
 ) -> FastPointResult:
     """Run a fast switched MNA transient simulation at one rectified output voltage."""
     t_wall0 = time.perf_counter()
@@ -195,12 +204,60 @@ def fast_point(
     t0 = (n_cycles - avg_cycles) * period
     t1 = tstop
     win_dur = t1 - t0
-    tramp = ramp_cycles(n_cycles, avg_cycles) * period
+    has_ind = any(c.type == "L" for c in g_exp.components)
+    n_user_caps = sum(c.type == "C" for c in g_exp.components)
+    if (not has_ind) and n_user_caps >= 2:
+        rc = max(ramp_cycles(n_cycles, avg_cycles), min(8, (n_cycles - avg_cycles) // 2))
+    else:
+        rc = ramp_cycles(n_cycles, avg_cycles)
+    tramp = rc * period
     t_rt_start = max(0.0, t0 - 30.0 * RATING_TAU)
+
+    # ---- Identify isolated back-to-back co-gated switch midpoints (transmission gates)
+    # Restricted strictly to large inductorless switched-capacitor arrays (>=16 switches, 0 inductors)
+    # so smaller circuits and all inductive topologies keep explicit MNA midpoints + Coss charge trapping.
+    n_sw_orig = sum(c.type == "S" for c in g_exp.components)
+    n_ind_orig = sum(c.type == "L" for c in g_exp.components)
+    allow_tg_elim = (n_sw_orig >= 16) and (n_ind_orig == 0)
+    add_explicit_coss = (n_sw_orig < 16) or (n_ind_orig > 0)
+
+    tg_midpoints: set = set()
+    tg_partner_skip: set = set()
+    tg_merged_other: Dict[str, Tuple[str, str, str, str, bool]] = {}  # c1.id -> (c2.id, ob, oa, mid_nd, is_common_src)
+    if allow_tg_elim:
+        det_sensed = {d.plus for d in g_exp.detectors} | {d.minus for d in g_exp.detectors}
+        node_incident: Dict[str, List] = {}
+        for comp in g_exp.components:
+            for nd in comp.nodes:
+                node_incident.setdefault(nd, []).append(comp)
+        phases_of_sw: Dict[str, List[str]] = {}
+        for ph in g_exp.phases:
+            for sid in set(ph.switches):
+                phases_of_sw.setdefault(sid, []).append(ph.id)
+
+        for nd, inc in node_incident.items():
+            if nd in ("0", "pzp", "pzn", "out") or nd in det_sensed or len(inc) != 2:
+                continue
+            c1, c2 = inc[0], inc[1]
+            if c1.type != "S" or c2.type != "S" or c1.id == c2.id:
+                continue
+            if phases_of_sw.get(c1.id) != phases_of_sw.get(c2.id) or not phases_of_sw.get(c1.id):
+                continue
+            if c1.nodes[1] == nd and c2.nodes[1] == nd:
+                oa, ob, is_csrc = c1.nodes[0], c2.nodes[0], True
+            elif c1.nodes[0] == nd and c2.nodes[0] == nd:
+                oa, ob, is_csrc = c1.nodes[1], c2.nodes[1], False
+            else:
+                continue
+            if oa == ob:
+                continue
+            tg_midpoints.add(nd)
+            tg_merged_other[c1.id] = (c2.id, ob, oa, nd, is_csrc)
+            tg_partner_skip.add(c2.id)
 
     # ---- Build node table (ground '0' sits at index n_nodes with fixed voltage 0.0)
     node_names: List[str] = ["pzp", "pzn", "out"]
-    seen_nodes = {"0", "pzp", "pzn", "out"}
+    seen_nodes = {"0", "pzp", "pzn", "out"} | tg_midpoints
     for comp in g_exp.components:
         for nd in comp.nodes:
             if nd not in seen_nodes:
@@ -239,22 +296,45 @@ def fast_point(
             stamp_g(G_base, idx, gnd, g_bleed)
 
     cap_tuples: List[Tuple[int, int, float]] = [(idx_pzp, idx_pzn, a.cp_f)]
-    if a.cshunt_f > 0.0:
-        for idx in range(user_node_count):
-            cap_tuples.append((idx, gnd, a.cshunt_f))
+    cshunt_val = float(a.cshunt_f) if a.cshunt_f > 0.0 else 0.0
 
     inductors: List[_IndSpec] = []
     diodes: List[_DiodeSpec] = []
     body_diodes: List[Tuple[int, int, int, float, float, int]] = []  # (d_idx, ia, ib, vf, gon, sw_bit)
-    switches: List[Tuple[int, int, int]] = []  # (ia, ib, bit)
+    switches: List[Tuple[int, int, int, float]] = []  # (ia, ib, bit, dg_on)
+    tg_virtual_specs: List[Tuple[int, int, int, int, bool]] = []  # (v_idx, ia, ib, bit, is_csrc)
     sw_bit_by_id: Dict[str, int] = {}
-    rated_pairs: List[Tuple[int, int]] = [(idx, gnd) for idx in range(user_node_count)]
+    rated_pairs: List[Tuple[int, int]] = [(idx, gnd) for idx in range(n_nodes)]
+    next_virt_idx = n_nodes + 1
 
     g_sw_on = 1.0 / max(tech.ron_ohm, 1e-3)
     g_sw_off = 1.0 / max(tech.roff_ohm, 1e6)
+    dg_sw_on = g_sw_on - g_sw_off
     g_body_on = 1.0 / 2.0
+    coss_sw = max(float(tech.coss_f), 1e-12)
 
     for comp in g_exp.components:
+        if comp.type == "S":
+            if comp.id in tg_partner_skip:
+                continue
+            if comp.id in tg_merged_other:
+                c2_id, ob_name, oa_name, _mid_name, is_csrc = tg_merged_other[comp.id]
+                ia = node_idx[oa_name]
+                ib = node_idx[ob_name]
+                bit = 1 << len(switches)
+                sw_bit_by_id[comp.id] = bit
+                sw_bit_by_id[c2_id] = bit
+                switches.append((ia, ib, bit, 0.5 * dg_sw_on))
+                stamp_g(G_base, ia, ib, 0.5 * g_sw_off)
+                v_idx = next_virt_idx
+                next_virt_idx += 1
+                tg_virtual_specs.append((v_idx, ia, ib, bit, is_csrc))
+                rated_pairs.append((v_idx, gnd))
+                if ia != gnd:
+                    rated_pairs.append((ia, v_idx))
+                if ib != gnd:
+                    rated_pairs.append((ib, v_idx))
+                continue
         ia = node_idx[comp.nodes[0]]
         ib = node_idx[comp.nodes[1]]
         if comp.type == "R":
@@ -279,6 +359,7 @@ def fast_point(
             ))
         elif comp.type == "D":
             vf, gon, goff, has_z, vz, gz = _diode_params(comp.model, a)
+            stamp_g(G_base, ia, ib, goff)
             diodes.append(_DiodeSpec(
                 ia=ia, ib=ib, vf=vf, gon=gon, goff=goff,
                 has_zener=has_z, vz=vz, gz=gz, is_body=False, sw_bit=0,
@@ -288,11 +369,14 @@ def fast_point(
         elif comp.type == "S":
             bit = 1 << len(switches)
             sw_bit_by_id[comp.id] = bit
-            switches.append((ia, ib, bit))
+            switches.append((ia, ib, bit, dg_sw_on))
+            stamp_g(G_base, ia, ib, g_sw_off)
+            if add_explicit_coss:
+                cap_tuples.append((ia, ib, coss_sw))
             d_idx = len(diodes)
             diodes.append(_DiodeSpec(
-                ia=ib, ib=ia, vf=0.65, gon=g_body_on, goff=g_sw_off,
-                has_zener=False, vz=0.0, gz=0.0, is_body=True, sw_bit=bit,
+                ia=ib, ib=ia, vf=0.65, gon=g_body_on, goff=0.0,
+                has_zener=True, vz=30.0, gz=g_body_on, is_body=True, sw_bit=bit,
             ))
             body_diodes.append((d_idx, ib, ia, 0.65, g_body_on, bit))
             if ia != gnd and ib != gnd:
@@ -300,8 +384,28 @@ def fast_point(
 
     uniq_rated = tuple(sorted({(ia, ib) if ib == gnd or ia < ib else (ib, ia) for ia, ib in rated_pairs}))
     n_rated = len(uniq_rated)
+    n_total_v = next_virt_idx
+    tg_specs_t = tuple(tg_virtual_specs)
+    n_tg = len(tg_specs_t)
+    v_tg_mid = [0.0] * n_tg
+    v_tg_mid_prev = [0.0] * n_tg
+    g_tg_tot = max(2.0 * g_sw_off + g_bleed, 1e-18)
+    tau_tg_mid = (2.0 * coss_sw + cshunt_val) / g_tg_tot
+    k_tg_eq = g_sw_off / g_tg_tot
     u_rt = [0.0] * n_rated
+    use_vec_rt = n_rated >= 24
+    v_rt_buf = [0.0] * n_total_v
+    if use_vec_rt:
+        rt_ia_np = np.array([p[0] for p in uniq_rated], dtype=np.intp)
+        rt_ib_np = np.array([p[1] for p in uniq_rated], dtype=np.intp)
+        u_rt_np = np.zeros(n_rated, dtype=np.float64)
+        v_ext_np = np.zeros(n_total_v, dtype=np.float64)
     rt_initialized = False
+
+    def fill_rt_voltages(v_src: List[float], mid_src: List[float]) -> None:
+        v_rt_buf[:n_nodes + 1] = v_src
+        for k_tg, (v_idx, _tia, _tib, _tbit, _is_csrc) in enumerate(tg_specs_t):
+            v_rt_buf[v_idx] = mid_src[k_tg]
 
     caps_t = tuple(cap_tuples)
     inds_t = tuple(inductors)
@@ -310,6 +414,18 @@ def fast_point(
     body_diodes_t = tuple(body_diodes)
     n_inds = len(inds_t)
     n_diodes = len(diodes_t)
+    has_any_zener = any(d.has_zener for d in diodes_t)
+    dio_fast_no_z = tuple((kd, d.ia, d.ib, d.vf + 1e-9, d.vf - 1e-13) for kd, d in enumerate(diodes_t))
+    dio_fast_z = tuple(
+        (kd, d.ia, d.ib, d.vf, d.vf + 1e-9, d.vf - 1e-13, d.has_zener, -d.vz, -d.vz - 1e-9, -d.vz + 1e-13)
+        for kd, d in enumerate(diodes_t)
+    )
+    dio_stamp_t = tuple((d.ia, d.ib, d.gon - d.goff, d.gz - d.goff) for d in diodes_t)
+    dio_rhs_info_t = tuple(
+        (d.ia, d.ib, d.gon * d.vf, d.gz * d.vz) for d in diodes_t
+    )
+    max_orig_repeat = max((max(1, getattr(ph, "repeat", 1)) for ph in g.phases), default=1)
+    chatter_limit_per_cycle = 240.0 * max_orig_repeat
     ind_idx_by_id = {ind.id: idx for idx, ind in enumerate(inds_t)}
 
     # ---- Switching controller setup
@@ -384,74 +500,113 @@ def fast_point(
     i_ind_prev = [0.0] * n_inds
     d_modes_tup: Tuple[int, ...] = (0,) * n_diodes
 
-    inv_cache: Dict[tuple, np.ndarray] = {}
-    dio_rhs_cache: Dict[Tuple[int, ...], np.ndarray] = {}
+    inv_cache: Dict[tuple, np.ndarray] = {} if _inv_cache is None else _inv_cache
+    dio_rhs_cache: Dict[Tuple[int, ...], np.ndarray] = {} if _dio_rhs_cache is None else _dio_rhs_cache
+    m_sw_cache: Dict[tuple, np.ndarray] = inv_cache.setdefault("_m_sw", {})  # type: ignore[assignment]
 
     def get_dio_rhs(modes_tup: Tuple[int, ...]) -> np.ndarray:
         vec = dio_rhs_cache.get(modes_tup)
         if vec is not None:
             return vec
         arr = np.zeros(n_nodes, dtype=np.float64)
-        for kd in range(n_diodes):
-            md = modes_tup[kd]
+        for kd, md in enumerate(modes_tup):
             if md == 1:
-                d = diodes_t[kd]
-                ioff = d.gon * d.vf
-                if d.ia != gnd:
-                    arr[d.ia] += ioff
-                if d.ib != gnd:
-                    arr[d.ib] -= ioff
+                dia, dib, ioff_f, _ = dio_rhs_info_t[kd]
+                if dia != gnd:
+                    arr[dia] += ioff_f
+                if dib != gnd:
+                    arr[dib] -= ioff_f
             elif md == -1:
-                d = diodes_t[kd]
-                ioff = d.gz * d.vz
-                if d.ia != gnd:
-                    arr[d.ia] -= ioff
-                if d.ib != gnd:
-                    arr[d.ib] += ioff
-        if len(dio_rhs_cache) > 96:
-            dio_rhs_cache.clear()
+                dia, dib, _, ioff_z = dio_rhs_info_t[kd]
+                if dia != gnd:
+                    arr[dia] -= ioff_z
+                if dib != gnd:
+                    arr[dib] += ioff_z
+        if len(dio_rhs_cache) >= 1024:
+            del dio_rhs_cache[next(iter(dio_rhs_cache))]
         dio_rhs_cache[modes_tup] = arr
         return arr
 
-    def get_a_inv(dt: float, alpha0: float, sw_mask: int, modes_tup: Tuple[int, ...]) -> np.ndarray:
-        key = (round(dt * 1e13), round(alpha0 * 1e6), sw_mask, modes_tup)
-        cached = inv_cache.get(key)
-        if cached is not None:
-            return cached
+    def get_m_sw(dt_key: int, a0_key: int, dt: float, alpha0: float, sw_mask: int) -> np.ndarray:
+        sw_key = (dt_key, a0_key, sw_mask)
+        cached_m = m_sw_cache.get(sw_key)
+        if cached_m is not None:
+            return cached_m
 
-        M = G_base.copy()
+        M_sw = G_base.copy()
         h2 = 0.5 * dt
         dm = pz_m + h2 * pz_c + (h2 * h2) * pz_k
         g_mech = (h2 * pz_alpha * pz_alpha) / dm
-        stamp_g(M, idx_pzp, idx_pzn, g_mech)
+        M_sw[idx_pzp, idx_pzp] += g_mech
+        M_sw[idx_pzn, idx_pzn] += g_mech
+        M_sw[idx_pzp, idx_pzn] -= g_mech
+        M_sw[idx_pzn, idx_pzp] -= g_mech
 
         gc_scale = alpha0 / dt
         for c_ia, c_ib, c_v in caps_t:
-            stamp_g(M, c_ia, c_ib, gc_scale * c_v)
+            gc = gc_scale * c_v
+            M_sw[c_ia, c_ia] += gc
+            M_sw[c_ib, c_ib] += gc
+            M_sw[c_ia, c_ib] -= gc
+            M_sw[c_ib, c_ia] -= gc
+        if cshunt_val > 0.0:
+            g_sh = gc_scale * cshunt_val
+            for idx_sh in range(user_node_count):
+                M_sw[idx_sh, idx_sh] += g_sh
 
         gl_num = dt / alpha0
         for ind in inds_t:
-            stamp_g(M, ind.ia, ind.imid, gl_num / ind.l_val)
+            gl = gl_num / ind.l_val
+            M_sw[ind.ia, ind.ia] += gl
+            M_sw[ind.imid, ind.imid] += gl
+            M_sw[ind.ia, ind.imid] -= gl
+            M_sw[ind.imid, ind.ia] -= gl
 
-        for sia, sib, sbit in switches_t:
-            stamp_g(M, sia, sib, g_sw_on if (sw_mask & sbit) else g_sw_off)
+        if sw_mask:
+            for sia, sib, sbit, sdg in switches_t:
+                if sw_mask & sbit:
+                    M_sw[sia, sia] += sdg
+                    M_sw[sib, sib] += sdg
+                    M_sw[sia, sib] -= sdg
+                    M_sw[sib, sia] -= sdg
 
-        for kd in range(n_diodes):
-            d = diodes_t[kd]
-            md = modes_tup[kd]
-            gd = d.gon if md == 1 else (d.gz if md == -1 else d.goff)
-            stamp_g(M, d.ia, d.ib, gd)
+        if len(m_sw_cache) >= 2048:
+            del m_sw_cache[next(iter(m_sw_cache))]
+        m_sw_cache[sw_key] = M_sw
+        return M_sw
+
+    def solve_linear(
+        dt: float, alpha0: float, sw_mask: int, modes_tup: Tuple[int, ...], rhs_vec: np.ndarray
+    ) -> np.ndarray:
+        dt_key = round(dt * 1e15)
+        a0_key = round(alpha0 * 1e12)
+        key = (dt_key, a0_key, sw_mask, modes_tup)
+        cached = inv_cache.get(key)
+        if cached is not None:
+            return cached @ rhs_vec
+
+        M = get_m_sw(dt_key, a0_key, dt, alpha0, sw_mask).copy()
+        for kd, md in enumerate(modes_tup):
+            if md:
+                dia, dib, dgon, dgz = dio_stamp_t[kd]
+                dg = dgon if md == 1 else dgz
+                M[dia, dia] += dg
+                M[dib, dib] += dg
+                M[dia, dib] -= dg
+                M[dib, dia] -= dg
 
         A = M[:n_nodes, :n_nodes]
         try:
             A_inv = np.linalg.inv(A)
         except np.linalg.LinAlgError:
             A_inv = np.linalg.pinv(A + np.eye(n_nodes) * 1e-12)
-
-        if len(inv_cache) > 96:
-            inv_cache.clear()
+        if len(inv_cache) >= 2048:
+            for k_ev in inv_cache:
+                if k_ev != "_m_sw":
+                    del inv_cache[k_ev]
+                    break
         inv_cache[key] = A_inv
-        return A_inv
+        return A_inv @ rhs_vec
 
     rhs_fixed_np = np.zeros(n_nodes, dtype=np.float64)
     rhs_list_Scratch = [0.0] * (n_nodes + 1)
@@ -507,6 +662,10 @@ def fast_point(
                 ic_const = c_v * inv_dt * alpha1 * (v_curr[c_ia] - v_curr[c_ib])
                 rf[c_ia] -= ic_const
                 rf[c_ib] += ic_const
+            if cshunt_val > 0.0:
+                sh_k = cshunt_val * inv_dt * alpha1
+                for idx_sh in range(user_node_count):
+                    rf[idx_sh] -= sh_k * v_curr[idx_sh]
         else:
             for c_ia, c_ib, c_v in caps_t:
                 vc_n = v_curr[c_ia] - v_curr[c_ib]
@@ -514,6 +673,10 @@ def fast_point(
                 ic_const = c_v * inv_dt * (alpha1 * vc_n + alpha2 * vc_nm1)
                 rf[c_ia] -= ic_const
                 rf[c_ib] += ic_const
+            if cshunt_val > 0.0:
+                sh_k = cshunt_val * inv_dt
+                for idx_sh in range(user_node_count):
+                    rf[idx_sh] -= sh_k * (alpha1 * v_curr[idx_sh] + alpha2 * v_prev[idx_sh])
 
         inv_a0 = 1.0 / alpha0
         for kl in range(n_inds):
@@ -525,28 +688,38 @@ def fast_point(
         rhs_fixed_np[:] = rf[:n_nodes]
 
         # Fast path: iteration 0 check without allocating sets/lists when diode states hold
-        A_inv = get_a_inv(dt, alpha0, sw_mask, modes_tup)
-        v_np = A_inv @ (rhs_fixed_np + get_dio_rhs(modes_tup))
+        v_np = solve_linear(dt, alpha0, sw_mask, modes_tup, rhs_fixed_np + get_dio_rhs(modes_tup))
         v_list = v_np.tolist()
         v_list.append(0.0)
 
         changed = False
-        for kd in range(n_diodes):
-            d = diodes_t[kd]
-            vd = v_list[d.ia] - v_list[d.ib]
-            md = modes_tup[kd]
-            if md == 0:
-                if vd > d.vf + 1e-9 or (d.has_zener and vd < -d.vz - 1e-9):
-                    changed = True
-                    break
-            elif md == 1:
-                if vd < d.vf - 1e-13 or (d.has_zener and vd < -d.vz - 1e-9):
-                    changed = True
-                    break
-            else:
-                if vd > -d.vz + 1e-13 or vd > d.vf + 1e-9:
-                    changed = True
-                    break
+        if not has_any_zener:
+            for kd, dia, dib, vf_hi, vf_lo in dio_fast_no_z:
+                vd = v_list[dia] - v_list[dib]
+                if modes_tup[kd] == 0:
+                    if vd > vf_hi:
+                        changed = True
+                        break
+                else:
+                    if vd < vf_lo:
+                        changed = True
+                        break
+        else:
+            for kd, dia, dib, _vf_raw, vf_hi, vf_lo, has_z, _nvz_raw, vz_lo, vz_hi in dio_fast_z:
+                vd = v_list[dia] - v_list[dib]
+                md = modes_tup[kd]
+                if md == 0:
+                    if vd > vf_hi or (has_z and vd < vz_lo):
+                        changed = True
+                        break
+                elif md == 1:
+                    if vd < vf_lo or (has_z and vd < vz_lo):
+                        changed = True
+                        break
+                else:
+                    if vd > vz_hi or vd > vf_hi:
+                        changed = True
+                        break
 
         if changed:
             cur_modes = list(modes_tup)
@@ -557,40 +730,62 @@ def fast_point(
                 worst_viol = 0.0
                 worst_target = 0
                 any_ch = False
-                for kd in range(n_diodes):
-                    d = diodes_t[kd]
-                    vd = v_list[d.ia] - v_list[d.ib]
-                    md = cur_modes[kd]
-                    target = md
-                    viol = 0.0
-                    if md == 0:
-                        if vd > d.vf + 1e-9:
-                            target = 1
-                            viol = vd - d.vf
-                        elif d.has_zener and vd < -d.vz - 1e-9:
-                            target = -1
-                            viol = (-d.vz) - vd
-                    elif md == 1:
-                        if d.has_zener and vd < -d.vz - 1e-9:
-                            target = -1
-                            viol = (-d.vz) - vd
-                        elif vd < d.vf - 1e-13:
-                            target = 0
-                            viol = d.vf - vd
-                    else:
-                        if vd > d.vf + 1e-9:
-                            target = 1
-                            viol = vd - d.vf
-                        elif vd > -d.vz + 1e-13:
-                            target = 0
-                            viol = vd - (-d.vz)
-                    if target != md:
-                        any_ch = True
-                        next_modes[kd] = target
-                        if viol > worst_viol:
-                            worst_viol = viol
-                            worst_idx = kd
-                            worst_target = target
+                if not has_any_zener:
+                    for kd, dia, dib, vf_hi, vf_lo in dio_fast_no_z:
+                        vd = v_list[dia] - v_list[dib]
+                        md = cur_modes[kd]
+                        if md == 0:
+                            if vd > vf_hi:
+                                any_ch = True
+                                next_modes[kd] = 1
+                                viol = vd - vf_hi
+                                if viol > worst_viol:
+                                    worst_viol = viol
+                                    worst_idx = kd
+                                    worst_target = 1
+                        else:
+                            if vd < vf_lo:
+                                any_ch = True
+                                next_modes[kd] = 0
+                                viol = vf_lo - vd
+                                if viol > worst_viol:
+                                    worst_viol = viol
+                                    worst_idx = kd
+                                    worst_target = 0
+                else:
+                    for kd, dia, dib, vf_raw, vf_hi, vf_lo, has_z, nvz_raw, vz_lo, vz_hi in dio_fast_z:
+                        vd = v_list[dia] - v_list[dib]
+                        md = cur_modes[kd]
+                        target = md
+                        viol = 0.0
+                        if md == 0:
+                            if vd > vf_hi:
+                                target = 1
+                                viol = vd - vf_raw
+                            elif has_z and vd < vz_lo:
+                                target = -1
+                                viol = nvz_raw - vd
+                        elif md == 1:
+                            if has_z and vd < vz_lo:
+                                target = -1
+                                viol = nvz_raw - vd
+                            elif vd < vf_lo:
+                                target = 0
+                                viol = vf_raw - vd
+                        else:
+                            if vd > vf_hi:
+                                target = 1
+                                viol = vd - vf_raw
+                            elif vd > vz_hi:
+                                target = 0
+                                viol = vd - nvz_raw
+                        if target != md:
+                            any_ch = True
+                            next_modes[kd] = target
+                            if viol > worst_viol:
+                                worst_viol = viol
+                                worst_idx = kd
+                                worst_target = target
 
                 if not any_ch:
                     break
@@ -610,8 +805,7 @@ def fast_point(
 
                 visited.add(cand_tup)
                 modes_tup = cand_tup
-                A_inv = get_a_inv(dt, alpha0, sw_mask, modes_tup)
-                v_np = A_inv @ (rhs_fixed_np + get_dio_rhs(modes_tup))
+                v_np = solve_linear(dt, alpha0, sw_mask, modes_tup, rhs_fixed_np + get_dio_rhs(modes_tup))
                 v_list = v_np.tolist()
                 v_list.append(0.0)
 
@@ -638,6 +832,18 @@ def fast_point(
     v_prev = list(v_uic)
     i_ind_curr = list(i_uic)
     i_ind_prev = list(i_uic)
+    if n_tg > 0:
+        for k_tg, (_v_idx, tia, tib, _tbit, is_csrc) in enumerate(tg_specs_t):
+            va0 = v_curr[tia]
+            vb0 = v_curr[tib]
+            if is_csrc:
+                v_clamp = (va0 if va0 < vb0 else vb0) + 0.65
+                vm0 = 0.0 if 0.0 < v_clamp else v_clamp
+            else:
+                v_clamp = (va0 if va0 > vb0 else vb0) - 0.65
+                vm0 = 0.0 if 0.0 > v_clamp else v_clamp
+            v_tg_mid[k_tg] = vm0
+            v_tg_mid_prev[k_tg] = vm0
 
     # ---- Transient simulation loop
     t = 0.0
@@ -646,11 +852,19 @@ def fast_point(
     sw_mask = 0
     dt_coarse = period / 160.0
     post_sw_timer = 1.0
-
-    pending_cutoff = False
-    pending_cutoff_in_win = False
-    i_ext_before_cut = [0.0] * n_inds
-    v_node_before_cut = [0.0] * n_inds
+    ring_timer = 1.0
+    if n_inds > 0:
+        l_min = min(ind.l_val for ind in inds_t)
+        l_max = max(ind.l_val for ind in inds_t)
+        dt_ring_hi = round(min(max(18e-9, 0.35 * math.sqrt(l_min * coss_sw)), 40e-9) * 1e11) * 1e-11
+        dt_ring_lo = 2.0 * dt_ring_hi
+        tau_ring_max = 2.0 * tech.l_rp_k * math.sqrt(l_max * coss_sw)
+        ring_win = min(max(4.0e-6, 2.2 * tau_ring_max), 8.0e-6)
+    else:
+        dt_ring_hi = 0.1e-6
+        dt_ring_lo = 0.2e-6
+        ring_win = 0.0
+    t_ring_track = max(0.0, t_rt_start - 10e-6)
 
     e_out = 0.0
     e_port = 0.0
@@ -673,9 +887,20 @@ def fast_point(
 
     p_out_prev, p_port_prev, p_bd_prev = inst_powers(0.0, v_curr, v_m, sw_mask, d_modes_tup)
 
-    max_steps = max(40000, n_cycles * 2500)
+    max_steps = max(80000, n_cycles * max(3500, 450 * max(1, n_phases)))
     step_count = 0
     active_phases: List[_PhaseState] = []
+    bursting = False
+    n_dets = len(dets_t)
+    det_chatter_mult = max(1, min(n_dets, 2))
+    burst_all_thresh = max(36, 2 * n_phases + 8)
+    global_start_cyc = -1
+    cyc_det_starts = 0
+    cyc_all_starts = 0
+    tot_det_starts = 0
+    active_cyc_idx = -1
+    cyc_active_time = 0.0
+    duty_chatter_starts = 36 * max_orig_repeat
 
     while t < tstop - 1e-14:
         step_count += 1
@@ -688,14 +913,18 @@ def fast_point(
                 error="time step budget exceeded (chattering switching loop)",
             )
 
-        if pending_cutoff:
-            dt = 0.1e-6
-        elif active_phases:
+        if active_phases:
             min_rem = 1.0
             min_dur = 1.0
             min_elapsed = 1.0
             for ph in active_phases:
                 rem = ph.dur_s - ph.timer
+                if ph.until_kind == 1:
+                    il_c = i_ind_curr[ph.until_idx]
+                    if (ph.zp and il_c <= 1e-9) or (ph.zn and il_c >= -1e-9):
+                        rem_zf = tau_det * math.log(max((1.0 - ph.zf_val) / 0.4, 1.0)) + 1e-11
+                        if rem_zf < rem:
+                            rem = max(2e-9, rem_zf)
                 if rem < min_rem:
                     min_rem = rem
                 if ph.dur_s < min_dur:
@@ -705,20 +934,28 @@ def fast_point(
             if min_rem < 1e-9:
                 min_rem = 1e-9
             if min_elapsed < 20e-6:
-                cap = 0.25e-6 if n_inds > 0 else 0.38e-6
-                div = 28.0 if n_inds > 0 else 12.0
+                cap = (0.6e-6 if bursting else 0.25e-6) if n_inds > 0 else 0.38e-6
+                div = (7.0 if bursting else 28.0) if n_inds > 0 else (6.0 if bursting else 12.0)
             else:
                 cap = 4.0e-6
                 div = 24.0
-            dt_target = min(min_dur / div, cap)
+            dt_target = round(min(min_dur / div, cap) * 1e11) * 1e-11
             if dt_target < 1e-8:
                 dt_target = 1e-8
-            k_rem = int(min_rem / dt_target + 0.5)
-            if k_rem < 1:
-                k_rem = 1
-            dt = min_rem / k_rem
+            if min_rem > 1.25 * dt_target:
+                dt = dt_target
+            else:
+                dt = min_rem
+            if n_inds > 0 and (not bursting) and ring_timer < ring_win:
+                dt_r = (dt_ring_hi if ring_timer < 1.5e-6 else dt_ring_lo) if t >= t_ring_track else 0.25e-6
+                if dt > dt_r:
+                    dt = min_rem if min_rem <= 1.25 * dt_r else dt_r
         else:
-            if n_inds > 0 and post_sw_timer < 60e-6 and max(abs(x) for x in i_ind_curr) > 50e-6:
+            if n_inds > 0 and (not bursting) and t >= t_ring_track and ring_timer < ring_win:
+                dt = dt_ring_hi if ring_timer < 1.5e-6 else dt_ring_lo
+            elif n_inds > 0 and (not bursting) and ring_timer < 1.5e-6:
+                dt = 0.25e-6
+            elif n_inds > 0 and post_sw_timer < 60e-6 and max(abs(x) for x in i_ind_curr) > 50e-6:
                 dt = 0.45e-6
             elif force_bdf1 and post_sw_timer < 1e-6:
                 dt = 0.2e-6
@@ -733,16 +970,19 @@ def fast_point(
             dt = min(1e-12, tstop - t)
             if dt <= 0.0:
                 break
+        dt_q = round(dt * 1e15) * 1e-15
+        if dt_q >= 1e-12 and t + dt_q <= tstop + 1e-15:
+            dt = dt_q
 
         v_next, x_next, v_m_next, i_ind_next, modes_next = solve_step(
             t, dt, dt_prev, (not force_bdf1), sw_mask, d_modes_tup
         )
 
-        # Zero-current turn-off sub-step interpolation
+        # Zero-current turn-off sub-step interpolation: land right at zero-crossing so det_delay lag begins there
         if active_phases and n_inds > 0:
             zc_frac = 2.0
             for ph in active_phases:
-                if ph.until_kind == 1:
+                if ph.until_kind == 1 and ph.zf_val == 0.0:
                     il0 = i_ind_curr[ph.until_idx]
                     il1 = i_ind_next[ph.until_idx]
                     if ph.zp and il0 > 1e-6 and il1 < -1e-6:
@@ -754,7 +994,10 @@ def fast_point(
                         if f_zc < zc_frac:
                             zc_frac = f_zc
             if zc_frac < 0.98:
-                dt = max(2e-9, dt * zc_frac)
+                dt = max(2e-9, min(dt, dt * zc_frac + 0.5e-9))
+                dt_q2 = round(dt * 1e15) * 1e-15
+                if dt_q2 >= 1e-12 and t + dt_q2 <= tstop + 1e-15:
+                    dt = dt_q2
                 v_next, x_next, v_m_next, i_ind_next, modes_next = solve_step(
                     t, dt, dt_prev, False, sw_mask, d_modes_tup
                 )
@@ -762,53 +1005,75 @@ def fast_point(
         t_next = t + dt
         in_win = (t >= t0 - 1e-13)
 
-        open_blocked_ind = False
-        if pending_cutoff:
-            for kl in range(n_inds):
-                ind = inds_t[kl]
-                i_ext_after = (v_next[ind.imid] - v_next[ind.ib]) * ind.g_esr
-                i_before = i_ext_before_cut[kl]
-                if i_before * i_ext_after >= 0.0:
-                    i_cut = max(0.0, abs(i_before) - abs(i_ext_after))
+        if n_tg > 0:
+            if not rt_initialized and t_next >= t_rt_start:
+                v_tg_mid_prev[:] = v_tg_mid
+            alpha_tg_bleed = 1.0 - exp_fn(-dt / tau_tg_mid)
+            for k_tg, (_v_idx, tia, tib, tbit, is_csrc) in enumerate(tg_specs_t):
+                va = v_next[tia]
+                vb = v_next[tib]
+                if sw_mask & tbit:
+                    v_tg_mid[k_tg] = 0.5 * (va + vb)
                 else:
-                    i_cut = abs(i_before)
-                if i_cut > 25e-6:
-                    v_ring = v_node_before_cut[kl] + i_cut * ind.z_coss
-                    if pending_cutoff_in_win and v_ring > vring_est:
-                        vring_est = v_ring
-                if abs(i_before) > 1e-6 and abs(i_ext_after) < 0.05 * abs(i_before):
-                    i_ind_next[kl] = 0.0
-                    v_next[ind.imid] = v_next[ind.ia]
-                    open_blocked_ind = True
-            pending_cutoff = False
-            pending_cutoff_in_win = False
+                    dva = va - v_curr[tia]
+                    dvb = vb - v_curr[tib]
+                    vm = v_tg_mid[k_tg] + 0.5 * (dva + dvb)
+                    v_eq = k_tg_eq * (va + vb)
+                    vm += alpha_tg_bleed * (v_eq - vm)
+                    if is_csrc:
+                        v_clamp = (va if va < vb else vb) + 0.65
+                        if vm > v_clamp:
+                            vm = v_clamp
+                    else:
+                        v_clamp = (va if va > vb else vb) - 0.65
+                        if vm < v_clamp:
+                            vm = v_clamp
+                    v_tg_mid[k_tg] = vm
 
         # Only track 1-us low-pass rated filters within 30*RATING_TAU of measurement window
         if t_next >= t_rt_start:
-            if not rt_initialized:
+            alpha_rt = 1.0 - exp_fn(-dt / RATING_TAU)
+            if use_vec_rt:
+                if not rt_initialized:
+                    fill_rt_voltages(v_curr, v_tg_mid_prev)
+                    v_ext_np[:] = v_rt_buf
+                    u_rt_np[:] = np.abs(v_ext_np[rt_ia_np] - v_ext_np[rt_ib_np])
+                    rt_initialized = True
+                fill_rt_voltages(v_next, v_tg_mid)
+                v_ext_np[:] = v_rt_buf
+                qv_arr = np.abs(v_ext_np[rt_ia_np] - v_ext_np[rt_ib_np])
+                u_rt_np += alpha_rt * (qv_arr - u_rt_np)
+                if in_win:
+                    cur_u_max = float(u_rt_np.max())
+                    cur_raw_max = float(qv_arr.max())
+                    if cur_u_max > vmax_abs:
+                        vmax_abs = cur_u_max
+                    if cur_raw_max > vmax_raw_win:
+                        vmax_raw_win = cur_raw_max
+            else:
+                if not rt_initialized:
+                    fill_rt_voltages(v_curr, v_tg_mid_prev)
+                    for kr in range(n_rated):
+                        ria, rib = uniq_rated[kr]
+                        u_rt[kr] = abs(v_rt_buf[ria] - v_rt_buf[rib])
+                    rt_initialized = True
+                fill_rt_voltages(v_next, v_tg_mid)
+                cur_u_max = 0.0
+                cur_raw_max = 0.0
                 for kr in range(n_rated):
                     ria, rib = uniq_rated[kr]
-                    u_rt[kr] = abs(v_curr[ria] - v_curr[rib])
-                rt_initialized = True
-            alpha_rt = 1.0 - exp_fn(-dt / RATING_TAU)
-            cur_u_max = 0.0
-            cur_raw_max = 0.0
-            for kr in range(n_rated):
-                ria, rib = uniq_rated[kr]
-                qv = abs(v_next[ria] - v_next[rib])
-                if open_blocked_ind and qv > 30.0:
-                    qv = 30.0
-                if qv > cur_raw_max:
-                    cur_raw_max = qv
-                uv = u_rt[kr] + alpha_rt * (qv - u_rt[kr])
-                u_rt[kr] = uv
-                if uv > cur_u_max:
-                    cur_u_max = uv
-            if in_win:
-                if cur_u_max > vmax_abs:
-                    vmax_abs = cur_u_max
-                if cur_raw_max > vmax_raw_win:
-                    vmax_raw_win = cur_raw_max
+                    qv = abs(v_rt_buf[ria] - v_rt_buf[rib])
+                    if qv > cur_raw_max:
+                        cur_raw_max = qv
+                    uv = u_rt[kr] + alpha_rt * (qv - u_rt[kr])
+                    u_rt[kr] = uv
+                    if uv > cur_u_max:
+                        cur_u_max = uv
+                if in_win:
+                    if cur_u_max > vmax_abs:
+                        vmax_abs = cur_u_max
+                    if cur_raw_max > vmax_raw_win:
+                        vmax_raw_win = cur_raw_max
 
         if in_win or t_next >= t0 - dt_coarse:
             p_out_curr, p_port_curr, p_bd_curr = inst_powers(t_next, v_next, v_m_next, sw_mask, modes_next)
@@ -823,6 +1088,13 @@ def fast_point(
 
         for ph in active_phases:
             ph.total_on_time += dt
+        if sw_mask != 0:
+            step_cyc = int(t / period)
+            if step_cyc != active_cyc_idx:
+                active_cyc_idx = step_cyc
+                cyc_active_time = dt
+            else:
+                cyc_active_time += dt
 
         v_prev = v_curr
         v_curr = v_next
@@ -837,6 +1109,7 @@ def fast_point(
             post_sw_timer = 0.0
         else:
             post_sw_timer += dt
+        ring_timer += dt
 
         # ---- Update comparators (detectors)
         if dets_t:
@@ -870,24 +1143,52 @@ def fast_point(
                 ph.timer += dt
                 stop = ph.timer >= ph.dur_s - 1e-13
                 if not stop and ph.until_kind == 1:
-                    il_now = i_ind_curr[ph.until_idx]
-                    if (ph.zp and il_now <= 1e-9) or (ph.zn and il_now >= -1e-9):
-                        stop = True
+                    il0 = i_ind_prev[ph.until_idx]
+                    il1 = i_ind_curr[ph.until_idx]
+                    zc0 = (ph.zp and il0 <= 1e-9) or (ph.zn and il0 >= -1e-9)
+                    zc1 = (ph.zp and il1 <= 1e-9) or (ph.zn and il1 >= -1e-9)
+                    if zc0 and zc1:
+                        ph.zf_val = 1.0 - (1.0 - ph.zf_val) * exp_fn(-dt / tau_det)
+                    elif (not zc0) and (not zc1):
+                        if ph.zf_val > 0.0:
+                            ph.zf_val *= exp_fn(-dt / tau_det)
+                    elif (not zc0) and zc1:
+                        denom = abs(il0) + abs(il1)
+                        f_before = (abs(il0) / denom) if denom > 1e-18 else 0.0
+                        zf_mid = ph.zf_val * exp_fn(-(f_before * dt) / tau_det) if ph.zf_val > 0.0 else 0.0
+                        ph.zf_val = 1.0 - (1.0 - zf_mid) * exp_fn(-((1.0 - f_before) * dt) / tau_det)
                     else:
-                        if il_now > 5e-6:
-                            ph.zp = True
-                        if il_now < -5e-6:
-                            ph.zn = True
+                        denom = abs(il0) + abs(il1)
+                        f_in = (abs(il0) / denom) if denom > 1e-18 else 0.0
+                        zf_mid = 1.0 - (1.0 - ph.zf_val) * exp_fn(-(f_in * dt) / tau_det)
+                        ph.zf_val = zf_mid * exp_fn(-((1.0 - f_in) * dt) / tau_det)
+                    if (not ph.zn) and il1 > 5e-6:
+                        ph.zp = True
+                    elif (not ph.zp) and il1 < -5e-6:
+                        ph.zn = True
+                    if ph.zf_val >= 0.6 - 1e-9:
+                        stop = True
                 elif not stop and ph.until_kind == 2:
                     if ph.timer > 2.0 * det_delay and dets_t[ph.until_idx].out:
                         stop = True
 
                 if stop:
+                    t_start = ph.pulse_start_t
+                    actual_dur = max(t_next - t_start, 1e-12)
+                    ph.last_pulse_dur = actual_dur
+                    if t_next > t0 + 1e-13 and t_start < t1 - 1e-13:
+                        if t_start >= t0 - 1e-13 and t_next <= t1 + 1e-13:
+                            ph.win_pulses += 1.0
+                        else:
+                            ov = min(t_next, t1) - max(t_start, t0)
+                            if ov > 0.0:
+                                ph.win_pulses += min(1.0, ov / actual_dur)
                     ph.active = False
                     ph.armed = False
                     ph.timer = 0.0
                     ph.zp = False
                     ph.zn = False
+                    ph.zf_val = 0.0
                     ph.n_pulses += 1
                     just_ended[idx_p] = True
 
@@ -906,10 +1207,28 @@ def fast_point(
                             ph.active = True
                             ph.armed = False
                             ph.timer = 0.0
+                            ph.zf_val = 0.0
+                            ph.pulse_start_t = t_next
+                            cur_cyc = int(t_next / period)
+                            if cur_cyc != global_start_cyc:
+                                prev_cyc = global_start_cyc
+                                was_bursting = (
+                                    cyc_det_starts > 24
+                                    or cyc_all_starts > burst_all_thresh
+                                    or (prev_cyc >= 0 and any(p.start_cyc == prev_cyc and p.cyc_starts > 20 for p in phases_t))
+                                )
+                                global_start_cyc = cur_cyc
+                                cyc_det_starts = 0
+                                cyc_all_starts = 1
+                                bursting = was_bursting
+                            else:
+                                cyc_all_starts += 1
+                            if cyc_all_starts > burst_all_thresh:
+                                bursting = True
                             if ph.until_kind == 1:
                                 il_init = i_ind_curr[ph.until_idx]
                                 ph.zp = il_init > 5e-6
-                                ph.zn = il_init < -5e-6
+                                ph.zn = (not ph.zp) and (il_init < -5e-6)
                             else:
                                 ph.zp = False
                                 ph.zn = False
@@ -922,10 +1241,56 @@ def fast_point(
                             ph.active = True
                             ph.armed = False
                             ph.timer = 0.0
+                            ph.zf_val = 0.0
+                            ph.pulse_start_t = t_next
+                            ph.n_starts += 1
+                            tot_det_starts += 1
+                            cur_cyc = int(t_next / period)
+                            if cur_cyc != global_start_cyc:
+                                prev_cyc = global_start_cyc
+                                was_bursting = (
+                                    cyc_det_starts > 24
+                                    or cyc_all_starts > burst_all_thresh
+                                    or (prev_cyc >= 0 and any(p.start_cyc == prev_cyc and p.cyc_starts > 20 for p in phases_t))
+                                )
+                                global_start_cyc = cur_cyc
+                                cyc_det_starts = 1
+                                cyc_all_starts = 1
+                                bursting = was_bursting
+                            else:
+                                cyc_det_starts += 1
+                                cyc_all_starts += 1
+                            if cur_cyc != ph.start_cyc:
+                                ph.start_cyc = cur_cyc
+                                ph.cyc_starts = 1
+                            else:
+                                ph.cyc_starts += 1
+                            if ph.cyc_starts > 20 or cyc_det_starts > 24 or cyc_all_starts > burst_all_thresh:
+                                bursting = True
+                            cyc_factor = max(1.0, t_next / period)
+                            duty_chatter = (
+                                cyc_det_starts > duty_chatter_starts
+                                and active_cyc_idx == cur_cyc
+                                and cyc_active_time > 0.65 * period
+                            )
+                            if (
+                                duty_chatter
+                                or ph.cyc_starts > chatter_limit_per_cycle
+                                or ph.n_starts > chatter_limit_per_cycle * cyc_factor
+                                or cyc_det_starts > chatter_limit_per_cycle * det_chatter_mult
+                                or tot_det_starts > chatter_limit_per_cycle * det_chatter_mult * cyc_factor
+                            ):
+                                elapsed = (time.perf_counter() - t_wall0) * 1000.0
+                                return FastPointResult(
+                                    ok=False, feasible=False, vrect=vrect, g_net=0.0, p_out=0.0, p_ctrl=0.0,
+                                    port_vs_fbr=0.0, vmax_abs=vmax_abs, vring_est=vring_est, nflip_per_period=0.0,
+                                    body_diode_loss_frac=0.0, elapsed_ms=elapsed, warnings=[],
+                                    error="chattering switching loop",
+                                )
                             if ph.until_kind == 1:
                                 il_init = i_ind_curr[ph.until_idx]
                                 ph.zp = il_init > 5e-6
-                                ph.zn = il_init < -5e-6
+                                ph.zn = (not ph.zp) and (il_init < -5e-6)
                             else:
                                 ph.zp = False
                                 ph.zn = False
@@ -941,13 +1306,11 @@ def fast_point(
             turned_off = sw_mask & (~new_sw_mask)
             if turned_off and n_inds > 0:
                 for kl in range(n_inds):
-                    ind = inds_t[kl]
-                    i_ext_before_cut[kl] = (v_curr[ind.imid] - v_curr[ind.ib]) * ind.g_esr
-                    v_node_before_cut[kl] = max(abs(v_curr[ind.ia]), abs(v_curr[ind.ib]))
-                pending_cutoff = True
-                pending_cutoff_in_win = (t_next >= t0 - 1e-12)
+                    if abs(i_ind_curr[kl]) * inds_t[kl].z_coss > 0.25:
+                        ring_timer = 0.0
+                        break
 
-            force_bdf1 = (new_sw_mask != sw_mask) or modes_changed or open_blocked_ind
+            force_bdf1 = (new_sw_mask != sw_mask) or modes_changed
             sw_mask = new_sw_mask
         else:
             force_bdf1 = modes_changed
@@ -963,13 +1326,17 @@ def fast_point(
 
     nflip_win = 0.0
     for ph in phases_t:
-        if ph.n_unique_sw > 0 and ph.win_on_time > 0.0:
-            if ph.until_kind == 0:
-                eff_dur = ph.dur_s
-            else:
-                eff_dur = (ph.total_on_time / ph.n_pulses) if ph.n_pulses > 0 else ph.dur_s
-                eff_dur = max(eff_dur, 1e-8)
-            nflip_win += ph.n_unique_sw * (ph.win_on_time / eff_dur)
+        if ph.n_unique_sw <= 0:
+            continue
+        wp = ph.win_pulses
+        if ph.active and ph.pulse_start_t < t1 - 1e-13:
+            ov = t1 - max(ph.pulse_start_t, t0)
+            if ov > 0.0:
+                est_dur = ph.dur_s if ph.until_kind == 0 else (
+                    ph.last_pulse_dur if ph.last_pulse_dur > 0.0 else max(t1 - ph.pulse_start_t, ph.dur_s)
+                )
+                wp += min(1.0, ov / max(est_dur, 1e-12))
+        nflip_win += ph.n_unique_sw * wp
     nflip_per_period = nflip_win / avg_cycles
 
     pc = calc_p_ctrl(g, a, nflip_per_period)
@@ -1100,37 +1467,70 @@ def fast_evaluate_genome(
     n_cycles: int = 12,
     avg_cycles: int = 4,
 ) -> FastEvalResult:
-    """Sweep V_rect (4 default points + peak refinement) and return the best feasible operating point."""
+    """Sweep V_rect (up to 0.97 * v_rating + peak refinement up to 0.99 * v_rating) and return best feasible point."""
     t_wall0 = time.perf_counter()
     lo, hi = a.vrect_range
     vr = a.v_rating
 
     if vrects is not None:
         grid = [float(v) for v in vrects]
+        eval_grid = grid
         allow_refine = False
     else:
-        raw_grid = [0.2 * vr, 0.45 * vr, 0.7 * vr, 0.9 * vr]
+        raw_grid = [0.20 * vr, 0.45 * vr, 0.72 * vr, 0.88 * vr, 0.97 * vr]
         grid = []
-        for v in raw_grid:
+        for v in sorted(raw_grid):
             vc = round(min(max(v, lo), hi), 6)
             if all(abs(vc - x) > 1e-4 for x in grid):
                 grid.append(vc)
+        if len(grid) == 5:
+            eval_grid = [grid[1], grid[2], grid[0], grid[3], grid[4]]
+        else:
+            eval_grid = grid
         allow_refine = True
 
     pts: Dict[float, FastPointResult] = {}
-    for v in grid:
-        r = fast_point(g, a, v, n_cycles=n_cycles, avg_cycles=avg_cycles)
-        pts[v] = r
-        if not r.ok:
-            elapsed = (time.perf_counter() - t_wall0) * 1000.0
-            return FastEvalResult(
-                ok=False, feasible=False, g_net=0.0, p_out=0.0, p_ctrl=0.0, vrect=v,
-                port_vs_fbr=0.0, vmax_abs=0.0, vring_est=0.0, nflip_per_period=0.0,
-                tried=[], elapsed_ms=elapsed, warnings=list(r.warnings),
-                diagnosis=f"[{g.name}] SIMULATION ERROR: {r.error}", error=r.error,
-            )
+    shared_inv_cache: Dict[tuple, np.ndarray] = {}
+    shared_dio_cache: Dict[Tuple[int, ...], np.ndarray] = {}
+    last_err_res: Optional[FastPointResult] = None
+    last_err_v: float = eval_grid[0] if eval_grid else lo
+    chatter_aborts = 0
+
+    for v in eval_grid:
+        r = fast_point(
+            g, a, v, n_cycles=n_cycles, avg_cycles=avg_cycles,
+            _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
+        )
+        if r.ok:
+            pts[v] = r
+        else:
+            last_err_res = r
+            last_err_v = v
+            if "chattering" not in r.error:
+                elapsed = (time.perf_counter() - t_wall0) * 1000.0
+                return FastEvalResult(
+                    ok=False, feasible=False, g_net=0.0, p_out=0.0, p_ctrl=0.0, vrect=v,
+                    port_vs_fbr=0.0, vmax_abs=0.0, vring_est=0.0, nflip_per_period=0.0,
+                    tried=[], elapsed_ms=elapsed, warnings=list(r.warnings),
+                    diagnosis=f"[{g.name}] SIMULATION ERROR: {r.error}", error=r.error,
+                )
+            chatter_aborts += 1
+            if chatter_aborts >= 3 and not pts:
+                break
+
+    if not pts:
+        elapsed = (time.perf_counter() - t_wall0) * 1000.0
+        err_str = last_err_res.error if last_err_res is not None else "no V_rect points evaluated"
+        warns = list(last_err_res.warnings) if last_err_res is not None else []
+        return FastEvalResult(
+            ok=False, feasible=False, g_net=0.0, p_out=0.0, p_ctrl=0.0, vrect=last_err_v,
+            port_vs_fbr=0.0, vmax_abs=0.0, vring_est=0.0, nflip_per_period=0.0,
+            tried=[], elapsed_ms=elapsed, warnings=warns,
+            diagnosis=f"[{g.name}] SIMULATION ERROR: {err_str}", error=err_str,
+        )
 
     if allow_refine:
+        hi_ref = min(hi, 0.99 * vr)
         feas = sorted((p.vrect, p.g_net) for p in pts.values() if p.feasible)
         cand: Optional[float] = None
         if feas:
@@ -1138,26 +1538,76 @@ def fast_evaluate_genome(
             xs = sorted(pts.keys())
             idx = xs.index(best_x)
             xl = xs[idx - 1] if idx > 0 else lo
-            xr = xs[idx + 1] if idx + 1 < len(xs) else hi
+            xr = xs[idx + 1] if idx + 1 < len(xs) else max(best_x, hi_ref)
             if xr in pts and not pts[xr].feasible:
-                cand = 0.5 * (best_x + xr)
+                v_lo_m = pts[best_x].vmax_abs
+                v_hi_m = pts[xr].vmax_abs
+                if v_hi_m > v_lo_m + 1e-6 and v_lo_m < 0.99 * vr:
+                    frac = min(0.85, max(0.15, (0.99 * vr - v_lo_m) / (v_hi_m - v_lo_m)))
+                    cand = best_x + frac * (xr - best_x)
+                else:
+                    cand = 0.5 * (best_x + xr)
             elif xl in pts and not pts[xl].feasible:
-                cand = 0.5 * (best_x + xl)
+                v_lo_m = pts[best_x].vmax_abs
+                v_hi_m = pts[xl].vmax_abs
+                if v_hi_m > v_lo_m + 1e-6 and v_lo_m < 0.99 * vr:
+                    frac = min(0.85, max(0.15, (0.99 * vr - v_lo_m) / (v_hi_m - v_lo_m)))
+                    cand = best_x + frac * (xl - best_x)
+                else:
+                    cand = 0.5 * (best_x + xl)
             elif len(feas) >= 3:
                 near = sorted(feas, key=lambda t: abs(t[0] - best_x))[:3]
                 v_vert = _vertex_vrect(near)
                 if v_vert is not None:
                     cand = min(max(v_vert, xl), xr)
+                elif idx == len(xs) - 1 and best_x < hi_ref - 0.03:
+                    cand = hi_ref
         else:
             if all(abs(lo - x) > 0.05 for x in pts):
                 cand = lo
 
         if cand is not None:
-            vc = round(min(max(cand, lo), hi), 6)
+            vc = round(min(max(cand, lo), max(lo, hi_ref)), 6)
             if all(abs(vc - x) > 0.03 for x in pts):
-                r_ref = fast_point(g, a, vc, n_cycles=n_cycles, avg_cycles=avg_cycles)
+                r_ref = fast_point(
+                    g, a, vc, n_cycles=n_cycles, avg_cycles=avg_cycles,
+                    _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
+                )
                 if r_ref.ok:
                     pts[vc] = r_ref
+
+        # If every feasible point so far has g_net <= 0 (e.g. cut-off above Voc or control overhead near lo)
+        # while an adjacent evaluated point is infeasible with p_out > 0, bisect the active/feasible transition
+        # bracket up to 2 times to locate narrow feasible harvesting corridors.
+        for _ in range(2):
+            cur_feas = [p for p in pts.values() if p.feasible]
+            if not cur_feas or max(p.g_net for p in cur_feas) > 0.0:
+                break
+            if not any((not p.feasible) and p.p_out > 0.0 for p in pts.values()):
+                break
+            xs_sorted = sorted(pts.keys())
+            cand_pairs: List[Tuple[float, float, float, float]] = []
+            for i in range(len(xs_sorted) - 1):
+                xa, xb = xs_sorted[i], xs_sorted[i + 1]
+                pa, pb = pts[xa], pts[xb]
+                if pa.feasible != pb.feasible and (pa.p_out > 0.0 or pb.p_out > 0.0):
+                    vmid_cand = round(0.5 * (xa + xb), 6)
+                    if all(abs(vmid_cand - x) > 0.03 for x in pts):
+                        p_inf = pb if not pb.feasible else pa
+                        over_v = max(0.0, p_inf.vmax_abs - vr)
+                        max_po = max(pa.p_out, pb.p_out)
+                        cand_pairs.append((over_v, -max_po, xa, xb))
+            if not cand_pairs:
+                break
+            _, _, ba, bb = min(cand_pairs)
+            vmid = round(0.5 * (ba + bb), 6)
+            r_mid = fast_point(
+                g, a, vmid, n_cycles=n_cycles, avg_cycles=avg_cycles,
+                _inv_cache=shared_inv_cache, _dio_rhs_cache=shared_dio_cache,
+            )
+            if not r_mid.ok:
+                break
+            pts[vmid] = r_mid
 
     feas_pts = [p for p in pts.values() if p.feasible]
     elapsed = (time.perf_counter() - t_wall0) * 1000.0
@@ -1184,7 +1634,9 @@ def fast_evaluate_genome(
             error="",
         )
 
-    least_bad = min(pts.values(), key=lambda p: p.vmax_abs)
+    ok_pts = list(pts.values())
+    pos_pts = [p for p in ok_pts if p.p_out > 0.0]
+    least_bad = min(pos_pts or ok_pts, key=lambda p: p.vmax_abs)
     tried_all = sorted((p.vrect, p.g_net) for p in pts.values())
     err_msg = f"voltage rating: max |V| {least_bad.vmax_abs:.3g} V exceeds {a.v_rating:g} V at every V_rect tried"
     diag = _build_diagnosis(g, a, least_bad, False, tried_all)

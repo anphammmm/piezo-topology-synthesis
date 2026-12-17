@@ -20,23 +20,23 @@ SSHC_K = (2, 4, 8)
 
 
 def class_humans(a: Arena) -> Dict[str, Genome]:
-    """Human circuits inside a's class: the SSHI at each inductance of SSHI_L, the circuits encoded from papers
-    (the diode-blocked P-SSHI among them), the classic topologies (series SSHI, SECE, doubler, FBR) and the SSHC
-    with SSHC_K capacitors."""
+    """Human circuits inside a's class: the SSHI at each inductance of SSHI_L, the SSHC with SSHC_K capacitors,
+    all published circuits encoded from papers (both 417-token core and v2-DSL extended champions), and the classic
+    topologies (series SSHI, SECE, doubler, FBR)."""
     from .core_data import value_key
-    from .core_library import literature, sshc_multi
+    from .core_library import all_published_circuits, sshc_multi
     from .evo_humans import KNOWN_TOPOLOGIES, fbr, sshi
     cands: Dict[str, Genome] = {"fbr": fbr(a)}
     for l_h in SSHI_L:
         g = sshi(a, l_h)
         cands[g.name] = g
-    for k, g in literature().items():           # before the classic list: a circuit in both keeps its paper's name
-        cands.setdefault(k, g)
-    for k, g in KNOWN_TOPOLOGIES.items():
-        cands.setdefault(f"known-{k}", g)
     for k in SSHC_K:
         g = sshc_multi(k, a.cp_f)
         cands[g.name] = g
+    for k, g in all_published_circuits().items():   # before the classic list: a circuit in both keeps its paper's name
+        cands.setdefault(k, g)
+    for k, g in KNOWN_TOPOLOGIES.items():
+        cands.setdefault(f"known-{k}", g)
     out: Dict[str, Genome] = {}
     seen = set()
     for k, g in cands.items():                  # first name wins for a circuit listed twice (FBR, P-SSHI)

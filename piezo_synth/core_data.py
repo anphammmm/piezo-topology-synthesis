@@ -28,7 +28,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from .circuit import RESERVED_NODES, CircuitError
 from .core_canon import core_hash
 from .core_library import literature
-from .core_tokens import VOCAB, TokenError, augment, encode, library, value_bin
+from .core_tokens import VOCAB, TokenError, augment, encode, library, value_bin, value_bin_v2
 from .evo_genome import Genome, parse_genome, to_dict
 from .evo_prompts import parse_children
 
@@ -64,6 +64,8 @@ def value_key(g: Genome) -> str:
             groups.setdefault(x.type, []).append(value_bin(x.type, x.value))
     for ph in g.phases:
         groups.setdefault(ph.dur_kind, []).append(value_bin(ph.dur_kind, ph.dur))
+        if getattr(ph, "repeat", 1) > 1:
+            groups.setdefault("gap", []).append(value_bin_v2("gap", ph.gap))
     for d in g.detectors:
         if d.hyst > 0:
             groups.setdefault("hyst", []).append(value_bin("hyst", d.hyst))
@@ -326,7 +328,7 @@ def _passes_quality(r: Record, min_g: Optional[float], only_ok: bool, keep_seeds
         return True
     if r.ok is False:
         return False
-    if keep_seeds and r.source in _SEED_SOURCES and r.g_net is None and r.ok is None:
+    if keep_seeds and r.source in _SEED_SOURCES and (r.ok is True or (r.g_net is None and r.ok is None)):
         return True
     if only_ok and r.ok is not True:
         return False
@@ -335,11 +337,54 @@ def _passes_quality(r: Record, min_g: Optional[float], only_ok: bool, keep_seeds
     return True
 
 
+def _resolve_seed_calibration(seed_arena: str, seed_calibration: Optional[Path],
+                              run_dirs: Sequence[Path], stats: Counter) -> Tuple[Optional[dict], Optional[float]]:
+    if seed_calibration is not None:
+        cal = _load(Path(seed_calibration), stats)
+        if not isinstance(cal, dict):
+            return None, None
+        hb = cal.get("human_bar") if isinstance(cal.get("human_bar"), dict) else {}
+        bar_ok = (hb.get("arena") == seed_arena
+                  or (hb.get("arena") is None and cal.get("arena") in (None, seed_arena)))
+        bar = _finite(hb.get("bar")) if bar_ok else None
+        return cal, (bar if bar and bar > 0 else None)
+    cals: List[dict] = []
+    for d in run_dirs:
+        cf = Path(d) / "calibration.json"
+        if cf.exists():
+            c = _load(cf, stats)
+            if isinstance(c, dict):
+                cals.append(c)
+
+    def _matches(c: dict) -> bool:
+        hb = c.get("human_bar") if isinstance(c.get("human_bar"), dict) else {}
+        if hb.get("arena") == seed_arena:
+            return True
+        return c.get("arena") == seed_arena and hb.get("arena") in (None, seed_arena)
+
+    def _has_fitted(c: dict) -> bool:
+        return isinstance(c.get("fitted"), dict) and (bool(c.get("fitted")) or not c.get("fake"))
+
+    for pred in (lambda c: _matches(c) and _has_fitted(c), _matches):
+        for c in cals:
+            if pred(c):
+                hb = c.get("human_bar") if isinstance(c.get("human_bar"), dict) else {}
+                bar = _finite(hb.get("bar"))
+                return c, (bar if bar and bar > 0 else None)
+    for c in cals:
+        if _has_fitted(c):
+            hb = c.get("human_bar") if isinstance(c.get("human_bar"), dict) else {}
+            bar = _finite(hb.get("bar")) if (c.get("arena") is None and hb.get("arena") in (None, seed_arena)) else None
+            return c, (bar if bar and bar > 0 else None)
+    return None, None
+
+
 def build(run_dirs: Sequence[Path], out: Path, augment_n: int = 32, seed: int = 0,
           holdout: Sequence[str] = ("sece",), val_mod: int = 10,
           min_g: Optional[float] = None, exclude_sources: Sequence[str] = (),
           keep_seeds: bool = True, only_ok: bool = False,
-          holdout_protect: bool = False) -> dict:
+          holdout_protect: bool = False, seed_arena: Optional[str] = None,
+          seed_calibration: Optional[Path] = None) -> dict:
     lib = dict(library(), **literature())
     unknown = [h for h in holdout if h not in lib]
     if unknown:
@@ -364,6 +409,20 @@ def build(run_dirs: Sequence[Path], out: Path, augment_n: int = 32, seed: int = 
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     recs = [merged[k] for k in sorted(merged)]
+    if seed_arena is not None:
+        from .evo_arena import apply_calibration, arena
+        from .fast_solver import fast_evaluate_genome
+        a_seed = arena(seed_arena)
+        cal, cal_bar = _resolve_seed_calibration(seed_arena, seed_calibration, run_dirs, stats)
+        if cal is not None:
+            a_seed = apply_calibration(a_seed, cal)
+        for r in recs:
+            if r.source in _SEED_SOURCES and r.ok is None:
+                fev = fast_evaluate_genome(parse_genome(r.genome), a_seed, n_cycles=16, avg_cycles=4)
+                r.ok = bool(fev.ok and fev.feasible and fev.g_net > 0)
+                r.g_net = fev.g_net if (fev.ok and fev.feasible) else 0.0
+                if r.bar is None and cal_bar is not None:
+                    r.bar = cal_bar
     n_rec, n_seq, longest = Counter(), Counter(), 0
     with (out / "genomes.jsonl").open("w", encoding="utf-8", newline="\n") as fg, \
             (out / "sequences.jsonl").open("w", encoding="utf-8", newline="\n") as fs:
@@ -395,7 +454,8 @@ def build(run_dirs: Sequence[Path], out: Path, augment_n: int = 32, seed: int = 
           "filtered": {"source": stats["filtered_source"], "quality": stats["filtered_quality"],
                        "holdout_neighbor": stats["filtered_holdout_neighbor"]},
           "filters": {"min_g": min_g, "exclude_sources": list(exclude_sources), "keep_seeds": keep_seeds,
-                      "only_ok": only_ok, "holdout_protect": holdout_protect},
+                      "only_ok": only_ok, "holdout_protect": holdout_protect, "seed_arena": seed_arena,
+                      "seed_calibration": None if seed_calibration is None else str(seed_calibration)},
           "records": {k: n_rec[k] for k in ("train", "val", "heldout")},
           "sequences": {k: n_seq[k] for k in ("train", "val")}, "longest": longest,
           "bars": {Path(d).name: run_bar(Path(d)) for d in run_dirs},
@@ -405,9 +465,9 @@ def build(run_dirs: Sequence[Path], out: Path, augment_n: int = 32, seed: int = 
     return st
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def _args() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Build the core model's training data from the human library and "
-                                             "evolution run folders (no simulation).")
+                                             "evolution run folders (no simulation unless --seed-arena is set).")
     ap.add_argument("--runs", nargs="*", default=[], help="evolution run folders (runs/evo/<name>)")
     ap.add_argument("--out", required=True, help="output folder")
     ap.add_argument("--augment", type=int, default=32, help="sequences per genome (random walks)")
@@ -424,10 +484,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="drop failed simulations (ok=False) and unsimulated non-seeds")
     ap.add_argument("--holdout-protect", action="store_true",
                     help="exclude training/val circuits within 1 structural edit of any held-out circuit")
-    a = ap.parse_args(argv)
+    ap.add_argument("--seed-arena", default=None,
+                    help="evaluate unsimulated human/literature seeds in this arena with fast_solver "
+                         "(labeling ok and g_net, and dropping rating-violating seeds when --only-ok is set)")
+    ap.add_argument("--seed-calibration", default=None,
+                    help="calibration.json whose fitted arena parameters and human bar are applied to --seed-arena "
+                         "(auto-discovered from --runs when omitted)")
+    return ap
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    a = _args().parse_args(argv)
     st = build([Path(d) for d in a.runs], Path(a.out), a.augment, a.seed, a.holdout,
                min_g=a.min_g, exclude_sources=a.exclude_sources, keep_seeds=not a.no_keep_seeds,
-               only_ok=a.only_ok, holdout_protect=a.holdout_protect)
+               only_ok=a.only_ok, holdout_protect=a.holdout_protect, seed_arena=a.seed_arena,
+               seed_calibration=Path(a.seed_calibration) if a.seed_calibration else None)
     print(json.dumps(st))
     return 0
 

@@ -65,10 +65,10 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
               else (lo, min(hi, limits.c_flying_f)) if kind == "comp" and comps[i].type == "C" and limits.c_flying_f > 0
               else (lo, hi) for (kind, i, _f), (lo, hi) in zip(ps, pb)]
     v0 = 0.5 * (lo_v + hi_v) if init_vrect is None else min(max(float(init_vrect), lo_v), hi_v)
-    x0 = [min(max(math.log(v), math.log(lo)), math.log(hi)) for v, (lo, hi) in zip(param_values(g), pb)] + [v0]
+    x0 = [math.log(min(max(v, lo), hi)) for v, (lo, hi) in zip(param_values(g), pb)] + [v0]
     bounds = [(math.log(lo), math.log(hi)) for lo, hi in pb] + [(lo_v, hi_v)]
     # CMA-ES runs on x / scale with one step SIGMA0: per coordinate the first step is SIGMA0 * scale
-    scale = [STEP_DUR / SIGMA0 if kind == "phase" else 1.0 for kind, _i, _f in ps] + [STEP_VRECT / SIGMA0]
+    scale = [STEP_DUR / SIGMA0 if (kind == "phase" and _f == "dur") else 1.0 for kind, _i, _f in ps] + [STEP_VRECT / SIGMA0]
 
     def decode(x: List[float]) -> Tuple[Genome, float]:
         return with_params(g, [math.exp(v) for v in x[:-1]]), x[-1]

@@ -1,6 +1,7 @@
-"""Prefix grammar of the circuit language (core_tokens): the tokens allowed after any prefix, so that a model's
-sampler can mask everything else. Every sequence it lets through to <eos> decodes into a genome that passes
-parse_genome; with default max_len=None it accepts every sequence the encoder writes (within any given ClassLimits).
+"""Prefix grammar of the 417-token v1 circuit language (core_tokens.VOCAB): the tokens allowed after any prefix, so
+that a model's sampler can mask everything else. Note: Grammar constrains the 417-token v1 VOCAB only (pushing any
+VOCAB_V2-only token raises TokenError). Every sequence it lets through to <eos> decodes into a genome that passes
+parse_genome; with default max_len=None it accepts every sequence the v1 encoder writes (within any given ClassLimits).
 
 Walk: after <bos> only VSS. From a pin: its partner pin, and its net, or (if it has none yet) any reserved hub,
 an existing internal net or the next free N<k>, never the partner's net. From a hub: the pins on it, the pins
@@ -23,7 +24,7 @@ from collections import Counter, deque
 from typing import Dict, Optional, Sequence, Set, Tuple
 
 from .core_tokens import (ABS, ATTR, BOS, DET, DEV_TYPES, END, EOS, FALL, HYST, HUB_OF, LC, MAX_DEV, MAX_NETS,
-                          MODELS, N_BINS, PH, RISE, VALUED, VALUES, CP, TokenError, bin_value)
+                          MODELS, N_BINS, PH, RISE, TOKEN_ID, TOKEN_ID_V2, VALUED, VALUES, CP, TokenError, bin_value)
 from .core_tokens import CORE_MAX_DETECTORS as MAX_DETECTORS
 from .core_tokens import CORE_MAX_PHASES as MAX_PHASES
 from .evo_arena import ClassLimits
@@ -45,7 +46,7 @@ _BRIDGE_PREF = ("R", "D", "C", "L", "S")
 _DUMMY_R_THRESHOLD = 5e6
 _V_ANY = "<v_any>"
 _V_R_LO = "<v_r_lo>"
-_V_R_HI = "<v_r_hi>"
+_V_DUMMY_R = "<v_dummy_r>"
 
 
 def _partner(pin: str) -> str:
@@ -54,6 +55,8 @@ def _partner(pin: str) -> str:
 
 
 class Grammar:
+    """Strict prefix grammar constraining the 417-token v1 core_tokens.VOCAB (rejects VOCAB_V2-only tokens)."""
+
     def __init__(self, limits: Optional[ClassLimits] = None, max_len: Optional[int] = None) -> None:
         self.limits = limits
         self.max_len = max_len
@@ -72,6 +75,7 @@ class Grammar:
         self.used_l = 0.0
         self.n_act_used = 0
         self.n_pass_used = 0
+        self.n_dummy_r = 0
         self.expect: Optional[str] = None    # the next field of a detector or phase record
         self.rec: dict = {}
         self.n_det = 0
@@ -635,6 +639,8 @@ class Grammar:
 
     # ------------------------------------------------------------ updates
     def push(self, tok: str) -> None:
+        if tok not in TOKEN_ID and tok in TOKEN_ID_V2:
+            raise TokenError([f"{tok!r} is a VOCAB_V2 token; Grammar constrains the 417-token v1 VOCAB only"])
         a = self.allowed()
         if tok not in a:
             shown = ", ".join(sorted(a)[:12]) + (" ..." if len(a) > 12 else "")
@@ -652,6 +658,9 @@ class Grammar:
                     self.used_c += _C_BINS[int(tok[1:])]
                 elif self.pending[0] == "L":
                     self.used_l += _L_BINS[int(tok[1:])]
+                elif self.pending[0] == "R":
+                    if _R_BINS[int(tok[1:])] >= _DUMMY_R_THRESHOLD:
+                        self.n_dummy_r += 1
                 elif self.pending[0] == "D":
                     if tok == "DACT":
                         self.n_act_used += 1
@@ -739,6 +748,7 @@ class Grammar:
         g.used_l = self.used_l
         g.n_act_used = self.n_act_used
         g.n_pass_used = self.n_pass_used
+        g.n_dummy_r = self.n_dummy_r
         g.expect = self.expect
         g.rec = {k: (set(v) if isinstance(v, set) else v) for k, v in self.rec.items()}
         g.n_det = self.n_det
@@ -753,6 +763,29 @@ class Grammar:
     def accepts(self, tokens: Sequence[str]) -> bool:
         """True when tokens follow this grammar's limits and max_len from <bos> to <eos>."""
         return accepts(tokens, limits=self.limits, max_len=self.max_len)
+
+
+def _any_r_can_merge(gram: Grammar) -> bool:
+    """True when two R devices in gram could merge in series or parallel under canonical_reduce."""
+    if gram.count["R"] <= 1:
+        return False
+    seen_pairs: Set[Tuple[str, str]] = set()
+    seen_internal: Set[str] = set()
+    for k in range(1, gram.count["R"] + 1):
+        na = gram.pin_net.get(f"R{k}.1")
+        nb = gram.pin_net.get(f"R{k}.2")
+        if na is None or nb is None:
+            return True
+        pair = (na, nb) if na <= nb else (nb, na)
+        if pair in seen_pairs:
+            return True
+        seen_pairs.add(pair)
+        for n in (na, nb):
+            if n not in _RESERVED:
+                if n in seen_internal:
+                    return True
+                seen_internal.add(n)
+    return False
 
 
 class _TrieNode:
@@ -789,8 +822,18 @@ class PrefixTrieBan:
             ptype = gram.pending[0]
             if ptype in ("C", "L"):
                 return _V_ANY
-            if ptype == "R" and gram.count["R"] == 1:
-                return _V_R_HI if _R_BINS[int(tok[1:])] >= _DUMMY_R_THRESHOLD else _V_R_LO
+            if ptype == "R":
+                is_dummy = _R_BINS[int(tok[1:])] >= _DUMMY_R_THRESHOLD
+                if gram.count["R"] == 1:
+                    return _V_DUMMY_R if is_dummy else _V_R_LO
+                if _any_r_can_merge(gram):
+                    return tok
+                if not is_dummy:
+                    return _V_R_LO
+                rem_r_after = gram.count["R"] - 1 - sum(1 for d in gram.given if d[0] == "R")
+                if gram.n_dummy_r + 1 + rem_r_after <= 1:
+                    return _V_DUMMY_R
+                return tok
             return tok
         if gram.expect in ("hyst_v", "abs_v", "lc_v"):
             return _V_ANY

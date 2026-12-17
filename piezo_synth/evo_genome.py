@@ -28,7 +28,7 @@ MAX_DETECTORS = 8
 # 7-phase FCR and 8-capacitor SSHC circuits can be written; the class limits of an arena are the real bound.
 # The trained core model keeps its own smaller caps (core_tokens.CORE_MAX_PHASES, CORE_MAX_DETECTORS, MAX_DEV).
 MAX_COMPONENTS = 80
-MAX_PHASES = 48
+MAX_PHASES = 96
 MAX_HYST = 0.5     # V, comparator hysteresis
 HYST_LIMITS = (0.005, MAX_HYST)   # sizing range of a detector that has hysteresis
 CP_REF = "Cp"     # the piezo's own capacitance, usable in an "lc" duration
@@ -367,13 +367,6 @@ def expand_phases(g: Genome) -> Genome:
             prev_id = rid
         last_of[ph.id] = prev_id
 
-    for ph in expanded:
-        if ph.trigger.startswith("end:"):
-            orig = ph.trigger[4:]
-            # Do not rewrite internal gap triggers added for the first pulse of orig itself
-            if orig in last_of and last_of[orig] != orig and ph.id != orig:
-                # Only rewrite external phases, not the first internal gap whose id was freshly minted for orig
-                pass
     # Clean external trigger rewrite: track which phases were originally external
     orig_ids = {ph.id for ph in g.phases}
     for ph in expanded:
@@ -390,7 +383,8 @@ def hardware(g: Genome) -> dict:
     cs = [x.value or 0.0 for x in g.components if x.type == "C"]
     return {"n_switch": sum(x.type == "S" for x in g.components), "n_cap": len(cs),
             "c_flying_f": sum(cs), "l_total_h": sum(ls), "n_ind": len(ls),
-            "n_phase": len(g.phases), "n_det": len(g.detectors) + len(zcs_inductors(g)),
+            "n_phase": sum(max(1, getattr(ph, "repeat", 1)) for ph in g.phases),
+            "n_det": len(g.detectors) + len(zcs_inductors(g)),
             "n_act": sum(x.type == "D" and x.model == "DACT" for x in g.components),
             "n_pass_diode": sum(x.type == "D" and x.model != "DACT" for x in g.components)}
 

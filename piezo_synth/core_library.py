@@ -232,10 +232,12 @@ def hybrid_sshi(light: bool) -> Genome:
     if light:
         phases.append(dict(half, id="PP", trigger="end:PS", switches=_sw("S2")))
     phases.append(dict(half, id="NP", trigger="Z2", switches=_sw("S2")))
+    dets = ([{"id": d["id"], "plus": d["plus"], "minus": d["minus"], "edge": d["edge"], "hyst": 0.3}
+             for d in _extremes()] if light else _extremes())
     mode = "S1P2, light load: series then parallel flip" if light else "S1P1, heavy load: series flip only"
     return parse_genome({
         "name": f"lit-hybrid-sshi-{'light' if light else 'heavy'}", "components": comps,
-        "detectors": _extremes(), "phases": phases,
+        "detectors": dets, "phases": phases,
         "notes": f"Hybrid SSHI (CICC 2023 10121268 Fig. 3; L = 1 mH), mode {mode} at the positive peak. Not "
                  "written: the per-cycle choice between the modes. MP and MN (bulk switched to the extreme "
                  "potential) as back-to-back pairs; the flips end at the current reversal, written as the L-Cp "

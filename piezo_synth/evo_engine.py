@@ -108,7 +108,7 @@ class Engine:
         self._inflight: set = set()        # structures being evaluated right now (by any island)
         self._inflight_reduced: set = set()
         self.stats = {k: 0 for k in ("evaluated", "sized", "audited", "archived", "llm_calls", "llm_errors",
-                                     "invalid", "duplicates")}
+                                     "invalid", "duplicates", "fast_rejected")}
         self.lab_best: Optional[float] = None
         self.stagnant_cycles = 0
         self.dead_llm_generations = 0
@@ -404,10 +404,13 @@ class Engine:
                 for item in genomes:
                     g, h, rh, motif = item
                     fev = fast_evaluate_genome(g, self.a, n_cycles=6, avg_cycles=2)
+                    if (fev.ok and (fev.p_out <= 0.0 or fev.port_vs_fbr < cfg.fast_prescreen_min_port)
+                            and any(c.type == "C" for c in g.components)):
+                        fev = fast_evaluate_genome(g, self.a, n_cycles=18, avg_cycles=4)
                     if (not fev.ok) or fev.p_out <= 0.0 or fev.port_vs_fbr < cfg.fast_prescreen_min_port:
                         reason = fev.diagnosis or fev.error or f"port_vs_fbr={fev.port_vs_fbr:.3f}"
                         with self._lock:
-                            self.stats["fast_rejected"] = self.stats.get("fast_rejected", 0) + 1
+                            self.stats["fast_rejected"] += 1
                             self.attempts[h] = self.attempts.get(h, 0) + 1
                             if cfg.ban_reduced_duplicates:
                                 self.attempts_reduced[rh] = self.attempts_reduced.get(rh, 0) + 1
@@ -421,29 +424,29 @@ class Engine:
                 to_eval = kept
             with ThreadPoolExecutor(max(1, len(to_eval))) as ex:
                 evs = list(ex.map(lambda gh: evaluate_genome(gh[0], self.a, self.sim, f"{label}-{gh[1]}"), to_eval))
+            screened = [self._entry(g, h, ev, op, isl, motif=motif)
+                        for (g, h, _rh, motif), ev in zip(to_eval, evs) if ev.ok]
+            screened.sort(key=lambda e: -e["g_net"])
+            to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island] if cfg.size_per_island > 0 else []
+            sized_hashes = {e["hash"] for e in to_size}
+            for (g, h, rh, motif), ev in zip(to_eval, evs):
+                with self._lock:
+                    self.stats["evaluated"] += 1
+                    if ev.ok and ev.g_net > 0 and (h in sized_hashes or cfg.size_per_island <= 0):
+                        self.seen.add(h)
+                        self.seen_reduced[rh] = motif
+                    else:   # bad starting values or unsized overflow can hide a good structure: allow a few more tries
+                        self.attempts[h] = self.attempts.get(h, 0) + 1
+                        if cfg.ban_reduced_duplicates:
+                            self.attempts_reduced[rh] = self.attempts_reduced.get(rh, 0) + 1
+                            if self.attempts_reduced[rh] >= cfg.max_attempts:
+                                self.seen_reduced.setdefault(rh, motif)
+                if not ev.ok:
+                    self._failure(isl, op, to_dict(g), ev.error)
         finally:
             with self._lock:
                 self._inflight.difference_update(h for _g, h, _rh, _m in genomes)
                 self._inflight_reduced.difference_update(rh for _g, _h, rh, _m in genomes)
-        screened = []
-        for (g, h, rh, motif), ev in zip(to_eval, evs):
-            with self._lock:
-                self.stats["evaluated"] += 1
-                if ev.ok and ev.g_net > 0:
-                    self.seen.add(h)
-                    self.seen_reduced[rh] = motif
-                else:   # bad starting values can sink a good structure: allow a few more tries
-                    self.attempts[h] = self.attempts.get(h, 0) + 1
-                    if cfg.ban_reduced_duplicates:
-                        self.attempts_reduced[rh] = self.attempts_reduced.get(rh, 0) + 1
-                        if self.attempts_reduced[rh] >= cfg.max_attempts:
-                            self.seen_reduced.setdefault(rh, motif)
-            if not ev.ok:
-                self._failure(isl, op, to_dict(g), ev.error)
-                continue
-            screened.append(self._entry(g, h, ev, op, isl, motif=motif))
-        screened.sort(key=lambda e: -e["g_net"])
-        to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island]
         with ThreadPoolExecutor(max(1, len(to_size))) as ex:
             sized = list(ex.map(lambda e: self._size_and_check(e, isl, op, label), to_size))
         fresh = sized + [e for e in screened if e not in to_size]
@@ -619,23 +622,26 @@ class Engine:
             if op in self.op_stats:
                 self.op_stats[op].update(st)
         self.history = s.get("history", [])
-        self.seen = set(s.get("seen", []))
+        self.seen.update(s.get("seen") or [])
         saved_red = s.get("seen_reduced")
         if isinstance(saved_red, dict):
             self.seen_reduced.update({str(k): str(v) for k, v in saved_red.items()})
         else:
-            for e in self.archive.entries():
+            backfill_entries = list(self.archive.entries()) + [
+                m for isl in self.islands for m in (isl.get("members") or []) if isinstance(m, dict)
+            ]
+            for e in backfill_entries:
                 if e.get("genome"):
                     try:
                         eg = parse_genome(e["genome"])
                         self.seen_reduced[reduced_core_hash(eg)] = motif_signature(eg)
                     except CircuitError:
                         pass
-        self.attempts = dict(s.get("attempts", {}))
-        self.attempts_reduced = dict(s.get("attempts_reduced", {}))
+        self.attempts = dict(s.get("attempts") or {})
+        self.attempts_reduced = dict(s.get("attempts_reduced") or {})
         self.session = s.get("session", 1) + 1
         self.wins = s.get("wins", [])
-        self.stats.update(s.get("stats", {}))
+        self.stats.update(s.get("stats") or {})
         self.lab_best = s.get("lab_best")
         self.stagnant_cycles = s.get("stagnant_cycles", 0)
         self.dead_llm_generations = s.get("dead_llm_generations", 0)

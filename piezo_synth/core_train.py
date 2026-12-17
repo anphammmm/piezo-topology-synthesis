@@ -225,7 +225,7 @@ def load_weighted_split(data_dir: Path, split: str, ctx: int = MAX_LEN,
             if ok is False:
                 dropped_filtered += 1
                 continue
-            is_seed = keep_seeds and source in _SEED_SOURCES and g_net is None and ok is None
+            is_seed = keep_seeds and source in _SEED_SOURCES and (ok is True or (g_net is None and ok is None))
             if not is_seed and (g_net is None or not isinstance(g_net, (int, float))
                                 or isinstance(g_net, bool) or not math.isfinite(g_net) or g_net < min_g):
                 dropped_filtered += 1
@@ -448,7 +448,7 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     ap.add_argument("--min-g", type=float, default=None,
                     help="train only on sequences with ok!=False and finite g_net >= MIN_G")
     ap.add_argument("--keep-seeds", action="store_true",
-                    help="when --min-g is set, also retain unsimulated human/literature seed sequences")
+                    help="when --min-g is set, also retain verified (ok=True) and unsimulated human/literature seed sequences")
     ap.add_argument("--reward-weight", nargs="?", const="exp", default="none", choices=REWARD_MODES,
                     help="per-sequence RWR loss weighting: none, exp (exp(g_net/temp)), or linear (1+max(0,g_net)); "
                          "passing --reward-weight without a value selects exp")
