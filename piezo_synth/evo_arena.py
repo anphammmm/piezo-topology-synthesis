@@ -239,3 +239,26 @@ ARENAS["yue2024_strong_k2_cs"] = replace(
     human_limits={"strong_k2_cs": _WIDE_CS_LIMITS},
     coldstart=ColdStartConfig(),
 )
+
+# Future On-Chip (Physics-Bounded Silicon) cold-start arenas: strict off-chip volume & 5 V BCD breakdown bounds,
+# while lifting artificial human-counting ceilings on silicon MOSFETs, active diodes, and switching phases so real
+# SPICE parasitic losses (Qg*Vdrive, Coss, Ron, P_det, P_timer) determine the true physical optimum and all 5-14
+# switch modern IEEE single-inductor champions (BMRR JSSC 2025, SSHCI, S3BI, IECE TPEL 2026, SAECE, 5-step BF/SSHI)
+# enter evo_rebar.
+_OPEN_IC_CS_LIMITS = ClassLimits(
+    n_switch=64, n_cap=8, c_flying_f=400e-9, l_total_h=2e-3, n_ind=1,
+    n_phase=96, n_act=16, n_pass_diode=12,
+)
+ARENAS["yue2024_open_ic_cs"] = replace(
+    ARENAS["yue2024_sshi"], id="yue2024_open_ic_cs", limits=_OPEN_IC_CS_LIMITS,
+    human_limits={"open_ic_cs": _OPEN_IC_CS_LIMITS}, coldstart=ColdStartConfig(),
+)
+
+_CAPS_OPEN_CS_LIMITS = ClassLimits(
+    n_switch=160, n_cap=16, c_flying_f=800e-9, l_total_h=0.0, n_ind=0,
+    n_phase=128, n_act=16, n_pass_diode=12,
+)
+ARENAS["yue2024_caps_open_cs"] = replace(
+    ARENAS["yue2024_caps"], id="yue2024_caps_open_cs", limits=_CAPS_OPEN_CS_LIMITS,
+    human_limits={"caps_open_cs": _CAPS_OPEN_CS_LIMITS}, coldstart=ColdStartConfig(),
+)

@@ -305,6 +305,19 @@ def classify_bottlenecks(entry: dict, a: Arena) -> List[str]:
 
 # ---------------------------------------------------------------- specialist personas & prompts
 
+def _open_ic_note(a: Arena) -> str:
+    if a.limits is None or a.limits.n_switch < 32:
+        return ""
+    return (
+        f"\n- PHYSICS-BOUNDED ON-CHIP SILICON REGIME (up to {a.limits.n_switch} MOSFET switches, "
+        f"{a.limits.n_phase} phases, {a.limits.n_act} DACT): grow silicon complexity INCREMENTALLY via hill-climbing "
+        f"(e.g. 4 -> 8 -> 16 -> 32+ switches) only when added stages out-earn their real SPICE Qg + Coss + Ron + "
+        f"P_det + P_timer losses. Parameterize multi-step/multi-shot switching via \"repeat\" + \"gap\" pulse trains "
+        f"and \"until\": \"zcs:<Lid>\" zero-current turn-off rather than dozens of independent free-running \"abs\" "
+        f"timers so 200-eval CMA-ES sizing converges sharply."
+    )
+
+
 def _power_stage_persona(a: Arena) -> str:
     ind_note = (
         "This arena is INDUCTORLESS (l_total_h = 0): focus exclusively on switched-capacitor charge-flipping "
@@ -329,6 +342,7 @@ def _power_stage_persona(a: Arena) -> str:
         "- Respect NMOS body-diode physics: use back-to-back switches S1[x, m], S2[y, m] sharing source node m "
         "whenever bidirectional blocking is needed, or passive blocking diodes where appropriate.\n"
         "- Stay strictly inside the arena's hardware class and 5 V BCD rating."
+        + _open_ic_note(a)
     )
 
 
@@ -346,6 +360,7 @@ def _timing_control_persona(a: Arena) -> str:
         "without latching across low-drop conducting active diodes.\n"
         f"- Minimize P_ctrl: every detector and ZCS costs {a.tech.p_det_w * 1e9:.3g} nW, every timer costs "
         f"{a.tech.p_timer_w * 1e9:.3g} nW, and each switch-on burns gate charge."
+        + _open_ic_note(a)
     )
 
 

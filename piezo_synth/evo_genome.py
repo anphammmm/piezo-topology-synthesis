@@ -23,12 +23,13 @@ DUR_LIMITS = {"abs": (1e-8, 1e-3), "lc": (0.05, 4.0)}
 GAP_LIMITS = (1e-8, 2e-3)
 DEFAULT_REPEAT_GAP = 1e-6
 MAX_REPEAT = 20
-MAX_DETECTORS = 8
+MAX_DETECTORS = 16
 # Genome size caps, above the main pipeline's LIMITS["max_components"] so that multi-step bias-flip, N-step SSHI,
-# 7-phase FCR and 8-capacitor SSHC circuits can be written; the class limits of an arena are the real bound.
-# The trained core model keeps its own smaller caps (core_tokens.CORE_MAX_PHASES, CORE_MAX_DETECTORS, MAX_DEV).
-MAX_COMPONENTS = 80
-MAX_PHASES = 96
+# 7-phase FCR, 8-capacitor SSHC, and Future On-Chip (open_ic) circuits can be written; the class limits of an arena
+# are the real bound. The trained core model keeps its own smaller caps (core_tokens.CORE_MAX_PHASES,
+# CORE_MAX_DETECTORS, MAX_DEV).
+MAX_COMPONENTS = 200
+MAX_PHASES = 128
 MAX_HYST = 0.5     # V, comparator hysteresis
 HYST_LIMITS = (0.005, MAX_HYST)   # sizing range of a detector that has hysteresis
 CP_REF = "Cp"     # the piezo's own capacitance, usable in an "lc" duration

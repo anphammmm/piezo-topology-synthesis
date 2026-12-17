@@ -56,6 +56,8 @@ REBAR_SUBDIRS: Dict[str, str] = {
     "yue2024_caps_cs": "rebar-caps-cs",
     "yue2024_lowv_cs": "rebar-lowv-cs",
     "yue2024_strong_k2_cs": "rebar-strong-k2-cs",
+    "yue2024_open_ic_cs": "rebar-open-ic-cs",
+    "yue2024_caps_open_cs": "rebar-caps-open-cs",
 }
 
 
@@ -533,6 +535,95 @@ def build_immediate120_jobs(
     return jobs
 
 
+def build_open_ic_jobs(
+    out_root: str = DEFAULT_OUT_ROOT,
+    base_calibration: str = DEFAULT_BASE_CALIBRATION,
+    rebar_budget: int = 200,
+    quick_rebar_budget: int = 32,
+    hours: float = 24.0,
+    session_hours: float = 9.0,
+    workers: int = POD_CPUS,
+    fast_warmstart: int = 48,
+    resume: bool = True,
+    timeout: int = POD_TIMEOUT,
+    scratch: str = "3Gi",
+) -> List[PodJob]:
+    """3-pod (24-core) Future On-Chip (Physics-Bounded Silicon) self-chained jobs:
+    - Pod 16: yue2024_open_ic_cs full 200-eval rebar across all ~38 1-inductor IEEE champions -> seed0
+    - Pod 17: yue2024_open_ic_cs fast 32-eval quick rebar -> seed1
+    - Pod 18: yue2024_caps_open_cs full 200-eval rebar across all inductorless IEEE circuits -> seed0
+    """
+    root = _clean_root(out_root)
+
+    def rebar_cmd(arena_id: str, out_dir: str, budget: int) -> str:
+        return " ".join([
+            "python3 -u -m piezo_synth.evo_rebar",
+            f"--arena {arena_id}",
+            f"--calibration {base_calibration}",
+            f"--out {out_dir}",
+            f"--budget {int(budget)}",
+            f"--workers {int(workers)}",
+            "--coldstart",
+            "--auto-coldstart-repair",
+            "--pareto-grid",
+        ])
+
+    def chain(rebar_c: str, cal_path: str, evo_c: str) -> str:
+        return f"if [ ! -s {cal_path} ]; then {rebar_c}; fi; {evo_c}"
+
+    jobs: List[PodJob] = []
+
+    # Pod 16: yue2024_open_ic_cs full 200-budget rebar -> seed0
+    rb_open = f"{root}/{REBAR_SUBDIRS['yue2024_open_ic_cs']}"
+    cal_open = f"{rb_open}/calibration.json"
+    out16 = f"{root}/open_ic_cs/seed0"
+    ec16 = _evo_cmd("yue2024_open_ic_cs", out16, cal_open, 0,
+                    workers=workers, hours=hours, session_hours=session_hours,
+                    specialist_team=True, fast_prescreen=True,
+                    fast_warmstart=fast_warmstart, fast_ratchet=True,
+                    no_stagnation=True, strict_hill_climb=True, resume=resume)
+    jobs.append(PodJob(
+        pod_id=16, wave="open_ic", name="p2-c120-p16-open-ic-s0",
+        arena="yue2024_open_ic_cs", role="rebar_then_full_open_ic",
+        command=chain(rebar_cmd("yue2024_open_ic_cs", rb_open, rebar_budget), cal_open, ec16),
+        out_dir=out16, cpus=int(workers), scratch=scratch, timeout=int(timeout),
+    ))
+
+    # Pod 17: yue2024_open_ic_cs quick 32-budget rebar -> seed1
+    out17 = f"{root}/open_ic_cs/seed1"
+    qb17 = f"{out17}/quick_rebar"
+    cal17 = f"{qb17}/calibration.json"
+    ec17 = _evo_cmd("yue2024_open_ic_cs", out17, cal17, 1,
+                    workers=workers, hours=hours, session_hours=session_hours,
+                    specialist_team=True, fast_prescreen=True,
+                    fast_warmstart=fast_warmstart, fast_ratchet=True,
+                    no_stagnation=True, strict_hill_climb=True, resume=resume)
+    jobs.append(PodJob(
+        pod_id=17, wave="open_ic", name="p2-c120-p17-open-ic-s1",
+        arena="yue2024_open_ic_cs", role="quickbar_then_full_open_ic",
+        command=chain(rebar_cmd("yue2024_open_ic_cs", qb17, quick_rebar_budget), cal17, ec17),
+        out_dir=out17, cpus=int(workers), scratch=scratch, timeout=int(timeout),
+    ))
+
+    # Pod 18: yue2024_caps_open_cs full 200-budget rebar -> seed0
+    rb_copen = f"{root}/{REBAR_SUBDIRS['yue2024_caps_open_cs']}"
+    cal_copen = f"{rb_copen}/calibration.json"
+    out18 = f"{root}/caps_open_cs/seed0"
+    ec18 = _evo_cmd("yue2024_caps_open_cs", out18, cal_copen, 0,
+                    workers=workers, hours=hours, session_hours=session_hours,
+                    specialist_team=True, fast_prescreen=True,
+                    fast_warmstart=fast_warmstart, fast_ratchet=True,
+                    no_stagnation=True, strict_hill_climb=True, resume=resume)
+    jobs.append(PodJob(
+        pod_id=18, wave="open_ic", name="p2-c120-p18-caps-open-s0",
+        arena="yue2024_caps_open_cs", role="rebar_then_full_caps_open",
+        command=chain(rebar_cmd("yue2024_caps_open_cs", rb_copen, rebar_budget), cal_copen, ec18),
+        out_dir=out18, cpus=int(workers), scratch=scratch, timeout=int(timeout),
+    ))
+
+    return jobs
+
+
 def submit_jobs(
     jobs: Sequence[PodJob],
     cwd: Path,
@@ -624,8 +715,8 @@ def _parse_pod_filter(spec: Optional[str]) -> Optional[set]:
 
 def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--wave", choices=("wave0", "wave1", "all", "immediate120"), default="immediate120",
-                    help="which launch wave to submit: immediate120 (15 self-chained pods = 120 cores at t=0), wave0, wave1, or all")
+    ap.add_argument("--wave", choices=("wave0", "wave1", "all", "immediate120", "open_ic"), default="immediate120",
+                    help="which launch wave to submit: immediate120 (15 self-chained pods = 120 cores at t=0), open_ic (3 Future On-Chip pods), wave0, wave1, or all")
     ap.add_argument("--pods", default=None,
                     help="optional subset of 1-based pod IDs within the chosen wave, e.g. 1-4,13,15")
     ap.add_argument("--dry-run", action="store_true", help="print commands and resource specs without submitting")
@@ -659,6 +750,13 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
             workers=POD_CPUS, fast_warmstart=args.fast_warmstart,
             core_synth_n=args.core_synth_n, resume=True if args.resume else True, timeout=args.timeout,
         ))
+    if args.wave == "open_ic":
+        jobs.extend(build_open_ic_jobs(
+            out_root=args.out_root, base_calibration=args.base_calibration,
+            rebar_budget=args.rebar_budget, hours=args.hours, session_hours=args.session_hours,
+            workers=POD_CPUS, fast_warmstart=args.fast_warmstart,
+            resume=True, timeout=args.timeout, scratch=args.scratch if args.scratch != POD_SCRATCH else "3Gi",
+        ))
     if args.wave in ("wave0", "all"):
         jobs.extend(build_wave0_jobs(
             out_root=args.out_root, base_calibration=args.base_calibration,
@@ -671,7 +769,7 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
             workers=POD_CPUS, fast_warmstart=args.fast_warmstart,
             core_synth_n=args.core_synth_n, resume=args.resume, timeout=args.timeout,
         ))
-    if args.scratch != POD_SCRATCH:
+    if args.scratch != POD_SCRATCH and args.wave != "open_ic":
         jobs = [_dc_replace(j, scratch=args.scratch) for j in jobs]
 
     want_pods = _parse_pod_filter(args.pods)

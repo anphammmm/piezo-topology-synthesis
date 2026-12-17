@@ -120,6 +120,41 @@ class Paper2ArenasTest(unittest.TestCase):
         # 1-cap SSHC (10 switches) is still strictly rejected by wide_cs (n_switch=4)
         self.assertTrue(validate_genome(pub["lit-sshc-1cap"], A_WIDE_CS.limits))
 
+    def test_future_open_ic_arenas_parser_caps_and_human_champion_admission(self):
+        from piezo_synth import evo_genome, evo_rebar, evo_specialists
+        self.assertEqual((evo_genome.MAX_COMPONENTS, evo_genome.MAX_PHASES, evo_genome.MAX_DETECTORS), (200, 128, 16))
+        a_open = arena("yue2024_open_ic_cs")
+        a_copen = arena("yue2024_caps_open_cs")
+        self.assertEqual(
+            (a_open.limits.n_switch, a_open.limits.n_cap, a_open.limits.c_flying_f,
+             a_open.limits.l_total_h, a_open.limits.n_ind, a_open.limits.n_phase,
+             a_open.limits.n_act, a_open.limits.n_pass_diode, a_open.v_rating),
+            (64, 8, 400e-9, 2e-3, 1, 96, 16, 12, 5.0),
+        )
+        self.assertIsNotNone(a_open.coldstart)
+        self.assertEqual(
+            (a_copen.limits.n_switch, a_copen.limits.n_cap, a_copen.limits.c_flying_f,
+             a_copen.limits.l_total_h, a_copen.limits.n_ind, a_copen.limits.n_phase,
+             a_copen.limits.n_act, a_copen.limits.n_pass_diode, a_copen.cshunt_f),
+            (160, 16, 800e-9, 0.0, 0, 128, 16, 12, 1e-15),
+        )
+        self.assertIsNotNone(a_copen.coldstart)
+        humans_open = evo_rebar.class_humans(a_open)
+        self.assertGreaterEqual(len(humans_open), 35)
+        for champ in ("lit-bmrr-single-stage", "lit-sshci-cap-ind", "lit-s3bi-3step",
+                      "lit-iece-indirect", "lit-saece", "ext-multistep-bf-5step",
+                      "ext-nstep-sshi-5step", "ext-sense-and-set", "lit-msce-2shot"):
+            self.assertIn(champ, humans_open, champ)
+        msgs = evo_specialists.specialist_messages(
+            "power_stage", "invent", a_open, [], "", 2, [], {"bar": 7.5}, require_coldstart=True
+        )
+        self.assertIn("PHYSICS-BOUNDED ON-CHIP SILICON REGIME", msgs[0]["content"])
+        # Narrow arena omits open-IC regime prompt
+        msgs_wide = evo_specialists.specialist_messages(
+            "power_stage", "invent", A_WIDE_CS, [], "", 2, [], {"bar": 7.5}, require_coldstart=True
+        )
+        self.assertNotIn("PHYSICS-BOUNDED ON-CHIP SILICON REGIME", msgs_wide[0]["content"])
+
 
 class ColdStartNetlistAndEvalTest(unittest.TestCase):
     def test_coldstart_netlist_structure_uvlo_dact_and_cache_isolation(self):
