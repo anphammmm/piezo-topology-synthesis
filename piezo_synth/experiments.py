@@ -812,16 +812,20 @@ def _failed_heldout(run: dict) -> List[dict]:
 
 
 def _stats_table(variants: Dict[str, dict], comps: List[dict], seeds_note: str = "all seeds") -> str:
+    def _p(x):
+        return "--" if x is None else ("$<0.001$" if x < 0.001 else "%.3f" % x)
+
     rows = [[tex(c["a"]), tex(c["b"]), f"{c['a_successes']}/{c['a_runs']}", f"{c['b_successes']}/{c['b_runs']}",
-             "%.3f" % c["p_stratified"], "%.3f" % c["p_holm"],
-             "--" if c["p_logrank"] is None else "%.3f" % c["p_logrank"]] for c in comps]
+             _p(c["p_stratified"]), _p(c["p_holm"]), _p(c["p_logrank"])] for c in comps]
     head = ["A", "B", "A met", "B met", "stratified $p$", "Holm-adjusted $p$", "log-rank $p$ (stratified)"]
     note = ("\\noindent{\\small Counts and $p$-values are pooled over specs (strata = the specs both arms ran); "
             f"{tex(seeds_note)}; Holm adjustment over all comparisons of this table.}}\\par\\smallskip\n")
-    t = note + _tabular("llrrrrr", head, rows, 7)
-    ci = [[tex(v), f"{d['successes']}/{d['runs']}", "[%.2f, %.2f]" % tuple(d["ci95"])] for v, d in sorted(variants.items())]
-    return t + "\n" + _tabular("lrr", ["variant", "met", r"95\% Clopper--Pearson"], ci, 3) \
-        + "% Holm: adjustment over all comparisons of this table\n"
+    order = [v for v in CLASSIC_ORDER if v in variants] + sorted(v for v in variants if v not in CLASSIC_ORDER)
+    ci = [[tex(v), f"{variants[v]['successes']}/{variants[v]['runs']}", "[%.2f, %.2f]" % tuple(variants[v]["ci95"])]
+          for v in order]
+    left = "\\begin{minipage}[t]{0.66\\textwidth}\\centering\\setlength{\\tabcolsep}{3.5pt}\n" + _tabular("llrrrrr", head, rows, 7) + "\\end{minipage}\\hfill\n"
+    right = "\\begin{minipage}[t]{0.32\\textwidth}\\centering\\setlength{\\tabcolsep}{3.5pt}\n" + _tabular("lrr", ["variant", "met", r"95\% Clopper--Pearson"], ci, 3) + "\\end{minipage}\n"
+    return note + left + right + "% Holm: adjustment over all comparisons of this table\n"
 
 
 def _heldout_criteria_table(fails: Dict[Tuple[str, str, str, str], int], met_runs: Dict[Tuple[str, str], int]) -> str:
