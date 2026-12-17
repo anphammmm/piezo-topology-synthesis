@@ -497,7 +497,7 @@ class PandaPaper2LauncherTest(unittest.TestCase):
 
         for j in w1:
             self.assertEqual((j.cpus, j.memory, j.shm, j.scratch, j.timeout),
-                             (8, "8Gi", "1Gi", "2Gi", 36000))
+                             (8, "8Gi", "1Gi", "5Gi", 36000))
             self.assertRegex(j.name, r"^[a-z0-9-]+$")
             self.assertNotIn("'", j.command)
 
@@ -573,7 +573,7 @@ class PandaPaper2LauncherTest(unittest.TestCase):
                 self.assertEqual(kw["cpus"], 8)
                 self.assertEqual(kw["memory"], "8Gi")
                 self.assertEqual(kw["shm"], "1Gi")
-                self.assertEqual(kw["scratch"], "2Gi")
+                self.assertEqual(kw["scratch"], "5Gi")
                 self.assertEqual(kw["timeout"], 36000)
                 self.assertEqual(kw["image"], "img:latest")
                 self.assertEqual(kw["subdir"], "piezo")

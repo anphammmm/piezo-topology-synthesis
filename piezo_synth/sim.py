@@ -167,23 +167,28 @@ class Simulator:
 
     @staticmethod
     def _drop_raw(folder: Path) -> None:
-        """The .raw waveforms are the bulk of a simulation folder (MB each, tens of thousands per
-        campaign) and are not needed once the .meas results are in hand; netlist and log stay."""
+        """The .raw waveforms (and LTspice 24's .db SQLite waveform indices) are the bulk of a simulation
+        folder (MB each, tens of thousands per campaign) and are not needed once the .meas results are in hand;
+        netlist and log stay."""
         if not folder.exists():
             return
-        for f in folder.rglob("*.raw"):
-            try:
-                f.unlink()
-            except OSError:
-                pass
+        for pat in ("*.raw", "*.db", "*.db-*"):
+            for f in folder.rglob(pat):
+                try:
+                    f.unlink()
+                except OSError:
+                    pass
 
     def close(self) -> None:
         """Pack the simulation folders kept on scratch into root/sims.tar.gz (sims.1.tar.gz, ... when a resumed
-        run already has one), write root/sims_index.txt and give the scratch space back. Waveforms (.raw) are
-        left out. Nothing to do without scratch, or when called again."""
+        run already has one), write root/sims_index.txt and give the scratch space back. Waveforms (.raw) and
+        LTspice 24 SQLite indices (.db*) are left out. Nothing to do without scratch, or when called again."""
         if self._scratch is None or not self.sims_dir.exists():
             return
-        files = sorted(f for f in self.sims_dir.rglob("*") if f.is_file() and f.suffix != ".raw")
+        files = sorted(
+            f for f in self.sims_dir.rglob("*")
+            if f.is_file() and f.suffix not in (".raw", ".db") and ".db-" not in f.name
+        )
         if files:
             name, k = "sims.tar.gz", 0
             while (self.root / name).exists():

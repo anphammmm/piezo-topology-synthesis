@@ -179,12 +179,14 @@ if __name__ == "__main__":
 
 
 def writes_raw(text, folder, timeout):
-    """Backend that, like LTspice, leaves a waveform file (and an operating-point one) in the folder."""
+    """Backend that, like LTspice 24, leaves waveform files and SQLite .db index files in the folder."""
     Path(folder).mkdir(parents=True, exist_ok=True)
     (Path(folder) / "circuit.net").write_text(text)
     (Path(folder) / "circuit.log").write_text("vavg: 2.5")
     (Path(folder) / "circuit.raw").write_bytes(b"\0" * 4096)
     (Path(folder) / "circuit.op.raw").write_bytes(b"\0" * 64)
+    (Path(folder) / "circuit.db").write_bytes(b"\0" * 32768)
+    (Path(folder) / "circuit.db-journal").write_bytes(b"\0" * 512)
 
     class R:
         ok, meas, error = True, {"vavg": 2.5}, ""
@@ -199,6 +201,7 @@ class RawCleanupTest(unittest.TestCase):
             self.assertEqual(res.meas, {"vavg": 2.5})
             folder = Path(res.folder)
             self.assertEqual(list(folder.glob("*.raw")), [])
+            self.assertEqual(list(folder.glob("*.db*")), [])
             self.assertTrue((folder / "circuit.log").exists())
             self.assertTrue((folder / "circuit.net").exists())
 

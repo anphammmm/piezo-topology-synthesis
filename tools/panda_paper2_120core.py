@@ -1,7 +1,7 @@
 """Paper-2 15-pod (120-core) Panda CPU launcher for self-starting piezoelectric topology synthesis.
 
 Resource budget per pod (15 pods x 8 CPUs = 120 cores total in Wave 1):
-    gpus=0, cpus=8, memory="8Gi", shm="1Gi", scratch="2Gi", timeout=36000 (10 h)
+    gpus=0, cpus=8, memory="8Gi", shm="1Gi", scratch="5Gi", timeout=36000 (10 h)
 
 Wave 0 (4 x 8-CPU rebar + fast-vs-LTspice validation pods, run once before Wave 1):
     1. yue2024_wide_cs       (--coldstart --auto-coldstart-repair --pareto-grid --fast-validate)
@@ -45,7 +45,7 @@ DEFAULT_OUT_ROOT = "runs/paper2"
 POD_CPUS = 8
 POD_MEMORY = "8Gi"
 POD_SHM = "1Gi"
-POD_SCRATCH = "2Gi"
+POD_SCRATCH = "5Gi"
 POD_TIMEOUT = 36000  # 10 hours
 
 WAVE1_TOTAL_PODS = 15
@@ -546,7 +546,7 @@ def build_open_ic_jobs(
     fast_warmstart: int = 48,
     resume: bool = True,
     timeout: int = POD_TIMEOUT,
-    scratch: str = "3Gi",
+    scratch: str = "6Gi",
 ) -> List[PodJob]:
     """3-pod (24-core) Future On-Chip (Physics-Bounded Silicon) self-chained jobs:
     - Pod 16: yue2024_open_ic_cs full 200-eval rebar across all ~38 1-inductor IEEE champions -> seed0
@@ -732,7 +732,7 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
     ap.add_argument("--fast-warmstart", type=int, default=48)
     ap.add_argument("--core-synth-n", type=int, default=2000)
     ap.add_argument("--resume", action="store_true", help="append --resume to Wave-1 evo_run commands")
-    ap.add_argument("--scratch", default=POD_SCRATCH, help="per-pod /scratch local disk size (default 2Gi)")
+    ap.add_argument("--scratch", default=POD_SCRATCH, help="per-pod /scratch local disk size (default 5Gi)")
     ap.add_argument("--llm-concurrency", type=int, default=2, help="concurrent LLM streams per evo_run pod")
     ap.add_argument("--timeout", type=int, default=POD_TIMEOUT)
     ap.add_argument("--image", default=None, help="default: this namespace's ltspice-cpu image")
@@ -755,7 +755,7 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
             out_root=args.out_root, base_calibration=args.base_calibration,
             rebar_budget=args.rebar_budget, hours=args.hours, session_hours=args.session_hours,
             workers=POD_CPUS, fast_warmstart=args.fast_warmstart,
-            resume=True, timeout=args.timeout, scratch=args.scratch if args.scratch != POD_SCRATCH else "3Gi",
+            resume=True, timeout=args.timeout, scratch=args.scratch if args.scratch != POD_SCRATCH else "6Gi",
         ))
     if args.wave in ("wave0", "all"):
         jobs.extend(build_wave0_jobs(
