@@ -89,7 +89,7 @@ def wrap_command(cmd: str, logfile: str, scratch: Optional[str] = POD_SCRATCH) -
     if "'" in cmd:
         raise ValueError(f"command may not contain single quotes: {cmd!r}")
     prefix = f"export {SCRATCH_ENV}={SCRATCH_MOUNT}; " if scratch else ""
-    return f"bash -o pipefail -c '{prefix}{cmd} 2>&1 | tee {logfile}'"
+    return f"bash -o pipefail -c '{prefix}{{ {cmd}; }} 2>&1 | tee -a {logfile}'"
 
 
 def build_wave0_jobs(
@@ -147,6 +147,7 @@ def _evo_cmd(
     no_stagnation: bool,
     strict_hill_climb: bool,
     resume: bool,
+    llm_concurrency: int = 2,
 ) -> str:
     parts = [
         "python3 -u -m piezo_synth.evo_run",
@@ -155,6 +156,7 @@ def _evo_cmd(
         f"--calibration {calibration}",
         f"--seed {int(seed)}",
         f"--workers {int(workers)}",
+        f"--llm-concurrency {int(llm_concurrency)}",
         f"--hours {hours:g}",
         f"--session-hours {session_hours:g}",
     ]
@@ -187,6 +189,8 @@ def build_wave1_jobs(
     core_synth_n: int = 2000,
     resume: bool = False,
     timeout: int = POD_TIMEOUT,
+    scratch: str = POD_SCRATCH,
+    llm_concurrency: int = 2,
 ) -> List[PodJob]:
     """Wave-1: exactly 15 concurrent 8-CPU pods (= 120 cores total)."""
     root = _clean_root(out_root)
@@ -324,8 +328,9 @@ def build_immediate120_jobs(
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     core_synth_n: int = 2000,
-    resume: bool = False,
+    resume: bool = True,
     timeout: int = POD_TIMEOUT,
+    scratch: str = POD_SCRATCH,
 ) -> List[PodJob]:
     """Immediate 15-pod (120-core) launch at t=0 with zero idle cores and zero missing-file races.
 
@@ -636,11 +641,15 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
     ap.add_argument("--fast-warmstart", type=int, default=48)
     ap.add_argument("--core-synth-n", type=int, default=2000)
     ap.add_argument("--resume", action="store_true", help="append --resume to Wave-1 evo_run commands")
+    ap.add_argument("--scratch", default=POD_SCRATCH, help="per-pod /scratch local disk size (default 2Gi)")
+    ap.add_argument("--llm-concurrency", type=int, default=2, help="concurrent LLM streams per evo_run pod")
     ap.add_argument("--timeout", type=int, default=POD_TIMEOUT)
     ap.add_argument("--image", default=None, help="default: this namespace's ltspice-cpu image")
     ap.add_argument("--work-root", default="/work", help=argparse.SUPPRESS)
     ap.add_argument("--cwd", default=None, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+
+    from dataclasses import replace as _dc_replace
 
     jobs: List[PodJob] = []
     if args.wave == "immediate120":
@@ -648,7 +657,7 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
             out_root=args.out_root, base_calibration=args.base_calibration,
             rebar_budget=args.rebar_budget, hours=args.hours, session_hours=args.session_hours,
             workers=POD_CPUS, fast_warmstart=args.fast_warmstart,
-            core_synth_n=args.core_synth_n, resume=args.resume, timeout=args.timeout,
+            core_synth_n=args.core_synth_n, resume=True if args.resume else True, timeout=args.timeout,
         ))
     if args.wave in ("wave0", "all"):
         jobs.extend(build_wave0_jobs(
@@ -662,6 +671,8 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
             workers=POD_CPUS, fast_warmstart=args.fast_warmstart,
             core_synth_n=args.core_synth_n, resume=args.resume, timeout=args.timeout,
         ))
+    if args.scratch != POD_SCRATCH:
+        jobs = [_dc_replace(j, scratch=args.scratch) for j in jobs]
 
     want_pods = _parse_pod_filter(args.pods)
     if want_pods is not None:

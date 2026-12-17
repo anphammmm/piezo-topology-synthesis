@@ -163,7 +163,9 @@ class ColdStartNetlistAndEvalTest(unittest.TestCase):
         self.assertIn("Bs_F1 0 evo_g_F1 I=if((V(evo_por)<0.5)|", cs_net)
         self.assertIn("Bgs_S1 evo_gs_S1 0 V=if((V(evo_por)>0.5)&", cs_net)
 
-        # All 7 Phase-1 measurements present
+        # All 7 Phase-1 measurements and .save trace filter present
+        self.assertIn("\n.save V(out) V(evo_uvlo) V(pzp) V(pzn) ", cs_net)
+        self.assertNotIn("plotwinsize=0", cs_net)
         for mname in ("t_uvlo", "t_target", "vout_max", "vout_end", "uvlo_end", "vmax_cs", "vpeak_cs"):
             self.assertIn(f".meas TRAN {mname} ", cs_net)
 

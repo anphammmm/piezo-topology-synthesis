@@ -36,6 +36,67 @@ def _requests_post(url, json, timeout, headers=None):   # imported lazily: only 
     return requests.post(url, json=json, timeout=timeout, headers=headers)
 
 
+def _requests_post_stream(url, body, timeout, headers=None):
+    """Stream an OpenAI-compatible chat completion over SSE so gateways with a short non-streaming
+    response timeout (e.g. LiteLLM's 300 s non-stream cap vs stream_timeout=None) never drop long
+    thinking completions with HTTP 408."""
+    import requests
+    sbody = dict(body, stream=True, stream_options={"include_usage": True})
+    req_timeout = (min(30.0, float(timeout)), float(timeout))
+    with requests.post(url, json=sbody, timeout=req_timeout, headers=headers, stream=True) as r:
+        status = getattr(r, "status_code", 200)
+        if status >= 400:
+            text = getattr(r, "text", "") or ""
+            raise _HTTPError(status, text if isinstance(text, str) else "")
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        if "text/event-stream" not in ctype:
+            return r.json()
+        content_parts: List[str] = []
+        reasoning_parts: List[str] = []
+        finish_reason: Optional[str] = None
+        usage: dict = {}
+        for raw_line in r.iter_lines(decode_unicode=True):
+            if not raw_line:
+                continue
+            line = raw_line.strip()
+            if not line.startswith("data:"):
+                continue
+            payload = line[5:].strip()
+            if not payload or payload == "[DONE]":
+                continue
+            try:
+                chunk = json.loads(payload)
+            except ValueError:
+                continue
+            if isinstance(chunk.get("error"), dict):
+                msg = chunk["error"].get("message") or json.dumps(chunk["error"])
+                code = chunk["error"].get("code")
+                raise _HTTPError(int(code) if isinstance(code, int) and code >= 400 else 502, str(msg))
+            if chunk.get("usage"):
+                usage = chunk["usage"]
+            choices = chunk.get("choices") or []
+            if choices:
+                c0 = choices[0]
+                if c0.get("finish_reason") is not None:
+                    finish_reason = c0.get("finish_reason")
+                delta = c0.get("delta") or c0.get("message") or {}
+                if delta.get("content"):
+                    content_parts.append(delta["content"])
+                rc = delta.get("reasoning") or delta.get("reasoning_content")
+                if rc:
+                    reasoning_parts.append(rc)
+        return {
+            "choices": [{
+                "finish_reason": finish_reason,
+                "message": {
+                    "content": "".join(content_parts),
+                    "reasoning": "".join(reasoning_parts),
+                },
+            }],
+            "usage": usage,
+        }
+
+
 class _HTTPError(Exception):
     def __init__(self, status: int, text: str):
         super().__init__(f"HTTP {status}: {text[:300]}")
@@ -48,12 +109,13 @@ class GemmaClient:
 
     def __init__(self, url: str = URL, model: str = MODEL, timeout: float = 900, retries: int = 3,
                  backoff: float = 10.0, post: Callable = _requests_post, sleep: Callable = time.sleep,
-                 reasoning: str = "template", api_key_file: Optional[str] = None):
+                 reasoning: str = "template", api_key_file: Optional[str] = None, stream: bool = True):
         if reasoning not in ("template", "effort"):
             raise ValueError(f"reasoning must be 'template' or 'effort', not {reasoning!r}")
         self.url, self.model, self.timeout, self.reasoning = url, model, timeout, reasoning
         self.retries, self.backoff = max(1, retries), backoff
         self.post, self.sleep = post, sleep
+        self.stream = bool(stream)
         self._key = ""
         if api_key_file:   # LiteLLM gateway: bearer key read from a file, never printed or logged
             from pathlib import Path
@@ -88,16 +150,19 @@ class GemmaClient:
         last = ""
         for attempt in range(1, self.retries + 1):
             try:
-                if self._key:
-                    r = self.post(self.url, json=body, timeout=read_timeout,
-                                  headers={"Authorization": f"Bearer {self._key}"})
+                hdrs = {"Authorization": f"Bearer {self._key}"} if self._key else None
+                if self.stream and self.post is _requests_post:
+                    out = _requests_post_stream(self.url, body, read_timeout, headers=hdrs)
                 else:
-                    r = self.post(self.url, json=body, timeout=read_timeout)
-                status = getattr(r, "status_code", 200)
-                if status >= 400:
-                    text = getattr(r, "text", "") or ""
-                    raise _HTTPError(status, text if isinstance(text, str) else "")
-                out = r.json()
+                    if hdrs:
+                        r = self.post(self.url, json=body, timeout=read_timeout, headers=hdrs)
+                    else:
+                        r = self.post(self.url, json=body, timeout=read_timeout)
+                    status = getattr(r, "status_code", 200)
+                    if status >= 400:
+                        text = getattr(r, "text", "") or ""
+                        raise _HTTPError(status, text if isinstance(text, str) else "")
+                    out = r.json()
                 choice = out["choices"][0]
                 msg = choice.get("message") or {}
                 usage = out.get("usage") or {}
@@ -113,7 +178,7 @@ class GemmaClient:
                 )
             except _HTTPError as e:
                 last = str(e)
-                if e.status < 500 and e.status != 429:   # 429 = rate limited: worth waiting and retrying
+                if e.status < 500 and e.status not in (408, 429):   # 408/429 = gateway queue/rate limit: retry
                     break
             except Exception as e:   # connection errors, timeouts, malformed bodies
                 last = f"{type(e).__name__}: {e}"

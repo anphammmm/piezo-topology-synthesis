@@ -538,11 +538,9 @@ def build_coldstart_netlist(g: Genome, a: Arena, cfg: Optional[ColdStartConfig] 
           ".model DIDEAL D(Ron=1m Roff=1G Vfwd=0)",
           ".model DBODY D(Is=1e-14 N=1 Rs=1 BV=30)",
           models_text(var or None),
-          f".temp {fmt(27.0 + var.get('dtemp', 0.0))}",
-          ".options plotwinsize=0"]
+          f".temp {fmt(27.0 + var.get('dtemp', 0.0))}"]
     maxstep = period / STEPS_PER_PERIOD
     L.append(".options reltol=1e-4" + (f" cshunt={fmt(a.cshunt_f)}" if a.cshunt_f > 0 else ""))
-    L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
 
     rated_v = ["V(out)"] + [f"V({nd})" for nd in ["pzp", "pzn"] + [x for x in nodes if x not in ("pzp", "pzn")] +
                             [f"evo_l_{x.id}" for x in g.components if x.type == "L"]]
@@ -555,6 +553,17 @@ def build_coldstart_netlist(g: Genome, a: Arena, cfg: Optional[ColdStartConfig] 
         L.append(f"Rrt{i} evo_rt{i} 0 1G")
         peaks.append(f"abs({q})")
         vmaxs.append(f"abs(V(evo_rt{i}))")
+
+    # Save only the node voltages referenced by Phase-1 .meas (cuts .raw 8.4x from ~288 MB to ~34 MB so 8 parallel
+    # cold-start runs stay well inside a pod's 2-3 GiB /scratch budget while keeping .meas bit-identical).
+    save_nodes = (
+        ["out", "evo_uvlo", "pzp", "pzn"]
+        + [x for x in nodes if x not in ("pzp", "pzn")]
+        + [f"evo_l_{x.id}" for x in g.components if x.type == "L"]
+        + [f"evo_rt{i}" for i in range(len(rated_v))]
+    )
+    L.append(".save " + " ".join(f"V({nd})" for nd in dict.fromkeys(save_nodes)))
+    L.append(f".tran 0 {ft(tstop)} 0 {fmt(maxstep)} uic")
 
     t_tail = max(0.0, tstop - 4.0 * period)
     L += [
