@@ -30,7 +30,7 @@ from .circuit import CircuitError
 from .core_canon import motif_signature, reduced_core_hash
 from .evo_archive import Archive, cell_key
 from .evo_arena import Arena, with_tech
-from .evo_eval import AVG_CYCLES, audit, evaluate_genome, port_vs_fbr
+from .evo_eval import AVG_CYCLES, active_vrect_min, audit, evaluate_genome, port_vs_fbr
 from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, validate_genome
 from .evo_netlist import LEDGER_NAMES
 from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, novelty_retry_messages,
@@ -951,7 +951,8 @@ class Engine:
         if med0 is None or entry.get("g_net", 0.0) <= 0.0 or med0 >= 0.80 * float(entry["g_net"]):
             return False
         v0 = float(entry.get("vrect") or 0.0)
-        lo_v, hi_v = self.a.vrect_range
+        lo_v = active_vrect_min(g2, self.a)
+        hi_v = float(self.a.vrect_range[1])
         if v0 <= lo_v + 1e-4:
             return False
 

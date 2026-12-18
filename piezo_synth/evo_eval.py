@@ -115,6 +115,21 @@ class _Point:
     error: str
 
 
+def active_vrect_min(g: Genome, a: Arena) -> float:
+    """Minimum legal steady-state operating rail V_rect for Phase 2 on cold-start arenas.
+
+    Active switches/comparators cannot sustain oscillation or control below UVLO drop-out
+    (a.coldstart.v_uvlo_off, e.g. 1.0 V); passive-only rectifiers retain a.vrect_range[0].
+    """
+    lo = float(a.vrect_range[0])
+    if a.coldstart is None:
+        return lo
+    hw = hardware(g)
+    if hw["n_switch"] > 0 or hw["n_act"] > 0 or hw["n_phase"] > 0:
+        return min(float(a.vrect_range[1]), max(lo, float(a.coldstart.v_uvlo_off)))
+    return lo
+
+
 def _point(g: Genome, a: Arena, vrect: float, r, f_scale: float = 1.0) -> _Point:
     if not r.ok:
         return _Point(vrect, False, False, 0.0, 0.0, 0.0, {}, explain_sim_error(r.error))
@@ -130,6 +145,8 @@ def _point(g: Genome, a: Arena, vrect: float, r, f_scale: float = 1.0) -> _Point
     if m["pout"] <= 0:
         gn = min(0.0, gn)
     feasible = m["vmax_abs"] <= a.v_rating
+    if a.coldstart is not None and float(vrect) < active_vrect_min(g, a) - 1e-9:
+        feasible = False
     return _Point(vrect, True, feasible, gn, m["pout"], pc, dict(m), "")
 
 
@@ -187,7 +204,8 @@ def evaluate_genome(g: Genome, a: Arena, sim, label: str, vrect: Optional[float]
                 return pts[v]
         return None
 
-    lo, hi = a.vrect_range
+    lo = active_vrect_min(g, a)
+    hi = float(a.vrect_range[1])
     if vrect is not None:
         first = [float(vrect)]
     else:
@@ -209,6 +227,9 @@ def evaluate_genome(g: Genome, a: Arena, sim, label: str, vrect: Optional[float]
     feas = [p for p in pts.values() if p.feasible]
     if not feas:
         worst = max(p.meas.get("vmax_abs", 0.0) for p in pts.values())
+        if worst <= a.v_rating and a.coldstart is not None and all(v < lo - 1e-9 for v in pts):
+            return ArenaEval(False, 0.0, 0.0, 0.0, min(pts), {},
+                             f"below UVLO drop-out: V_rect < {lo:g} V for active circuit", len(pts))
         return ArenaEval(False, 0.0, 0.0, 0.0, min(pts), {}, f"voltage rating: max |V| {worst:.3g} V exceeds "
                          f"{a.v_rating:g} V at every V_rect tried", len(pts))
     b = max(feas, key=lambda p: p.g_net)

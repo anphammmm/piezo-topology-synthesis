@@ -851,7 +851,16 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
                 )
                 cliff_raw = None
                 if (mc_obj is not None and mc_obj.get("median") is not None
-                        and mc_obj["median"] < 0.80 * ev_final.g_net and ev_final.vrect > lo_v + 1e-4):
+                        and mc_obj["median"] < 0.80 * ev_final.g_net):
+                    from .evo_eval import active_vrect_min
+                    lo_v = active_vrect_min(g_final, a)
+                    if ev_final.vrect <= lo_v + 1e-4:
+                        mc_obj_skip_backoff = True
+                    else:
+                        mc_obj_skip_backoff = False
+                else:
+                    mc_obj_skip_backoff = True
+                if not mc_obj_skip_backoff:
                     v0_c = float(ev_final.vrect)
                     cur_sc = min(float(ev_final.g_net), float(mc_obj["median"]))
                     best_back = None

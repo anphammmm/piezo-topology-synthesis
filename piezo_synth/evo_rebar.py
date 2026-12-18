@@ -71,7 +71,7 @@ def _cs_dict(cs) -> dict:
 def _rebar_coldstart(hb: dict, a: Arena, sim, budget: int, seed: int, auto_repair: bool) -> None:
     """Evaluate Phase-1 cold-start on every working human circuit, optionally repairing non-starters."""
     from .evo_eval import evaluate_coldstart, evaluate_genome
-    from .evo_sizing import size_genome
+    from .evo_sizing import adaptive_sizing_budget, default_v_margin, size_genome
     from .evo_specialists import attach_coldstart_candidates
 
     cs_cfg = a.coldstart or ColdStartConfig()
@@ -79,7 +79,7 @@ def _rebar_coldstart(hb: dict, a: Arena, sim, budget: int, seed: int, auto_repai
     hb["best_raw"] = hb["best"]
     hb["genome_raw"] = hb["genome"]
     cs_circuits: Dict[str, dict] = {}
-    rep_budget = max(8, min(int(budget), 80))
+    v_marg = default_v_margin(a) if (int(budget) >= 100 and a.coldstart is not None) else 0.0
 
     for k, c in hb["circuits"].items():
         if c.get("g_resized") is None or not c.get("genome"):
@@ -104,21 +104,56 @@ def _rebar_coldstart(hb: dict, a: Arena, sim, budget: int, seed: int, auto_repai
         if not auto_repair:
             continue
 
+        orig_c_ids = {comp.id for comp in g.components if comp.type == "C"}
         best_rep = None  # (g_net, tag, g_best, ev_best, cs_best)
         for tag, g_cs in attach_coldstart_candidates(g, a):
             cs2 = evaluate_coldstart(g_cs, a, sim, label=f"rebar-cs-{k}-{tag}", cfg=cs_cfg)
             if not (cs2.ok and cs2.started and cs2.feasible):
                 continue
             ev2 = evaluate_genome(g_cs, a, sim, f"rebar-rep-{k}-{tag}")
+            grafted_c_ids = {comp.id for comp in g_cs.components if comp.type == "C"} - orig_c_ids
+            min_pb = {
+                ("comp", comp.id, "value"): 0.60 * float(comp.value)
+                for comp in g_cs.components
+                if comp.id in grafted_c_ids and comp.value is not None
+            }
+            if int(budget) >= 100:
+                eff_b, eff_warm, eff_pop = adaptive_sizing_budget(
+                    g_cs, int(budget), base_warmstart=120, base_popsize=8,
+                )
+                rep_budget = min(eff_b, 240)
+            else:
+                rep_budget, eff_warm, eff_pop = max(8, int(budget)), 0, 8
+
             g_sz, ev_sz, _ = size_genome(
                 g_cs, a, sim, rep_budget, seed, f"rebar-rep-{k}-{tag}-sz",
-                limits=a.limits, init_vrect=ev2.vrect if ev2.ok else None,
+                popsize=eff_pop, limits=a.limits,
+                init_vrect=ev2.vrect if ev2.ok else None,
+                fast_warmstart_evals=eff_warm, v_margin=v_marg,
+                min_param_bounds=min_pb or None,
             )
             g_b, ev_b, cs_b = (g_cs, ev2, cs2)
             if ev_sz.ok and (not ev2.ok or ev_sz.g_net > ev2.g_net):
                 cs_post = evaluate_coldstart(g_sz, a, sim, label=f"rebar-cs-{k}-{tag}-post", cfg=cs_cfg)
                 if cs_post.ok and cs_post.started and cs_post.feasible:
                     g_b, ev_b, cs_b = g_sz, ev_sz, cs_post
+                elif grafted_c_ids:
+                    min_pb_strict = {
+                        ("comp", comp.id, "value"): 0.95 * float(comp.value)
+                        for comp in g_cs.components
+                        if comp.id in grafted_c_ids and comp.value is not None
+                    }
+                    g_sz2, ev_sz2, _ = size_genome(
+                        g_cs, a, sim, min(40, rep_budget), seed + 17, f"rebar-rep-{k}-{tag}-szlock",
+                        popsize=min(eff_pop, 8), limits=a.limits,
+                        init_vrect=ev2.vrect if ev2.ok else None,
+                        fast_warmstart_evals=min(eff_warm, 80), v_margin=v_marg,
+                        min_param_bounds=min_pb_strict or None,
+                    )
+                    if ev_sz2.ok and (not ev2.ok or ev_sz2.g_net > ev2.g_net):
+                        cs_post2 = evaluate_coldstart(g_sz2, a, sim, label=f"rebar-cs-{k}-{tag}-postlock", cfg=cs_cfg)
+                        if cs_post2.ok and cs_post2.started and cs_post2.feasible:
+                            g_b, ev_b, cs_b = g_sz2, ev_sz2, cs_post2
             if ev_b.ok and ev_b.g_net > 0.0:
                 if best_rep is None or ev_b.g_net > best_rep[0]:
                     best_rep = (float(ev_b.g_net), tag, g_b, ev_b, cs_b)

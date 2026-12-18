@@ -24,7 +24,7 @@ from .evo_eval import AVG_CYCLES, evaluate_genome, p_ctrl
 from .circuit import Circuit, topology_hash
 from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict
 from .evo_netlist import esr
-from .evo_sizing import size_genome
+from .evo_sizing import adaptive_sizing_budget, default_v_margin, size_genome
 
 FIT_KEYS = ("k2", "qm", "ron_ohm", "l_q", "det_delay_s")
 GATE = 0.15
@@ -185,9 +185,21 @@ def human_bar(a: Arena, sim, budget: int, seed: int, circuits: Optional[Dict[str
     out = {}
     for name, g in circuits.items():
         rebuilt = evaluate_genome(g, a, sim, f"human-{name}")
-        g2, sized, used = size_genome(g, a, sim, budget, seed, f"human-{name}-sized",
-                                     limits=a.limits if in_class else None,
-                                     init_vrect=rebuilt.vrect if rebuilt.ok else None)
+        if int(budget) >= 100:
+            eff_budget, eff_warm, eff_pop = adaptive_sizing_budget(
+                g, int(budget), base_warmstart=120, base_popsize=8,
+            )
+            v_margin = default_v_margin(a) if a.coldstart is not None else 0.0
+        else:
+            eff_budget, eff_warm, eff_pop, v_margin = int(budget), 0, 8, 0.0
+        g2, sized, used = size_genome(
+            g, a, sim, eff_budget, seed, f"human-{name}-sized",
+            popsize=eff_pop,
+            limits=a.limits if in_class else None,
+            init_vrect=rebuilt.vrect if rebuilt.ok else None,
+            fast_warmstart_evals=eff_warm,
+            v_margin=v_margin,
+        )
         if not sized.ok or (rebuilt.ok and rebuilt.g_net >= sized.g_net):
             g2, sized = g, rebuilt
         out[name] = {"g_rebuilt": rebuilt.g_net if rebuilt.ok else None,

@@ -11,11 +11,11 @@ the best point with a halved step instead of letting it drift."""
 from __future__ import annotations
 
 import math
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .evo_arena import Arena, ClassLimits
 from .evo_cmaes import CMAES
-from .evo_eval import AVG_CYCLES, ArenaEval, _point, evaluate_genome
+from .evo_eval import AVG_CYCLES, ArenaEval, _point, active_vrect_min, evaluate_genome
 from .evo_genome import Genome, hardware, param_bounds, param_values, params, with_params
 from .evo_netlist import build_arena_netlist
 
@@ -88,7 +88,7 @@ def _fitness(p, a: Arena, v_margin: float = 0.0) -> float:
     if not p.ok:
         return FAIL_F
     if not p.feasible:
-        return INFEASIBLE_F + p.meas.get("vmax_abs", 0.0) - a.v_rating
+        return INFEASIBLE_F + max(0.0, p.meas.get("vmax_abs", 0.0) - a.v_rating)
     return -p.g_net + _margin_penalty(p.meas.get("vmax_abs", 0.0), a, v_margin)
 
 
@@ -96,7 +96,7 @@ def _fast_fitness(fp, a: Arena, v_margin: float = 0.0) -> float:
     if not fp.ok:
         return FAIL_F
     if not fp.feasible:
-        return INFEASIBLE_F + fp.vmax_abs - a.v_rating
+        return INFEASIBLE_F + max(0.0, fp.vmax_abs - a.v_rating)
     return -fp.g_net + _margin_penalty(fp.vmax_abs, a, v_margin)
 
 
@@ -179,7 +179,8 @@ def fast_micro_size(
     if not ps or evals <= 0:
         return g, fast_evaluate_genome(g, a, n_cycles=nc, avg_cycles=avg_cycles)
 
-    lo_v, hi_v = a.vrect_range
+    lo_v = active_vrect_min(g, a)
+    hi_v = float(a.vrect_range[1])
     pb = param_bounds(g)
     if limits is not None:
         comps = {x.id: x for x in g.components}
@@ -347,23 +348,38 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
                 popsize: int = 8, limits: Optional[ClassLimits] = None,
                 init_vrect: Optional[float] = None,
                 fast_warmstart_evals: int = 0,
-                v_margin: float = 0.0) -> Tuple[Genome, ArenaEval, int]:
+                v_margin: float = 0.0,
+                min_param_bounds: Optional[Dict[Tuple[str, str, str], float]] = None) -> Tuple[Genome, ArenaEval, int]:
     """limits: keep the sized genome inside this hardware class (pass it for an in-class genome, so that
     sizing cannot buy G with hardware the class does not allow). init_vrect: a V_rect known to work for g
     (its evaluation's optimum) to start from, instead of the middle of the arena's range.
     fast_warmstart_evals: when > 0, run fast Python CMA-ES over fast_point for up to this many fast
-    evaluations, then score both original x0 and x_warm in LTspice on generation 0 (elitist)."""
+    evaluations, then score both original x0 and x_warm in LTspice on generation 0 (elitist).
+    min_param_bounds: optional per-parameter lower bounds {(kind, id, field): min_val} used e.g. to preserve
+    passive cold-start startup capacitors during CMA-ES sizing."""
     ps = params(g)
     if not ps:
         ev = evaluate_genome(g, a, sim, label)
         return g, ev, 1
-    lo_v, hi_v = a.vrect_range
+    lo_v = active_vrect_min(g, a)
+    hi_v = float(a.vrect_range[1])
     pb = param_bounds(g)
+    if min_param_bounds:
+        pb = [(max(lo, float(min_param_bounds[key])), max(hi, float(min_param_bounds[key])))
+              if key in min_param_bounds else (lo, hi)
+              for key, (lo, hi) in zip(ps, pb)]
     if limits is not None:   # no single inductor or capacitor beyond the class total
         comps = {x.id: x for x in g.components}
-        pb = [(lo, min(hi, limits.l_total_h)) if kind == "comp" and comps[i].type == "L" and limits.l_total_h > 0
-              else (lo, min(hi, limits.c_flying_f)) if kind == "comp" and comps[i].type == "C" and limits.c_flying_f > 0
-              else (lo, hi) for (kind, i, _f), (lo, hi) in zip(ps, pb)]
+        def _cap_hi(key, lo, hi):
+            kind, i, _f = key
+            if kind == "comp" and comps[i].type == "L" and limits.l_total_h > 0:
+                hi2 = min(hi, limits.l_total_h)
+                return (min(lo, hi2), hi2)
+            if kind == "comp" and comps[i].type == "C" and limits.c_flying_f > 0:
+                hi2 = min(hi, limits.c_flying_f)
+                return (min(lo, hi2), hi2)
+            return (lo, hi)
+        pb = [_cap_hi(key, lo, hi) for key, (lo, hi) in zip(ps, pb)]
     v0 = 0.5 * (lo_v + hi_v) if init_vrect is None else min(max(float(init_vrect), lo_v), hi_v)
     x0 = [math.log(min(max(v, lo), hi)) for v, (lo, hi) in zip(param_values(g), pb)] + [v0]
     bounds = [(math.log(lo), math.log(hi)) for lo, hi in pb] + [(lo_v, hi_v)]

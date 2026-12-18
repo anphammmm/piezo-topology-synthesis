@@ -1,4 +1,5 @@
 import json
+import math
 import re
 import shlex
 import tempfile
@@ -819,6 +820,208 @@ class RatchetAndHillClimbTest(unittest.TestCase):
             self.assertTrue(cfg["strict_hill_climb"])
             self.assertIn("fast_ratchet_rejected", state["stats"])
             self.assertIn("hillclimb_rejected", state["stats"])
+
+
+class HumanFairnessAndUVLOValidityTest(unittest.TestCase):
+    def test_yue2024_open_ic_cs_sets_cshunt_for_switched_cap_stability(self):
+        ARENAS = evo_arena.ARENAS
+        self.assertAlmostEqual(ARENAS["yue2024_open_ic_cs"].cshunt_f, 1e-15)
+        self.assertAlmostEqual(ARENAS["yue2024_caps_open_cs"].cshunt_f, 1e-15)
+        self.assertEqual(ARENAS["yue2024_sshi"].cshunt_f, 0.0)
+        self.assertEqual(ARENAS["yue2024_wide_cs"].cshunt_f, 0.0)
+        self.assertEqual(ARENAS["yue2024_lowv_cs"].cshunt_f, 0.0)
+        self.assertEqual(ARENAS["yue2024_strong_k2_cs"].cshunt_f, 0.0)
+
+    def test_active_vrect_min_blocks_active_below_uvlo_off_allows_passive(self):
+        from types import SimpleNamespace
+        from piezo_synth import fast_solver
+
+        lowv = LOWV_CS
+        g_act = evo_humans.sshi(lowv, 1000e-6)
+        g_passive = parse_genome({
+            "name": "passive-dsch-fbr",
+            "components": [
+                {"id": "D1", "type": "D", "nodes": ["pzp", "out"], "model": "DSCH"},
+                {"id": "D2", "type": "D", "nodes": ["pzn", "out"], "model": "DSCH"},
+                {"id": "D3", "type": "D", "nodes": ["0", "pzp"], "model": "DSCH"},
+                {"id": "D4", "type": "D", "nodes": ["0", "pzn"], "model": "DSCH"},
+            ],
+        })
+
+        self.assertAlmostEqual(evo_eval.active_vrect_min(g_act, lowv), 1.0)
+        self.assertAlmostEqual(evo_eval.active_vrect_min(g_passive, lowv), 0.3)
+
+        meas_ok = {k: 1e-6 for k in evo_eval.NEEDED}
+        meas_ok.update({"pout": 200e-6, "nflip": 20.0, "vmax_abs": 3.5})
+        fake_res = SimpleNamespace(ok=True, meas=meas_ok, error="")
+        self.assertFalse(evo_eval._point(g_act, lowv, 0.8875, fake_res).feasible)
+        self.assertTrue(evo_eval._point(g_act, lowv, 1.05, fake_res).feasible)
+        self.assertTrue(evo_eval._point(g_passive, lowv, 0.8875, fake_res).feasible)
+
+        class _MockSim:
+            def __init__(self):
+                self.vrects = []
+
+            def run(self, jobs):
+                out = []
+                for lbl, _net in jobs:
+                    v = float(lbl.split("@")[-1])
+                    self.vrects.append(v)
+                    out.append(fake_res)
+                return out
+
+        sim = _MockSim()
+        ev_bad = evo_eval.evaluate_genome(g_act, lowv, sim, "uvlo_bad", vrect=0.8875)
+        self.assertFalse(ev_bad.ok)
+        self.assertIn("UVLO", ev_bad.error)
+
+        sim2 = _MockSim()
+        ev_sweep = evo_eval.evaluate_genome(g_act, lowv, sim2, "uvlo_sweep")
+        self.assertTrue(ev_sweep.ok)
+        self.assertGreaterEqual(min(sim2.vrects), 1.0 - 1e-6)
+
+        fp_below = fast_solver.fast_point(g_act, lowv, 0.8875, n_cycles=3, avg_cycles=1)
+        self.assertFalse(fp_below.feasible)
+        fe_below = fast_solver.fast_evaluate_genome(g_act, lowv, vrects=[0.8875], n_cycles=3, avg_cycles=1)
+        self.assertFalse(fe_below.feasible)
+        self.assertEqual(fe_below.g_net, 0.0)
+        self.assertIn("UVLO", fe_below.error)
+
+    def test_size_genome_min_param_bounds_and_rebar_coldstart_preserves_startup_caps(self):
+        from piezo_synth import evo_sizing
+        from piezo_synth.evo_genome import param_bounds, params
+
+        lowv = LOWV_CS
+        g_orig = evo_humans._series_sshi()
+        orig_c_ids = {c.id for c in g_orig.components if c.type == "C"}
+        cands = dict(evo_specialists.attach_coldstart_candidates(g_orig, lowv))
+        g_repaired = cands["cs_cw2_30n"]
+        grafted_caps = [c for c in g_repaired.components if c.type == "C" and c.id not in orig_c_ids]
+        self.assertTrue(grafted_caps)
+        cs_c = grafted_caps[0]
+        ps = params(g_repaired)
+        idx_c9 = ps.index(("comp", cs_c.id, "value"))
+        self.assertLess(param_bounds(g_repaired)[idx_c9][0], 0.60 * cs_c.value)
+
+        seen_min_c9 = []
+
+        class _FakeCMAES:
+            def __init__(self, x0, sigma, popsize, seed, bounds, **kw):
+                self.bounds = bounds
+                seen_min_c9.append(math.exp(bounds[idx_c9][0]))
+
+            def stop(self):
+                return "done"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sim = Simulator(fake_backend(lowv), Path(tmp), workers=1)
+            try:
+                with mock.patch.object(evo_sizing, "CMAES", _FakeCMAES):
+                    evo_sizing.size_genome(
+                        g_repaired, lowv, sim, budget=20, seed=0, label="minpb",
+                        popsize=4, min_param_bounds={("comp", cs_c.id, "value"): 0.60 * cs_c.value},
+                    )
+                self.assertAlmostEqual(seen_min_c9[0], 0.60 * cs_c.value, places=15)
+            finally:
+                sim.close()
+
+        # Verify _rebar_coldstart removes 80-eval ceiling, preserves 0.60*C_startup, and runs 0.95*C fallback on cs_post fail
+        calls = []
+        hb = {
+            "bar": 3.0,
+            "best": "orig",
+            "genome": to_dict(g_orig),
+            "circuits": {
+                "orig": {
+                    "g_resized": 3.0,
+                    "vrect": 2.0,
+                    "p_out_w": 1e-4,
+                    "p_ctrl_w": 1e-6,
+                    "genome": to_dict(g_orig),
+                }
+            },
+        }
+        cs_fail = evo_eval.ColdStartEval(False, False, False, None, None, 0.5, 0.5, 1.0, "fail")
+        cs_ok = evo_eval.ColdStartEval(True, True, True, 0.2, 0.25, 1.5, 2.0, 2.5, "")
+        ev_raw = evo_eval.ArenaEval(True, 3.0, 1e-4, 1e-6, 2.0, {"vmax_abs": 3.0}, "", 1)
+        ev_sz = evo_eval.ArenaEval(True, 4.9, 1e-4, 1e-6, 2.5, {"vmax_abs": 3.0}, "", 10)
+        cs_calls = []
+
+        def fake_eval_cs(g_in, a_in, sim_in, label="", cfg=None):
+            cs_calls.append(label)
+            if label == "rebar-cs-orig":
+                return cs_fail
+            if label.endswith("-post"):
+                return cs_fail  # triggers 0.95*C fallback
+            return cs_ok
+
+        def fake_size(g_in, a_in, sim_in, budget, seed, label, **kw):
+            calls.append((budget, kw))
+            return g_in, ev_sz, budget
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sim = Simulator(fake_backend(lowv), Path(tmp), workers=1)
+            try:
+                with mock.patch("piezo_synth.evo_eval.evaluate_coldstart", side_effect=fake_eval_cs), \
+                        mock.patch("piezo_synth.evo_eval.evaluate_genome", return_value=ev_raw), \
+                        mock.patch("piezo_synth.evo_sizing.size_genome", side_effect=fake_size), \
+                        mock.patch("piezo_synth.evo_specialists.attach_coldstart_candidates",
+                                   return_value=[("cs_cw2_30n", g_repaired)]):
+                    evo_rebar._rebar_coldstart(hb, lowv, sim, budget=200, seed=0, auto_repair=True)
+            finally:
+                sim.close()
+
+        self.assertEqual(len(calls), 2)
+        b_main, kw_main = calls[0]
+        self.assertGreater(b_main, 200)  # adaptive_sizing_budget (> 80 old cap, <= 240 cap)
+        self.assertLessEqual(b_main, 240)
+        self.assertAlmostEqual(kw_main["min_param_bounds"][("comp", cs_c.id, "value")], 0.60 * cs_c.value, places=15)
+        self.assertGreater(kw_main["fast_warmstart_evals"], 0)
+        self.assertGreater(kw_main["v_margin"], 0.0)
+        b_fb, kw_fb = calls[1]
+        self.assertEqual(b_fb, 40)
+        self.assertAlmostEqual(kw_fb["min_param_bounds"][("comp", cs_c.id, "value")], 0.95 * cs_c.value, places=15)
+        self.assertIn("orig+cs_cw2_30n", hb["coldstart_circuits"])
+
+    def test_human_bar_uses_adaptive_sizing_budget_when_budget_ge_100(self):
+        lowv = LOWV_CS
+        # Complex circuit (d_eff > 6) to trigger adaptive scaling above base budget
+        base_d = to_dict(evo_humans._series_sshi())
+        g_complex = parse_genome(dict(
+            base_d,
+            name="complex-8cap-like",
+            components=base_d["components"] + [
+                {"id": "C1", "type": "C", "nodes": ["pzp", "n1"], "value": 47e-9},
+                {"id": "C2", "type": "C", "nodes": ["n1", "n2"], "value": 47e-9},
+                {"id": "C3", "type": "C", "nodes": ["n2", "pzn"], "value": 47e-9},
+                {"id": "C4", "type": "C", "nodes": ["n1", "out"], "value": 47e-9},
+            ],
+        ))
+        recorded = []
+        ev_stub = evo_eval.ArenaEval(True, 5.0, 1e-4, 1e-6, 2.5, {"vmax_abs": 3.5}, "", 1)
+
+        def fake_size(g_in, a_in, sim_in, budget, seed, label, **kw):
+            recorded.append((budget, kw))
+            return g_in, ev_stub, int(budget)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sim = Simulator(fake_backend(lowv), Path(tmp), workers=1)
+            try:
+                with mock.patch.object(evo_humans, "evaluate_genome", return_value=ev_stub), \
+                        mock.patch.object(evo_humans, "size_genome", side_effect=fake_size):
+                    evo_humans.human_bar(lowv, sim, budget=200, seed=0, circuits={"cx": g_complex})
+                    evo_humans.human_bar(lowv, sim, budget=20, seed=0, circuits={"cx": g_complex})
+            finally:
+                sim.close()
+
+        self.assertGreater(recorded[0][0], 200)
+        self.assertGreater(recorded[0][1]["fast_warmstart_evals"], 0)
+        self.assertGreater(recorded[0][1]["popsize"], 8)
+        self.assertGreater(recorded[0][1]["v_margin"], 0.0)
+        self.assertEqual(recorded[1][0], 20)
+        self.assertEqual(recorded[1][1]["fast_warmstart_evals"], 0)
+        self.assertEqual(recorded[1][1]["popsize"], 8)
+        self.assertEqual(recorded[1][1]["v_margin"], 0.0)
 
 
 if __name__ == "__main__":

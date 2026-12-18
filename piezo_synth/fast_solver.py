@@ -30,7 +30,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from .evo_arena import Arena, ColdStartConfig, p_fbr_star, piezo_params
-from .evo_eval import p_ctrl as calc_p_ctrl
+from .evo_eval import active_vrect_min, p_ctrl as calc_p_ctrl
 from .evo_genome import Genome, expand_phases, structure_problems
 from .evo_netlist import RATING_TAU, RBLEED, RPZ, RSENSE, esr, oc_initial_state, phase_seconds, ramp_cycles
 
@@ -1365,6 +1365,8 @@ def fast_point(
     body_diode_loss_frac = min(1.0, max(0.0, e_dbody_open / denom_bd))
 
     feasible = bool(math.isfinite(vmax_abs) and math.isfinite(g_net) and vmax_abs <= a.v_rating)
+    if a.coldstart is not None and float(vrect) < active_vrect_min(g, a) - 1e-9:
+        feasible = False
     warnings: List[str] = []
     if vring_est > a.v_rating:
         warnings.append(
@@ -1487,7 +1489,8 @@ def fast_evaluate_genome(
     """Sweep V_rect (up to 0.97 * v_rating + peak refinement up to 0.99 * v_rating) and return best feasible point."""
     t_wall0 = time.perf_counter()
     nc = fast_default_cycles(a, avg_cycles) if n_cycles is None else int(n_cycles)
-    lo, hi = a.vrect_range
+    lo = active_vrect_min(g, a)
+    hi = float(a.vrect_range[1])
     vr = a.v_rating
 
     if vrects is not None:
@@ -1669,7 +1672,10 @@ def fast_evaluate_genome(
     pos_pts = [p for p in ok_pts if p.p_out > 0.0]
     least_bad = min(pos_pts or ok_pts, key=lambda p: p.vmax_abs)
     tried_all = sorted((p.vrect, p.g_net) for p in pts.values())
-    err_msg = f"voltage rating: max |V| {least_bad.vmax_abs:.3g} V exceeds {a.v_rating:g} V at every V_rect tried"
+    if least_bad.vmax_abs <= a.v_rating and a.coldstart is not None and all(v < lo - 1e-9 for v in pts):
+        err_msg = f"below UVLO drop-out: V_rect < {lo:g} V for active circuit"
+    else:
+        err_msg = f"voltage rating: max |V| {least_bad.vmax_abs:.3g} V exceeds {a.v_rating:g} V at every V_rect tried"
     diag = _build_diagnosis(g, a, least_bad, False, tried_all)
     return FastEvalResult(
         ok=True,

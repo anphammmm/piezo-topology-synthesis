@@ -450,8 +450,9 @@ class ParetoAndValidationTest(unittest.TestCase):
         self.assertEqual(r1["grid"], list(evo_pareto.VRECT_UNIFORM_GRID))
         self.assertEqual(len(be.calls), 6)
         self.assertEqual(r1["gains"][0], 0.0)   # 0.45 V failed
+        self.assertEqual(r1["gains"][1], 0.0)   # 0.90 V < V_uvlo_off (1.0 V) for active circuit
         self.assertEqual(r1["gains"][-1], 0.0)  # 4.50 V over-voltage
-        self.assertEqual(r1["n_feasible"], 4)   # 0.90, 1.80, 2.80, 3.80 V
+        self.assertEqual(r1["n_feasible"], 3)   # 1.80, 2.80, 3.80 V
         self.assertGreater(r1["g_peak"], 5.0)
         self.assertGreater(r1["g_wide_v"], 2.0)
 

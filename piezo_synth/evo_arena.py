@@ -252,6 +252,7 @@ _OPEN_IC_CS_LIMITS = ClassLimits(
 ARENAS["yue2024_open_ic_cs"] = replace(
     ARENAS["yue2024_sshi"], id="yue2024_open_ic_cs", limits=_OPEN_IC_CS_LIMITS,
     human_limits={"open_ic_cs": _OPEN_IC_CS_LIMITS}, coldstart=ColdStartConfig(),
+    cshunt_f=1e-15,
 )
 
 _CAPS_OPEN_CS_LIMITS = ClassLimits(
