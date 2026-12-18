@@ -143,8 +143,8 @@ def _clone_with(g: Genome, tag: str, extra: List[Component], note: str) -> Genom
 def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]:
     """Build deterministic in-class passive cold-start graft variants of `g`.
 
-    Generates up to six standard startup motifs (`cs_fbr_dsch`, `cs_bypass_2d`, `cs_grein_15n`,
-    `cs_greinacher_1c`, `cs_cw2_15n`, `cs_cw2_3c`), filters strictly by `not validate_genome(g_cs, a.limits)`,
+    Generates up to six standard startup motifs (`cs_fbr_dsch`, `cs_bypass_2d`, `cs_grein_30n`,
+    `cs_greinacher_1c`, `cs_cw2_30n`, `cs_cw2_3c`), filters strictly by `not validate_genome(g_cs, a.limits)`,
     and drops any variant isomorphic to `g` or duplicate in `(structure, c_flying_f)`. Floating-bridge topologies
     receive a zero-bleed passive `D("0", "pzn", "DSCH")` return clamp (not a 100 kOhm resistor) and push-pull
     `("pzp", "pzn")` CW2 coupling so sub-UVLO cold-start succeeds without choking AC piezo swing.
@@ -181,9 +181,9 @@ def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]
         if extra_byp else None
     )
 
-    # 3. 1-cap Greinacher passive voltage doublers: low-loading 15 nF (`cs_grein_15n`) and 100 nF (`cs_greinacher_1c`)
+    # 3. 1-cap Greinacher passive voltage doublers: low-loading 30 nF (`cs_grein_30n`) and 100 nF (`cs_greinacher_1c`)
     for tag, short_tag, cap_target in (
-        ("cs_grein_15n", "cs_gr15n", 15e-9),
+        ("cs_grein_30n", "cs_gr30n", 30e-9),
         ("cs_greinacher_1c", "cs_grein", 100e-9),
     ):
         c_g = min(cap_target, c_max, 0.9 * rem_c)
@@ -202,11 +202,12 @@ def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]
         else:
             builders[tag] = None
 
-    # 4. 3-cap 2-stage Cockcroft-Walton multipliers: 15 nF (`cs_cw2_15n`) and 100 nF (`cs_cw2_3c`)
-    # Drive C2 push-pull from `pzn` on floating topologies so sub-UVLO Voc=1.0 V crosses 1.2 V UVLO cleanly.
+    # 4. 3-cap 2-stage Cockcroft-Walton multipliers: 30 nF (`cs_cw2_30n`) and 100 nF (`cs_cw2_3c`)
+    # Real LTspice on Voc=1.0 V shows 30 nF crosses 1.2 V UVLO at t=0.389 s <= 0.40 s while preserving 3x higher G
+    # than 100 nF (e.g. ext-zcs-p-sshi G=4.358 unsized vs 1.454 at 100 nF, whereas 15 nF stalls at 1.135 V).
     cw_ref = "0" if grounded_pzn else "pzn"
     for tag, short_tag, cap_target in (
-        ("cs_cw2_15n", "cs_cw15n", 15e-9),
+        ("cs_cw2_30n", "cs_cw30n", 30e-9),
         ("cs_cw2_3c", "cs_cw2", 100e-9),
     ):
         c_cw = min(cap_target, c_max, 0.9 * rem_c / 3.0)
@@ -236,9 +237,9 @@ def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]
     v_uvlo = cs_cfg.v_uvlo_on if cs_cfg is not None else 1.2
     low_voc = a.voc_v <= v_uvlo + 0.2
     order = (
-        ("cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c", "cs_fbr_dsch", "cs_bypass_2d")
+        ("cs_grein_30n", "cs_greinacher_1c", "cs_cw2_30n", "cs_cw2_3c", "cs_fbr_dsch", "cs_bypass_2d")
         if low_voc
-        else ("cs_bypass_2d", "cs_fbr_dsch", "cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c")
+        else ("cs_bypass_2d", "cs_fbr_dsch", "cs_grein_30n", "cs_greinacher_1c", "cs_cw2_30n", "cs_cw2_3c")
     )
 
     out: List[Tuple[str, Genome]] = []
