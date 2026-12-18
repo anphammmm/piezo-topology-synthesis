@@ -426,8 +426,16 @@ def _fast_prescreen(g: Genome, a) -> Tuple[bool, str]:
 def _fallback_coldstart_candidates(g: Genome, a) -> List[Tuple[str, Genome]]:
     """Fallback in-class passive cold-start grafts when evo_specialists is not yet present."""
     base = to_dict(g)
+    has_r_gnd = any(
+        x.get("type") == "R" and set(x.get("nodes") or ()) == {"pzn", "0"} and float(x.get("value") or 0.0) <= 1.0e6
+        for x in base.get("components", [])
+    )
+    has_pzn_ret = has_r_gnd or any(
+        x.get("type") == "D" and x.get("model") != "DACT" and tuple(x.get("nodes") or ()) == ("0", "pzn")
+        for x in base.get("components", [])
+    )
     out: List[Tuple[str, Genome]] = []
-    for motif in ("cs_fbr_dsch", "cs_bypass_2d", "cs_greinacher_1c", "cs_cw2_3c"):
+    for motif in ("cs_fbr_dsch", "cs_bypass_2d", "cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c"):
         d = copy.deepcopy(base)
         d["name"] = f"{g.name}+{motif}"
         used_ids = _ids(d)
@@ -461,18 +469,25 @@ def _fallback_coldstart_candidates(g: Genome, a) -> List[Tuple[str, Genome]]:
         elif motif == "cs_bypass_2d":
             for na, nb in (("pzp", "out"), ("pzn", "out")):
                 _add("D", na, nb, model="DSCH")
-        elif motif == "cs_greinacher_1c":
+        elif motif in ("cs_grein_15n", "cs_greinacher_1c"):
+            c_val = 15e-9 if motif == "cs_grein_15n" else 100e-9
             vc = _nnode("vcs")
-            _add("C", "pzp", vc, val=50e-9)
+            _add("C", "pzp", vc, val=c_val)
             _add("D", "0", vc, model="DSCH")
             _add("D", vc, "out", model="DSCH")
-        elif motif == "cs_cw2_3c":
+            if not has_pzn_ret:
+                _add("D", "0", "pzn", model="DSCH")
+        elif motif in ("cs_cw2_15n", "cs_cw2_3c"):
+            c_val = 15e-9 if motif == "cs_cw2_15n" else 100e-9
+            cw_ref = "0" if has_r_gnd else "pzn"
             v1, v2, v3 = _nnode("cw"), _nnode("cw"), _nnode("cw")
-            _add("C", "pzp", v1, val=50e-9)
-            _add("C", v2, "0", val=50e-9)
-            _add("C", "pzp", v3, val=50e-9)
+            _add("C", "pzp", v1, val=c_val)
+            _add("C", v2, cw_ref, val=c_val)
+            _add("C", "pzp", v3, val=c_val)
             for na, nb in (("0", v1), (v1, v2), (v2, v3), (v3, "out")):
                 _add("D", na, nb, model="DSCH")
+            if not has_pzn_ret:
+                _add("D", "0", "pzn", model="DSCH")
         try:
             cand = parse_genome(d)
         except (CircuitError, TypeError, ValueError, KeyError):

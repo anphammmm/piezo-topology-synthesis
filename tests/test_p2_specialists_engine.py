@@ -154,28 +154,45 @@ class SpecialistsAndCriticTest(unittest.TestCase):
 
 class ColdStartAttachmentTest(unittest.TestCase):
     def test_attach_coldstart_candidates_wide_lowv_sshi_and_caps(self):
-        # 1. yue2024_wide_cs: all 4 startup grafts valid, distinct hashes, R <= 1 MOhm return preserved by canonical_reduce
+        from piezo_synth.evo_genome import hardware
+        from piezo_synth.fast_solver import fast_evaluate_genome
+
+        # 1. yue2024_wide_cs: all 6 startup grafts valid, distinct (hash, c_flying_f), zero 100 kOhm bleed resistor
         g_sshi = evo_humans.sshi(WIDE_CS, 120e-6)
+        base_fast_g = fast_evaluate_genome(g_sshi, WIDE_CS).g_net
         cands = evo_specialists.attach_coldstart_candidates(g_sshi, WIDE_CS)
         tags = [t for t, _ in cands]
-        self.assertEqual(set(tags), {"cs_fbr_dsch", "cs_bypass_2d", "cs_greinacher_1c", "cs_cw2_3c"})
-        hashes = [genome_hash(g) for _, g in cands]
-        self.assertEqual(len(hashes), len(set(hashes)))
+        self.assertEqual(
+            set(tags),
+            {"cs_fbr_dsch", "cs_bypass_2d", "cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c"},
+        )
+        dedup_keys = [(genome_hash(g), round(hardware(g)["c_flying_f"], 12)) for _, g in cands]
+        self.assertEqual(len(dedup_keys), len(set(dedup_keys)))
         for tag, g_cs in cands:
             self.assertEqual(validate_genome(g_cs, WIDE_CS.limits), [], tag)
-            if tag in ("cs_greinacher_1c", "cs_cw2_3c"):
+            if tag in ("cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c"):
+                # Floating-bridge topologies must receive passive D("0", "pzn", "DSCH"), NOT a voltage-choking 100k R
                 rs = [c for c in g_cs.components if c.type == "R" and set(c.nodes) == {"pzn", "0"}]
-                self.assertTrue(rs, f"{tag} missing ground return resistor")
-                self.assertLessEqual(rs[0].value, 1e6)
+                self.assertEqual(rs, [], f"{tag} must not attach bleed resistor when n_pass_diode allows D(0,pzn)")
+                ds = [c for c in g_cs.components if c.type == "D" and c.model == "DSCH" and c.nodes == ("0", "pzn")]
+                self.assertTrue(ds, f"{tag} missing passive D(0, pzn, DSCH) clamp")
                 red = canonical_reduce(g_cs)
-                rs_red = [c for c in red.components if c.type == "R" and set(c.nodes) == {"pzn", "0"}]
-                self.assertTrue(rs_red, f"canonical_reduce stripped ground return on {tag}")
+                ds_red = [c for c in red.components if c.type == "D" and c.model == "DSCH" and c.nodes == ("0", "pzn")]
+                self.assertTrue(ds_red, f"canonical_reduce stripped D(0, pzn, DSCH) on {tag}")
+            if tag in ("cs_cw2_15n", "cs_cw2_3c"):
+                # Floating-bridge CW2 C2 must couple push-pull to pzn rather than single-ended 0
+                pzn_caps = [c for c in g_cs.components if c.type == "C" and "pzn" in c.nodes]
+                self.assertEqual(len(pzn_caps), 1, f"{tag} expected push-pull C2 on pzn")
+        # Greinacher + D(0, pzn, DSCH) preserves >=99% of floating-bridge SSHI steady-state gain (no 100k choke!)
+        cand_map = dict(cands)
+        self.assertGreaterEqual(fast_evaluate_genome(cand_map["cs_grein_15n"], WIDE_CS).g_net, 0.99 * base_fast_g)
+        self.assertGreaterEqual(fast_evaluate_genome(cand_map["cs_greinacher_1c"], WIDE_CS).g_net, 0.99 * base_fast_g)
 
         # 2. yue2024_lowv_cs (Voc=1.0 <= V_uvlo_on + 0.2): multipliers ordered FIRST
         cands_lowv = evo_specialists.attach_coldstart_candidates(g_sshi, LOWV_CS)
         tags_lowv = [t for t, _ in cands_lowv]
-        self.assertIn(tags_lowv[0], ("cs_greinacher_1c", "cs_cw2_3c"))
-        self.assertIn(tags_lowv[1], ("cs_greinacher_1c", "cs_cw2_3c"))
+        mult_tags = {"cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c"}
+        self.assertTrue(set(tags_lowv[:4]) <= mult_tags)
         for tag, g_cs in cands_lowv:
             self.assertEqual(validate_genome(g_cs, LOWV_CS.limits), [], tag)
 
@@ -497,7 +514,7 @@ class PandaPaper2LauncherTest(unittest.TestCase):
 
         for j in w1:
             self.assertEqual((j.cpus, j.memory, j.shm, j.scratch, j.timeout),
-                             (8, "8Gi", "1Gi", "5Gi", 36000))
+                             (8, "8Gi", "1Gi", "5Gi", 86400))
             self.assertRegex(j.name, r"^[a-z0-9-]+$")
             self.assertNotIn("'", j.command)
 
@@ -574,7 +591,7 @@ class PandaPaper2LauncherTest(unittest.TestCase):
                 self.assertEqual(kw["memory"], "8Gi")
                 self.assertEqual(kw["shm"], "1Gi")
                 self.assertEqual(kw["scratch"], "5Gi")
-                self.assertEqual(kw["timeout"], 36000)
+                self.assertEqual(kw["timeout"], 86400)
                 self.assertEqual(kw["image"], "img:latest")
                 self.assertEqual(kw["subdir"], "piezo")
             lines = (repo / "runs" / "jobs.jsonl").read_text(encoding="utf-8").strip().splitlines()

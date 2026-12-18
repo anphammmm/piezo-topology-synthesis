@@ -60,7 +60,8 @@ def _coldstart_brief(a: Arena, require_coldstart: bool) -> str:
     t_max = cs.t_uvlo_max_s if cs is not None else 0.4
     sub_uvlo = (
         f" SUB-UVLO WARNING: Voc = {a.voc_v:g} V <= {v_on:g} V UVLO, so a plain 4x DSCH bridge stalls below "
-        f"UVLO; a passive voltage multiplier (Greinacher doubler or CW2 charge pump with R <= 1 MOhm return) is required."
+        f"UVLO; a passive voltage multiplier (Greinacher doubler or push-pull CW2 charge pump with a passive "
+        f"DSCH ground clamp D(0->pzn) rather than a high-value bleed resistor) is required."
         if a.voc_v <= v_on + 0.2
         else ""
     )
@@ -98,11 +99,31 @@ def _has_passive_diode(g: Genome, a: str, b: str, model: str = "DSCH") -> bool:
     return any(x.type == "D" and x.model == model and x.nodes == (a, b) for x in g.components)
 
 
-def _has_pzn_ground_return(g: Genome) -> bool:
+def _has_resistive_pzn_ground(g: Genome) -> bool:
     for x in g.components:
         if x.type == "R" and set(x.nodes) == {"pzn", "0"} and (x.value or 0.0) <= 1.0e6:
             return True
     return False
+
+
+def _has_pzn_ground_return(g: Genome) -> bool:
+    if _has_resistive_pzn_ground(g):
+        return True
+    return any(x.type == "D" and x.model != "DACT" and x.nodes == ("0", "pzn") for x in g.components)
+
+
+def _append_pzn_return(extra: List[Component], ids: set, g: Genome, hw: dict, lim, added_pass_diodes: int) -> None:
+    """Attach a zero-bleed passive Schottky ground clamp D(0->pzn, DSCH) when pzn lacks a passive ground return.
+
+    Falls back to R(pzn, 0, 10 kOhm) only when adding D(0->pzn, DSCH) would exceed `lim.n_pass_diode`.
+    """
+    if _has_pzn_ground_return(g):
+        return
+    can_add_diode = lim is None or (hw["n_pass_diode"] + added_pass_diodes + 1 <= lim.n_pass_diode)
+    if can_add_diode:
+        extra.append(Component(_fresh_id(ids, "D"), "D", ("0", "pzn"), model="DSCH"))
+    else:
+        extra.append(Component(_fresh_id(ids, "R"), "R", ("pzn", "0"), value=10e3))
 
 
 def _used_sets(g: Genome) -> Tuple[set, set]:
@@ -122,16 +143,18 @@ def _clone_with(g: Genome, tag: str, extra: List[Component], note: str) -> Genom
 def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]:
     """Build deterministic in-class passive cold-start graft variants of `g`.
 
-    Generates up to four standard startup motifs (`cs_fbr_dsch`, `cs_bypass_2d`, `cs_greinacher_1c`,
-    `cs_cw2_3c`), filters strictly by `not validate_genome(g_cs, a.limits)`, and drops any variant
-    isomorphic to `g` or duplicate among grafts. On sub-UVLO arenas (Voc <= v_uvlo_on + 0.2 V),
-    voltage-multiplying grafts are ordered ahead of plain Schottky bridges.
+    Generates up to six standard startup motifs (`cs_fbr_dsch`, `cs_bypass_2d`, `cs_grein_15n`,
+    `cs_greinacher_1c`, `cs_cw2_15n`, `cs_cw2_3c`), filters strictly by `not validate_genome(g_cs, a.limits)`,
+    and drops any variant isomorphic to `g` or duplicate in `(structure, c_flying_f)`. Floating-bridge topologies
+    receive a zero-bleed passive `D("0", "pzn", "DSCH")` return clamp (not a 100 kOhm resistor) and push-pull
+    `("pzp", "pzn")` CW2 coupling so sub-UVLO cold-start succeeds without choking AC piezo swing.
     """
     hw = hardware(g)
     lim = a.limits
     rem_c = max(0.0, lim.c_flying_f - hw["c_flying_f"]) if lim is not None else 400e-9
     c_min, c_max = LIMITS["C"]
     base_h = genome_hash(g)
+    grounded_pzn = _has_resistive_pzn_ground(g)
 
     builders: Dict[str, Optional[Genome]] = {}
 
@@ -158,59 +181,68 @@ def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]
         if extra_byp else None
     )
 
-    # 3. cs_greinacher_1c: 1-cap Greinacher passive voltage doubler (C + 2x DSCH + R<=1 MOhm return)
-    c_g = min(100e-9, c_max, 0.9 * rem_c)
-    if c_g >= c_min:
-        ids, nodes = _used_sets(g)
-        n1 = _fresh_node(nodes, "cs")
-        extra_gr = [
-            Component(_fresh_id(ids, "C"), "C", ("pzp", n1), value=c_g),
-            Component(_fresh_id(ids, "D"), "D", ("0", n1), model="DSCH"),
-            Component(_fresh_id(ids, "D"), "D", (n1, "out"), model="DSCH"),
-        ]
-        if not _has_pzn_ground_return(g):
-            extra_gr.append(Component(_fresh_id(ids, "R"), "R", ("pzn", "0"), value=100e3))
-        builders["cs_greinacher_1c"] = _clone_with(
-            g, "cs_grein", extra_gr, "attached 1-cap Greinacher passive cold-start doubler"
-        )
-    else:
-        builders["cs_greinacher_1c"] = None
+    # 3. 1-cap Greinacher passive voltage doublers: low-loading 15 nF (`cs_grein_15n`) and 100 nF (`cs_greinacher_1c`)
+    for tag, short_tag, cap_target in (
+        ("cs_grein_15n", "cs_gr15n", 15e-9),
+        ("cs_greinacher_1c", "cs_grein", 100e-9),
+    ):
+        c_g = min(cap_target, c_max, 0.9 * rem_c)
+        if c_g >= c_min:
+            ids, nodes = _used_sets(g)
+            n1 = _fresh_node(nodes, "cs")
+            extra_gr = [
+                Component(_fresh_id(ids, "C"), "C", ("pzp", n1), value=c_g),
+                Component(_fresh_id(ids, "D"), "D", ("0", n1), model="DSCH"),
+                Component(_fresh_id(ids, "D"), "D", (n1, "out"), model="DSCH"),
+            ]
+            _append_pzn_return(extra_gr, ids, g, hw, lim, added_pass_diodes=2)
+            builders[tag] = _clone_with(
+                g, short_tag, extra_gr, f"attached 1-cap ({c_g * 1e9:.3g} nF) Greinacher passive cold-start doubler"
+            )
+        else:
+            builders[tag] = None
 
-    # 4. cs_cw2_3c: 2-stage Cockcroft-Walton passive multiplier (3x C + 4x DSCH + R<=1 MOhm return)
-    c_cw = min(100e-9, c_max, 0.9 * rem_c / 3.0)
-    if c_cw >= c_min:
-        ids, nodes = _used_sets(g)
-        n1 = _fresh_node(nodes, "cs")
-        n2 = _fresh_node(nodes, "cs")
-        n3 = _fresh_node(nodes, "cs")
-        extra_cw = [
-            Component(_fresh_id(ids, "C"), "C", ("pzp", n1), value=c_cw),
-            Component(_fresh_id(ids, "C"), "C", (n2, "0"), value=c_cw),
-            Component(_fresh_id(ids, "C"), "C", ("pzp", n3), value=c_cw),
-            Component(_fresh_id(ids, "D"), "D", ("0", n1), model="DSCH"),
-            Component(_fresh_id(ids, "D"), "D", (n1, n2), model="DSCH"),
-            Component(_fresh_id(ids, "D"), "D", (n2, n3), model="DSCH"),
-            Component(_fresh_id(ids, "D"), "D", (n3, "out"), model="DSCH"),
-        ]
-        if not _has_pzn_ground_return(g):
-            extra_cw.append(Component(_fresh_id(ids, "R"), "R", ("pzn", "0"), value=100e3))
-        builders["cs_cw2_3c"] = _clone_with(
-            g, "cs_cw2", extra_cw, "attached 3-cap 2-stage Cockcroft-Walton passive cold-start multiplier"
-        )
-    else:
-        builders["cs_cw2_3c"] = None
+    # 4. 3-cap 2-stage Cockcroft-Walton multipliers: 15 nF (`cs_cw2_15n`) and 100 nF (`cs_cw2_3c`)
+    # Drive C2 push-pull from `pzn` on floating topologies so sub-UVLO Voc=1.0 V crosses 1.2 V UVLO cleanly.
+    cw_ref = "0" if grounded_pzn else "pzn"
+    for tag, short_tag, cap_target in (
+        ("cs_cw2_15n", "cs_cw15n", 15e-9),
+        ("cs_cw2_3c", "cs_cw2", 100e-9),
+    ):
+        c_cw = min(cap_target, c_max, 0.9 * rem_c / 3.0)
+        if c_cw >= c_min:
+            ids, nodes = _used_sets(g)
+            n1 = _fresh_node(nodes, "cs")
+            n2 = _fresh_node(nodes, "cs")
+            n3 = _fresh_node(nodes, "cs")
+            extra_cw = [
+                Component(_fresh_id(ids, "C"), "C", ("pzp", n1), value=c_cw),
+                Component(_fresh_id(ids, "C"), "C", (n2, cw_ref), value=c_cw),
+                Component(_fresh_id(ids, "C"), "C", ("pzp", n3), value=c_cw),
+                Component(_fresh_id(ids, "D"), "D", ("0", n1), model="DSCH"),
+                Component(_fresh_id(ids, "D"), "D", (n1, n2), model="DSCH"),
+                Component(_fresh_id(ids, "D"), "D", (n2, n3), model="DSCH"),
+                Component(_fresh_id(ids, "D"), "D", (n3, "out"), model="DSCH"),
+            ]
+            _append_pzn_return(extra_cw, ids, g, hw, lim, added_pass_diodes=4)
+            builders[tag] = _clone_with(
+                g, short_tag, extra_cw,
+                f"attached 3-cap ({c_cw * 1e9:.3g} nF) 2-stage Cockcroft-Walton passive cold-start multiplier",
+            )
+        else:
+            builders[tag] = None
 
     cs_cfg = getattr(a, "coldstart", None)
     v_uvlo = cs_cfg.v_uvlo_on if cs_cfg is not None else 1.2
     low_voc = a.voc_v <= v_uvlo + 0.2
     order = (
-        ("cs_greinacher_1c", "cs_cw2_3c", "cs_fbr_dsch", "cs_bypass_2d")
+        ("cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c", "cs_fbr_dsch", "cs_bypass_2d")
         if low_voc
-        else ("cs_bypass_2d", "cs_fbr_dsch", "cs_greinacher_1c", "cs_cw2_3c")
+        else ("cs_bypass_2d", "cs_fbr_dsch", "cs_grein_15n", "cs_greinacher_1c", "cs_cw2_15n", "cs_cw2_3c")
     )
 
     out: List[Tuple[str, Genome]] = []
-    seen = {base_h}
+    seen = set()
     for tag in order:
         cand = builders.get(tag)
         if cand is None:
@@ -218,9 +250,12 @@ def attach_coldstart_candidates(g: Genome, a: Arena) -> List[Tuple[str, Genome]]
         if validate_genome(cand, lim):
             continue
         h = genome_hash(cand)
-        if h in seen:
+        if h == base_h:
             continue
-        seen.add(h)
+        dedup_key = (h, round(hardware(cand)["c_flying_f"], 12))
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
         out.append((tag, cand))
     return out
 
@@ -370,13 +405,14 @@ def _coldstart_persona(a: Arena) -> str:
     low_v_hint = (
         f"CRITICAL LOW-Voc REGIME (Voc = {a.voc_v:g} V < {v_on:g} V UVLO): a plain 4x DSCH full bridge stalls "
         f"near {max(0.0, a.voc_v - 0.29):.2f} V < {v_on:g} V. You MUST co-synthesize a passive voltage-multiplying "
-        f"cold-start branch (1-cap Greinacher doubler or 3-cap 2-stage Cockcroft-Walton CW2 using DSCH diodes and "
-        f"an R <= 1 MOhm ground return on pzn->0) that boosts V(out) above {v_on:g} V from 0 V!"
+        f"cold-start branch (1-cap Greinacher doubler on single-ended stages, or push-pull 3-cap 2-stage "
+        f"Cockcroft-Walton C1(pzp,cs1)-C2(pzn,cs2)-C3(pzp,cs3) with a passive DSCH ground clamp D(0->pzn) on "
+        f"floating bridges — never a 100 kOhm pzn->0 bleed resistor!) that boosts V(out) above {v_on:g} V from 0 V!"
         if a.voc_v <= v_on + 0.2
         else f"At Voc = {a.voc_v:g} V vs UVLO = {v_on:g} V, a 4x DACT bridge stalls near ~1.0 V on its parasitic "
              f"DBODY diodes, and rectifier-less switches stall at 0.0 V. Co-synthesize a passive startup/handoff "
-             f"branch (4x DSCH FBR, 2x DSCH parallel bypass across DACT, 1-cap Greinacher, or 3-cap CW2 with "
-             f"R <= 1 MOhm return) inside a.limits while minimizing steady-state leakage and reverse loss."
+             f"branch (4x DSCH FBR, 2x DSCH parallel bypass across DACT, low-loading 15 nF Greinacher, or push-pull "
+             f"CW2 with passive D(0->pzn, DSCH) clamp) inside a.limits while minimizing steady-state loading."
     )
     return (
         "You are ColdStartArchitect (Specialist 3 of 4 in an analog power-harvesting design team): a principal "
