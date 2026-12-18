@@ -515,7 +515,7 @@ class PandaPaper2LauncherTest(unittest.TestCase):
 
         for j in w1:
             self.assertEqual((j.cpus, j.memory, j.shm, j.scratch, j.timeout),
-                             (8, "8Gi", "1Gi", "5Gi", 86400))
+                             (8, "16Gi", "1Gi", "5Gi", 518400))
             self.assertRegex(j.name, r"^[a-z0-9-]+$")
             self.assertNotIn("'", j.command)
 
@@ -589,10 +589,10 @@ class PandaPaper2LauncherTest(unittest.TestCase):
                 self.assertIn("export PIEZO_SIM_SCRATCH=/scratch;", wrapped)
                 self.assertEqual(kw["gpus"], 0)
                 self.assertEqual(kw["cpus"], 8)
-                self.assertEqual(kw["memory"], "8Gi")
+                self.assertEqual(kw["memory"], "16Gi")
                 self.assertEqual(kw["shm"], "1Gi")
                 self.assertEqual(kw["scratch"], "5Gi")
-                self.assertEqual(kw["timeout"], 86400)
+                self.assertEqual(kw["timeout"], 518400)
                 self.assertEqual(kw["image"], "img:latest")
                 self.assertEqual(kw["subdir"], "piezo")
             lines = (repo / "runs" / "jobs.jsonl").read_text(encoding="utf-8").strip().splitlines()

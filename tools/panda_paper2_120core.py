@@ -1,7 +1,7 @@
 """Paper-2 15-pod (120-core) Panda CPU launcher for self-starting piezoelectric topology synthesis.
 
 Resource budget per pod (15 pods x 8 CPUs = 120 cores total in Wave 1):
-    gpus=0, cpus=8, memory="8Gi", shm="1Gi", scratch="5Gi", timeout=86400 (24 h)
+    gpus=0, cpus=8, memory="16Gi", shm="1Gi", scratch="5Gi", timeout=518400 (6 days = 144 h)
 
 Wave 0 (4 x 8-CPU rebar + fast-vs-LTspice validation pods, run once before Wave 1):
     1. yue2024_wide_cs       (--coldstart --auto-coldstart-repair --pareto-grid --fast-validate)
@@ -43,10 +43,10 @@ DEFAULT_BASE_CALIBRATION = "runs/evo/yue2024-s1/calibration.json"
 DEFAULT_OUT_ROOT = "runs/paper2"
 
 POD_CPUS = 8
-POD_MEMORY = "8Gi"
+POD_MEMORY = "16Gi"
 POD_SHM = "1Gi"
 POD_SCRATCH = "5Gi"
-POD_TIMEOUT = 86400  # 24 hours (Panda cluster max is 604800 = 7 days)
+POD_TIMEOUT = 518400  # 6 days = 144 hours (Panda cluster max is 604800 = 7 days)
 
 WAVE1_TOTAL_PODS = 15
 WAVE1_TOTAL_CORES = WAVE1_TOTAL_PODS * POD_CPUS  # 120 cores
@@ -184,8 +184,8 @@ def _evo_cmd(
 def build_wave1_jobs(
     out_root: str = DEFAULT_OUT_ROOT,
     calibration_override: Optional[str] = None,
-    hours: float = 48.0,
-    session_hours: float = 22.0,
+    hours: float = 160.0,
+    session_hours: float = 120.0,
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     core_synth_n: int = 2000,
@@ -325,8 +325,8 @@ def build_immediate120_jobs(
     caps_calibration: str = "runs/evo/caps-bar2/calibration.json",
     rebar_budget: int = 200,
     quick_rebar_budget: int = 32,
-    hours: float = 48.0,
-    session_hours: float = 22.0,
+    hours: float = 160.0,
+    session_hours: float = 120.0,
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     core_synth_n: int = 2000,
@@ -540,8 +540,8 @@ def build_open_ic_jobs(
     base_calibration: str = DEFAULT_BASE_CALIBRATION,
     rebar_budget: int = 200,
     quick_rebar_budget: int = 32,
-    hours: float = 48.0,
-    session_hours: float = 22.0,
+    hours: float = 160.0,
+    session_hours: float = 120.0,
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     resume: bool = True,
@@ -726,8 +726,8 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
     ap.add_argument("--calibration", default=None,
                     help="optional single calibration.json override for all Wave-1 pods (default: Wave-0 rebar outputs)")
     ap.add_argument("--rebar-budget", type=int, default=200)
-    ap.add_argument("--hours", type=float, default=48.0, help="total budget across resumes for Wave-1 evo_run pods")
-    ap.add_argument("--session-hours", type=float, default=22.0,
+    ap.add_argument("--hours", type=float, default=160.0, help="total budget across resumes for Wave-1 evo_run pods")
+    ap.add_argument("--session-hours", type=float, default=120.0,
                     help="per-pod session limit (keep < timeout/3600 so sims.tar.gz packs cleanly)")
     ap.add_argument("--fast-warmstart", type=int, default=48)
     ap.add_argument("--core-synth-n", type=int, default=2000)
