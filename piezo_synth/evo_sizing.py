@@ -322,6 +322,27 @@ def fast_micro_size(
     return g, fev0
 
 
+def widen_zcs_watchdogs(g: Genome, min_lc_dur: float = 1.22) -> Optional[Genome]:
+    """Return a copy of `g` with `dur >= min_lc_dur` on ZCS-terminated LC phases (`until="zcs:<Lid>"`).
+
+    At nominal L and Cp, hardware ZCS terminates at 1.0 * pi * sqrt(L*Cp), leaving CMA-ES flat above 1.0;
+    under +/-10% L and Cp Monte Carlo draws, `sqrt(1.1*1.1)/0.97 = 1.134`, so `dur = 1.0` truncates ZCS early
+    in ~50% of MC draws and causes inductive kickback > 5 V. Widening the backup watchdog to 1.22 preserves
+    nominal ZCS turn-off while preventing premature timer cutoff across MC corners."""
+    import copy
+    from .evo_genome import DUR_LIMITS
+
+    hi_lc = DUR_LIMITS["lc"][1]
+    target = min(float(min_lc_dur), hi_lc)
+    changed = False
+    g2 = copy.deepcopy(g)
+    for ph in g2.phases:
+        if (ph.until or "").startswith("zcs:") and ph.dur_kind == "lc" and 0.75 <= ph.dur < target - 1e-6:
+            ph.dur = target
+            changed = True
+    return g2 if changed else None
+
+
 def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
                 popsize: int = 8, limits: Optional[ClassLimits] = None,
                 init_vrect: Optional[float] = None,
@@ -405,6 +426,17 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
     if class_excess(best_g, limits) > 0:   # never found an in-class point: keep the original values
         ev = evaluate_genome(g, a, sim, label)
         return g, ev, used + ev.n_sims
+    if v_margin > 0.0:
+        g_zcs = widen_zcs_watchdogs(best_g)
+        if g_zcs is not None and class_excess(g_zcs, limits) == 0.0:
+            ev_zcs = evaluate_genome(g_zcs, a, sim, f"{label}#zcs", vrect=round(best_v, 6))
+            ev_nom = evaluate_genome(best_g, a, sim, f"{label}#nom", vrect=round(best_v, 6))
+            if ev_zcs.ok and (
+                not ev_nom.ok
+                or (ev_zcs.g_net - _margin_penalty(ev_zcs.vmax_abs, a, v_margin))
+                >= (ev_nom.g_net - _margin_penalty(ev_nom.vmax_abs, a, v_margin)) - 0.02
+            ):
+                best_g = g_zcs
     searched = evaluate_genome(best_g, a, sim, label)
     at_best = evaluate_genome(best_g, a, sim, label, vrect=round(best_v, 6))
     cands_ev = [searched, at_best]

@@ -709,7 +709,8 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
 
         row = {"name": e["name"], "parent": e["parent"], "ops": e["ops"], "hash": core_hash(g),
                "in_class": not validate_genome(g, a.limits), "ok": ev.ok, "g_net": ev.g_net if ev.ok else None,
-               "vrect": ev.vrect, "p_out_w": ev.p_out if ev.ok else None, "error": ev.error, "n_sims": n_sims_total,
+               "vrect": ev.vrect, "vmax_abs": ev.vmax_abs if ev.ok else None,
+               "p_out_w": ev.p_out if ev.ok else None, "error": ev.error, "n_sims": n_sims_total,
                "genome": to_dict(g)}
         if args.fast_prescreen:
             row["fast_prescreened"] = False
@@ -775,7 +776,8 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
         extra_done: dict = {}
         sized_file = out / "sized_top.jsonl"
         if args.size_top > 0:
-            from .evo_sizing import adaptive_sizing_budget, default_v_margin, effective_sizing_dim, size_genome
+            from .evo_sizing import (_margin_penalty, adaptive_sizing_budget, default_v_margin,
+                                     effective_sizing_dim, size_genome, widen_zcs_watchdogs)
 
             all_rows_for_sz = _read_jsonl(rows_file)
             sized_rows = _read_jsonl(sized_file)
@@ -798,11 +800,15 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
                     fast_warmstart_evals=eff_warm, v_margin=v_marg,
                 )
                 g0_net = float(r.get("g_net") or 0.0)
-                from_sizing = bool(ev_sz.ok and ev_sz.g_net >= g0_net)
-                g_final = g_sz if from_sizing else g0
-                ev_final = ev_sz if from_sizing else evaluate_genome(
-                    g0, a, sim, f"{r['name']}#unsized", vrect=r.get("vrect")
+                ev0_unsz = evaluate_genome(g0, a, sim, f"{r['name']}#unsized", vrect=r.get("vrect"))
+                r_vmax = float(r["vmax_abs"]) if r.get("vmax_abs") is not None else (
+                    ev0_unsz.vmax_abs if ev0_unsz.ok else 0.0
                 )
+                u_sz = ev_sz.g_net - _margin_penalty(ev_sz.vmax_abs, a, v_marg) if ev_sz.ok else -math.inf
+                u_0 = g0_net - _margin_penalty(r_vmax, a, v_marg)
+                from_sizing = bool(ev_sz.ok and (ev_sz.g_net >= g0_net or (v_marg > 0.0 and u_sz >= u_0 - 1e-6)))
+                g_final = g_sz if from_sizing else g0
+                ev_final = ev_sz if from_sizing else ev0_unsz
                 cs_fallback = False
                 cs_obj = None
                 cs_ok = True
@@ -834,31 +840,45 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
                     v0_c = float(ev_final.vrect)
                     cur_sc = min(float(ev_final.g_net), float(mc_obj["median"]))
                     best_back = None
+                    g_variants = [g_final]
+                    g_zcs = widen_zcs_watchdogs(g_final)
+                    if g_zcs is not None and not validate_genome(g_zcs, a.limits):
+                        if not do_coldstart:
+                            g_variants = [g_zcs, g_final]
+                        else:
+                            cs_z = eval_cs_fn(g_zcs, a, sim, label=f"{r['name']}#zcs-cs")
+                            if cs_z.ok and cs_z.started and cs_z.feasible:
+                                g_variants = [g_zcs, g_final]
                     tried_vs: List[float] = []
-                    for fac in (0.95, 0.91, 0.87, 0.82):
+                    for fac in (1.00, 0.95, 0.90, 0.85, 0.78, 0.70, 0.62):
                         vt = round(min(hi_v, max(lo_v, v0_c * fac)), 4)
-                        if lo_v <= vt < v0_c - 1e-4 and vt not in tried_vs:
+                        if lo_v <= vt <= hi_v and vt not in tried_vs:
                             tried_vs.append(vt)
-                    for vt in tried_vs:
-                        ev_t = evaluate_genome(g_final, a, sim, f"{r['name']}#vbs@{vt:g}", vrect=vt)
-                        if not ev_t.ok or ev_t.g_net <= 0.0:
-                            continue
-                        au_t = audit(g_final, a, sim, ev_t, f"{r['name']}#vbs-audit@{vt:g}")
-                        if not au_t.passed:
-                            continue
-                        mc_t = _run_mc_draws(g_final, a, sim, ev_t.vrect, h_key, args.mc_samples,
-                                             f"{r['name']}#vbs-mc@{vt:g}")
-                        if mc_t is None or mc_t.get("median") is None:
-                            continue
-                        sc = min(float(ev_t.g_net), float(mc_t["median"]))
-                        if sc > cur_sc + 1e-6:
-                            cur_sc = sc
-                            best_back = (ev_t, au_t, mc_t)
-                        if mc_t["median"] >= 0.88 * ev_t.g_net:
+                    for g_cand in g_variants:
+                        for vt in tried_vs:
+                            if g_cand is g_final and abs(vt - v0_c) <= 1e-4:
+                                continue
+                            ev_t = evaluate_genome(g_cand, a, sim, f"{r['name']}#vbs@{vt:g}", vrect=vt)
+                            if not ev_t.ok or ev_t.g_net <= 0.0:
+                                continue
+                            au_t = audit(g_cand, a, sim, ev_t, f"{r['name']}#vbs-audit@{vt:g}")
+                            if not au_t.passed:
+                                continue
+                            mc_t = _run_mc_draws(g_cand, a, sim, ev_t.vrect, h_key, args.mc_samples,
+                                                 f"{r['name']}#vbs-mc@{vt:g}")
+                            if mc_t is None or mc_t.get("median") is None:
+                                continue
+                            sc = min(float(ev_t.g_net), float(mc_t["median"]))
+                            if sc > cur_sc + 1e-6:
+                                cur_sc = sc
+                                best_back = (g_cand, ev_t, au_t, mc_t)
+                            if mc_t["median"] >= 0.88 * ev_t.g_net:
+                                break
+                        if best_back is not None and best_back[3]["median"] >= 0.88 * best_back[1].g_net:
                             break
                     if best_back is not None:
                         cliff_raw = {"vrect": v0_c, "g_net": ev_final.g_net, "mc_median": mc_obj["median"]}
-                        ev_final, au_obj, mc_obj = best_back
+                        g_final, ev_final, au_obj, mc_obj = best_back
                         au_ok = bool(au_obj.passed)
 
                 in_cls = not validate_genome(g_final, a.limits)

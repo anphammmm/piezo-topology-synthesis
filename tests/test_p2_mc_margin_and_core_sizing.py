@@ -9,7 +9,8 @@ from piezo_synth.core_library import sshc_multi
 from piezo_synth.evo_archive import Archive, cell_key
 from piezo_synth.evo_engine import Engine, EvoConfig
 from piezo_synth.evo_genome import genome_hash, hardware, parse_genome, to_dict, validate_genome
-from piezo_synth.evo_sizing import adaptive_sizing_budget, default_v_margin, effective_sizing_dim, size_genome
+from piezo_synth.evo_sizing import (adaptive_sizing_budget, default_v_margin,
+                                    effective_sizing_dim, size_genome, widen_zcs_watchdogs)
 from piezo_synth.records import RunRecorder
 from piezo_synth.sim import Simulator
 from tests.fakes import FakeBackend
@@ -263,6 +264,65 @@ class McMarginAndAdaptiveSizingTest(unittest.TestCase):
             self.assertEqual(rc2, 0)
             sized_rows2 = [json.loads(ln) for ln in (out / "sized_top.jsonl").read_text(encoding="utf-8").splitlines()]
             self.assertEqual(len(sized_rows2), len(sized_rows))
+
+    def test_zcs_watchdog_widening_and_margin_aware_from_sizing(self):
+        g_dict = to_dict(evo_humans.sshi(WIDE_CS, 250e-6))
+        g_dict["components"] += [
+            {"id": "Dcs1", "type": "D", "nodes": ["pzp", "out"], "model": "DSCH"},
+            {"id": "Dcs2", "type": "D", "nodes": ["pzn", "out"], "model": "DSCH"},
+        ]
+        for ph in g_dict["phases"]:
+            ph["dur"] = 1.0
+            ph["until"] = "zcs:L1"
+        g_zcs0 = parse_genome(g_dict)
+        g_wide = widen_zcs_watchdogs(g_zcs0)
+        self.assertIsNotNone(g_wide)
+        self.assertTrue(all(ph.dur >= 1.20 for ph in g_wide.phases))
+
+        def _parse_spice_num(s: str) -> float:
+            suf = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "meg": 1e6, "g": 1e9}
+            m = re.match(r"^([0-9.eE+-]+)([a-zA-Z]*)$", s.strip())
+            if not m:
+                return float(s)
+            mult = suf.get(m.group(2).lower(), 1.0)
+            return float(m.group(1)) * mult
+
+        # Backend where dur < 1.15 * pi*sqrt(L_nom*Cp_nom) clips early under MC (vmax=5.6 V -> G=0),
+        # while dur >= 1.18 passes all 16 MC draws!
+        def zcs_mc_fn(text: str):
+            import math
+            lines = text.splitlines()
+            if lines and lines[0].startswith("* evo coldstart arena"):
+                return {"t_uvlo": 0.03, "t_target": 0.05, "uv_ever": 1.0, "tg_ever": 1.0,
+                        "vout_max": 3.3, "vout_end": 3.3, "uvlo_end": 1.0, "vmax_cs": 3.4, "vpeak_cs": 3.4}
+            vrect = float(re.search(r"\| vrect=(\S+)", lines[0]).group(1))
+            cp_line = next((ln for ln in lines if ln.startswith("Cp ")), "")
+            cp_val = _parse_spice_num(cp_line.split()[3]) if cp_line else WIDE_CS.cp_f
+            l_line = next((ln for ln in lines if ln.startswith("L_L1 ")), "")
+            l_val = _parse_spice_num(l_line.split()[3]) if l_line else 250e-6
+            is_mc = abs(cp_val - WIDE_CS.cp_f) > 1e-13
+            m_tm = re.search(r"V\(evo_tm_F1\)>=([0-9.eE+-]+[a-zA-Z]*)", text)
+            t_watch = _parse_spice_num(m_tm.group(1)) if m_tm else 0.0
+            t_half_mc = math.pi * math.sqrt(l_val * cp_val)
+            if is_mc and t_watch < 1.02 * t_half_mc:
+                return meas(PFBR_W * 7.4, vmax=5.60)
+            return meas(PFBR_W * (3.3 + 0.95 * vrect), vmax=vrect + 0.42)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            sim = Simulator(FakeBackend(zcs_mc_fn), out, workers=4)
+            cfg = EvoConfig(n_islands=1, size_budget=12, mc_samples=16, win_margin=1.05,
+                            require_coldstart=True, sizing_v_margin=0.18)
+            eng = Engine(cfg, WIDE_CS, _DummyLLM(), sim, RunRecorder(out, quiet=True), {"bar": 6.5, "best": "fbr"})
+            from piezo_synth.evo_eval import evaluate_genome
+            # Pre-sized entry sits at cliff vrect=4.55 (vmax=4.97 V, G=7.62), whereas sized v_margin=0.18 picks <=4.82 V
+            ev0 = evaluate_genome(g_zcs0, WIDE_CS, sim, "init", vrect=4.55)
+            e0 = eng._entry(g_zcs0, genome_hash(g_zcs0), ev0, "refine_timing", eng.islands[0])
+            e0["coldstart"] = {"passed": True}
+            res = eng._size_and_check(e0, eng.islands[0], "refine_timing", "g0-i0")
+            # Margin-aware from_sizing + ZCS watchdog widening yields clean MC median > 7.0 and WIN!
+            self.assertGreater(res["mc"]["median"], 7.0)
+            self.assertEqual(len(eng.wins), 1)
 
 
 if __name__ == "__main__":

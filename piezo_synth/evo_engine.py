@@ -35,7 +35,8 @@ from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, va
 from .evo_netlist import LEDGER_NAMES
 from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, novelty_retry_messages,
                           operator_messages, parse_children, parse_diagnoses, parse_directions, parse_notebook)
-from .evo_sizing import adaptive_sizing_budget, default_v_margin, effective_sizing_dim, size_genome
+from .evo_sizing import (_margin_penalty, adaptive_sizing_budget, default_v_margin,
+                         effective_sizing_dim, size_genome, widen_zcs_watchdogs)
 from .evo_specialists import (SPECIALISTS, attach_coldstart_candidates, classify_bottlenecks, critic_analyse_messages,
                               critic_route_messages, parse_critic_diagnoses, parse_critic_routes, specialist_messages)
 
@@ -740,6 +741,7 @@ class Engine:
         pv = port_vs_fbr(led, self.a)
         d = {"name": g.name, "hash": h, "motif": motif or motif_signature(g), "genome": to_dict(g),
              "g_net": ev.g_net, "p_out_w": ev.p_out, "p_ctrl_w": ev.p_ctrl, "vrect": ev.vrect,
+             "vmax_abs": ev.vmax_abs,
              "losses": losses, "hardware": hardware(g),
              "port_vs_fbr": None if pv is None else round(pv, 4),
              "switch_ons_per_cycle": round(led["nflip"] / AVG_CYCLES, 2) if led.get("nflip") is not None else None,
@@ -853,7 +855,8 @@ class Engine:
         eff_budget, eff_warm, eff_pop = adaptive_sizing_budget(
             g, self.cfg.size_budget, self.cfg.fast_warmstart_evals, 8
         )
-        extra_kw: dict = {"popsize": eff_pop, "v_margin": self._v_margin()}
+        v_marg = self._v_margin()
+        extra_kw: dict = {"popsize": eff_pop, "v_margin": v_marg}
         if eff_warm > 0:
             extra_kw["fast_warmstart_evals"] = eff_warm
         g2, ev2, _used = size_genome(g, self.a, self.sim, eff_budget,
@@ -862,7 +865,14 @@ class Engine:
                                      **extra_kw)
         with self._lock:
             self.stats["sized"] += 1
-        from_sizing = ev2.ok and ev2.g_net >= e["g_net"]
+        e_vmax = float(e.get("vmax_abs") or 0.0)
+        if e_vmax <= 0.0 and v_marg > 0.0 and e.get("vrect") is not None:
+            ev0_c = evaluate_genome(g, self.a, self.sim, f"{label}-{e['hash']}-e0", vrect=e["vrect"])
+            if ev0_c.ok:
+                e_vmax = ev0_c.vmax_abs
+        u2 = ev2.g_net - _margin_penalty(ev2.vmax_abs, self.a, v_marg) if ev2.ok else -math.inf
+        u0 = float(e["g_net"]) - _margin_penalty(e_vmax, self.a, v_marg)
+        from_sizing = bool(ev2.ok and (ev2.g_net >= e["g_net"] or (v_marg > 0.0 and u2 >= u0 - 1e-6)))
         entry = dict(self._entry(g2, e["hash"], ev2, op, isl, specialist=e.get("specialist")) if from_sizing else e,
                      sized=True)
         for k in ("coldstart", "coldstart_graft", "repaired_from"):
@@ -929,55 +939,85 @@ class Engine:
         return entry
 
     def _try_mc_vrect_backoff(self, g2: Genome, entry: dict, label: str) -> bool:
-        """Probe backed-off single operating rails V_rect when cliff-hugging at 5.0 V collapses MC median.
+        """Probe ZCS watchdog widening (`dur >= 1.22` on `zcs:` LC phases) and backed-off single operating
+        rails V_rect when cliff-hugging or nominal-timer truncation collapses MC median.
 
-        Every adopted number (g_net, audit, mc_median) is evaluated at the exact same single operating V_rect
-        under the untouched physical 5.0 V device rating."""
+        Every adopted number (g_net, audit, mc_median) is evaluated on the exact adopted genome at the exact
+        same single operating V_rect under the untouched physical 5.0 V device rating."""
         mc0 = entry.get("mc") or {}
         med0 = mc0.get("median")
         entry["mc_backoff_checked"] = True
+        entry["mc_zcs_checked"] = True
         if med0 is None or entry.get("g_net", 0.0) <= 0.0 or med0 >= 0.80 * float(entry["g_net"]):
             return False
         v0 = float(entry.get("vrect") or 0.0)
         lo_v, hi_v = self.a.vrect_range
         if v0 <= lo_v + 1e-4:
             return False
+
+        genome_variants: List[tuple] = [(g2, None)]
+        g_zcs = widen_zcs_watchdogs(g2)
+        if g_zcs is not None and (not entry.get("in_class", True) or not validate_genome(g_zcs, self.a.limits)):
+            cs_zcs_ok = True
+            cs_zcs = None
+            if self.cfg.require_coldstart:
+                cs_zcs = self._eval_coldstart(g_zcs, f"{label}-zcs-cs")
+                cs_zcs_ok = bool(cs_zcs["passed"])
+            if cs_zcs_ok:
+                # Prioritize ZCS watchdog-widened variant first (including at raw cliff vrect if recorded!)
+                genome_variants = [(g_zcs, cs_zcs), (g2, None)]
+
+        v_anchor = float((entry.get("cliff_raw") or {}).get("vrect") or v0)
         cands_v: List[float] = []
-        for f in (0.95, 0.91, 0.87, 0.82):
-            vt = round(min(hi_v, max(lo_v, v0 * f)), 4)
-            if lo_v <= vt < v0 - 1e-4 and vt not in cands_v:
-                cands_v.append(vt)
+        for base_v in ([v_anchor, v0] if abs(v_anchor - v0) > 1e-3 else [v0]):
+            for f in (1.00, 0.95, 0.90, 0.85, 0.78, 0.70, 0.62):
+                vt = round(min(hi_v, max(lo_v, base_v * f)), 4)
+                if lo_v <= vt <= hi_v and vt not in cands_v:
+                    cands_v.append(vt)
+
         cur_score = min(float(entry["g_net"]), float(med0))
         best_opt = None
-        for vt in cands_v:
-            ev_t = evaluate_genome(g2, self.a, self.sim, f"{label}-vbs@{vt:g}", vrect=vt)
-            if not ev_t.ok or ev_t.g_net <= 0.0:
-                continue
-            au_t = audit(g2, self.a, self.sim, ev_t, f"{label}-vbs-audit@{vt:g}")
-            with self._lock:
-                self.stats["audited"] += 1
-            if not au_t.passed:
-                continue
-            tmp_e = dict(entry, vrect=ev_t.vrect)
-            mc_t = self._robustness(g2, tmp_e, f"{label}-vbs-mc@{vt:g}")
-            med_t = mc_t.get("median")
-            if med_t is None:
-                continue
-            sc = min(float(ev_t.g_net), float(med_t))
-            if sc > cur_score + 1e-6:
-                cur_score = sc
-                best_opt = (ev_t, au_t, mc_t)
-            if med_t >= 0.88 * ev_t.g_net:
+        for g_cand, cs_cand in genome_variants:
+            for vt in cands_v:
+                if g_cand is g2 and abs(vt - v0) <= 1e-4:
+                    continue
+                ev_t = evaluate_genome(g_cand, self.a, self.sim, f"{label}-vbs@{vt:g}", vrect=vt)
+                if not ev_t.ok or ev_t.g_net <= 0.0:
+                    continue
+                au_t = audit(g_cand, self.a, self.sim, ev_t, f"{label}-vbs-audit@{vt:g}")
+                with self._lock:
+                    self.stats["audited"] += 1
+                if not au_t.passed:
+                    continue
+                tmp_e = dict(entry, vrect=ev_t.vrect)
+                mc_t = self._robustness(g_cand, tmp_e, f"{label}-vbs-mc@{vt:g}")
+                med_t = mc_t.get("median")
+                if med_t is None:
+                    continue
+                sc = min(float(ev_t.g_net), float(med_t))
+                if sc > cur_score + 1e-6:
+                    cur_score = sc
+                    best_opt = (g_cand, cs_cand, ev_t, au_t, mc_t)
+                if med_t >= 0.88 * ev_t.g_net and sc >= 0.85 * float(entry["g_net"]):
+                    break
+            if best_opt is not None and best_opt[4]["median"] >= 0.88 * best_opt[2].g_net:
                 break
         if best_opt is None:
             return False
-        ev_t, au_t, mc_t = best_opt
-        entry["cliff_raw"] = {"vrect": v0, "g_net": entry["g_net"], "mc_median": med0}
+        g_ad, cs_ad, ev_t, au_t, mc_t = best_opt
+        if "cliff_raw" not in entry or entry["cliff_raw"] is None:
+            entry["cliff_raw"] = {"vrect": v0, "g_net": entry["g_net"], "mc_median": med0}
+        if g_ad is not g2:
+            entry["genome"] = to_dict(g_ad)
+            entry["zcs_watchdog_widened"] = True
+            if cs_ad is not None:
+                entry["coldstart"] = cs_ad
         led = ev_t.ledger or {}
         e_port = led.get("e_port") or 0.0
         losses = {k: round(led[k] / e_port, 4) for k in LEDGER_NAMES if k != "e_port" and e_port and k in led}
         pv = port_vs_fbr(led, self.a)
         entry["vrect"] = ev_t.vrect
+        entry["vmax_abs"] = ev_t.vmax_abs
         entry["g_net"] = ev_t.g_net
         entry["p_out_w"] = ev_t.p_out
         entry["p_ctrl_w"] = ev_t.p_ctrl
@@ -991,6 +1031,7 @@ class Engine:
             "mc_vrect_backoff", name=entry["name"], hash=entry["hash"],
             v_old=v0, g_old=entry["cliff_raw"]["g_net"], mc_old=med0,
             v_new=ev_t.vrect, g_new=ev_t.g_net, mc_new=mc_t["median"],
+            zcs_widened=bool(g_ad is not g2),
         )
         return True
 
@@ -1000,7 +1041,7 @@ class Engine:
             e for e in self.archive.entries()
             if e.get("in_class", True)
             and e.get("genome")
-            and not e.get("mc_backoff_checked")
+            and (not e.get("mc_backoff_checked") or not e.get("mc_zcs_checked"))
             and (e.get("mc") or {}).get("median") is not None
             and float(e.get("g_net") or 0.0) > 0.0
             and float((e.get("mc") or {}).get("median") or 0.0) < 0.80 * float(e["g_net"])
