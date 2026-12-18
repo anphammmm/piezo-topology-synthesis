@@ -35,7 +35,7 @@ from .evo_genome import Genome, genome_hash, hardware, parse_genome, to_dict, va
 from .evo_netlist import LEDGER_NAMES
 from .evo_prompts import (OPERATORS, analyst_messages, direction_text, labhead_messages, novelty_retry_messages,
                           operator_messages, parse_children, parse_diagnoses, parse_directions, parse_notebook)
-from .evo_sizing import size_genome
+from .evo_sizing import adaptive_sizing_budget, default_v_margin, effective_sizing_dim, size_genome
 from .evo_specialists import (SPECIALISTS, attach_coldstart_candidates, classify_bottlenecks, critic_analyse_messages,
                               critic_route_messages, parse_critic_diagnoses, parse_critic_routes, specialist_messages)
 
@@ -88,6 +88,7 @@ class EvoConfig:
     fast_ratchet_evals: int = 24           # fast_micro_size CMA-ES evaluation budget per child
     fast_ratchet_tol: float = 0.98         # fraction of parent fast_G required to pass fast_ratchet into LTspice
     strict_hill_climb: bool = False        # monotonically admit children to island members only on real LTspice improvement
+    sizing_v_margin: Optional[float] = None  # nominal voltage margin below V_rating during CMA-ES (None -> default_v_margin)
 
 
 class Engine:
@@ -105,16 +106,26 @@ class Engine:
         self.seen: set = set()            # structures evaluated with G > 0: never evaluated again
         self.seen_reduced: Dict[str, str] = {}   # reduced_core_hash -> motif_signature
         self._human_entry = None           # the human circuit as a parent of the even islands
+        self._extra_human_entries: List[dict] = []
         if human.get("genome") and human.get("bar") is not None:
             hg = parse_genome(human["genome"])
             self.seen.add(genome_hash(hg))   # resubmitting it unchanged is a duplicate
             self.seen_reduced[reduced_core_hash(hg)] = motif_signature(hg)
+            hg_parent = hg
+            if cfg.require_coldstart and human.get("bar_coldstart") is None and hardware(hg)["n_pass_diode"] == 0:
+                cs_cands = attach_coldstart_candidates(hg, self.a)
+                if cs_cands:
+                    _tag, hg_parent = cs_cands[0]
+                    self.seen.add(genome_hash(hg_parent))
+                    self.seen_reduced[reduced_core_hash(hg_parent)] = motif_signature(hg_parent)
             self._human_entry = {"name": f"HUMAN BASELINE ({human.get('best', 'human')}, re-sized)", "hash": "human",
-                                 "op": "human", "g_net": human["bar"], "vrect": None, "genome": human["genome"],
-                                 "hardware": hardware(hg),
+                                 "op": "human", "g_net": human["bar"], "vrect": None, "genome": to_dict(hg_parent),
+                                 "hardware": hardware(hg_parent),
                                  "notes": "the published circuit to beat; a parent to improve on, not to resubmit"}
-            if human.get("bar_coldstart") is not None:
+            if human.get("bar_coldstart") is not None or (cfg.require_coldstart and hg_parent is not hg):
                 self._human_entry["coldstart"] = {"passed": True}
+            if self.a.limits is not None and (self.a.limits.n_ind == 0 or self.a.limits.n_switch >= 16):
+                self._extra_human_entries = self._build_stepping_stone_humans(human, max_extra=2)
         self.attempts: dict = {}           # structure hash -> failed or G <= 0 evaluations so far
         self.attempts_reduced: Dict[str, int] = {}
         self.wins: List[dict] = []
@@ -318,11 +329,75 @@ class Engine:
                             f"bar {self.human.get('bar')}")
         return answered
 
+    def _v_margin(self) -> float:
+        if self.cfg.sizing_v_margin is not None:
+            return max(0.0, float(self.cfg.sizing_v_margin))
+        return default_v_margin(self.a)
+
+    def _build_stepping_stone_humans(self, human: dict, max_extra: int = 2) -> List[dict]:
+        """Seed additional top Cold-Start-ready human baselines (e.g. 8-cap/4-cap/2-cap SSHC or multi-stage IC
+        champions) into even-island parent pools on switched-capacitor and Open-IC arenas, while registering
+        their hashes in self.seen so resubmitting them unchanged is rejected as a duplicate."""
+        src = human.get("coldstart_circuits") or human.get("circuits") or {}
+        if not isinstance(src, dict) or not src:
+            return []
+        best_key = str(human.get("best") or "")
+        ranked = sorted(
+            ((k, c) for k, c in src.items()
+             if isinstance(c, dict) and (c.get("g_resized") or 0) > 1.0 and c.get("genome") and k != best_key),
+            key=lambda kv: -float(kv[1]["g_resized"]),
+        )
+        out: List[dict] = []
+        for k, c in ranked:
+            if len(out) >= max_extra:
+                break
+            try:
+                cg = parse_genome(c["genome"])
+            except CircuitError:
+                continue
+            self.seen.add(genome_hash(cg))
+            self.seen_reduced[reduced_core_hash(cg)] = motif_signature(cg)
+            cg_parent = cg
+            cs_ready = bool((c.get("coldstart") or {}).get("passed") or human.get("coldstart_circuits"))
+            if self.cfg.require_coldstart and not cs_ready:
+                rep = c.get("coldstart_repaired")
+                if isinstance(rep, dict) and rep.get("genome"):
+                    try:
+                        cg_parent = parse_genome(rep["genome"])
+                        cs_ready = True
+                    except CircuitError:
+                        cg_parent = cg
+                elif hardware(cg)["n_pass_diode"] == 0:
+                    cs_cands = attach_coldstart_candidates(cg, self.a)
+                    if cs_cands:
+                        _tag, cg_parent = cs_cands[0]
+                        cs_ready = True
+                else:
+                    cs_ready = True
+                self.seen.add(genome_hash(cg_parent))
+                self.seen_reduced[reduced_core_hash(cg_parent)] = motif_signature(cg_parent)
+            if validate_genome(cg_parent, self.a.limits):
+                continue
+            ent = {
+                "name": f"HUMAN STEPPING-STONE ({k}, re-sized)",
+                "hash": f"human:{k}",
+                "op": "human",
+                "g_net": float((c.get("coldstart_repaired") or {}).get("g_resized") or c["g_resized"]),
+                "vrect": c.get("vrect"),
+                "genome": to_dict(cg_parent),
+                "hardware": hardware(cg_parent),
+                "notes": "published in-class human baseline; mutate or hybridize to surpass it",
+            }
+            if cs_ready or not self.cfg.require_coldstart:
+                ent["coldstart"] = {"passed": True}
+            out.append(ent)
+        return out
+
     def _pool(self, isl: dict) -> List[dict]:
         """Parents: the island's working members, the archive's best and, on even islands, the human
         circuit (odd islands start from nothing, so that half the search is not anchored to it)."""
         pool, hs = [], set()
-        human = [self._human_entry] if self._human_entry and isl["id"] % 2 == 0 else []
+        human = ([self._human_entry] + self._extra_human_entries) if self._human_entry and isl["id"] % 2 == 0 else []
         for e in isl["members"] + [self._view(x) for x in self.archive.top(5)] + human:
             if e.get("hash") not in hs:
                 hs.add(e.get("hash"))
@@ -557,10 +632,16 @@ class Engine:
                 ratchet_kept = []
                 for idx_c, (g, h, rh, motif) in enumerate(to_eval):
                     lim_g = self.a.limits if not validate_genome(g, self.a.limits) else None
+                    eff_micro_evals = (
+                        max(cfg.fast_ratchet_evals, min(160, 8 * effective_sizing_dim(g)))
+                        if cfg.fast_ratchet_evals >= 16
+                        else cfg.fast_ratchet_evals
+                    )
                     g_warm, fev_warm = fast_micro_size(
-                        g, self.a, evals=cfg.fast_ratchet_evals,
+                        g, self.a, evals=eff_micro_evals,
                         seed=cfg.seed + gen * 37 + isl["id"] + idx_c * 7,
                         limits=lim_g,
+                        v_margin=self._v_margin(),
                     )
                     fast_g = float(fev_warm.g_net) if (
                         fev_warm.ok and fev_warm.g_net is not None and math.isfinite(fev_warm.g_net)
@@ -597,12 +678,21 @@ class Engine:
             if cfg.require_coldstart and screened:
                 screened = self._coldstart_screen_and_repair(screened, isl, op, label, spec_role=spec_role)
             screened.sort(key=lambda e: -e["g_net"])
-            if cfg.require_coldstart:
-                to_size = [e for e in screened if e["g_net"] > 0 and self._coldstart_ok(e)][:cfg.size_per_island] \
-                    if cfg.size_per_island > 0 else []
-            else:
-                to_size = [e for e in screened if e["g_net"] > 0][:cfg.size_per_island] \
-                    if cfg.size_per_island > 0 else []
+            eligible = [
+                e for e in screened
+                if e["g_net"] > 0 and (not cfg.require_coldstart or self._coldstart_ok(e))
+            ]
+            to_size = eligible[:cfg.size_per_island] if cfg.size_per_island > 0 else []
+            if cfg.size_per_island > 0 and len(eligible) > len(to_size):
+                with self._lock:
+                    known_cells = set(self.archive.cells.keys())
+                queued_cells = {cell_key(e) for e in to_size}
+                if known_cells and queued_cells <= known_cells:
+                    for e_nov in eligible[len(to_size):]:
+                        ck = cell_key(e_nov)
+                        if ck not in known_cells and ck not in queued_cells:
+                            to_size.append(e_nov)
+                            break
             sized_hashes = {e["hash"] for e in to_size} | {e.get("repaired_from") for e in to_size if e.get("repaired_from")}
             for (g, h, rh, motif), ev in zip(to_eval, evs):
                 with self._lock:
@@ -760,8 +850,13 @@ class Engine:
 
     def _size_and_check(self, e: dict, isl: dict, op: str, label: str) -> dict:
         g = parse_genome(e["genome"])
-        extra_kw = {"fast_warmstart_evals": self.cfg.fast_warmstart_evals} if self.cfg.fast_warmstart_evals > 0 else {}
-        g2, ev2, _used = size_genome(g, self.a, self.sim, self.cfg.size_budget,
+        eff_budget, eff_warm, eff_pop = adaptive_sizing_budget(
+            g, self.cfg.size_budget, self.cfg.fast_warmstart_evals, 8
+        )
+        extra_kw: dict = {"popsize": eff_pop, "v_margin": self._v_margin()}
+        if eff_warm > 0:
+            extra_kw["fast_warmstart_evals"] = eff_warm
+        g2, ev2, _used = size_genome(g, self.a, self.sim, eff_budget,
                                      self.cfg.seed + self.generation, f"{label}-{e['hash']}-size",
                                      limits=self.a.limits if e["in_class"] else None, init_vrect=e.get("vrect"),
                                      **extra_kw)
@@ -780,9 +875,16 @@ class Engine:
             cs2 = self._eval_coldstart(g2, f"{label}-{entry['hash']}-cs-sized")
             entry["coldstart"] = cs2
             if not cs2["passed"]:
-                self._record_coldstart_pending(isl, entry)
-                self.rec.event("coldstart_failed", name=entry["name"], hash=entry["hash"], coldstart=cs2)
-                return entry
+                if from_sizing and self._coldstart_ok(e) and self._would_enter(e):
+                    self.rec.event("coldstart_sizing_fallback", name=e["name"], hash=e["hash"],
+                                   g_sized=entry["g_net"], g_fallback=e["g_net"])
+                    entry = dict(e, sized=True, sizing_cs_fallback=True)
+                    g2 = parse_genome(entry["genome"])
+                    from_sizing = False
+                else:
+                    self._record_coldstart_pending(isl, entry)
+                    self.rec.event("coldstart_failed", name=entry["name"], hash=entry["hash"], coldstart=cs2)
+                    return entry
         from .evo_eval import ArenaEval
         ev = ArenaEval(True, entry["g_net"], entry["p_out_w"], entry["p_ctrl_w"], entry["vrect"],
                        ev2.ledger if from_sizing else {})
@@ -796,6 +898,13 @@ class Engine:
             self.rec.event("audit_failed", name=entry["name"], hash=entry["hash"], audit=entry["audit"])
             return entry
         entry["mc"] = self._robustness(g2, entry, f"{label}-{e['hash']}-mc")
+        med0 = (entry["mc"] or {}).get("median")
+        if med0 is not None and entry["g_net"] > 0 and med0 < 0.80 * entry["g_net"]:
+            backed_off = self._try_mc_vrect_backoff(g2, entry, f"{label}-{e['hash']}")
+            if backed_off and not self._would_enter(entry):
+                return entry
+        else:
+            entry["mc_backoff_checked"] = True
         if self.cfg.eval_pareto_grid:
             from .evo_pareto import evaluate_vrect_grid, pareto_a_cost
             entry["pareto_b"] = evaluate_vrect_grid(g2, self.a, self.sim)
@@ -818,6 +927,109 @@ class Engine:
                            generation=self.generation)
             self._check_win(entry)
         return entry
+
+    def _try_mc_vrect_backoff(self, g2: Genome, entry: dict, label: str) -> bool:
+        """Probe backed-off single operating rails V_rect when cliff-hugging at 5.0 V collapses MC median.
+
+        Every adopted number (g_net, audit, mc_median) is evaluated at the exact same single operating V_rect
+        under the untouched physical 5.0 V device rating."""
+        mc0 = entry.get("mc") or {}
+        med0 = mc0.get("median")
+        entry["mc_backoff_checked"] = True
+        if med0 is None or entry.get("g_net", 0.0) <= 0.0 or med0 >= 0.80 * float(entry["g_net"]):
+            return False
+        v0 = float(entry.get("vrect") or 0.0)
+        lo_v, hi_v = self.a.vrect_range
+        if v0 <= lo_v + 1e-4:
+            return False
+        cands_v: List[float] = []
+        for f in (0.95, 0.91, 0.87, 0.82):
+            vt = round(min(hi_v, max(lo_v, v0 * f)), 4)
+            if lo_v <= vt < v0 - 1e-4 and vt not in cands_v:
+                cands_v.append(vt)
+        cur_score = min(float(entry["g_net"]), float(med0))
+        best_opt = None
+        for vt in cands_v:
+            ev_t = evaluate_genome(g2, self.a, self.sim, f"{label}-vbs@{vt:g}", vrect=vt)
+            if not ev_t.ok or ev_t.g_net <= 0.0:
+                continue
+            au_t = audit(g2, self.a, self.sim, ev_t, f"{label}-vbs-audit@{vt:g}")
+            with self._lock:
+                self.stats["audited"] += 1
+            if not au_t.passed:
+                continue
+            tmp_e = dict(entry, vrect=ev_t.vrect)
+            mc_t = self._robustness(g2, tmp_e, f"{label}-vbs-mc@{vt:g}")
+            med_t = mc_t.get("median")
+            if med_t is None:
+                continue
+            sc = min(float(ev_t.g_net), float(med_t))
+            if sc > cur_score + 1e-6:
+                cur_score = sc
+                best_opt = (ev_t, au_t, mc_t)
+            if med_t >= 0.88 * ev_t.g_net:
+                break
+        if best_opt is None:
+            return False
+        ev_t, au_t, mc_t = best_opt
+        entry["cliff_raw"] = {"vrect": v0, "g_net": entry["g_net"], "mc_median": med0}
+        led = ev_t.ledger or {}
+        e_port = led.get("e_port") or 0.0
+        losses = {k: round(led[k] / e_port, 4) for k in LEDGER_NAMES if k != "e_port" and e_port and k in led}
+        pv = port_vs_fbr(led, self.a)
+        entry["vrect"] = ev_t.vrect
+        entry["g_net"] = ev_t.g_net
+        entry["p_out_w"] = ev_t.p_out
+        entry["p_ctrl_w"] = ev_t.p_ctrl
+        entry["losses"] = losses
+        entry["port_vs_fbr"] = None if pv is None else round(pv, 4)
+        if led.get("nflip") is not None:
+            entry["switch_ons_per_cycle"] = round(led["nflip"] / AVG_CYCLES, 2)
+        entry["audit"] = asdict(au_t)
+        entry["mc"] = mc_t
+        self.rec.event(
+            "mc_vrect_backoff", name=entry["name"], hash=entry["hash"],
+            v_old=v0, g_old=entry["cliff_raw"]["g_net"], mc_old=med0,
+            v_new=ev_t.vrect, g_new=ev_t.g_net, mc_new=mc_t["median"],
+        )
+        return True
+
+    def rescue_cliff_archive(self) -> int:
+        """Re-evaluate existing cliff-hugged archive entries (mc_median < 0.80 * g_net) at backed-off V_rect rails."""
+        targets = [
+            e for e in self.archive.entries()
+            if e.get("in_class", True)
+            and e.get("genome")
+            and not e.get("mc_backoff_checked")
+            and (e.get("mc") or {}).get("median") is not None
+            and float(e.get("g_net") or 0.0) > 0.0
+            and float((e.get("mc") or {}).get("median") or 0.0) < 0.80 * float(e["g_net"])
+        ]
+        if not targets:
+            return 0
+        rescued = 0
+        win_hashes = {w.get("hash") for w in self.wins}
+        for e in targets:
+            try:
+                g2 = parse_genome(e["genome"])
+            except CircuitError:
+                e["mc_backoff_checked"] = True
+                continue
+            if self._try_mc_vrect_backoff(g2, e, f"rescue-{e['hash']}"):
+                rescued += 1
+                for isl in self.islands:
+                    for idx_m, m in enumerate(isl.get("members") or []):
+                        if isinstance(m, dict) and m.get("hash") == e.get("hash"):
+                            isl["members"][idx_m] = dict(e)
+                if e.get("hash") not in win_hashes:
+                    before_wins = len(self.wins)
+                    self._check_win(e)
+                    if len(self.wins) > before_wins:
+                        win_hashes.add(e.get("hash"))
+        self._checkpoint(self.elapsed_before)
+        if rescued:
+            self.rec.log("evo", f"rescued {rescued}/{len(targets)} cliff-hugged archive entries via MC-safe V_rect backoff")
+        return rescued
 
     def _robustness(self, g: Genome, entry: dict, label: str) -> dict:
         vars_ = mc_variations(entry["hash"], self.cfg.mc_samples)
@@ -1042,4 +1254,5 @@ class Engine:
         self.elapsed_before = s.get("elapsed_s", 0.0)
         self.rec.log("evo", f"resumed at generation {self.generation}: archive {len(self.archive)}, "
                             f"wins {len(self.wins)}, {self.elapsed_before / 3600:.2f} h used")
+        self.rescue_cliff_archive()
         return True

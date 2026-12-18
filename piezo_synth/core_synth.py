@@ -515,7 +515,76 @@ def _args(argv):
                     help="when Phase-2 passes but Phase-1 cold-start fails, test in-class passive startup grafts")
     ap.add_argument("--pareto-grid", action="store_true",
                     help="evaluate fixed uniform V_rect Pareto-B grid and Pareto-A hardware cost on verified circuits")
+    ap.add_argument("--size-top", type=int, default=0,
+                    help="when > 0, CMA-ES size top-K labelled in-class topologies into sized_top.jsonl with MC check")
+    ap.add_argument("--size-budget", type=int, default=200,
+                    help="base CMA-ES LTspice evaluation budget per top-K candidate (scales up with complexity)")
+    ap.add_argument("--fast-warmstart-evals", type=int, default=120,
+                    help="base Python fast_solver CMA-ES warm-start evaluations before LTspice sizing")
+    ap.add_argument("--mc-samples", type=int, default=16,
+                    help="Monte Carlo variations evaluated on each sized top-K candidate")
+    ap.add_argument("--win-margin", type=float, default=1.03,
+                    help="strict win ratio over human bar for sized top-K generative topologies")
     return ap.parse_args(argv)
+
+
+def _select_top_k_for_sizing(all_rows: List[dict], k: int) -> List[dict]:
+    """Pick up to k unique in-class positive-gain rows (70% peak G_net + 30% wide-V G_wide_v), preferring verified_ok."""
+    if k <= 0:
+        return []
+    eligible = [
+        r for r in all_rows
+        if r.get("ok") and (r.get("g_net") or 0.0) > 0.0 and r.get("in_class", True) and r.get("genome")
+    ]
+    if not eligible:
+        return []
+
+    def tier(r: dict) -> int:
+        if r.get("verified_ok"):
+            return 2
+        if r.get("coldstart_passed"):
+            return 1
+        return 0
+
+    dedup: Dict[str, dict] = {}
+    for r in sorted(eligible, key=lambda x: (-tier(x), -float(x.get("g_net") or 0.0))):
+        key = str(r.get("hash") or r["name"])
+        if key not in dedup:
+            dedup[key] = r
+    pool = list(dedup.values())
+    by_peak = sorted(pool, key=lambda x: (-tier(x), -float(x.get("g_net") or 0.0)))
+    by_wide = sorted(
+        pool,
+        key=lambda x: (
+            -tier(x),
+            -float(x.get("g_wide_v") if x.get("g_wide_v") is not None else (x.get("g_net") or 0.0)),
+        ),
+    )
+    k_peak = math.ceil(0.7 * k)
+    chosen: List[dict] = []
+    seen_names: set = set()
+    for r in by_peak[:k_peak] + by_wide[: max(0, k - k_peak)] + by_peak:
+        if len(chosen) >= k:
+            break
+        if r["name"] not in seen_names:
+            seen_names.add(r["name"])
+            chosen.append(r)
+    return chosen
+
+
+def _run_mc_draws(g: Genome, a, sim, vrect: float, key: str, n_mc: int, label: str) -> Optional[dict]:
+    if n_mc <= 0:
+        return None
+    import statistics
+    from .evo_engine import mc_variations
+
+    vars_ = mc_variations(key, n_mc)
+    with ThreadPoolExecutor(max_workers=max(1, min(8, len(vars_)))) as ex:
+        res = list(ex.map(lambda v: evaluate_genome(g, a, sim, label, vrect=vrect, variation=v), vars_))
+    gs = [float(r.g_net) if r.ok else 0.0 for r in res]
+    med = float(statistics.median(gs)) if gs else None
+    p10 = float(sorted(gs)[max(0, math.ceil(0.1 * len(gs)) - 1)]) if gs else None
+    return {"n": len(gs), "median": med, "p10": p10, "g": [round(x, 4) for x in gs]}
 
 
 def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = None) -> int:
@@ -704,6 +773,176 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
         with ThreadPoolExecutor(max_workers=max(1, args.parallel)) as ex:
             list(ex.map(label, todo))
         extra_done: dict = {}
+        sized_file = out / "sized_top.jsonl"
+        if args.size_top > 0:
+            from .evo_sizing import adaptive_sizing_budget, default_v_margin, effective_sizing_dim, size_genome
+
+            all_rows_for_sz = _read_jsonl(rows_file)
+            sized_rows = _read_jsonl(sized_file)
+            done_sized = {r["name"] for r in sized_rows if r.get("name")}
+            cands_sz = _select_top_k_for_sizing(all_rows_for_sz, int(args.size_top))
+            todo_sz = [r for r in cands_sz if r["name"] not in done_sized]
+            print(f"[synth] size_top {len(cands_sz)} selected ({len(todo_sz)} to size); base budget {args.size_budget}",
+                  flush=True)
+            v_marg = 0.0 if args.fake else default_v_margin(a)
+            lo_v, hi_v = a.vrect_range
+            for r in todo_sz:
+                g0 = parse_genome(r["genome"])
+                d_eff = effective_sizing_dim(g0)
+                eff_budget, eff_warm, eff_pop = adaptive_sizing_budget(
+                    g0, args.size_budget, args.fast_warmstart_evals, 8
+                )
+                g_sz, ev_sz, used_sz = size_genome(
+                    g0, a, sim, eff_budget, args.seed, f"{r['name']}#size",
+                    popsize=eff_pop, limits=a.limits, init_vrect=r.get("vrect"),
+                    fast_warmstart_evals=eff_warm, v_margin=v_marg,
+                )
+                g0_net = float(r.get("g_net") or 0.0)
+                from_sizing = bool(ev_sz.ok and ev_sz.g_net >= g0_net)
+                g_final = g_sz if from_sizing else g0
+                ev_final = ev_sz if from_sizing else evaluate_genome(
+                    g0, a, sim, f"{r['name']}#unsized", vrect=r.get("vrect")
+                )
+                cs_fallback = False
+                cs_obj = None
+                cs_ok = True
+                if do_coldstart:
+                    cs_obj = eval_cs_fn(g_final, a, sim, label=f"{r['name']}#size-cs")
+                    cs_ok = bool(cs_obj.ok and cs_obj.started and cs_obj.feasible)
+                    if (not cs_ok) and from_sizing and r.get("coldstart_passed"):
+                        cs_fallback = True
+                        from_sizing = False
+                        g_final = g0
+                        ev_final = evaluate_genome(g0, a, sim, f"{r['name']}#csfb", vrect=r.get("vrect"))
+                        cs_obj = eval_cs_fn(g0, a, sim, label=f"{r['name']}#csfb-cs")
+                        cs_ok = bool(cs_obj.ok and cs_obj.started and cs_obj.feasible)
+                au_obj = (
+                    audit(g_final, a, sim, ev_final, f"{r['name']}#size-audit")
+                    if (ev_final.ok and ev_final.g_net > 0.0 and cs_ok)
+                    else None
+                )
+                au_ok = bool(au_obj is not None and au_obj.passed)
+                h_key = str(r.get("hash") or core_hash(g_final))
+                mc_obj = (
+                    _run_mc_draws(g_final, a, sim, ev_final.vrect, h_key, args.mc_samples, f"{r['name']}#mc")
+                    if (args.mc_samples > 0 and ev_final.ok and ev_final.g_net > 0.0 and cs_ok and au_ok)
+                    else None
+                )
+                cliff_raw = None
+                if (mc_obj is not None and mc_obj.get("median") is not None
+                        and mc_obj["median"] < 0.80 * ev_final.g_net and ev_final.vrect > lo_v + 1e-4):
+                    v0_c = float(ev_final.vrect)
+                    cur_sc = min(float(ev_final.g_net), float(mc_obj["median"]))
+                    best_back = None
+                    tried_vs: List[float] = []
+                    for fac in (0.95, 0.91, 0.87, 0.82):
+                        vt = round(min(hi_v, max(lo_v, v0_c * fac)), 4)
+                        if lo_v <= vt < v0_c - 1e-4 and vt not in tried_vs:
+                            tried_vs.append(vt)
+                    for vt in tried_vs:
+                        ev_t = evaluate_genome(g_final, a, sim, f"{r['name']}#vbs@{vt:g}", vrect=vt)
+                        if not ev_t.ok or ev_t.g_net <= 0.0:
+                            continue
+                        au_t = audit(g_final, a, sim, ev_t, f"{r['name']}#vbs-audit@{vt:g}")
+                        if not au_t.passed:
+                            continue
+                        mc_t = _run_mc_draws(g_final, a, sim, ev_t.vrect, h_key, args.mc_samples,
+                                             f"{r['name']}#vbs-mc@{vt:g}")
+                        if mc_t is None or mc_t.get("median") is None:
+                            continue
+                        sc = min(float(ev_t.g_net), float(mc_t["median"]))
+                        if sc > cur_sc + 1e-6:
+                            cur_sc = sc
+                            best_back = (ev_t, au_t, mc_t)
+                        if mc_t["median"] >= 0.88 * ev_t.g_net:
+                            break
+                    if best_back is not None:
+                        cliff_raw = {"vrect": v0_c, "g_net": ev_final.g_net, "mc_median": mc_obj["median"]}
+                        ev_final, au_obj, mc_obj = best_back
+                        au_ok = bool(au_obj.passed)
+
+                in_cls = not validate_genome(g_final, a.limits)
+                ver_ok = bool(ev_final.ok and cs_ok and au_ok) if do_coldstart else bool(ev_final.ok)
+                mc_med = (mc_obj or {}).get("median")
+                is_win = bool(
+                    in_cls and ver_ok and ev_final.ok
+                    and ev_final.g_net >= args.win_margin * float(bar)
+                    and (mc_med >= float(bar) if args.mc_samples > 0 and mc_med is not None else args.mc_samples <= 0)
+                )
+                sz_row: dict = {
+                    "name": r["name"],
+                    "hash": h_key,
+                    "sized_hash": core_hash(g_final),
+                    "in_class": in_cls,
+                    "ok": ev_final.ok,
+                    "g_unsized": r.get("g_net"),
+                    "g_net": ev_final.g_net if ev_final.ok else None,
+                    "vrect": ev_final.vrect,
+                    "p_out_w": ev_final.p_out if ev_final.ok else None,
+                    "p_ctrl_w": ev_final.p_ctrl if ev_final.ok else None,
+                    "d_eff": d_eff,
+                    "budget_ltspice": eff_budget,
+                    "budget_warmstart": eff_warm,
+                    "popsize": eff_pop,
+                    "n_sims_sizing": used_sz,
+                    "from_sizing": from_sizing,
+                    "sizing_cs_fallback": cs_fallback,
+                    "coldstart_repair": r.get("coldstart_repair"),
+                    "coldstart_passed": cs_ok if do_coldstart else None,
+                    "audit_passed": au_ok if (do_coldstart or au_obj is not None) else None,
+                    "verified_ok": ver_ok,
+                    "mc": mc_obj,
+                    "mc_median": mc_med,
+                    "cliff_raw": cliff_raw,
+                    "win": is_win,
+                    "bar": bar,
+                    "genome": to_dict(g_final),
+                }
+                if do_coldstart and cs_obj is not None:
+                    sz_row["coldstart"] = {
+                        "ok": cs_obj.ok, "started": cs_obj.started, "feasible": cs_obj.feasible,
+                        "t_uvlo_s": _finite_or_none(cs_obj.t_uvlo_s), "t_target_s": _finite_or_none(cs_obj.t_target_s),
+                        "vout_max": _finite_or_none(cs_obj.vout_max), "vout_end": _finite_or_none(cs_obj.vout_end),
+                        "vmax_cs": _finite_or_none(cs_obj.vmax_cs), "error": cs_obj.error,
+                    }
+                if au_obj is not None:
+                    sz_row["audit"] = {
+                        "passed": au_obj.passed, "balance_err": _finite_or_none(au_obj.balance_err),
+                        "step_err": _finite_or_none(au_obj.step_err), "window_err": _finite_or_none(au_obj.window_err),
+                        "warnings": list(au_obj.warnings),
+                    }
+                if pareto_mod is not None:
+                    sz_row["pareto_a_cost"] = float(pareto_mod.pareto_a_cost(hardware(g_final)))
+                    if ev_final.ok and ev_final.g_net > 0.0 and (not do_coldstart or cs_ok):
+                        grid_sz = pareto_mod.evaluate_vrect_grid(g_final, a, sim)
+                        sz_row["pareto_grid"] = grid_sz
+                        sz_row["g_peak"] = grid_sz.get("g_peak")
+                        sz_row["g_wide_v"] = grid_sz.get("g_wide_v")
+                with sized_file.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(sz_row) + "\n")
+                sized_rows.append(sz_row)
+                print(
+                    f"[size_top] {r['name']}: unsized={r.get('g_net')} -> sized={sz_row['g_net']} "
+                    f"(mc_med={mc_med}, ver={ver_ok}, win={is_win}, budget={eff_budget}/{eff_warm})",
+                    flush=True,
+                )
+                progress("size_top", extra={"sized_top_done": len(sized_rows), "sized_top_target": len(cands_sz)})
+
+            ver_sz = [x for x in sized_rows if x.get("verified_ok") and x.get("g_net") is not None]
+            wins_sz = [x["name"] for x in ver_sz if x.get("win")]
+            extra_done.update({
+                "sized_top_n": len(sized_rows),
+                "sized_top_verified": len(ver_sz),
+                "sized_top_best_g": max([x["g_net"] for x in ver_sz], default=None),
+                "sized_top_best_wide_v": max(
+                    [x["g_wide_v"] for x in ver_sz if x.get("g_wide_v") is not None], default=None
+                ),
+                "sized_top_best_mc_median": max(
+                    [x["mc_median"] for x in ver_sz if x.get("mc_median") is not None], default=None
+                ),
+                "sized_top_wins": wins_sz,
+                "sized_top_n_wins": len(wins_sz),
+            })
         if pareto_mod is not None:
             all_rows = _read_jsonl(rows_file)
             pa_pts = [
@@ -735,6 +974,33 @@ def main(argv: Optional[Sequence[str]] = None, backend: Optional[Callable] = Non
                 extra_done["pareto_b_hv"] = pareto_mod.hypervolume_2d(
                     pb_front, ref=(0.0, 0.0), maximize=(True, True)
                 )
+            if args.size_top > 0 and sized_file.exists():
+                sz_all = _read_jsonl(sized_file)
+                pa_merged = pa_pts + [
+                    (r["pareto_a_cost"], r["g_net"])
+                    for r in sz_all
+                    if r.get("pareto_a_cost") is not None and r.get("g_net") is not None
+                    and (not do_coldstart or r.get("verified_ok"))
+                ]
+                pb_merged = pb_pts + [
+                    (r["g_peak"], r["g_wide_v"])
+                    for r in sz_all
+                    if r.get("g_peak") is not None and r.get("g_wide_v") is not None
+                    and (not do_coldstart or r.get("verified_ok"))
+                ]
+                if pa_merged:
+                    pa_f2 = pareto_mod.pareto_front_2d(pa_merged, maximize=(False, True))
+                    mc2 = max(c for c, _ in pa_merged) + 1.0
+                    extra_done["pareto_a_front_with_sized"] = pa_f2
+                    extra_done["pareto_a_hv_with_sized"] = pareto_mod.hypervolume_2d(
+                        pa_f2, ref=(mc2, 0.0), maximize=(False, True)
+                    )
+                if pb_merged:
+                    pb_f2 = pareto_mod.pareto_front_2d(pb_merged, maximize=(True, True))
+                    extra_done["pareto_b_front_with_sized"] = pb_f2
+                    extra_done["pareto_b_hv_with_sized"] = pareto_mod.hypervolume_2d(
+                        pb_f2, ref=(0.0, 0.0), maximize=(True, True)
+                    )
         progress("done", extra=extra_done)
     finally:
         sim.close()

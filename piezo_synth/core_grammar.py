@@ -25,10 +25,10 @@ from typing import Dict, Optional, Sequence, Set, Tuple
 
 from .core_tokens import (ABS, ATTR, BOS, DET, DEV_TYPES, END, EOS, FALL, HYST, HUB_OF, LC, MAX_DEV, MAX_NETS,
                           MODELS, N_BINS, PH, RISE, TOKEN_ID, TOKEN_ID_V2, VALUED, VALUES, CP, TokenError, bin_value)
+from .core_tokens import CORE_MAX_COMPONENTS as MAX_COMPONENTS
 from .core_tokens import CORE_MAX_DETECTORS as MAX_DETECTORS
 from .core_tokens import CORE_MAX_PHASES as MAX_PHASES
 from .evo_arena import ClassLimits
-from .evo_genome import MAX_COMPONENTS
 
 DEFAULT_MAX_LEN = 256
 _RESERVED = set(HUB_OF.values())

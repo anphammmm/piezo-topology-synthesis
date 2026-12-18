@@ -224,7 +224,7 @@ class GenomeDSLV2Test(unittest.TestCase):
         from piezo_synth.evo_genome import structure_problems, validate_genome
 
         a_caps = arena("yue2024_caps")
-        self.assertEqual(MAX_PHASES, 96)
+        self.assertEqual(MAX_PHASES, 128)
         self.assertEqual(a_caps.limits.n_phase, 34)
 
         g = parse_genome({

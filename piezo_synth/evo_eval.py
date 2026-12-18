@@ -75,6 +75,11 @@ class ArenaEval:
     n_sims: int = 0
     tried: List[Tuple[float, float]] = field(default_factory=list)   # (V_rect, G) of every feasible point
 
+    @property
+    def vmax_abs(self) -> float:
+        v = (self.ledger or {}).get("vmax_abs")
+        return float(v) if (v is not None and math.isfinite(float(v))) else 0.0
+
 
 @dataclass
 class Audit:

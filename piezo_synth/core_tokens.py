@@ -35,8 +35,9 @@ N_BINS = 128
 MAX_DEV = LIMITS["max_components"]
 CORE_MAX_DETECTORS = 4   # fixed by the trained models' 417-token vocabulary
 CORE_MAX_PHASES = 8      # fixed by the trained models' vocabulary, below the genome language's evo_genome.MAX_PHASES
-MAX_NETS = 16
 DEV_TYPES = ("R", "C", "L", "D", "S")
+CORE_MAX_COMPONENTS = len(DEV_TYPES) * MAX_DEV   # 80 device slots in the 417-token v1 vocabulary
+MAX_NETS = 16
 VALUED = ("R", "C", "L")
 
 PAD, BOS, EOS, ATTR, DET, PH = "<pad>", "<bos>", "<eos>", "<attr>", "<det>", "<ph>"

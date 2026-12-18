@@ -158,7 +158,7 @@ class GrammarTest(unittest.TestCase):
         # When total devices reach MAX_COMPONENTS, no new device of any type may start
         gr.devs = {f"{t}{k}" for t in T.DEV_TYPES for k in range(1, T.MAX_DEV + 1)}
         gr.count = {t: T.MAX_DEV for t in T.DEV_TYPES}
-        self.assertEqual(len(gr.devs), MAX_COMPONENTS)
+        self.assertEqual(len(gr.devs), T.CORE_MAX_COMPONENTS)
         new_pins = {tok for tok in gr.allowed() if "." in tok and tok.split(".")[0] not in gr.devs}
         self.assertEqual(new_pins, set())
 

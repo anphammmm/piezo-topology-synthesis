@@ -39,25 +39,71 @@ def class_excess(g: Genome, limits: Optional[ClassLimits]) -> float:
     return out if out > 1e-9 else 0.0
 
 
-def _fitness(p, a: Arena) -> float:
+def default_v_margin(a: Arena) -> float:
+    """Recommended nominal sizing margin below V_rating (0.18 V on a 5 V arena -> 4.82 V safe ceiling)
+    so +/-10 % L/Cp and +/-3 % timer Monte Carlo draws do not trip the hard 5.0 V breakdown cliff."""
+    return min(0.18, 0.036 * float(a.v_rating))
+
+
+def _margin_penalty(vmax_abs: float, a: Arena, v_margin: float) -> float:
+    if v_margin <= 0.0:
+        return 0.0
+    over = max(0.0, float(vmax_abs) - (a.v_rating - v_margin))
+    if over <= 0.0:
+        return 0.0
+    # Smooth linear + quadratic repulsion: ~4.03 G-units at +0.18 V (5.00 V), strictly below INFEASIBLE_F.
+    return 8.0 * over + 80.0 * over * over
+
+
+def effective_sizing_dim(g: Genome) -> int:
+    """Effective sizing complexity combining tunable parameters (+ V_rect) and structural stage count."""
+    d_param = len(params(g)) + 1
+    d_struct = len([c for c in g.components if c.type in ("C", "L", "S")]) // 2 + len(g.phases) // 2
+    return max(d_param, d_struct)
+
+
+def adaptive_sizing_budget(
+    g: Genome,
+    base_budget: int,
+    base_warmstart: int = 0,
+    base_popsize: int = 8,
+) -> Tuple[int, int, int]:
+    """Scale (ltspice_budget, fast_warmstart_evals, popsize) with circuit complexity for real runs (base_budget >= 100)."""
+    b = int(base_budget)
+    w = int(base_warmstart)
+    p = max(4, int(base_popsize))
+    if b < 100:
+        return b, w, p
+    d_eff = effective_sizing_dim(g)
+    if d_eff <= 6:
+        return b, w, max(p, 8)
+    if d_eff <= 11:
+        return max(b, 32 * d_eff), (max(w, 36 * d_eff) if w > 0 else 0), max(p, 10)
+    if d_eff <= 18:
+        return max(b, 36 * d_eff), (max(w, 45 * d_eff) if w > 0 else 0), max(p, 12)
+    return min(800, max(b, 38 * d_eff)), (min(1000, max(w, 50 * d_eff)) if w > 0 else 0), max(p, 16)
+
+
+def _fitness(p, a: Arena, v_margin: float = 0.0) -> float:
     if not p.ok:
         return FAIL_F
     if not p.feasible:
         return INFEASIBLE_F + p.meas.get("vmax_abs", 0.0) - a.v_rating
-    return -p.g_net
+    return -p.g_net + _margin_penalty(p.meas.get("vmax_abs", 0.0), a, v_margin)
 
 
-def _fast_fitness(fp, a: Arena) -> float:
+def _fast_fitness(fp, a: Arena, v_margin: float = 0.0) -> float:
     if not fp.ok:
         return FAIL_F
     if not fp.feasible:
         return INFEASIBLE_F + fp.vmax_abs - a.v_rating
-    return -fp.g_net
+    return -fp.g_net + _margin_penalty(fp.vmax_abs, a, v_margin)
 
 
 def _fast_warmstart(x0: List[float], bounds: List[Tuple[float, float]], scale: List[float],
                     decode, limits: Optional[ClassLimits], a: Arena,
-                    max_evals: int, seed: int, popsize: int) -> Optional[List[float]]:
+                    max_evals: int, seed: int, popsize: int,
+                    v_margin: float = 0.0) -> Optional[List[float]]:
     """Run an offline fast-solver CMA-ES warm-start (0 LTspice sims). Returns an improved parameter
     vector x_warm (in raw x coordinates) if fast_point improved strictly over x0, else None."""
     from .fast_solver import fast_default_cycles, fast_point
@@ -70,7 +116,7 @@ def _fast_warmstart(x0: List[float], bounds: List[Tuple[float, float]], scale: L
         if exc > 0.0:
             return OUT_OF_CLASS_F + exc
         fp = fast_point(gg, a, vr, n_cycles=nc, avg_cycles=4)
-        return _fast_fitness(fp, a)
+        return _fast_fitness(fp, a, v_margin=v_margin)
 
     f0 = f_one(x0)
     best_f, best_x = f0, list(x0)
@@ -120,6 +166,7 @@ def fast_micro_size(
     limits: Optional[ClassLimits] = None,
     n_cycles: Optional[int] = 12,
     avg_cycles: int = 4,
+    v_margin: float = 0.0,
 ) -> Tuple[Genome, object]:
     """Ultra-fast Python CMA-ES sizing over fast_point (< 1 s) respecting ClassLimits.
 
@@ -147,9 +194,10 @@ def fast_micro_size(
     x0_params = [math.log(min(max(v, lo), hi)) for v, (lo, hi) in zip(raw_vals, pb)]
 
     # Quick 3-point V_rect probe on initial g (sharing matrix inverse cache) to pick best starting V_rect
+    v_eff_top = max(lo_v, a.v_rating - max(0.0, v_margin))
     v_lo = min(max(0.5 * a.voc_v, lo_v), hi_v)
-    v_mid = min(max(0.45 * a.v_rating, lo_v), hi_v)
-    v_hi = min(max(0.88 * a.v_rating, lo_v), hi_v)
+    v_mid = min(max(0.45 * v_eff_top, lo_v), hi_v)
+    v_hi = min(max(0.88 * v_eff_top, lo_v), hi_v)
     probe_vs: List[float] = []
     for vp in (v_lo, v_mid, v_hi):
         if all(abs(vp - prev) > 0.1 for prev in probe_vs):
@@ -165,7 +213,7 @@ def fast_micro_size(
             fp_f = OUT_OF_CLASS_F + exc_init
         else:
             fp = fast_point(g_init, a, vp, n_cycles=nc_in, avg_cycles=avg_in, _inv_cache=inv_c, _dio_rhs_cache=dio_c)
-            fp_f = _fast_fitness(fp, a)
+            fp_f = _fast_fitness(fp, a, v_margin=v_margin)
         if fp_f < f0:
             f0 = fp_f
             v0 = vp
@@ -188,7 +236,7 @@ def fast_micro_size(
         if exc > 0.0:
             return OUT_OF_CLASS_F + exc
         fp = fast_point(gg, a, vr, n_cycles=nc_in, avg_cycles=avg_in)
-        return _fast_fitness(fp, a)
+        return _fast_fitness(fp, a, v_margin=v_margin)
 
     best_f, best_x = f0, list(x0)
     used = len(probe_vs)
@@ -218,7 +266,7 @@ def fast_micro_size(
                             break
                         fpn = fast_point(g_nom, a, vn, n_cycles=nc_in, avg_cycles=avg_in,
                                          _inv_cache=inv_n, _dio_rhs_cache=dio_n)
-                        fn = _fast_fitness(fpn, a)
+                        fn = _fast_fitness(fpn, a, v_margin=v_margin)
                         used += 1
                         if fn < best_f:
                             best_f = fn
@@ -256,7 +304,7 @@ def fast_micro_size(
     if exc_init <= 0.0 and all(abs(best_x[-1] - vp) > 0.05 for vp in probe_vs):
         fp0_v = fast_point(g_init, a, best_x[-1], n_cycles=nc_in, avg_cycles=avg_in,
                            _inv_cache=inv_c, _dio_rhs_cache=dio_c)
-        f0 = min(f0, _fast_fitness(fp0_v, a))
+        f0 = min(f0, _fast_fitness(fp0_v, a, v_margin=v_margin))
 
     min_margin = 0.02 if healthy0 else 1e-9
     if best_f >= f0 - min_margin or not any(abs(a_ - b_) > 1e-6 for a_, b_ in zip(best_x[:-1], x0_params)):
@@ -277,7 +325,8 @@ def fast_micro_size(
 def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
                 popsize: int = 8, limits: Optional[ClassLimits] = None,
                 init_vrect: Optional[float] = None,
-                fast_warmstart_evals: int = 0) -> Tuple[Genome, ArenaEval, int]:
+                fast_warmstart_evals: int = 0,
+                v_margin: float = 0.0) -> Tuple[Genome, ArenaEval, int]:
     """limits: keep the sized genome inside this hardware class (pass it for an in-class genome, so that
     sizing cannot buy G with hardware the class does not allow). init_vrect: a V_rect known to work for g
     (its evaluation's optimum) to start from, instead of the middle of the arena's range.
@@ -310,12 +359,13 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
         jobs = [(f"{label}#s{first + i}", build_arena_netlist(cands[i][0], a, cands[i][1], avg_cycles=AVG_CYCLES,
                                                               title=label)) for i in run]
         res = dict(zip(run, sim.run(jobs))) if jobs else {}
-        return [OUT_OF_CLASS_F + e if e > 0 else _fitness(_point(gg, a, vr, res[i]), a)
+        return [OUT_OF_CLASS_F + e if e > 0 else _fitness(_point(gg, a, vr, res[i]), a, v_margin=v_margin)
                 for i, ((gg, vr), e) in enumerate(zip(cands, excess))]
 
     x_warm: Optional[List[float]] = None
     if fast_warmstart_evals > 0 and budget >= 2:
-        x_warm = _fast_warmstart(x0, bounds, scale, decode, limits, a, int(fast_warmstart_evals), seed, popsize)
+        x_warm = _fast_warmstart(x0, bounds, scale, decode, limits, a, int(fast_warmstart_evals), seed, popsize,
+                                 v_margin=v_margin)
 
     used = 0
     best_f, best_x = math.inf, None
@@ -357,5 +407,21 @@ def size_genome(g: Genome, a: Arena, sim, budget: int, seed: int, label: str,
         return g, ev, used + ev.n_sims
     searched = evaluate_genome(best_g, a, sim, label)
     at_best = evaluate_genome(best_g, a, sim, label, vrect=round(best_v, 6))
-    ev = max((e for e in (searched, at_best) if e.ok), key=lambda e: e.g_net, default=searched)
+    cands_ev = [searched, at_best]
+    if v_margin > 0.0:
+        # If golden-section evaluate_genome climbed back into the [v_rating - v_margin, v_rating] cliff
+        # and at_best is also inside the cliff, probe one backed-off rail so final ev stays MC-safe.
+        ok_cands = [e for e in cands_ev if e.ok]
+        if ok_cands and all(e.vmax_abs > a.v_rating - v_margin for e in ok_cands):
+            v_ref = min(e.vrect for e in ok_cands)
+            v_back = round(max(lo_v, v_ref * 0.93), 6)
+            if v_back < v_ref - 1e-4:
+                cands_ev.append(evaluate_genome(best_g, a, sim, label, vrect=v_back))
+        ev = max(
+            (e for e in cands_ev if e.ok),
+            key=lambda e: e.g_net - _margin_penalty(e.vmax_abs, a, v_margin),
+            default=searched,
+        )
+    else:
+        ev = max((e for e in cands_ev if e.ok), key=lambda e: e.g_net, default=searched)
     return best_g, ev, used
