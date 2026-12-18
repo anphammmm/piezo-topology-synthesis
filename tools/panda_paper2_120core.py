@@ -1,7 +1,7 @@
 """Paper-2 15-pod (120-core) Panda CPU launcher for self-starting piezoelectric topology synthesis.
 
 Resource budget per pod (15 pods x 8 CPUs = 120 cores total in Wave 1):
-    gpus=0, cpus=8, memory="16Gi", shm="1Gi", scratch="5Gi", timeout=518400 (6 days = 144 h)
+    gpus=0, cpus=8, memory="16Gi", shm="1Gi", scratch="5Gi", timeout=432000 (5 days = 120 h)
 
 Wave 0 (4 x 8-CPU rebar + fast-vs-LTspice validation pods, run once before Wave 1):
     1. yue2024_wide_cs       (--coldstart --auto-coldstart-repair --pareto-grid --fast-validate)
@@ -46,7 +46,7 @@ POD_CPUS = 8
 POD_MEMORY = "16Gi"
 POD_SHM = "1Gi"
 POD_SCRATCH = "5Gi"
-POD_TIMEOUT = 518400  # 6 days = 144 hours (Panda cluster max is 604800 = 7 days)
+POD_TIMEOUT = 432000  # 5 days = 120 hours (exits cleanly at 114h before maintenance; Panda max is 604800)
 
 WAVE1_TOTAL_PODS = 15
 WAVE1_TOTAL_CORES = WAVE1_TOTAL_PODS * POD_CPUS  # 120 cores
@@ -181,11 +181,38 @@ def _evo_cmd(
     return " ".join(parts)
 
 
+def _with_self_heal_retry(
+    cmd: str,
+    out_dir: str,
+    *,
+    max_attempts: int = 8,
+    sleep_s: int = 120,
+) -> str:
+    """Wrap an evo_run command in an in-pod retry loop against transient crashes or LLM outages.
+
+    Exits cleanly once evo_run returns 0 and writes a scheduled time-limit stop_reason
+    (session_time, wall_time, or max_generations) to <out_dir>/outcome.json. Kept free
+    of single quotes so wrap_command() can embed it directly inside bash -c '...'.
+    """
+    clean_re = r"\"stop_reason\"[[:space:]]*:[[:space:]]*\"(session_time|wall_time|max_generations)\""
+    return (
+        f"for _try in $(seq 1 {int(max_attempts)}); do "
+        f"rm -f \"{out_dir}/outcome.json\"; "
+        f"{cmd}; _rc=$?; "
+        f"if [ $_rc -eq 0 ] && grep -qE \"{clean_re}\" \"{out_dir}/outcome.json\" 2>/dev/null; then break; fi; "
+        f"if [ $_try -lt {int(max_attempts)} ]; then "
+        f"echo \"[self-heal] attempt $_try exited (rc=$_rc) before scheduled stop; sleeping {int(sleep_s)}s and resuming\" >&2; "
+        f"sleep {int(sleep_s)}; "
+        f"else exit $_rc; fi; "
+        "done"
+    )
+
+
 def build_wave1_jobs(
     out_root: str = DEFAULT_OUT_ROOT,
     calibration_override: Optional[str] = None,
     hours: float = 160.0,
-    session_hours: float = 120.0,
+    session_hours: float = 114.0,
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     core_synth_n: int = 2000,
@@ -326,7 +353,7 @@ def build_immediate120_jobs(
     rebar_budget: int = 200,
     quick_rebar_budget: int = 32,
     hours: float = 160.0,
-    session_hours: float = 120.0,
+    session_hours: float = 114.0,
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     core_synth_n: int = 2000,
@@ -371,11 +398,12 @@ def build_immediate120_jobs(
         pod_id += 1
         out_dir = f"{root}/wide_cs/seed{seed}"
         if seed < 3:
-            cmd = _evo_cmd("yue2024_wide_cs", out_dir, wide_calibration, seed,
-                           workers=workers, hours=hours, session_hours=session_hours,
-                           specialist_team=True, fast_prescreen=True,
-                           fast_warmstart=fast_warmstart, fast_ratchet=True,
-                           no_stagnation=True, strict_hill_climb=True, resume=resume)
+            ec = _evo_cmd("yue2024_wide_cs", out_dir, wide_calibration, seed,
+                          workers=workers, hours=hours, session_hours=session_hours,
+                          specialist_team=True, fast_prescreen=True,
+                          fast_warmstart=fast_warmstart, fast_ratchet=True,
+                          no_stagnation=True, strict_hill_climb=True, resume=resume)
+            cmd = _with_self_heal_retry(ec, out_dir)
             role = "full_immediate"
         else:
             rb_dir = f"{root}/{REBAR_SUBDIRS['yue2024_wide_cs']}"
@@ -385,7 +413,7 @@ def build_immediate120_jobs(
                           specialist_team=True, fast_prescreen=True,
                           fast_warmstart=fast_warmstart, fast_ratchet=True,
                           no_stagnation=True, strict_hill_climb=True, resume=resume)
-            cmd = chain(rebar_cmd("yue2024_wide_cs", rb_dir, rebar_budget, fast_val=True), rb_cal, ec)
+            cmd = chain(rebar_cmd("yue2024_wide_cs", rb_dir, rebar_budget, fast_val=True), rb_cal, _with_self_heal_retry(ec, out_dir))
             role = "rebar_fastval_then_full"
         jobs.append(PodJob(
             pod_id=pod_id, wave="immediate120", name=f"p2-c120-p{pod_id:02d}-wide-s{seed}",
@@ -398,11 +426,12 @@ def build_immediate120_jobs(
         pod_id += 1
         out_dir = f"{root}/caps_cs/seed{seed}"
         if seed < 2:
-            cmd = _evo_cmd("yue2024_caps_cs", out_dir, caps_calibration, seed,
-                           workers=workers, hours=hours, session_hours=session_hours,
-                           specialist_team=True, fast_prescreen=True,
-                           fast_warmstart=fast_warmstart, fast_ratchet=True,
-                           no_stagnation=True, strict_hill_climb=True, resume=resume)
+            ec = _evo_cmd("yue2024_caps_cs", out_dir, caps_calibration, seed,
+                          workers=workers, hours=hours, session_hours=session_hours,
+                          specialist_team=True, fast_prescreen=True,
+                          fast_warmstart=fast_warmstart, fast_ratchet=True,
+                          no_stagnation=True, strict_hill_climb=True, resume=resume)
+            cmd = _with_self_heal_retry(ec, out_dir)
             role = "full_immediate"
         else:
             rb_dir = f"{root}/{REBAR_SUBDIRS['yue2024_caps_cs']}"
@@ -412,7 +441,7 @@ def build_immediate120_jobs(
                           specialist_team=True, fast_prescreen=True,
                           fast_warmstart=fast_warmstart, fast_ratchet=True,
                           no_stagnation=True, strict_hill_climb=True, resume=resume)
-            cmd = chain(rebar_cmd("yue2024_caps_cs", rb_dir, rebar_budget), rb_cal, ec)
+            cmd = chain(rebar_cmd("yue2024_caps_cs", rb_dir, rebar_budget), rb_cal, _with_self_heal_retry(ec, out_dir))
             role = "rebar_then_full"
         jobs.append(PodJob(
             pod_id=pod_id, wave="immediate120", name=f"p2-c120-p{pod_id:02d}-caps-s{seed}",
@@ -432,7 +461,7 @@ def build_immediate120_jobs(
                           specialist_team=True, fast_prescreen=True,
                           fast_warmstart=fast_warmstart, fast_ratchet=True,
                           no_stagnation=True, strict_hill_climb=True, resume=resume)
-            cmd = chain(rebar_cmd("yue2024_lowv_cs", qb_dir, quick_rebar_budget), qb_cal, ec)
+            cmd = chain(rebar_cmd("yue2024_lowv_cs", qb_dir, quick_rebar_budget), qb_cal, _with_self_heal_retry(ec, out_dir))
             role = "quickbar_then_full"
         else:
             rb_dir = f"{root}/{REBAR_SUBDIRS['yue2024_lowv_cs']}"
@@ -442,7 +471,7 @@ def build_immediate120_jobs(
                           specialist_team=True, fast_prescreen=True,
                           fast_warmstart=fast_warmstart, fast_ratchet=True,
                           no_stagnation=True, strict_hill_climb=True, resume=resume)
-            cmd = chain(rebar_cmd("yue2024_lowv_cs", rb_dir, rebar_budget), rb_cal, ec)
+            cmd = chain(rebar_cmd("yue2024_lowv_cs", rb_dir, rebar_budget), rb_cal, _with_self_heal_retry(ec, out_dir))
             role = "rebar_then_full"
         jobs.append(PodJob(
             pod_id=pod_id, wave="immediate120", name=f"p2-c120-p{pod_id:02d}-lowv-s{seed}",
@@ -462,7 +491,7 @@ def build_immediate120_jobs(
                           specialist_team=True, fast_prescreen=True,
                           fast_warmstart=fast_warmstart, fast_ratchet=True,
                           no_stagnation=True, strict_hill_climb=True, resume=resume)
-            cmd = chain(rebar_cmd("yue2024_strong_k2_cs", qb_dir, quick_rebar_budget), qb_cal, ec)
+            cmd = chain(rebar_cmd("yue2024_strong_k2_cs", qb_dir, quick_rebar_budget), qb_cal, _with_self_heal_retry(ec, out_dir))
             role = "quickbar_then_full"
         else:
             rb_dir = f"{root}/{REBAR_SUBDIRS['yue2024_strong_k2_cs']}"
@@ -472,7 +501,7 @@ def build_immediate120_jobs(
                           specialist_team=True, fast_prescreen=True,
                           fast_warmstart=fast_warmstart, fast_ratchet=True,
                           no_stagnation=True, strict_hill_climb=True, resume=resume)
-            cmd = chain(rebar_cmd("yue2024_strong_k2_cs", rb_dir, rebar_budget), rb_cal, ec)
+            cmd = chain(rebar_cmd("yue2024_strong_k2_cs", rb_dir, rebar_budget), rb_cal, _with_self_heal_retry(ec, out_dir))
             role = "rebar_then_full"
         jobs.append(PodJob(
             pod_id=pod_id, wave="immediate120", name=f"p2-c120-p{pod_id:02d}-k2-s{seed}",
@@ -486,11 +515,14 @@ def build_immediate120_jobs(
     jobs.append(PodJob(
         pod_id=pod_id, wave="immediate120", name=f"p2-c120-p{pod_id:02d}-abl-nospec",
         arena="yue2024_wide_cs", role="ablation_no_specialists",
-        command=_evo_cmd("yue2024_wide_cs", out_dir, wide_calibration, 0,
-                         workers=workers, hours=hours, session_hours=session_hours,
-                         specialist_team=False, fast_prescreen=True,
-                         fast_warmstart=fast_warmstart, fast_ratchet=True,
-                         no_stagnation=True, strict_hill_climb=True, resume=resume),
+        command=_with_self_heal_retry(
+            _evo_cmd("yue2024_wide_cs", out_dir, wide_calibration, 0,
+                     workers=workers, hours=hours, session_hours=session_hours,
+                     specialist_team=False, fast_prescreen=True,
+                     fast_warmstart=fast_warmstart, fast_ratchet=True,
+                     no_stagnation=True, strict_hill_climb=True, resume=resume),
+            out_dir,
+        ),
         out_dir=out_dir, cpus=int(workers), timeout=int(timeout),
     ))
 
@@ -500,11 +532,14 @@ def build_immediate120_jobs(
     jobs.append(PodJob(
         pod_id=pod_id, wave="immediate120", name=f"p2-c120-p{pod_id:02d}-abl-nofast",
         arena="yue2024_wide_cs", role="ablation_no_fast_solver",
-        command=_evo_cmd("yue2024_wide_cs", out_dir, wide_calibration, 0,
-                         workers=workers, hours=hours, session_hours=session_hours,
-                         specialist_team=True, fast_prescreen=False,
-                         fast_warmstart=0, fast_ratchet=False,
-                         no_stagnation=True, strict_hill_climb=True, resume=resume),
+        command=_with_self_heal_retry(
+            _evo_cmd("yue2024_wide_cs", out_dir, wide_calibration, 0,
+                     workers=workers, hours=hours, session_hours=session_hours,
+                     specialist_team=True, fast_prescreen=False,
+                     fast_warmstart=0, fast_ratchet=False,
+                     no_stagnation=True, strict_hill_climb=True, resume=resume),
+            out_dir,
+        ),
         out_dir=out_dir, cpus=int(workers), timeout=int(timeout),
     ))
 
@@ -541,7 +576,7 @@ def build_open_ic_jobs(
     rebar_budget: int = 200,
     quick_rebar_budget: int = 32,
     hours: float = 160.0,
-    session_hours: float = 120.0,
+    session_hours: float = 114.0,
     workers: int = POD_CPUS,
     fast_warmstart: int = 48,
     resume: bool = True,
@@ -585,7 +620,7 @@ def build_open_ic_jobs(
     jobs.append(PodJob(
         pod_id=16, wave="open_ic", name="p2-c120-p16-open-ic-s0",
         arena="yue2024_open_ic_cs", role="rebar_then_full_open_ic",
-        command=chain(rebar_cmd("yue2024_open_ic_cs", rb_open, rebar_budget), cal_open, ec16),
+        command=chain(rebar_cmd("yue2024_open_ic_cs", rb_open, rebar_budget), cal_open, _with_self_heal_retry(ec16, out16)),
         out_dir=out16, cpus=int(workers), scratch=scratch, timeout=int(timeout),
     ))
 
@@ -601,7 +636,7 @@ def build_open_ic_jobs(
     jobs.append(PodJob(
         pod_id=17, wave="open_ic", name="p2-c120-p17-open-ic-s1",
         arena="yue2024_open_ic_cs", role="quickbar_then_full_open_ic",
-        command=chain(rebar_cmd("yue2024_open_ic_cs", qb17, quick_rebar_budget), cal17, ec17),
+        command=chain(rebar_cmd("yue2024_open_ic_cs", qb17, quick_rebar_budget), cal17, _with_self_heal_retry(ec17, out17)),
         out_dir=out17, cpus=int(workers), scratch=scratch, timeout=int(timeout),
     ))
 
@@ -617,7 +652,7 @@ def build_open_ic_jobs(
     jobs.append(PodJob(
         pod_id=18, wave="open_ic", name="p2-c120-p18-caps-open-s0",
         arena="yue2024_caps_open_cs", role="rebar_then_full_caps_open",
-        command=chain(rebar_cmd("yue2024_caps_open_cs", rb_copen, rebar_budget), cal_copen, ec18),
+        command=chain(rebar_cmd("yue2024_caps_open_cs", rb_copen, rebar_budget), cal_copen, _with_self_heal_retry(ec18, out18)),
         out_dir=out18, cpus=int(workers), scratch=scratch, timeout=int(timeout),
     ))
 
@@ -727,7 +762,7 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Callable] = None
                     help="optional single calibration.json override for all Wave-1 pods (default: Wave-0 rebar outputs)")
     ap.add_argument("--rebar-budget", type=int, default=200)
     ap.add_argument("--hours", type=float, default=160.0, help="total budget across resumes for Wave-1 evo_run pods")
-    ap.add_argument("--session-hours", type=float, default=120.0,
+    ap.add_argument("--session-hours", type=float, default=114.0,
                     help="per-pod session limit (keep < timeout/3600 so sims.tar.gz packs cleanly)")
     ap.add_argument("--fast-warmstart", type=int, default=48)
     ap.add_argument("--core-synth-n", type=int, default=2000)

@@ -515,7 +515,7 @@ class PandaPaper2LauncherTest(unittest.TestCase):
 
         for j in w1:
             self.assertEqual((j.cpus, j.memory, j.shm, j.scratch, j.timeout),
-                             (8, "16Gi", "1Gi", "5Gi", 518400))
+                             (8, "16Gi", "1Gi", "5Gi", 432000))
             self.assertRegex(j.name, r"^[a-z0-9-]+$")
             self.assertNotIn("'", j.command)
 
@@ -592,11 +592,28 @@ class PandaPaper2LauncherTest(unittest.TestCase):
                 self.assertEqual(kw["memory"], "16Gi")
                 self.assertEqual(kw["shm"], "1Gi")
                 self.assertEqual(kw["scratch"], "5Gi")
-                self.assertEqual(kw["timeout"], 518400)
+                self.assertEqual(kw["timeout"], 432000)
                 self.assertEqual(kw["image"], "img:latest")
                 self.assertEqual(kw["subdir"], "piezo")
             lines = (repo / "runs" / "jobs.jsonl").read_text(encoding="utf-8").strip().splitlines()
             self.assertEqual(len(lines), 15)
+
+    def test_immediate120_and_open_ic_self_heal_retry_and_dec23_margin(self):
+        self.assertEqual(launcher.POD_TIMEOUT, 432000)
+        imm = launcher.build_immediate120_jobs()
+        oic = launcher.build_open_ic_jobs()
+        for j in imm[:14] + oic:
+            self.assertEqual(j.memory, "16Gi")
+            self.assertEqual(j.timeout, 432000)
+            self.assertNotIn("'", j.command)
+            wrapped = launcher.wrap_command(j.command, f"runs/logs/{j.name}.log", j.scratch)
+            self.assertIn("--hours 160 --session-hours 114", wrapped)
+            self.assertIn("--resume", wrapped)
+            self.assertIn("for _try in $(seq 1 8);", wrapped)
+            self.assertIn(f"rm -f \"{j.out_dir}/outcome.json\"", wrapped)
+            self.assertIn("session_time|wall_time|max_generations", wrapped)
+            self.assertIn("sleep 120;", wrapped)
+
 
 
 class RatchetAndHillClimbTest(unittest.TestCase):
